@@ -14,6 +14,7 @@ import {
   BookOpen,
   AlertCircle,
   ExternalLink,
+  Download,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
@@ -21,13 +22,16 @@ import { fetchArticleByUidOrId, incrementArticleViews } from '../services/academ
 import type { AppRoute, Article } from '../types/academico';
 import {
   buildCitations,
+  downloadCitationFile,
   extractArticleKeywords,
   formatDate,
   getLanguageLabel,
   getTypeLabel,
   sanitizeHtml,
+  type ArticleCitations,
 } from '../utils/formatters';
 import { useToast } from './ToastContainer';
+import { CitationModal } from './CitationModal';
 
 interface ArticleReaderPageProps {
   uid: string;
@@ -42,6 +46,8 @@ export function ArticleReaderPage({ uid, onNavigate }: ArticleReaderPageProps) {
   const [article, setArticle] = useState<Article | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [citationFormat, setCitationFormat] = useState<keyof ArticleCitations>('abnt');
+  const [citationModalOpen, setCitationModalOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -183,6 +189,14 @@ export function ArticleReaderPage({ uid, onNavigate }: ArticleReaderPageProps) {
           )}
           <button
             type="button"
+            onClick={() => setCitationModalOpen(true)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-medium transition-colors cursor-pointer"
+          >
+            <Quote className="w-4 h-4" />
+            <span>{t.actions.cite}</span>
+          </button>
+          <button
+            type="button"
             onClick={() => void handleShare()}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-medium transition-colors cursor-pointer"
           >
@@ -273,21 +287,91 @@ export function ArticleReaderPage({ uid, onNavigate }: ArticleReaderPageProps) {
         <div className="p-6 sm:p-10 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Citation Box */}
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-xs">
-            <h3 className="text-base font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2 mb-3">
-              <Quote className="w-4 h-4" />
-              <span>{t.modals.citation.title}</span>
-            </h3>
-            <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 font-mono text-xs text-slate-700 dark:text-slate-200 whitespace-pre-wrap leading-relaxed mb-3">
-              {citations.abnt}
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 className="text-base font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2">
+                <Quote className="w-4 h-4" />
+                <span>{t.modals.citation.title}</span>
+              </h3>
+              <button
+                type="button"
+                onClick={() => setCitationModalOpen(true)}
+                className="text-xs font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline cursor-pointer no-print"
+              >
+                {t.modals.citation.allFormats}
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => void handleCopyCitation(citations.abnt)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-xs font-semibold transition-colors cursor-pointer no-print"
-            >
-              <Copy className="w-3.5 h-3.5" />
-              <span>{t.actions.copy}</span>
-            </button>
+
+            <div className="flex flex-wrap gap-1.5 mb-3 no-print">
+              {(
+                [
+                  { key: 'abnt', label: 'ABNT' },
+                  { key: 'apa', label: 'APA 7' },
+                  { key: 'vancouver', label: 'Vancouver' },
+                  { key: 'mla', label: 'MLA 9' },
+                  { key: 'chicago', label: 'Chicago' },
+                  { key: 'ieee', label: 'IEEE' },
+                  { key: 'harvard', label: 'Harvard' },
+                  { key: 'bibtex', label: 'BibTeX' },
+                  { key: 'ris', label: 'RIS' },
+                ] as { key: keyof ArticleCitations; label: string }[]
+              ).map((fmt) => (
+                <button
+                  key={fmt.key}
+                  type="button"
+                  onClick={() => setCitationFormat(fmt.key)}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                    citationFormat === fmt.key
+                      ? 'bg-[#1a5f7a] text-white'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  {fmt.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 font-mono text-xs text-slate-700 dark:text-slate-200 whitespace-pre-wrap leading-relaxed mb-3 max-h-48 overflow-y-auto">
+              {citations[citationFormat]}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 no-print">
+              <button
+                type="button"
+                onClick={() => void handleCopyCitation(citations[citationFormat])}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                <span>{t.actions.copy}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  downloadCitationFile(
+                    citations.bibtex,
+                    `${(article.uid || article.id).replace(/[^a-zA-Z0-9-_]/g, '-')}.bib`,
+                    'application/x-bibtex',
+                  )
+                }
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>.bib</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  downloadCitationFile(
+                    citations.ris,
+                    `${(article.uid || article.id).replace(/[^a-zA-Z0-9-_]/g, '-')}.ris`,
+                    'application/x-research-info-systems',
+                  )
+                }
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>.ris</span>
+              </button>
+            </div>
           </div>
 
           {/* Document Info */}
@@ -363,6 +447,11 @@ export function ArticleReaderPage({ uid, onNavigate }: ArticleReaderPageProps) {
           )}
         </div>
       </article>
+
+      <CitationModal
+        article={citationModalOpen ? article : null}
+        onClose={() => setCitationModalOpen(false)}
+      />
     </main>
   );
 }

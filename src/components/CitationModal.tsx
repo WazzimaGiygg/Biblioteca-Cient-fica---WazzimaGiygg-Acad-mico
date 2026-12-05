@@ -1,7 +1,12 @@
-import { X, Quote, Copy } from 'lucide-react';
+import { useState } from 'react';
+import { X, Quote, Copy, Check, Download } from 'lucide-react';
 import type { Article } from '../types/academico';
 import { useI18n } from '../i18n/I18nContext';
-import { buildCitations } from '../utils/formatters';
+import {
+  buildCitations,
+  downloadCitationFile,
+  type ArticleCitations,
+} from '../utils/formatters';
 import { useToast } from './ToastContainer';
 
 interface CitationModalProps {
@@ -9,18 +14,59 @@ interface CitationModalProps {
   onClose: () => void;
 }
 
+type CitationKey = keyof ArticleCitations;
+
 export function CitationModal({ article, onClose }: CitationModalProps) {
   const { t } = useI18n();
   const { showToast } = useToast();
+  const [selectedFormat, setSelectedFormat] = useState<'all' | CitationKey>('all');
+  const [copiedKey, setCopiedKey] = useState<CitationKey | null>(null);
 
   if (!article) return null;
 
   const citations = buildCitations(article, window.location.origin);
+  const fileBase = (article.uid || article.id || 'artigo')
+    .replace(/[^a-zA-Z0-9-_]/g, '-')
+    .substring(0, 48);
 
-  const handleCopy = async (text: string) => {
+  const formats: { key: CitationKey; label: string; shortLabel: string; value: string }[] = [
+    { key: 'abnt', label: t.modals.citation.abnt, shortLabel: 'ABNT', value: citations.abnt },
+    { key: 'apa', label: t.modals.citation.apa, shortLabel: 'APA 7', value: citations.apa },
+    {
+      key: 'vancouver',
+      label: t.modals.citation.vancouver,
+      shortLabel: 'Vancouver',
+      value: citations.vancouver,
+    },
+    { key: 'mla', label: t.modals.citation.mla, shortLabel: 'MLA 9', value: citations.mla },
+    {
+      key: 'chicago',
+      label: t.modals.citation.chicago,
+      shortLabel: 'Chicago 17',
+      value: citations.chicago,
+    },
+    { key: 'ieee', label: t.modals.citation.ieee, shortLabel: 'IEEE', value: citations.ieee },
+    {
+      key: 'harvard',
+      label: t.modals.citation.harvard,
+      shortLabel: 'Harvard',
+      value: citations.harvard,
+    },
+    { key: 'bibtex', label: t.modals.citation.bibtex, shortLabel: 'BibTeX', value: citations.bibtex },
+    { key: 'ris', label: t.modals.citation.ris, shortLabel: 'RIS', value: citations.ris },
+  ];
+
+  const visibleFormats =
+    selectedFormat === 'all' ? formats : formats.filter((f) => f.key === selectedFormat);
+
+  const handleCopy = async (text: string, key: CitationKey) => {
     try {
       await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
       showToast(t.modals.citation.copySuccess, 'success');
+      setTimeout(() => {
+        setCopiedKey((prev) => (prev === key ? null : prev));
+      }, 1800);
     } catch {
       showToast('Erro ao copiar citação.', 'error');
     }
@@ -36,9 +82,12 @@ export function CitationModal({ article, onClose }: CitationModalProps) {
       aria-modal="true"
       aria-labelledby="citation-modal-title"
     >
-      <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-700">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-3xl w-full max-h-[88vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-700">
         <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white dark:bg-slate-900 z-10">
-          <h3 id="citation-modal-title" className="text-lg font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2">
+          <h3
+            id="citation-modal-title"
+            className="text-lg font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2"
+          >
             <Quote className="w-5 h-5" />
             <span>{t.modals.citation.title}</span>
           </h3>
@@ -53,71 +102,105 @@ export function CitationModal({ article, onClose }: CitationModalProps) {
         </div>
 
         <div className="p-6 space-y-4">
-          <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl p-4">
-            <div className="flex items-center justify-between mb-2">
-              <strong className="text-xs uppercase tracking-wider text-[#1a5f7a] dark:text-[#61a5c2]">
-                {t.modals.citation.abnt}
-              </strong>
+          {/* Format Filter Tabs + Export Downloads */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => void handleCopy(citations.abnt)}
-                className="text-xs font-medium text-[#1a5f7a] dark:text-[#61a5c2] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                onClick={() => setSelectedFormat('all')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  selectedFormat === 'all'
+                    ? 'bg-[#1a5f7a] text-white'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }`}
               >
-                <Copy className="w-3.5 h-3.5" />
-                {t.actions.copy}
+                Todos ({formats.length})
+              </button>
+              {formats.map((fmt) => (
+                <button
+                  key={fmt.key}
+                  type="button"
+                  onClick={() => setSelectedFormat(fmt.key)}
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    selectedFormat === fmt.key
+                      ? 'bg-[#1a5f7a] text-white'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  {fmt.shortLabel}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() =>
+                  downloadCitationFile(citations.bibtex, `${fileBase}.bib`, 'application/x-bibtex')
+                }
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2]" />
+                <span>{t.modals.citation.downloadBibtex}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  downloadCitationFile(
+                    citations.ris,
+                    `${fileBase}.ris`,
+                    'application/x-research-info-systems',
+                  )
+                }
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2]" />
+                <span>{t.modals.citation.downloadRis}</span>
               </button>
             </div>
-            <p className="font-mono text-xs text-slate-700 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">
-              {citations.abnt}
-            </p>
           </div>
 
-          <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl p-4">
-            <div className="flex items-center justify-between mb-2">
-              <strong className="text-xs uppercase tracking-wider text-[#1a5f7a] dark:text-[#61a5c2]">
-                {t.modals.citation.apa}
-              </strong>
-              <button
-                type="button"
-                onClick={() => void handleCopy(citations.apa)}
-                className="text-xs font-medium text-[#1a5f7a] dark:text-[#61a5c2] hover:underline inline-flex items-center gap-1 cursor-pointer"
-              >
-                <Copy className="w-3.5 h-3.5" />
-                {t.actions.copy}
-              </button>
-            </div>
-            <p className="font-mono text-xs text-slate-700 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">
-              {citations.apa}
-            </p>
-          </div>
-
-          <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl p-4">
-            <div className="flex items-center justify-between mb-2">
-              <strong className="text-xs uppercase tracking-wider text-[#1a5f7a] dark:text-[#61a5c2]">
-                {t.modals.citation.vancouver}
-              </strong>
-              <button
-                type="button"
-                onClick={() => void handleCopy(citations.vancouver)}
-                className="text-xs font-medium text-[#1a5f7a] dark:text-[#61a5c2] hover:underline inline-flex items-center gap-1 cursor-pointer"
-              >
-                <Copy className="w-3.5 h-3.5" />
-                {t.actions.copy}
-              </button>
-            </div>
-            <p className="font-mono text-xs text-slate-700 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">
-              {citations.vancouver}
-            </p>
+          {/* Citation Format Cards */}
+          <div className="space-y-3">
+            {visibleFormats.map((fmt) => {
+              const isCopied = copiedKey === fmt.key;
+              return (
+                <div
+                  key={fmt.key}
+                  className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl p-4"
+                >
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <strong className="text-xs uppercase tracking-wider text-[#1a5f7a] dark:text-[#61a5c2]">
+                      {fmt.label}
+                    </strong>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopy(fmt.value, fmt.key)}
+                      className="text-xs font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      {isCopied ? (
+                        <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )}
+                      <span>{t.actions.copy}</span>
+                    </button>
+                  </div>
+                  <p className="font-mono text-xs text-slate-700 dark:text-slate-200 whitespace-pre-wrap leading-relaxed select-all">
+                    {fmt.value}
+                  </p>
+                </div>
+              );
+            })}
           </div>
 
           <div className="pt-2 flex justify-end">
             <button
               type="button"
-              onClick={() => void handleCopy(citations.abnt)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-sm font-semibold transition-colors cursor-pointer"
+              onClick={onClose}
+              className="px-5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-sm font-semibold transition-colors cursor-pointer"
             >
-              <Copy className="w-4 h-4" />
-              <span>{t.actions.copy}</span>
+              {t.actions.close}
             </button>
           </div>
         </div>

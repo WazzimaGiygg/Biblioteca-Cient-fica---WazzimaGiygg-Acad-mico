@@ -76,6 +76,15 @@ export interface TranslationTree {
       abnt: string;
       apa: string;
       vancouver: string;
+      mla: string;
+      chicago: string;
+      ieee: string;
+      harvard: string;
+      bibtex: string;
+      ris: string;
+      downloadBibtex: string;
+      downloadRis: string;
+      allFormats: string;
       copySuccess: string;
     };
     login: {
@@ -300,9 +309,18 @@ export const translations: Record<Locale, TranslationTree> = {
     modals: {
       citation: {
         title: 'Como Citar este Artigo',
-        abnt: 'ABNT',
+        abnt: 'ABNT (NBR 6023)',
         apa: 'APA (7ª edição)',
-        vancouver: 'Vancouver',
+        vancouver: 'Vancouver (ICMJE)',
+        mla: 'MLA (9ª edição)',
+        chicago: 'Chicago (17ª edição)',
+        ieee: 'IEEE',
+        harvard: 'Harvard',
+        bibtex: 'BibTeX (.bib)',
+        ris: 'RIS (Zotero / Mendeley / EndNote)',
+        downloadBibtex: 'Baixar .bib',
+        downloadRis: 'Baixar .ris',
+        allFormats: 'Ver todos os formatos',
         copySuccess: 'Citação copiada para a área de transferência!',
       },
       login: {
@@ -526,9 +544,18 @@ export const translations: Record<Locale, TranslationTree> = {
     modals: {
       citation: {
         title: 'How to Cite this Article',
-        abnt: 'ABNT',
+        abnt: 'ABNT (NBR 6023)',
         apa: 'APA (7th edition)',
-        vancouver: 'Vancouver',
+        vancouver: 'Vancouver (ICMJE)',
+        mla: 'MLA (9th edition)',
+        chicago: 'Chicago (17th edition)',
+        ieee: 'IEEE',
+        harvard: 'Harvard',
+        bibtex: 'BibTeX (.bib)',
+        ris: 'RIS (Zotero / Mendeley / EndNote)',
+        downloadBibtex: 'Download .bib',
+        downloadRis: 'Download .ris',
+        allFormats: 'View all formats',
         copySuccess: 'Citation copied to clipboard!',
       },
       login: {
@@ -752,9 +779,18 @@ export const translations: Record<Locale, TranslationTree> = {
     modals: {
       citation: {
         title: 'Cómo Citar este Artículo',
-        abnt: 'ABNT',
+        abnt: 'ABNT (NBR 6023)',
         apa: 'APA (7ª ed.)',
-        vancouver: 'Vancouver',
+        vancouver: 'Vancouver (ICMJE)',
+        mla: 'MLA (9ª ed.)',
+        chicago: 'Chicago (17ª ed.)',
+        ieee: 'IEEE',
+        harvard: 'Harvard',
+        bibtex: 'BibTeX (.bib)',
+        ris: 'RIS (Zotero / Mendeley / EndNote)',
+        downloadBibtex: 'Descargar .bib',
+        downloadRis: 'Descargar .ris',
+        allFormats: 'Ver todos los formatos',
         copySuccess: '¡Cita copiada al portapapeles!',
       },
       login: {

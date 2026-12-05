@@ -101,10 +101,10 @@ export const DeepSeekIABadge: React.FC = () => (
 
 export const GitHubBadge: React.FC = () => (
   <a
-    href={formatExternalUrl('https://github.com/WazzimaGiygg/Wiki-alternative')}
+    href={formatExternalUrl('https://github.com/WazzimaGiygg/Biblioteca-Cient-fica---WazzimaGiygg-Acad-mico')}
     target="_blank"
     rel="noopener noreferrer"
-    title="Código-fonte aberto e repositório oficial no GitHub: WazzimaGiygg/Wiki-alternative"
+    title="Código-fonte aberto e repositório oficial no GitHub: WazzimaGiygg/Biblioteca-Cient-fica---WazzimaGiygg-Acad-mico"
     className="inline-flex items-center justify-between w-[88px] h-[31px] bg-gradient-to-br from-[#24292e] to-[#181a1f] dark:from-[#1b1f24] dark:to-[#0d1117] border border-slate-700 hover:border-slate-400 rounded transition p-1 shadow-xs group"
   >
     <svg viewBox="0 0 24 24" className="w-5 h-5 flex-shrink-0 text-white fill-current">
