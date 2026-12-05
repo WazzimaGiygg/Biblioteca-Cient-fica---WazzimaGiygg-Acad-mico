@@ -1,0 +1,6 @@
+{
+  "name": "Biblioteca Científica - WazzimaGiygg Acadêmico",
+  "description": "Biblioteca científica livre e gratuita com artigos científicos, revisões, monografias, dissertações e teses.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

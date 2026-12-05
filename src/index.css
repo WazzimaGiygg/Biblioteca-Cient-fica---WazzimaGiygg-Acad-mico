@@ -1,0 +1,229 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@import "quill/dist/quill.snow.css";
+
+@layer base {
+  :root {
+    --primary-color: #1a5f7a;
+    --primary-dark: #0d3b4f;
+    --secondary-color: #2c7da0;
+    --accent-color: #61a5c2;
+    --text-dark: #2c3e50;
+    --text-light: #6c757d;
+    --light-bg: #f8f9fa;
+    --border-color: #e0e0e0;
+  }
+
+  body {
+    font-family: 'Lato', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--light-bg);
+    color: var(--text-dark);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  html.dark body {
+    background-color: #0b0f17;
+    color: #e2e8f0;
+  }
+
+  html.sepia body,
+  html.sepia .min-h-screen,
+  html.sepia footer {
+    background-color: #f4ecd8;
+    color: #3b2f20;
+  }
+
+  html.sepia .bg-white,
+  html.sepia .bg-\[\#f8f9fa\] {
+    background-color: #fbf6ea;
+  }
+
+  html.sepia .bg-slate-50 {
+    background-color: #f1e6ce;
+  }
+
+  html.sepia .border-slate-200,
+  html.sepia .border-slate-300 {
+    border-color: #dfd0b0;
+  }
+
+  h1, h2, h3, .font-serif-display {
+    font-family: 'Roboto Slab', Georgia, serif;
+  }
+}
+
+/* Scientific reading typography */
+.article-prose {
+  font-family: 'Merriweather', Georgia, serif;
+  line-height: 1.85;
+  color: #243442;
+}
+
+html.dark .article-prose {
+  color: #cbd5e1;
+}
+
+.article-prose h1,
+.article-prose h2,
+.article-prose h3,
+.article-prose h4 {
+  font-family: 'Roboto Slab', Georgia, serif;
+  color: #1a5f7a;
+  margin-top: 1.6em;
+  margin-bottom: 0.65em;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+html.dark .article-prose h1,
+html.dark .article-prose h2,
+html.dark .article-prose h3,
+html.dark .article-prose h4 {
+  color: #61a5c2;
+}
+
+.article-prose h1 { font-size: 1.75rem; }
+.article-prose h2 { font-size: 1.45rem; }
+.article-prose h3 { font-size: 1.2rem; }
+
+.article-prose p {
+  margin-bottom: 1.25em;
+}
+
+.article-prose ul,
+.article-prose ol {
+  margin: 1em 0 1.25em 1.75em;
+}
+
+.article-prose ul { list-style-type: disc; }
+.article-prose ol { list-style-type: decimal; }
+
+.article-prose li {
+  margin-bottom: 0.45em;
+}
+
+.article-prose a {
+  color: #1a5f7a;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+html.dark .article-prose a {
+  color: #61a5c2;
+}
+
+.article-prose blockquote {
+  border-top: 1px solid #d7e2e8;
+  border-bottom: 1px solid #d7e2e8;
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+  color: #4b5d6b;
+  font-style: italic;
+  background-color: #f4f8fa;
+}
+
+html.dark .article-prose blockquote {
+  border-color: #334155;
+  color: #cbd5e1;
+  background-color: #1e293b;
+}
+
+.article-prose pre {
+  background: #f1f5f9;
+  padding: 1rem 1.25rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.875rem;
+  margin: 1.25rem 0;
+}
+
+html.dark .article-prose pre {
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+.article-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-family: 'Lato', sans-serif;
+  font-size: 0.925rem;
+}
+
+.article-prose th,
+.article-prose td {
+  border: 1px solid #e0e0e0;
+  padding: 0.65rem 0.85rem;
+  text-align: left;
+}
+
+html.dark .article-prose th,
+html.dark .article-prose td {
+  border-color: #334155;
+}
+
+.article-prose th {
+  background: #f4f8fa;
+  font-weight: 700;
+  color: #1a5f7a;
+}
+
+html.dark .article-prose th {
+  background: #1e293b;
+  color: #7dd3fc;
+}
+
+.article-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  margin: 1.25rem 0;
+}
+
+/* Quill editor overrides */
+.ql-toolbar.ql-snow {
+  border-top-left-radius: 0.75rem;
+  border-top-right-radius: 0.75rem;
+  border-color: #e0e0e0;
+  background: #f8fafc;
+}
+
+.ql-container.ql-snow {
+  border-bottom-left-radius: 0.75rem;
+  border-bottom-right-radius: 0.75rem;
+  border-color: #e0e0e0;
+  min-height: 340px;
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: 0.975rem;
+}
+
+html.dark .ql-toolbar.ql-snow {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html.dark .ql-toolbar.ql-snow .ql-stroke {
+  stroke: #cbd5e1;
+}
+
+html.dark .ql-toolbar.ql-snow .ql-fill {
+  fill: #cbd5e1;
+}
+
+html.dark .ql-toolbar.ql-snow .ql-picker-label {
+  color: #cbd5e1;
+}
+
+html.dark .ql-container.ql-snow {
+  background: #0f172a;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

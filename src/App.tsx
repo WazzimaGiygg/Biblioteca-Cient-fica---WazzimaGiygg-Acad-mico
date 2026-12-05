@@ -1,0 +1,162 @@
+import { useState, useEffect, useCallback } from 'react';
+import { I18nProvider } from './i18n/I18nContext';
+import { AuthProvider } from './context/AuthContext';
+import { ToastProvider } from './components/ToastContainer';
+import { Header } from './components/Header';
+import { Footer, type DeviceMode } from './components/Footer';
+import { LibraryPage } from './components/LibraryPage';
+import { ArticleReaderPage } from './components/ArticleReaderPage';
+import { ArticleEditorPage } from './components/ArticleEditorPage';
+import { PrivacyPage } from './components/PrivacyPage';
+import { LoginModal } from './components/LoginModal';
+import { CookieConsentBanner } from './components/CookieConsentBanner';
+import { BannedOverlay } from './components/BannedOverlay';
+import { AppearanceModal, type AppearanceTheme } from './components/AppearanceModal';
+import type { AppRoute } from './types/academico';
+
+function parseRouteFromLocation(): AppRoute {
+  const path = window.location.pathname.toLowerCase();
+  const params = new URLSearchParams(window.location.search);
+  const uid = params.get('uid');
+  const id = params.get('id');
+  const pageParam = params.get('page');
+
+  if (pageParam === 'view-article' || path.includes('view-article')) {
+    return { page: 'view-article', uid: uid || id || '' };
+  }
+  if (uid && !pageParam) {
+    return { page: 'view-article', uid };
+  }
+  if (pageParam === 'add-article' || path.includes('add-article')) {
+    return { page: 'add-article', id: id || undefined };
+  }
+  if (pageParam === 'privacy' || path.includes('privacidade') || path.includes('about')) {
+    return { page: 'privacy' };
+  }
+  if (pageParam === 'articles' || path.includes('articles')) {
+    return { page: 'articles' };
+  }
+  return { page: 'home' };
+}
+
+function buildUrlForRoute(route: AppRoute): string {
+  switch (route.page) {
+    case 'home':
+      return '/';
+    case 'articles':
+      return '/?page=articles';
+    case 'privacy':
+      return '/?page=privacy';
+    case 'view-article':
+      return `/?uid=${encodeURIComponent(route.uid)}`;
+    case 'add-article':
+      return route.id
+        ? `/?page=add-article&id=${encodeURIComponent(route.id)}`
+        : '/?page=add-article';
+  }
+}
+
+function getInitialTheme(): AppearanceTheme {
+  try {
+    const saved = localStorage.getItem('academico_theme');
+    if (saved === 'light' || saved === 'dark' || saved === 'sepia') {
+      return saved;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return 'light';
+}
+
+function AppShell() {
+  const [route, setRoute] = useState<AppRoute>(parseRouteFromLocation);
+  const [deviceMode, setDeviceMode] = useState<DeviceMode>('auto');
+  const [theme, setTheme] = useState<AppearanceTheme>(getInitialTheme);
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.remove('dark', 'sepia');
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else if (theme === 'sepia') {
+      root.classList.add('sepia');
+    }
+    try {
+      localStorage.setItem('academico_theme', theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
+
+  const navigate = useCallback((nextRoute: AppRoute) => {
+    setRoute(nextRoute);
+    const nextUrl = buildUrlForRoute(nextRoute);
+    window.history.pushState({}, '', nextUrl);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setRoute(parseRouteFromLocation());
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const shellWidthClass =
+    deviceMode === 'mobile'
+      ? 'max-w-[430px] mx-auto shadow-2xl border-x border-slate-200 dark:border-slate-800'
+      : deviceMode === 'tv'
+        ? 'text-[112%]'
+        : '';
+
+  return (
+    <div
+      className={`min-h-screen flex flex-col bg-[#f8f9fa] dark:bg-[#0b0f17] text-[#2c3e50] dark:text-slate-100 transition-colors ${shellWidthClass}`}
+    >
+      <Header currentPage={route.page} onNavigate={navigate} />
+
+      <div className="flex-1">
+        {route.page === 'home' && <LibraryPage mode="home" onNavigate={navigate} />}
+        {route.page === 'articles' && <LibraryPage mode="articles" onNavigate={navigate} />}
+        {route.page === 'view-article' && (
+          <ArticleReaderPage uid={route.uid} onNavigate={navigate} />
+        )}
+        {route.page === 'add-article' && (
+          <ArticleEditorPage articleId={route.id} onNavigate={navigate} />
+        )}
+        {route.page === 'privacy' && <PrivacyPage onNavigate={navigate} />}
+      </div>
+
+      <Footer
+        onNavigate={navigate}
+        deviceMode={deviceMode}
+        onToggleDeviceMode={setDeviceMode}
+        onOpenAppearance={() => setAppearanceOpen(true)}
+      />
+
+      <AppearanceModal
+        open={appearanceOpen}
+        theme={theme}
+        onSelectTheme={setTheme}
+        onClose={() => setAppearanceOpen(false)}
+      />
+      <LoginModal />
+      <CookieConsentBanner onOpenPrivacy={() => navigate({ page: 'privacy' })} />
+      <BannedOverlay />
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <I18nProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <AppShell />
+        </AuthProvider>
+      </ToastProvider>
+    </I18nProvider>
+  );
+}
