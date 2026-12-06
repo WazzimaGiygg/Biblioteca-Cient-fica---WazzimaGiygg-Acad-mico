@@ -1,5 +1,6 @@
 import DOMPurify from 'dompurify';
 import type { Article, Locale } from '../types/academico';
+import { formatExternalUrl } from './linkUtils';
 
 export function safeToDate(dateValue: unknown): Date | null {
   if (!dateValue) return null;
@@ -76,10 +77,27 @@ export function stripHtml(html: string): string {
 
 export function sanitizeHtml(html: string): string {
   if (!html) return '';
-  return DOMPurify.sanitize(html, {
+  const clean = DOMPurify.sanitize(html, {
     USE_PROFILES: { html: true },
     ADD_ATTR: ['target', 'rel'],
   });
+  if (typeof DOMParser === 'undefined') return clean;
+  try {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(clean, 'text/html');
+    const anchors = doc.body.querySelectorAll('a[href]');
+    anchors.forEach((a) => {
+      const href = a.getAttribute('href');
+      if (href && /^https?:\/\//i.test(href.trim())) {
+        a.setAttribute('href', formatExternalUrl(href));
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener noreferrer');
+      }
+    });
+    return doc.body.innerHTML;
+  } catch {
+    return clean;
+  }
 }
 
 export function getLanguageLabel(lang: string): string {
@@ -324,26 +342,57 @@ export function buildCitations(article: Article, origin: string): ArticleCitatio
   const accessDatePt = now.toLocaleDateString('pt-BR');
 
   const rawAuthors = article.authors.map((a) => a.trim()).filter(Boolean);
-  const articleUrl = `${origin}/?uid=${encodeURIComponent(article.uid || article.id)}`;
-  const journalName = 'WazzimaGiygg Acadêmico';
+  const articleUrl = article.doi
+    ? `https://doi.org/${article.doi.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '')}`
+    : article.isExternal && article.originalUrl
+      ? article.originalUrl
+      : `${origin}/?uid=${encodeURIComponent(article.uid || article.id)}`;
 
-  const abntGenerated = `${formatAbntAuthors(rawAuthors)}. ${article.title}. ${journalName}, ${year}. Disponível em: ${articleUrl}. Acesso em: ${abntAccessDate}.`;
+  const journalName = article.journal?.trim() || 'WazzimaGiygg Acadêmico';
+  const cleanDoi = article.doi ? article.doi.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '') : '';
+  const volIssue = [
+    article.volume ? `v. ${article.volume}` : '',
+    article.issue ? `n. ${article.issue}` : '',
+    article.pages ? `p. ${article.pages}` : '',
+  ]
+    .filter(Boolean)
+    .join(', ');
+  const venueSuffixAbnt = volIssue ? `${journalName}, ${volIssue}, ${year}` : `${journalName}, ${year}`;
+  const doiSuffix = cleanDoi ? ` DOI: ${cleanDoi}.` : '';
+
+  const abntGenerated = `${formatAbntAuthors(rawAuthors)}. ${article.title}. ${venueSuffixAbnt}.${doiSuffix} Disponível em: ${articleUrl}. Acesso em: ${abntAccessDate}.`;
   const abnt =
     article.citation && article.citation.trim().length > 0
       ? article.citation.trim()
       : abntGenerated;
 
-  const apa = `${formatApaAuthors(rawAuthors)} (${year}). ${article.title}. ${journalName}. ${articleUrl}`;
+  const apaVolumePart = article.volume
+    ? `, ${article.volume}${article.issue ? `(${article.issue})` : ''}${article.pages ? `, ${article.pages}` : ''}`
+    : '';
+  const apa = `${formatApaAuthors(rawAuthors)} (${year}). ${article.title}. ${journalName}${apaVolumePart}. ${articleUrl}`;
 
-  const vancouver = `${formatVancouverAuthors(rawAuthors)}. ${article.title}. ${journalName} [Internet]. ${year} [citado em ${abntAccessDate}]. Disponível em: ${articleUrl}`;
+  const vanVolPart = article.volume
+    ? `;${article.volume}${article.issue ? `(${article.issue})` : ''}${article.pages ? `:${article.pages}` : ''}`
+    : '';
+  const vancouver = `${formatVancouverAuthors(rawAuthors)}. ${article.title}. ${journalName} [Internet]. ${year}${vanVolPart} [citado em ${abntAccessDate}]. Disponível em: ${articleUrl}`;
 
-  const mla = `${formatMlaChicagoAuthors(rawAuthors)}. "${article.title}." ${journalName}, ${year}, ${articleUrl}.`;
+  const mlaParts = [
+    journalName,
+    article.volume ? `vol. ${article.volume}` : '',
+    article.issue ? `no. ${article.issue}` : '',
+    String(year),
+    article.pages ? `pp. ${article.pages}` : '',
+    articleUrl,
+  ]
+    .filter(Boolean)
+    .join(', ');
+  const mla = `${formatMlaChicagoAuthors(rawAuthors)}. "${article.title}." ${mlaParts}.`;
 
-  const chicago = `${formatMlaChicagoAuthors(rawAuthors)}. "${article.title}." ${journalName}. Publicado em ${fullDateEn}. ${articleUrl}.`;
+  const chicago = `${formatMlaChicagoAuthors(rawAuthors)}. "${article.title}." ${journalName}${article.volume ? ` ${article.volume}` : ''}${article.issue ? `, no. ${article.issue}` : ''} (${fullDateEn})${article.pages ? `: ${article.pages}` : ''}. ${articleUrl}.`;
 
-  const ieee = `[1] ${formatIeeeAuthors(rawAuthors)}, "${article.title}," ${journalName}, ${year}. [Online]. Available: ${articleUrl}`;
+  const ieee = `[1] ${formatIeeeAuthors(rawAuthors)}, "${article.title}," ${journalName}${article.volume ? `, vol. ${article.volume}` : ''}${article.issue ? `, no. ${article.issue}` : ''}${article.pages ? `, pp. ${article.pages}` : ''}, ${year}.${cleanDoi ? ` doi: ${cleanDoi}.` : ''} [Online]. Available: ${articleUrl}`;
 
-  const harvard = `${formatHarvardAuthors(rawAuthors)} (${year}) '${article.title}', ${journalName}. Disponível em: ${articleUrl} (Acesso em: ${accessDatePt}).`;
+  const harvard = `${formatHarvardAuthors(rawAuthors)} (${year}) '${article.title}', ${journalName}${apaVolumePart}. Disponível em: ${articleUrl} (Acesso em: ${accessDatePt}).`;
 
   const firstSurname =
     (rawAuthors[0] ? splitAuthorName(rawAuthors[0])?.lastName : 'wzzm')
@@ -359,21 +408,33 @@ export function buildCitations(article: Article, origin: string): ArticleCitatio
     `  title   = {${article.title}},`,
     `  journal = {${journalName}},`,
     `  year    = {${year}},`,
+    article.volume ? `  volume  = {${article.volume}},` : null,
+    article.issue ? `  number  = {${article.issue}},` : null,
+    article.pages ? `  pages   = {${article.pages}},` : null,
+    cleanDoi ? `  doi     = {${cleanDoi}},` : null,
     `  url     = {${articleUrl}},`,
     `  urldate = {${now.toISOString().slice(0, 10)}},`,
     `  note    = {Acessado em ${accessDateEn}}`,
     `}`,
-  ].join('\n');
+  ]
+    .filter(Boolean)
+    .join('\n');
 
   const risAuthors = (rawAuthors.length > 0 ? rawAuthors : ['Autor desconhecido'])
     .map((a) => `AU  - ${a}`)
     .join('\n');
+  const risPages = article.pages?.split('-');
   const ris = [
-    'TY  - ELEC',
+    cleanDoi || article.journal ? 'TY  - JOUR' : 'TY  - ELEC',
     risAuthors,
     `TI  - ${article.title}`,
     `T2  - ${journalName}`,
     `PY  - ${year}`,
+    article.volume ? `VL  - ${article.volume}` : null,
+    article.issue ? `IS  - ${article.issue}` : null,
+    risPages?.[0] ? `SP  - ${risPages[0].trim()}` : null,
+    risPages?.[1] ? `EP  - ${risPages[1].trim()}` : null,
+    cleanDoi ? `DO  - ${cleanDoi}` : null,
     `DA  - ${pubDate.toISOString().slice(0, 10).replace(/-/g, '/')}`,
     `UR  - ${articleUrl}`,
     `Y2  - ${now.toISOString().slice(0, 10).replace(/-/g, '/')}`,
@@ -406,6 +467,140 @@ export function downloadCitationFile(content: string, filename: string, mimeType
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
+}
+
+export function estimateReadingTime(htmlOrText: string): { words: number; minutes: number } {
+  const plain = stripHtml(htmlOrText);
+  if (!plain) return { words: 0, minutes: 1 };
+  const words = plain.split(/\s+/).filter(Boolean).length;
+  const minutes = Math.max(1, Math.ceil(words / 200));
+  return { words, minutes };
+}
+
+export interface ArticleHeading {
+  id: string;
+  text: string;
+  level: number;
+}
+
+export function extractHeadingsAndAnnotateHtml(safeHtml: string): {
+  html: string;
+  headings: ArticleHeading[];
+} {
+  if (!safeHtml || typeof DOMParser === 'undefined') {
+    return { html: safeHtml, headings: [] };
+  }
+
+  try {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(safeHtml, 'text/html');
+    const headingEls = Array.from(doc.body.querySelectorAll('h1, h2, h3'));
+    const headings: ArticleHeading[] = [];
+    const seen = new Set<string>();
+
+    headingEls.forEach((el, index) => {
+      const text = (el.textContent || '').trim();
+      if (!text) return;
+      const baseSlug = text
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 40);
+      let id = baseSlug || `sec-${index + 1}`;
+      let suffix = 2;
+      while (seen.has(id)) {
+        id = `${baseSlug || 'sec'}-${suffix}`;
+        suffix += 1;
+      }
+      seen.add(id);
+      el.setAttribute('id', id);
+      headings.push({
+        id,
+        text,
+        level: Number(el.tagName.replace('H', '')) || 2,
+      });
+    });
+
+    return { html: doc.body.innerHTML, headings };
+  } catch {
+    return { html: safeHtml, headings: [] };
+  }
+}
+
+export function findRelatedArticles(
+  target: Article,
+  pool: Article[],
+  limitCount = 4,
+): Article[] {
+  const targetAuthors = new Set(target.authors.map((a) => a.trim().toLowerCase()).filter(Boolean));
+  const targetKeywords = new Set([
+    ...(target.keywords || []).map((k) => k.toLowerCase()),
+    ...extractArticleKeywords(`${target.title} ${target.description}`),
+  ]);
+
+  const scored = pool
+    .filter((candidate) => candidate.id !== target.id && candidate.status !== 'draft')
+    .map((candidate) => {
+      let score = 0;
+      if (candidate.type === target.type) score += 2;
+      if (candidate.language === target.language) score += 1;
+
+      for (const author of candidate.authors) {
+        if (targetAuthors.has(author.trim().toLowerCase())) {
+          score += 5;
+        }
+      }
+
+      const candKeywords = [
+        ...(candidate.keywords || []).map((k) => k.toLowerCase()),
+        ...extractArticleKeywords(`${candidate.title} ${candidate.description}`),
+      ];
+      for (const kw of candKeywords) {
+        if (targetKeywords.has(kw)) {
+          score += 3;
+        }
+      }
+
+      return { article: candidate, score };
+    })
+    .filter((item) => item.score > 0)
+    .sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      return (b.article.views || 0) - (a.article.views || 0);
+    });
+
+  return scored.slice(0, limitCount).map((item) => item.article);
+}
+
+const SAVED_ARTICLES_KEY = 'academico_saved_articles';
+
+export function getSavedArticleIds(): string[] {
+  try {
+    const raw = localStorage.getItem(SAVED_ARTICLES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function setSavedArticleIds(ids: string[]): void {
+  try {
+    localStorage.setItem(SAVED_ARTICLES_KEY, JSON.stringify(ids));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function buildBulkBibtex(articles: Article[], origin: string): string {
+  return articles.map((a) => buildCitations(a, origin).bibtex).join('\n\n');
+}
+
+export function buildBulkRis(articles: Article[], origin: string): string {
+  return articles.map((a) => buildCitations(a, origin).ris).join('\n\n');
 }
 
 

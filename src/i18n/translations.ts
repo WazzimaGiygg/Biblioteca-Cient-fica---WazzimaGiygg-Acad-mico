@@ -27,19 +27,34 @@ export interface TranslationTree {
   search: {
     placeholder: string;
     button: string;
+    scopeLabel: string;
+    scopes: {
+      all: string;
+      title: string;
+      author: string;
+      abstract: string;
+    };
     types: Record<string, string>;
     languages: Record<string, string>;
     sort: Record<string, string>;
     applyFilters: string;
+    exportBibtex: string;
+    exportRis: string;
+    relatedBanner: string;
+    clearRelated: string;
   };
   filters: {
     title: string;
     year: string;
+    anyPeriod: string;
+    sinceYear: string;
     yearFrom: string;
     yearTo: string;
     status: string;
     statusPublished: string;
     statusDraft: string;
+    savedOnly: string;
+    myLibrary: string;
     keywords: string;
     apply: string;
     clear: string;
@@ -58,6 +73,11 @@ export interface TranslationTree {
     content: string;
     status: string;
     draft: string;
+    openAccess: string;
+    readTime: string;
+    save: string;
+    saved: string;
+    related: string;
   };
   actions: {
     view: string;
@@ -158,6 +178,10 @@ export interface TranslationTree {
     access: string;
     sources: string;
     keywords: string;
+    toc: string;
+    relatedArticles: string;
+    wordsCount: string;
+    fontSize: string;
     notFoundTitle: string;
     notFoundDesc: string;
     notSpecifiedTitle: string;
@@ -239,8 +263,15 @@ export const translations: Record<Locale, TranslationTree> = {
       lastUpdate: 'Última atualização',
     },
     search: {
-      placeholder: 'Pesquisar por título, autor, palavras-chave...',
-      button: 'Buscar',
+      placeholder: 'Pesquisar artigos, autores, resumos ou palavras-chave...',
+      button: 'Pesquisar',
+      scopeLabel: 'Campo de busca',
+      scopes: {
+        all: 'Todos os campos',
+        title: 'No título',
+        author: 'Por autor',
+        abstract: 'Resumo e texto',
+      },
       types: {
         all: 'Todos os tipos',
         cientifico: 'Artigo Científico',
@@ -261,31 +292,41 @@ export const translations: Record<Locale, TranslationTree> = {
         'es-ES': 'Español',
       },
       sort: {
+        relevance: 'Mais relevantes',
+        citations: 'Mais citados',
         recent: 'Mais recentes primeiro',
         oldest: 'Mais antigos primeiro',
         title: 'Título (A-Z)',
-        views: 'Mais visualizados',
+        views: 'Mais acessados',
       },
       applyFilters: 'Aplicar Filtros',
+      exportBibtex: 'Exportar .bib',
+      exportRis: 'Exportar .ris',
+      relatedBanner: 'Exibindo artigos relacionados a:',
+      clearRelated: 'Voltar para todos',
     },
     filters: {
-      title: 'Filtros Avançados',
-      year: 'Ano de publicação',
+      title: 'Refinar Pesquisa',
+      year: 'Período de publicação',
+      anyPeriod: 'Qualquer período',
+      sinceYear: 'Desde {{year}}',
       yearFrom: 'De',
       yearTo: 'Até',
-      status: 'Status',
+      status: 'Coleção e Status',
       statusPublished: 'Publicados',
       statusDraft: 'Rascunhos',
-      keywords: 'Palavras-chave populares',
+      savedOnly: 'Minha Biblioteca (Salvos)',
+      myLibrary: 'Minha Biblioteca',
+      keywords: 'Descritores e Assuntos',
       apply: 'Aplicar Filtros',
       clear: 'Limpar filtros',
     },
     articles: {
       noResults: 'Nenhum artigo encontrado',
-      loading: 'Carregando artigos...',
+      loading: 'Carregando acervo científico...',
       error: 'Erro ao carregar artigos',
-      count: '{{count}} artigo(s) encontrado(s)',
-      notFound: 'Tente ajustar seus filtros ou buscar por outros termos.',
+      count: '{{count}} resultado(s) encontrado(s)',
+      notFound: 'Tente ajustar os termos de busca, remover restrições de ano ou ampliar o campo de pesquisa.',
       authors: 'Autores',
       students: 'Orientandos',
       unknownAuthor: 'Autor não informado',
@@ -294,6 +335,11 @@ export const translations: Record<Locale, TranslationTree> = {
       content: 'Conteúdo',
       status: 'Status',
       draft: 'Rascunho',
+      openAccess: 'Acesso Aberto',
+      readTime: '{{min}} min de leitura',
+      save: 'Salvar',
+      saved: 'Salvo',
+      related: 'Artigos relacionados',
     },
     actions: {
       view: 'Visualizar',
@@ -386,15 +432,19 @@ export const translations: Record<Locale, TranslationTree> = {
       copyright: '© 2026 WazzimaGiygg Acadêmico - Biblioteca Científica Livre e Gratuita',
     },
     reader: {
-      docInfo: 'Informações do Documento',
-      doiUid: 'DOI/UID',
-      type: 'Tipo',
+      docInfo: 'Identificação do Documento',
+      doiUid: 'DOI / UID',
+      type: 'Seção / Tipo',
       language: 'Idioma',
       publishedAt: 'Publicado em',
-      originalUrl: 'URL Original',
-      access: 'Acessar',
-      sources: 'Fontes',
-      keywords: 'Palavras-chave',
+      originalUrl: 'Fonte Externa',
+      access: 'Acessar original',
+      sources: 'Referências e Fontes',
+      keywords: 'Descritores',
+      toc: 'Sumário do Artigo',
+      relatedArticles: 'Artigos Similares no Acervo',
+      wordsCount: '{{words}} palavras',
+      fontSize: 'Tamanho do texto',
       notFoundTitle: 'Artigo não encontrado',
       notFoundDesc: 'O artigo que você está procurando pode ter sido removido ou o link pode estar incorreto.',
       notSpecifiedTitle: 'Artigo não especificado',
@@ -474,8 +524,15 @@ export const translations: Record<Locale, TranslationTree> = {
       lastUpdate: 'Last update',
     },
     search: {
-      placeholder: 'Search by title, author, keywords...',
+      placeholder: 'Search articles, authors, abstracts or keywords...',
       button: 'Search',
+      scopeLabel: 'Search field',
+      scopes: {
+        all: 'All fields',
+        title: 'In title',
+        author: 'By author',
+        abstract: 'Abstract & text',
+      },
       types: {
         all: 'All types',
         cientifico: 'Scientific Article',
@@ -496,31 +553,41 @@ export const translations: Record<Locale, TranslationTree> = {
         'es-ES': 'Spanish',
       },
       sort: {
+        relevance: 'Most relevant',
+        citations: 'Most cited',
         recent: 'Most recent first',
         oldest: 'Oldest first',
         title: 'Title (A-Z)',
         views: 'Most viewed',
       },
       applyFilters: 'Apply Filters',
+      exportBibtex: 'Export .bib',
+      exportRis: 'Export .ris',
+      relatedBanner: 'Showing articles related to:',
+      clearRelated: 'Show all',
     },
     filters: {
-      title: 'Advanced Filters',
-      year: 'Publication year',
+      title: 'Refine Results',
+      year: 'Publication period',
+      anyPeriod: 'Any time',
+      sinceYear: 'Since {{year}}',
       yearFrom: 'From',
       yearTo: 'To',
-      status: 'Status',
+      status: 'Collection & Status',
       statusPublished: 'Published',
       statusDraft: 'Drafts',
-      keywords: 'Popular keywords',
+      savedOnly: 'My Library (Saved)',
+      myLibrary: 'My Library',
+      keywords: 'Popular Descriptors',
       apply: 'Apply Filters',
       clear: 'Clear filters',
     },
     articles: {
       noResults: 'No articles found',
-      loading: 'Loading articles...',
+      loading: 'Loading scientific catalog...',
       error: 'Error loading articles',
-      count: '{{count}} article(s) found',
-      notFound: 'Try adjusting your filters or searching with different terms.',
+      count: '{{count}} result(s) found',
+      notFound: 'Try adjusting your search terms, year range, or active filters.',
       authors: 'Authors',
       students: 'Students',
       unknownAuthor: 'Unknown author',
@@ -529,6 +596,11 @@ export const translations: Record<Locale, TranslationTree> = {
       content: 'Content',
       status: 'Status',
       draft: 'Draft',
+      openAccess: 'Open Access',
+      readTime: '{{min}} min read',
+      save: 'Save',
+      saved: 'Saved',
+      related: 'Related articles',
     },
     actions: {
       view: 'Preview',
@@ -621,15 +693,19 @@ export const translations: Record<Locale, TranslationTree> = {
       copyright: '© 2026 WazzimaGiygg Academic - Free and Open Scientific Library',
     },
     reader: {
-      docInfo: 'Document Information',
-      doiUid: 'DOI/UID',
-      type: 'Type',
+      docInfo: 'Document Metadata',
+      doiUid: 'DOI / UID',
+      type: 'Section / Type',
       language: 'Language',
       publishedAt: 'Published on',
-      originalUrl: 'Original URL',
-      access: 'Open link',
-      sources: 'Sources',
-      keywords: 'Keywords',
+      originalUrl: 'External URL',
+      access: 'Open source',
+      sources: 'References & Sources',
+      keywords: 'Descriptors',
+      toc: 'Table of Contents',
+      relatedArticles: 'Related Articles',
+      wordsCount: '{{words}} words',
+      fontSize: 'Text size',
       notFoundTitle: 'Article not found',
       notFoundDesc: 'The article you are looking for may have been removed or the link may be incorrect.',
       notSpecifiedTitle: 'Article not specified',
@@ -709,8 +785,15 @@ export const translations: Record<Locale, TranslationTree> = {
       lastUpdate: 'Última actualización',
     },
     search: {
-      placeholder: 'Buscar por título, autor, palabras clave...',
+      placeholder: 'Buscar artículos, autores, resúmenes o palabras clave...',
       button: 'Buscar',
+      scopeLabel: 'Campo de búsqueda',
+      scopes: {
+        all: 'Todos los campos',
+        title: 'En el título',
+        author: 'Por autor',
+        abstract: 'Resumen y texto',
+      },
       types: {
         all: 'Todos los tipos',
         cientifico: 'Artículo Científico',
@@ -731,31 +814,41 @@ export const translations: Record<Locale, TranslationTree> = {
         'es-ES': 'Español',
       },
       sort: {
+        relevance: 'Más relevantes',
+        citations: 'Más citados',
         recent: 'Más recientes primero',
         oldest: 'Más antiguos primero',
         title: 'Título (A-Z)',
         views: 'Más vistos',
       },
       applyFilters: 'Aplicar Filtros',
+      exportBibtex: 'Exportar .bib',
+      exportRis: 'Exportar .ris',
+      relatedBanner: 'Mostrando artículos relacionados con:',
+      clearRelated: 'Ver todos',
     },
     filters: {
-      title: 'Filtros Avanzados',
-      year: 'Año de publicación',
+      title: 'Refinar Búsqueda',
+      year: 'Período de publicación',
+      anyPeriod: 'Cualquier período',
+      sinceYear: 'Desde {{year}}',
       yearFrom: 'Desde',
       yearTo: 'Hasta',
-      status: 'Estado',
+      status: 'Colección y Estado',
       statusPublished: 'Publicados',
       statusDraft: 'Borradores',
-      keywords: 'Palabras clave populares',
+      savedOnly: 'Mi Biblioteca (Guardados)',
+      myLibrary: 'Mi Biblioteca',
+      keywords: 'Descriptores Populares',
       apply: 'Aplicar Filtros',
       clear: 'Limpiar filtros',
     },
     articles: {
       noResults: 'No se encontraron artículos',
-      loading: 'Cargando artículos...',
+      loading: 'Cargando acervo científico...',
       error: 'Error al cargar artículos',
-      count: '{{count}} artículo(s) encontrado(s)',
-      notFound: 'Intente ajustar sus filtros o buscar otros términos.',
+      count: '{{count}} resultado(s) encontrado(s)',
+      notFound: 'Intente ajustar los términos, el rango de años o los filtros activos.',
       authors: 'Autores',
       students: 'Estudiantes',
       unknownAuthor: 'Autor no informado',
@@ -764,6 +857,11 @@ export const translations: Record<Locale, TranslationTree> = {
       content: 'Contenido',
       status: 'Estado',
       draft: 'Borrador',
+      openAccess: 'Acceso Abierto',
+      readTime: '{{min}} min de lectura',
+      save: 'Guardar',
+      saved: 'Guardado',
+      related: 'Artículos relacionados',
     },
     actions: {
       view: 'Ver',
@@ -856,15 +954,19 @@ export const translations: Record<Locale, TranslationTree> = {
       copyright: '© 2026 WazzimaGiygg Académico - Biblioteca Científica Libre y Gratuita',
     },
     reader: {
-      docInfo: 'Información del Documento',
-      doiUid: 'DOI/UID',
-      type: 'Tipo',
+      docInfo: 'Metadatos del Documento',
+      doiUid: 'DOI / UID',
+      type: 'Sección / Tipo',
       language: 'Idioma',
       publishedAt: 'Publicado el',
       originalUrl: 'URL Original',
-      access: 'Acceder',
-      sources: 'Fuentes',
-      keywords: 'Palabras clave',
+      access: 'Acceder al original',
+      sources: 'Referencias y Fuentes',
+      keywords: 'Descriptores',
+      toc: 'Índice del Artículo',
+      relatedArticles: 'Artículos Similares',
+      wordsCount: '{{words}} palabras',
+      fontSize: 'Tamaño del texto',
       notFoundTitle: 'Artículo no encontrado',
       notFoundDesc: 'El artículo que buscas puede haber sido eliminado o el enlace puede ser incorrecto.',
       notSpecifiedTitle: 'Artículo no especificado',

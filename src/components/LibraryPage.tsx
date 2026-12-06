@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, Fragment, useRef } from 'react';
 import {
   Search,
   Filter,
@@ -7,210 +7,814 @@ import {
   Quote,
   Edit3,
   BookOpen,
-  Users,
   Calendar,
-  Tag,
-  Globe,
+  Star,
+  Download,
+  Sparkles,
   SearchX,
   AlertTriangle,
   RotateCcw,
+  Clock,
+  X,
+  ExternalLink,
+  SlidersHorizontal,
+  BellPlus,
+  BarChart3,
+  FileText,
+  Tag,
+  StickyNote,
+  Globe,
+  Database,
+  Layers,
+  History,
+  DownloadCloud,
+  Copy,
+  BookMarked,
+  ShieldCheck,
+  GraduationCap,
+  Trash2,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
-import { fetchAllArticles, incrementArticleViews } from '../services/academicoService';
-import type { AppRoute, Article, SortOrder } from '../types/academico';
 import {
+  fetchAllArticles,
+  importScholarArticleToFirestore,
+  incrementArticleViews,
+} from '../services/academicoService';
+import {
+  fetchGlobalScholarSuggestions,
+  searchGlobalScholarWorks,
+} from '../services/scholarApiService';
+import {
+  searchCrossrefWorks,
+  searchDoajArticles,
+  searchEuropePmc,
+} from '../services/multiRepoService';
+import type {
+  AppRoute,
+  Article,
+  DataSourceMode,
+  ResearchAlert,
+  SavedLibraryRecord,
+  SearchField,
+  SortOrder,
+} from '../types/academico';
+import {
+  buildBulkBibtex,
+  buildBulkRis,
+  buildCitations,
+  downloadCitationFile,
+  estimateReadingTime,
   extractPopularKeywords,
+  findRelatedArticles,
   formatDate,
+  generateUID,
   getLanguageLabel,
   getSafeYear,
   getTypeLabel,
-  stripHtml,
 } from '../utils/formatters';
+import { formatExternalUrl } from '../utils/linkUtils';
+import {
+  extractHighlightTerms,
+  parseScholarQuery,
+  scoreArticleWithScholarQuery,
+} from '../utils/scholarQuery';
+import {
+  buildBulkCsv,
+  buildBulkFormattedBibliography,
+  createResearchAlert,
+  getCustomLabels,
+  getImportedScholarArticles,
+  getReadingHistory,
+  getResearchAlerts,
+  getSavedLibraryMap,
+  getSearchHistory,
+  pushReadingHistory,
+  pushSearchHistory,
+  removeImportedScholarArticle,
+  saveCustomLabels,
+  toggleArticleInLibrary,
+  updateSavedRecordMeta,
+} from '../utils/scholarStorage';
 import { QuickViewModal } from './QuickViewModal';
 import { CitationModal } from './CitationModal';
+import { AdvancedSearchModal } from './AdvancedSearchModal';
+import { AuthorProfileModal } from './AuthorProfileModal';
+import { ResearchAlertsModal } from './ResearchAlertsModal';
+import { DatabaseImporterModal } from './DatabaseImporterModal';
+import { GoogleScholarModal } from './GoogleScholarModal';
+import { useToast } from './ToastContainer';
 
 interface LibraryPageProps {
   mode: 'home' | 'articles';
+  initialQuery?: string;
   onNavigate: (route: AppRoute) => void;
 }
 
 const ITEMS_PER_PAGE = 10;
 
-export function LibraryPage({ mode, onNavigate }: LibraryPageProps) {
-  const { isAdmin } = useAuth();
+function HighlightText({ text, terms }: { text: string; terms: string[] }) {
+  if (!text || terms.length === 0) return <>{text}</>;
+  const escaped = terms
+    .filter((t) => t.length >= 2)
+    .slice(0, 6)
+    .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (escaped.length === 0) return <>{text}</>;
+
+  const regex = new RegExp(`(${escaped.join('|')})`, 'gi');
+  const parts = text.split(regex);
+
+  return (
+    <>
+      {parts.map((part, idx) =>
+        idx % 2 === 1 ? (
+          <mark
+            key={`${part}-${idx}`}
+            className="bg-amber-200/80 dark:bg-amber-500/30 text-inherit rounded-xs px-0.5"
+          >
+            {part}
+          </mark>
+        ) : (
+          <Fragment key={`${part}-${idx}`}>{part}</Fragment>
+        ),
+      )}
+    </>
+  );
+}
+
+export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPageProps) {
+  const { user, isAdmin } = useAuth();
   const { locale, t } = useI18n();
+  const { showToast } = useToast();
 
-  const [allArticles, setAllArticles] = useState<Article[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const currentYear = new Date().getFullYear();
 
-  // Filter states
-  const [searchInput, setSearchInput] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
+  // Institutional Firestore pool + locally imported Google Scholar showcase articles
+  const [localArticles, setLocalArticles] = useState<Article[]>([]);
+  const [importedScholarArticles, setImportedScholarArticles] = useState<Article[]>(
+    getImportedScholarArticles,
+  );
+  const [loadingLocal, setLoadingLocal] = useState(true);
+  const [localError, setLocalError] = useState<string | null>(null);
+
+  // Global OpenAlex pool
+  const [globalArticles, setGlobalArticles] = useState<Article[]>([]);
+  const [globalTotalCount, setGlobalTotalCount] = useState<number>(0);
+  const [loadingGlobal, setLoadingGlobal] = useState(false);
+  const [globalError, setGlobalError] = useState<string | null>(null);
+
+  // Data source & saved collection state
+  const [dataSource, setDataSource] = useState<DataSourceMode>('unified');
+  const [libraryMap, setLibraryMap] = useState<Record<string, SavedLibraryRecord>>(getSavedLibraryMap);
+  const [customLabels, setCustomLabels] = useState<string[]>(getCustomLabels);
+  const [activeLabelFilter, setActiveLabelFilter] = useState<string>('all');
+  const [newLabelInput, setNewLabelInput] = useState('');
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+
+  // Alerts, Reading History & Search history / autocomplete
+  const [alerts, setAlerts] = useState<ResearchAlert[]>(getResearchAlerts);
+  const [searchHistory, setSearchHistory] = useState<string[]>(getSearchHistory);
+  const [readingHistory, setReadingHistory] = useState<Article[]>(getReadingHistory);
+  const [historyPanelOpen, setHistoryPanelOpen] = useState(false);
+  const [remoteSuggestions, setRemoteSuggestions] = useState<string[]>([]);
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+  const searchBoxRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // Filters
+  const [searchInput, setSearchInput] = useState(initialQuery);
+  const [debouncedSearch, setDebouncedSearch] = useState(initialQuery.trim());
+  const [searchField, setSearchField] = useState<SearchField>('all');
   const [typeFilter, setTypeFilter] = useState('all');
   const [languageFilter, setLanguageFilter] = useState('all');
-  const [sortBy, setSortBy] = useState<SortOrder>('recent');
+  const [sortBy, setSortBy] = useState<SortOrder>('relevance');
   const [yearStart, setYearStart] = useState('');
   const [yearEnd, setYearEnd] = useState('');
+  const [oaOnly, setOaOnly] = useState(false);
   const [showPublished, setShowPublished] = useState(true);
   const [showDraft, setShowDraft] = useState(false);
+  const [savedOnly, setSavedOnly] = useState(false);
   const [selectedKeywords, setSelectedKeywords] = useState<string[]>([]);
+
+  // Graph drill-down modes ("Citado por N" and "Artigos relacionados")
+  const [relatedTarget, setRelatedTarget] = useState<Article | null>(null);
+  const [citedByTarget, setCitedByTarget] = useState<Article | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
 
   // Modals
   const [quickViewArticle, setQuickViewArticle] = useState<Article | null>(null);
   const [citationArticle, setCitationArticle] = useState<Article | null>(null);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [alertsOpen, setAlertsOpen] = useState(false);
+  const [importerOpen, setImporterOpen] = useState(false);
+  const [scholarModalOpen, setScholarModalOpen] = useState(false);
+  const [scholarModalInitialInput, setScholarModalInitialInput] = useState('');
+  const [importingId, setImportingId] = useState<string | null>(null);
+  const [profileAuthor, setProfileAuthor] = useState<string | null>(null);
 
-  const loadArticles = useCallback(async () => {
-    setLoading(true);
-    setErrorMsg(null);
+  useEffect(() => {
+    if (initialQuery) {
+      setSearchInput(initialQuery);
+      setDebouncedSearch(initialQuery.trim());
+      setCurrentPage(1);
+    }
+  }, [initialQuery]);
+
+  // Close autocomplete dropdown on outside click
+  useEffect(() => {
+    const onOutside = (e: MouseEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
+        setSuggestionsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onOutside);
+    return () => document.removeEventListener('mousedown', onOutside);
+  }, []);
+
+  // Global keyboard shortcut: press "/" to focus scholarly search
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {
+        return;
+      }
+      e.preventDefault();
+      searchInputRef.current?.focus();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const loadLocalArticles = useCallback(async () => {
+    setLoadingLocal(true);
+    setLocalError(null);
     try {
       const items = await fetchAllArticles();
-      setAllArticles(items);
+      setLocalArticles(items);
     } catch (error) {
       const msg = error instanceof Error ? error.message : t.articles.error;
-      setErrorMsg(msg);
+      setLocalError(msg);
     } finally {
-      setLoading(false);
+      setLoadingLocal(false);
     }
   }, [t.articles.error]);
 
   useEffect(() => {
-    void loadArticles();
-  }, [loadArticles]);
+    void loadLocalArticles();
+  }, [loadLocalArticles]);
 
-  // Debounce search input
+  // Debounce search query
   useEffect(() => {
     const timer = setTimeout(() => {
-      setDebouncedSearch(searchInput.trim().toLowerCase());
+      const trimmed = searchInput.trim();
+      setDebouncedSearch(trimmed);
+      if (trimmed.length >= 2) {
+        setSearchHistory(pushSearchHistory(trimmed));
+      }
       setCurrentPage(1);
-    }, 300);
+    }, 320);
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  // Stats
+  // Live OpenAlex autocomplete suggestions
+  useEffect(() => {
+    const trimmed = searchInput.trim();
+    if (trimmed.length < 3) {
+      setRemoteSuggestions([]);
+      return;
+    }
+    const timer = setTimeout(() => {
+      fetchGlobalScholarSuggestions(trimmed)
+        .then(setRemoteSuggestions)
+        .catch(() => setRemoteSuggestions([]));
+    }, 240);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  // Fetch external scholarly repositories (OpenAlex, Europe PMC, DOAJ, Crossref)
+  const isSingleRemoteRepo =
+    dataSource === 'global' ||
+    dataSource === 'epmc' ||
+    dataSource === 'doaj' ||
+    dataSource === 'crossref';
+
+  const shouldFetchGlobal =
+    !savedOnly &&
+    (isSingleRemoteRepo ||
+      Boolean(citedByTarget?.openAlexId) ||
+      Boolean(relatedTarget?.openAlexId) ||
+      (dataSource === 'unified' && debouncedSearch.length > 0));
+
+  useEffect(() => {
+    let active = true;
+    if (!shouldFetchGlobal) {
+      setGlobalArticles([]);
+      setGlobalTotalCount(0);
+      setLoadingGlobal(false);
+      setGlobalError(null);
+      return;
+    }
+
+    setLoadingGlobal(true);
+    setGlobalError(null);
+
+    const targetPage = isSingleRemoteRepo || citedByTarget || relatedTarget ? currentPage : 1;
+
+    const runQuery = async () => {
+      if (citedByTarget?.openAlexId || relatedTarget?.openAlexId || dataSource === 'global') {
+        return searchGlobalScholarWorks({
+          queryText: debouncedSearch,
+          scope: searchField,
+          languageFilter,
+          yearStart,
+          yearEnd,
+          openAccessOnly: oaOnly,
+          sortBy,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+          citedByOpenAlexId: citedByTarget?.openAlexId,
+          relatedToOpenAlexId: relatedTarget?.openAlexId,
+        });
+      }
+
+      if (dataSource === 'epmc') {
+        return searchEuropePmc({
+          queryText: debouncedSearch,
+          scope: searchField,
+          yearStart,
+          yearEnd,
+          openAccessOnly: oaOnly,
+          sortBy,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'doaj') {
+        return searchDoajArticles({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'crossref') {
+        return searchCrossrefWorks({
+          queryText: debouncedSearch,
+          scope: searchField,
+          yearStart,
+          yearEnd,
+          sortBy,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      // Unified multi-repository federated query
+      const settled = await Promise.allSettled([
+        searchGlobalScholarWorks({
+          queryText: debouncedSearch,
+          scope: searchField,
+          languageFilter,
+          yearStart,
+          yearEnd,
+          openAccessOnly: oaOnly,
+          sortBy,
+          page: 1,
+          perPage: 6,
+        }),
+        searchEuropePmc({
+          queryText: debouncedSearch,
+          scope: searchField,
+          yearStart,
+          yearEnd,
+          openAccessOnly: oaOnly,
+          sortBy,
+          page: 1,
+          perPage: 4,
+        }),
+        searchDoajArticles({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: 1,
+          perPage: 4,
+        }),
+        searchCrossrefWorks({
+          queryText: debouncedSearch,
+          scope: searchField,
+          yearStart,
+          yearEnd,
+          sortBy,
+          page: 1,
+          perPage: 4,
+        }),
+      ]);
+
+      const merged: Article[] = [];
+      const seen = new Set<string>();
+      let total = 0;
+
+      for (const outcome of settled) {
+        if (outcome.status === 'fulfilled') {
+          total += outcome.value.totalCount || 0;
+          for (const item of outcome.value.items) {
+            const key = (item.doi || item.title).trim().toLowerCase();
+            if (!seen.has(key)) {
+              seen.add(key);
+              merged.push(item);
+            }
+          }
+        }
+      }
+
+      if (merged.length === 0 && settled.every((s) => s.status === 'rejected')) {
+        throw new Error('Todos os repositórios externos falharam temporariamente.');
+      }
+
+      return { items: merged, totalCount: total };
+    };
+
+    runQuery()
+      .then((res) => {
+        if (!active) return;
+        setGlobalArticles(res.items);
+        setGlobalTotalCount(res.totalCount);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setGlobalError(err instanceof Error ? err.message : 'Erro ao consultar repositórios externos.');
+        setGlobalArticles([]);
+      })
+      .finally(() => {
+        if (active) setLoadingGlobal(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [
+    shouldFetchGlobal,
+    isSingleRemoteRepo,
+    dataSource,
+    debouncedSearch,
+    searchField,
+    languageFilter,
+    yearStart,
+    yearEnd,
+    oaOnly,
+    sortBy,
+    currentPage,
+    citedByTarget,
+    relatedTarget,
+  ]);
+
+  const parsedQuery = useMemo(() => parseScholarQuery(debouncedSearch), [debouncedSearch]);
+  const highlightTerms = useMemo(() => extractHighlightTerms(parsedQuery), [parsedQuery]);
+
+  // Combined site showcase articles (Firestore + Google Scholar local imports, deduped)
+  const mergedSiteArticles = useMemo(() => {
+    if (importedScholarArticles.length === 0) return localArticles;
+    const seen = new Set(
+      localArticles.map((a) => (a.doi || a.title).trim().toLowerCase()),
+    );
+    const extras = importedScholarArticles.filter(
+      (imp) => !seen.has((imp.doi || imp.title).trim().toLowerCase()),
+    );
+    return [...extras, ...localArticles];
+  }, [localArticles, importedScholarArticles]);
+
+  // Institutional Stats
   const stats = useMemo(() => {
     const authorsSet = new Set<string>();
     let totalViews = 0;
 
-    for (const art of allArticles) {
+    for (const art of mergedSiteArticles) {
       for (const author of art.authors) {
         if (author.trim()) authorsSet.add(author.trim());
       }
       totalViews += art.views || 0;
     }
 
-    const latestDate = allArticles[0]?.lastModified || null;
+    const latestDate = mergedSiteArticles[0]?.lastModified || null;
 
     return {
-      totalArticles: allArticles.length,
+      totalArticles: mergedSiteArticles.length,
       totalAuthors: authorsSet.size,
       totalViews,
       lastUpdate: latestDate ? formatDate(latestDate, locale) : '-',
     };
-  }, [allArticles, locale]);
+  }, [mergedSiteArticles, locale]);
 
-  const popularKeywords = useMemo(() => extractPopularKeywords(allArticles, 10), [allArticles]);
+  // Facet counts over institutional + Google Scholar showcase pool
+  const facetCounts = useMemo(() => {
+    const types = new Map<string, number>();
+    const languages = new Map<string, number>();
+    for (const art of mergedSiteArticles) {
+      if (art.status === 'draft' && !showDraft) continue;
+      types.set(art.type, (types.get(art.type) || 0) + 1);
+      languages.set(art.language, (languages.get(art.language) || 0) + 1);
+    }
+    return { types, languages };
+  }, [mergedSiteArticles, showDraft]);
 
-  const filteredArticles = useMemo(() => {
-    const filtered = allArticles.filter((article) => {
-      if (!showPublished && article.status === 'published') return false;
-      if (!showDraft && article.status === 'draft') return false;
-      if (typeFilter !== 'all' && article.type !== typeFilter) return false;
-      if (languageFilter !== 'all' && article.language !== languageFilter) return false;
+  const popularKeywords = useMemo(
+    () => extractPopularKeywords(mergedSiteArticles, 10),
+    [mergedSiteArticles],
+  );
+
+  const savedIds = useMemo(() => Object.keys(libraryMap), [libraryMap]);
+
+  // Local suggestions combined with history and OpenAlex autocomplete
+  const autocompleteOptions = useMemo(() => {
+    const q = searchInput.trim().toLowerCase();
+    const list: { text: string; kind: 'history' | 'author' | 'global' }[] = [];
+    const seen = new Set<string>();
+
+    if (q.length < 2) {
+      for (const h of searchHistory.slice(0, 5)) {
+        if (!seen.has(h.toLowerCase())) {
+          seen.add(h.toLowerCase());
+          list.push({ text: h, kind: 'history' });
+        }
+      }
+      return list;
+    }
+
+    for (const h of searchHistory) {
+      if (h.toLowerCase().includes(q) && !seen.has(h.toLowerCase())) {
+        seen.add(h.toLowerCase());
+        list.push({ text: h, kind: 'history' });
+      }
+    }
+
+    for (const art of mergedSiteArticles) {
+      for (const a of art.authors) {
+        if (a.toLowerCase().includes(q) && !seen.has(a.toLowerCase())) {
+          seen.add(a.toLowerCase());
+          list.push({ text: `author:"${a}"`, kind: 'author' });
+        }
+      }
+      if (list.length >= 6) break;
+    }
+
+    for (const s of remoteSuggestions) {
+      if (!seen.has(s.toLowerCase())) {
+        seen.add(s.toLowerCase());
+        list.push({ text: s, kind: 'global' });
+      }
+    }
+
+    return list.slice(0, 8);
+  }, [searchInput, searchHistory, mergedSiteArticles, remoteSuggestions]);
+
+  // Filter and score local articles + merge saved external snapshots when savedOnly is active
+  const filteredLocalArticles = useMemo(() => {
+    if (citedByTarget) return [];
+    if (relatedTarget && !relatedTarget.openAlexId) {
+      return findRelatedArticles(relatedTarget, mergedSiteArticles, 25);
+    }
+    if (relatedTarget && relatedTarget.openAlexId) {
+      return [];
+    }
+
+    // Include external saved snapshots when filtering Minha Biblioteca
+    const basePool: Article[] = savedOnly
+      ? [
+          ...mergedSiteArticles,
+          ...Object.values(libraryMap)
+            .map((rec) => rec.snapshot)
+            .filter((snap): snap is Article => Boolean(snap)),
+        ]
+      : mergedSiteArticles;
+
+    const filtered: Article[] = [];
+
+    for (const article of basePool) {
+      if (!article.isExternal) {
+        if (!showPublished && article.status === 'published') continue;
+        if (!showDraft && article.status === 'draft') continue;
+      }
+
+      if (savedOnly) {
+        const rec = libraryMap[article.id];
+        if (!rec) continue;
+        if (activeLabelFilter !== 'all' && !rec.labels.includes(activeLabelFilter)) continue;
+      }
+
+      if (typeFilter !== 'all' && article.type !== typeFilter) continue;
+      if (languageFilter !== 'all' && article.language !== languageFilter) continue;
+
+      if (oaOnly && article.isExternal && !article.oaPdfUrl && !article.originalUrl) continue;
 
       if (yearStart) {
         const y = getSafeYear(article.createdAt || article.lastModified);
-        if (y < parseInt(yearStart, 10)) return false;
+        if (y < parseInt(yearStart, 10)) continue;
       }
       if (yearEnd) {
         const y = getSafeYear(article.createdAt || article.lastModified);
-        if (y > parseInt(yearEnd, 10)) return false;
-      }
-
-      if (debouncedSearch) {
-        const inTitle = article.title.toLowerCase().includes(debouncedSearch);
-        const inAuthors = article.authors.some((a) => a.toLowerCase().includes(debouncedSearch));
-        const inDesc = article.description.toLowerCase().includes(debouncedSearch);
-        const inContent = stripHtml(article.content).toLowerCase().includes(debouncedSearch);
-        if (!inTitle && !inAuthors && !inDesc && !inContent) return false;
+        if (y > parseInt(yearEnd, 10)) continue;
       }
 
       if (selectedKeywords.length > 0) {
         const text = `${article.title} ${article.description}`.toLowerCase();
-        const matchesKeyword = selectedKeywords.some((kw) => text.includes(kw));
-        if (!matchesKeyword) return false;
+        if (!selectedKeywords.some((kw) => text.includes(kw))) continue;
       }
 
-      return true;
-    });
+      if (debouncedSearch) {
+        const score = scoreArticleWithScholarQuery(article, parsedQuery, searchField);
+        if (score === null) continue;
+        filtered.push({ ...article, relevanceScore: score });
+      } else {
+        filtered.push(article);
+      }
+    }
 
     const sorted = [...filtered];
-    if (sortBy === 'recent') {
-      sorted.sort((a, b) => (b.lastModified?.getTime() || 0) - (a.lastModified?.getTime() || 0));
+    if (sortBy === 'relevance' && debouncedSearch) {
+      sorted.sort((a, b) => (b.relevanceScore || 0) - (a.relevanceScore || 0));
+    } else if (sortBy === 'citations') {
+      sorted.sort(
+        (a, b) =>
+          (b.citedByCount || 0) - (a.citedByCount || 0) || (b.views || 0) - (a.views || 0),
+      );
     } else if (sortBy === 'oldest') {
       sorted.sort((a, b) => (a.lastModified?.getTime() || 0) - (b.lastModified?.getTime() || 0));
     } else if (sortBy === 'title') {
       sorted.sort((a, b) => a.title.localeCompare(b.title));
     } else if (sortBy === 'views') {
       sorted.sort((a, b) => (b.views || 0) - (a.views || 0));
+    } else {
+      sorted.sort((a, b) => (b.lastModified?.getTime() || 0) - (a.lastModified?.getTime() || 0));
     }
 
     return sorted;
   }, [
-    allArticles,
+    mergedSiteArticles,
+    libraryMap,
+    citedByTarget,
+    relatedTarget,
+    savedOnly,
+    activeLabelFilter,
     showPublished,
     showDraft,
     typeFilter,
     languageFilter,
+    oaOnly,
     yearStart,
     yearEnd,
-    debouncedSearch,
     selectedKeywords,
+    debouncedSearch,
+    parsedQuery,
+    searchField,
     sortBy,
   ]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredArticles.length / ITEMS_PER_PAGE));
-  const safeCurrentPage = Math.min(currentPage, totalPages);
-  const paginatedArticles = filteredArticles.slice(
-    (safeCurrentPage - 1) * ITEMS_PER_PAGE,
-    safeCurrentPage * ITEMS_PER_PAGE,
-  );
+  // Displayed list logic across Local / Global / Federated Repositories / Unified
+  const isRemotePagedMode =
+    !savedOnly &&
+    (dataSource === 'global' ||
+      dataSource === 'epmc' ||
+      dataSource === 'doaj' ||
+      dataSource === 'crossref' ||
+      Boolean(citedByTarget) ||
+      Boolean(relatedTarget?.openAlexId));
 
-  const handleToggleKeyword = (kw: string) => {
-    setCurrentPage(1);
-    setSelectedKeywords((prev) =>
-      prev.includes(kw) ? prev.filter((item) => item !== kw) : [...prev, kw],
+  const combinedResults = useMemo(() => {
+    if (savedOnly) return filteredLocalArticles;
+    if (isRemotePagedMode) return globalArticles;
+    if (dataSource === 'local') return filteredLocalArticles;
+
+    // Unified: curated WazzimaGiygg results first, followed by live global peer-reviewed works
+    const dedup = new Set(filteredLocalArticles.map((a) => a.title.trim().toLowerCase()));
+    const extraGlobal = globalArticles.filter((g) => !dedup.has(g.title.trim().toLowerCase()));
+    return [...filteredLocalArticles, ...extraGlobal];
+  }, [savedOnly, isRemotePagedMode, dataSource, filteredLocalArticles, globalArticles]);
+
+  const totalPages = isRemotePagedMode
+    ? Math.max(1, Math.min(100, Math.ceil(globalTotalCount / ITEMS_PER_PAGE)))
+    : Math.max(1, Math.ceil(combinedResults.length / ITEMS_PER_PAGE));
+
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+
+  const visibleArticles = isRemotePagedMode
+    ? combinedResults
+    : combinedResults.slice((safeCurrentPage - 1) * ITEMS_PER_PAGE, safeCurrentPage * ITEMS_PER_PAGE);
+
+  const handleToggleSave = (article: Article) => {
+    const { nextMap, added } = toggleArticleInLibrary(article, libraryMap);
+    setLibraryMap(nextMap);
+    showToast(
+      added ? 'Artigo salvo em Minha Biblioteca.' : 'Removido da sua biblioteca pessoal.',
+      'info',
     );
+  };
+
+  const handleToggleArticleLabel = (articleId: string, label: string) => {
+    const rec = libraryMap[articleId];
+    if (!rec) return;
+    const exists = rec.labels.includes(label);
+    const nextLabels = exists ? rec.labels.filter((l) => l !== label) : [...rec.labels, label];
+    setLibraryMap(updateSavedRecordMeta(articleId, { labels: nextLabels }, libraryMap));
+  };
+
+  const handleCreateCustomLabel = () => {
+    const clean = newLabelInput.trim();
+    if (!clean) return;
+    const next = Array.from(new Set([...customLabels, clean]));
+    setCustomLabels(next);
+    saveCustomLabels(next);
+    setNewLabelInput('');
+  };
+
+  const handleCreateAlertNow = () => {
+    const q = searchInput.trim() || selectedKeywords.join(' ');
+    if (!q) {
+      setAlertsOpen(true);
+      return;
+    }
+    const next = createResearchAlert(q, searchField, dataSource);
+    setAlerts(next);
+    showToast(`Alerta criado para "${q}"`, 'success');
+  };
+
+  const handleImportSingleToDb = async (article: Article) => {
+    if (!user || !isAdmin) return;
+    setImportingId(article.id);
+    try {
+      const uid = generateUID(article.title);
+      await importScholarArticleToFirestore(article, { uid: user.uid, email: user.email }, uid);
+      showToast('Artigo importado para o banco de dados do site!', 'success');
+      await loadLocalArticles();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Erro ao importar artigo.', 'error');
+    } finally {
+      setImportingId(null);
+    }
   };
 
   const handleResetFilters = () => {
     setSearchInput('');
     setDebouncedSearch('');
+    setSearchField('all');
     setTypeFilter('all');
     setLanguageFilter('all');
-    setSortBy('recent');
+    setSortBy('relevance');
     setYearStart('');
     setYearEnd('');
+    setOaOnly(false);
     setShowPublished(true);
     setShowDraft(false);
+    setSavedOnly(false);
+    setActiveLabelFilter('all');
     setSelectedKeywords([]);
+    setRelatedTarget(null);
+    setCitedByTarget(null);
     setCurrentPage(1);
   };
 
   const handleOpenArticle = async (article: Article) => {
-    setAllArticles((prev) =>
-      prev.map((a) => (a.id === article.id ? { ...a, views: (a.views || 0) + 1 } : a)),
-    );
-    void incrementArticleViews(article.id);
+    setReadingHistory(pushReadingHistory(article));
+    if (article.isExternal) {
+      setQuickViewArticle(article);
+      return;
+    }
+    if (!article.id.startsWith('gs-')) {
+      setLocalArticles((prev) =>
+        prev.map((a) => (a.id === article.id ? { ...a, views: (a.views || 0) + 1 } : a)),
+      );
+      void incrementArticleViews(article.id);
+    }
     onNavigate({ page: 'view-article', uid: article.uid });
+  };
+
+  const handleQuickCopyAbnt = async (article: Article) => {
+    try {
+      const abnt = buildCitations(article, window.location.origin).abnt;
+      await navigator.clipboard.writeText(abnt);
+      showToast('Referência ABNT copiada!', 'success');
+    } catch {
+      showToast('Não foi possível copiar a citação.', 'error');
+    }
+  };
+
+  const handleBulkCopyBibliography = async (style: 'abnt' | 'apa' | 'vancouver') => {
+    if (visibleArticles.length === 0) return;
+    try {
+      const text = buildBulkFormattedBibliography(visibleArticles, style, window.location.origin);
+      await navigator.clipboard.writeText(text);
+      showToast(`Bibliografia (${style.toUpperCase()}) da página copiada!`, 'success');
+    } catch {
+      showToast('Erro ao copiar bibliografia.', 'error');
+    }
   };
 
   const handlePageChange = (page: number) => {
     if (page < 1 || page > totalPages) return;
     setCurrentPage(page);
-    window.scrollTo({ top: 320, behavior: 'smooth' });
+    window.scrollTo({ top: 300, behavior: 'smooth' });
   };
 
   const pageNumbers = useMemo(() => {
@@ -223,7 +827,31 @@ export function LibraryPage({ mode, onNavigate }: LibraryPageProps) {
     return { startPage, endPage, pages };
   }, [safeCurrentPage, totalPages]);
 
-  const countLabel = t.articles.count.replace('{{count}}', String(filteredArticles.length));
+  const totalMatchesDisplay = isRemotePagedMode
+    ? globalTotalCount
+    : dataSource === 'unified' && debouncedSearch && !savedOnly
+      ? filteredLocalArticles.length + globalTotalCount
+      : combinedResults.length;
+
+  const isLoadingList =
+    (dataSource === 'local' && loadingLocal) ||
+    (isRemotePagedMode && loadingGlobal) ||
+    (dataSource === 'unified' && loadingLocal && combinedResults.length === 0);
+
+  const hasActiveFilters =
+    Boolean(debouncedSearch) ||
+    searchField !== 'all' ||
+    typeFilter !== 'all' ||
+    languageFilter !== 'all' ||
+    Boolean(yearStart) ||
+    Boolean(yearEnd) ||
+    oaOnly ||
+    selectedKeywords.length > 0 ||
+    showDraft ||
+    savedOnly ||
+    Boolean(relatedTarget) ||
+    Boolean(citedByTarget) ||
+    !showPublished;
 
   return (
     <main>
@@ -241,32 +869,50 @@ export function LibraryPage({ mode, onNavigate }: LibraryPageProps) {
         </section>
       )}
 
-      {/* Stats Bar */}
+      {/* Institutional + Global Capability Stats Bar */}
       <section className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-4 shadow-xs transition-colors">
         <div className="max-w-[1400px] mx-auto px-5 sm:px-8 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           <div className="flex items-center gap-3">
             <span className="text-2xl sm:text-3xl font-bold text-[#1a5f7a] dark:text-[#61a5c2] tabular-nums">
               {stats.totalArticles.toLocaleString(locale)}
             </span>
-            <span className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">{t.stats.articles}</span>
+            <span className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              {t.stats.articles}
+            </span>
           </div>
           <div className="flex items-center gap-3">
             <span className="text-2xl sm:text-3xl font-bold text-[#1a5f7a] dark:text-[#61a5c2] tabular-nums">
               {stats.totalAuthors.toLocaleString(locale)}
             </span>
-            <span className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">{t.stats.authors}</span>
+            <span className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              {t.stats.authors}
+            </span>
           </div>
           <div className="flex items-center gap-3">
             <span className="text-2xl sm:text-3xl font-bold text-[#1a5f7a] dark:text-[#61a5c2] tabular-nums">
               {stats.totalViews.toLocaleString(locale)}
             </span>
-            <span className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">{t.stats.views}</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="text-lg sm:text-2xl font-bold text-[#1a5f7a] dark:text-[#61a5c2] tabular-nums">
-              {stats.lastUpdate}
+            <span className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              {t.stats.views}
             </span>
-            <span className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">{t.stats.lastUpdate}</span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <span className="text-lg sm:text-2xl font-bold text-[#1a5f7a] dark:text-[#61a5c2] tabular-nums">
+                250M+
+              </span>
+              <span className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                Índice Global
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate({ page: 'metrics' })}
+              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline cursor-pointer"
+            >
+              <BarChart3 className="w-4 h-4" />
+              <span>Métricas</span>
+            </button>
           </div>
         </div>
       </section>
@@ -274,7 +920,15 @@ export function LibraryPage({ mode, onNavigate }: LibraryPageProps) {
       {/* Admin Toolbar */}
       {isAdmin && (
         <div className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-2.5">
-          <div className="max-w-[1400px] mx-auto px-5 sm:px-8 flex justify-end">
+          <div className="max-w-[1400px] mx-auto px-5 sm:px-8 flex flex-wrap justify-end gap-2.5">
+            <button
+              type="button"
+              onClick={() => setImporterOpen(true)}
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-[#1a5f7a] text-[#1a5f7a] dark:text-[#61a5c2] dark:border-[#61a5c2] hover:bg-sky-50 dark:hover:bg-sky-950/40 text-sm font-semibold transition-all cursor-pointer"
+            >
+              <DownloadCloud className="w-4 h-4" />
+              <span>Importar Acervo Principal (BD)</span>
+            </button>
             <button
               type="button"
               onClick={() => onNavigate({ page: 'add-article' })}
@@ -287,27 +941,240 @@ export function LibraryPage({ mode, onNavigate }: LibraryPageProps) {
         </div>
       )}
 
-      {/* Search Section */}
+      {/* Search Section (Google Scholar Engine + Data Source Mode + Autocomplete) */}
       <section className="max-w-[1400px] mx-auto px-4 sm:px-8 mt-7">
         <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200/80 dark:border-slate-800">
+          {/* Top Data Source & Scholar Action Row */}
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  { id: 'unified', label: 'Pesquisa Unificada', icon: Layers },
+                  { id: 'local', label: 'Acervo WazzimaGiygg', icon: Database },
+                  { id: 'global', label: 'OpenAlex (250M+)', icon: Globe },
+                  { id: 'epmc', label: 'Europe PMC / PubMed', icon: BookMarked },
+                  { id: 'doaj', label: 'DOAJ Open Access', icon: BookOpen },
+                  { id: 'crossref', label: 'Crossref DOI', icon: ShieldCheck },
+                ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
+              ).map((src) => {
+                const Icon = src.icon;
+                const active = dataSource === src.id;
+                return (
+                  <button
+                    key={src.id}
+                    type="button"
+                    onClick={() => {
+                      setDataSource(src.id);
+                      setCurrentPage(1);
+                    }}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#1a5f7a] text-white'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{src.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <button
+                type="button"
+                onClick={() => {
+                  setScholarModalInitialInput('');
+                  setScholarModalOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold transition-colors cursor-pointer"
+              >
+                <GraduationCap className="w-3.5 h-3.5" />
+                <span>Importar / Detectar Google Acadêmico</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setAdvancedOpen(true)}
+                className="inline-flex items-center gap-1.5 font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline cursor-pointer"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>Pesquisa avançada</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setAlertsOpen(true)}
+                className="inline-flex items-center gap-1.5 font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline cursor-pointer tabular-nums"
+              >
+                <BellPlus className="w-3.5 h-3.5" />
+                <span>Alertas ({alerts.length})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setHistoryPanelOpen((prev) => !prev)}
+                className={`inline-flex items-center gap-1.5 font-semibold hover:underline cursor-pointer tabular-nums ${
+                  historyPanelOpen
+                    ? 'text-emerald-700 dark:text-emerald-400'
+                    : 'text-[#1a5f7a] dark:text-[#61a5c2]'
+                }`}
+              >
+                <History className="w-3.5 h-3.5" />
+                <span>Histórico ({readingHistory.length})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSavedOnly((prev) => !prev);
+                  setCurrentPage(1);
+                }}
+                className={`inline-flex items-center gap-1.5 font-semibold hover:underline cursor-pointer tabular-nums ${
+                  savedOnly
+                    ? 'text-amber-600 dark:text-amber-400'
+                    : 'text-[#1a5f7a] dark:text-[#61a5c2]'
+                }`}
+              >
+                <Star className={`w-3.5 h-3.5 ${savedOnly ? 'fill-current' : ''}`} />
+                <span>Minha Biblioteca ({savedIds.length})</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Collapsible Reading History Bar */}
+          {historyPanelOpen && (
+            <div className="mb-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#1a5f7a] dark:text-[#61a5c2]">
+                  Histórico Recente de Leitura
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setHistoryPanelOpen(false)}
+                  className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
+                >
+                  Fechar
+                </button>
+              </div>
+              {readingHistory.length === 0 ? (
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Nenhum artigo visualizado recentemente nesta sessão.
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+                  {readingHistory.slice(0, 6).map((hist) => (
+                    <button
+                      key={hist.id}
+                      type="button"
+                      onClick={() => void handleOpenArticle(hist)}
+                      className="text-left p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-[#1a5f7a] transition-colors cursor-pointer"
+                    >
+                      <div className="text-xs font-semibold text-[#1a5f7a] dark:text-[#61a5c2] line-clamp-1">
+                        {hist.title}
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                        {hist.sourceRepo || hist.journal || 'Acervo WazzimaGiygg'}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              setDebouncedSearch(searchInput.trim().toLowerCase());
+              setCitedByTarget(null);
+              setRelatedTarget(null);
+              setSuggestionsOpen(false);
+              const trimmed = searchInput.trim();
+              setDebouncedSearch(trimmed);
+              if (trimmed.length >= 2) {
+                setSearchHistory(pushSearchHistory(trimmed));
+              }
               setCurrentPage(1);
             }}
-            className="flex flex-col sm:flex-row gap-3 mb-5"
+            className="flex flex-col md:flex-row gap-3 mb-4"
           >
-            <div className="flex-1 relative">
+            <select
+              value={searchField}
+              onChange={(e) => {
+                setSearchField(e.target.value as SearchField);
+                setCurrentPage(1);
+              }}
+              aria-label={t.search.scopeLabel}
+              className="px-3.5 py-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:border-[#1a5f7a] md:w-44 shrink-0"
+            >
+              <option value="all">{t.search.scopes.all}</option>
+              <option value="title">{t.search.scopes.title}</option>
+              <option value="author">{t.search.scopes.author}</option>
+              <option value="abstract">{t.search.scopes.abstract}</option>
+            </select>
+
+            <div className="flex-1 relative" ref={searchBoxRef}>
               <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
+                ref={searchInputRef}
                 type="text"
                 value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder={t.search.placeholder}
-                className="w-full pl-11 pr-4 py-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#1a5f7a] focus:ring-2 focus:ring-[#1a5f7a]/15 transition-all"
+                onFocus={() => setSuggestionsOpen(true)}
+                onChange={(e) => {
+                  setCitedByTarget(null);
+                  setRelatedTarget(null);
+                  setSearchInput(e.target.value);
+                  setSuggestionsOpen(true);
+                }}
+                placeholder='Pesquisar artigos, DOIs, autores ou operadores ("frase", -termo, author:, intitle:) — Pressione /'
+                className="w-full pl-11 pr-9 py-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#1a5f7a] focus:ring-2 focus:ring-[#1a5f7a]/15 transition-all"
               />
+              {searchInput && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchInput('');
+                    setDebouncedSearch('');
+                  }}
+                  aria-label="Limpar busca"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+
+              {/* Autocomplete Suggestions Dropdown */}
+              {suggestionsOpen && autocompleteOptions.length > 0 && (
+                <div className="absolute left-0 right-0 mt-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl z-40 overflow-hidden">
+                  {autocompleteOptions.map((sug) => (
+                    <button
+                      key={`${sug.kind}-${sug.text}`}
+                      type="button"
+                      onClick={() => {
+                        setSearchInput(sug.text);
+                        setDebouncedSearch(sug.text);
+                        setSuggestionsOpen(false);
+                        setCurrentPage(1);
+                      }}
+                      className="w-full text-left px-4 py-2.5 text-xs hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-between gap-2 cursor-pointer"
+                    >
+                      <span className="inline-flex items-center gap-2 text-slate-800 dark:text-slate-200 truncate">
+                        {sug.kind === 'history' ? (
+                          <History className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        ) : (
+                          <Search className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2] shrink-0" />
+                        )}
+                        <span className="truncate">{sug.text}</span>
+                      </span>
+                      <span className="text-[10px] uppercase tracking-wider text-slate-400 shrink-0">
+                        {sug.kind === 'history'
+                          ? 'Recente'
+                          : sug.kind === 'author'
+                            ? 'Autor'
+                            : 'Acadêmico'}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
+
             <button
               type="submit"
               className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-sm font-semibold transition-colors cursor-pointer shrink-0"
@@ -317,37 +1184,72 @@ export function LibraryPage({ mode, onNavigate }: LibraryPageProps) {
             </button>
           </form>
 
+          {/* Instant Google Scholar URL / DOI / BibTeX Auto-Detection Banner */}
+          {/(^https?:\/\/|10\.\d{4,9}\/|^@\w+\s*[{(]|^TY\s{1,3}-\s|scholar\.google\.)/i.test(
+            searchInput.trim(),
+          ) && (
+            <div className="mb-4 px-4 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 text-emerald-900 dark:text-emerald-200">
+                <GraduationCap className="w-4 h-4 shrink-0" />
+                <span>
+                  Detectamos um link, DOI ou formato bibliográfico do Google Acadêmico na sua entrada.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setScholarModalInitialInput(searchInput.trim());
+                  setScholarModalOpen(true);
+                }}
+                className="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold cursor-pointer shrink-0"
+              >
+                Detectar e Importar para o Site
+              </button>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <select
               value={typeFilter}
               onChange={(e) => {
+                setRelatedTarget(null);
+                setCitedByTarget(null);
                 setTypeFilter(e.target.value);
                 setCurrentPage(1);
               }}
               aria-label={t.reader.type}
               className="px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:border-[#1a5f7a]"
             >
-              {Object.entries(t.search.types).map(([val, label]) => (
-                <option key={val} value={val}>
-                  {label}
-                </option>
-              ))}
+              {Object.entries(t.search.types).map(([val, label]) => {
+                const count = val === 'all' ? mergedSiteArticles.length : facetCounts.types.get(val) || 0;
+                return (
+                  <option key={val} value={val}>
+                    {label} ({count})
+                  </option>
+                );
+              })}
             </select>
 
             <select
               value={languageFilter}
               onChange={(e) => {
+                setRelatedTarget(null);
+                setCitedByTarget(null);
                 setLanguageFilter(e.target.value);
                 setCurrentPage(1);
               }}
               aria-label={t.reader.language}
               className="px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:border-[#1a5f7a]"
             >
-              {Object.entries(t.search.languages).map(([val, label]) => (
-                <option key={val} value={val}>
-                  {label}
-                </option>
-              ))}
+              {Object.entries(t.search.languages).map(([val, label]) => {
+                const count =
+                  val === 'all' ? mergedSiteArticles.length : facetCounts.languages.get(val) || 0;
+                return (
+                  <option key={val} value={val}>
+                    {label} ({count})
+                  </option>
+                );
+              })}
             </select>
 
             <select
@@ -369,9 +1271,9 @@ export function LibraryPage({ mode, onNavigate }: LibraryPageProps) {
         </div>
       </section>
 
-      {/* Main Content Layout: Sidebar + Articles List */}
-      <section className="max-w-[1400px] mx-auto px-4 sm:px-8 mt-7 grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-7 items-start">
-        {/* Sidebar Filters */}
+      {/* Main Content Layout: Google Scholar Faceted Rail + Results */}
+      <section className="max-w-[1400px] mx-auto px-4 sm:px-8 mt-7 grid grid-cols-1 lg:grid-cols-[290px_1fr] gap-7 items-start">
+        {/* Sidebar Facets */}
         <aside className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 lg:sticky lg:top-20">
           <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-5">
             <h2 className="text-base font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2">
@@ -389,45 +1291,121 @@ export function LibraryPage({ mode, onNavigate }: LibraryPageProps) {
           </div>
 
           <div className="space-y-6">
-            {/* Year range */}
+            {/* Period Presets + Custom Year Range */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">
+              <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">
                 {t.filters.year}
-              </label>
+              </span>
+              <div className="space-y-1 text-sm mb-3">
+                {[
+                  { label: t.filters.anyPeriod, start: '', end: '' },
+                  {
+                    label: t.filters.sinceYear.replace('{{year}}', String(currentYear)),
+                    start: String(currentYear),
+                    end: '',
+                  },
+                  {
+                    label: t.filters.sinceYear.replace('{{year}}', String(currentYear - 1)),
+                    start: String(currentYear - 1),
+                    end: '',
+                  },
+                  {
+                    label: t.filters.sinceYear.replace('{{year}}', String(currentYear - 4)),
+                    start: String(currentYear - 4),
+                    end: '',
+                  },
+                ].map((preset) => {
+                  const active = yearStart === preset.start && yearEnd === preset.end;
+                  return (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => {
+                        setRelatedTarget(null);
+                        setCitedByTarget(null);
+                        setYearStart(preset.start);
+                        setYearEnd(preset.end);
+                        setCurrentPage(1);
+                      }}
+                      className={`block w-full text-left px-2 py-1 rounded-md text-xs transition-colors cursor-pointer ${
+                        active
+                          ? 'font-bold text-[#1a5f7a] dark:text-[#61a5c2] bg-slate-100 dark:bg-slate-800'
+                          : 'text-slate-600 dark:text-slate-300 hover:text-[#1a5f7a] dark:hover:text-[#61a5c2]'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+
               <div className="grid grid-cols-2 gap-2.5">
                 <input
                   type="number"
                   value={yearStart}
                   onChange={(e) => {
+                    setRelatedTarget(null);
+                    setCitedByTarget(null);
                     setYearStart(e.target.value);
                     setCurrentPage(1);
                   }}
                   placeholder={t.filters.yearFrom}
-                  min={1900}
+                  min={1800}
                   max={2035}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm tabular-nums focus:outline-none focus:border-[#1a5f7a]"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs tabular-nums focus:outline-none focus:border-[#1a5f7a]"
                 />
                 <input
                   type="number"
                   value={yearEnd}
                   onChange={(e) => {
+                    setRelatedTarget(null);
+                    setCitedByTarget(null);
                     setYearEnd(e.target.value);
                     setCurrentPage(1);
                   }}
                   placeholder={t.filters.yearTo}
-                  min={1900}
+                  min={1800}
                   max={2035}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm tabular-nums focus:outline-none focus:border-[#1a5f7a]"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs tabular-nums focus:outline-none focus:border-[#1a5f7a]"
                 />
               </div>
             </div>
 
-            {/* Status */}
+            {/* Collection, OA PDF & Saved Library */}
             <div>
               <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">
                 {t.filters.status}
               </span>
               <div className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
+                <label className="flex items-center gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={oaOnly}
+                    onChange={(e) => {
+                      setOaOnly(e.target.checked);
+                      setCurrentPage(1);
+                    }}
+                    className="accent-[#1a5f7a] w-4 h-4 rounded"
+                  />
+                  <span>Apenas Acesso Aberto / PDF</span>
+                </label>
+                <label className="flex items-center justify-between gap-2 cursor-pointer">
+                  <span className="flex items-center gap-2.5">
+                    <input
+                      type="checkbox"
+                      checked={savedOnly}
+                      onChange={(e) => {
+                        setRelatedTarget(null);
+                        setCitedByTarget(null);
+                        setSavedOnly(e.target.checked);
+                        setCurrentPage(1);
+                      }}
+                      className="accent-[#1a5f7a] w-4 h-4 rounded"
+                    />
+                    <span className="font-medium">{t.filters.savedOnly}</span>
+                  </span>
+                  <span className="text-xs text-slate-400 tabular-nums">({savedIds.length})</span>
+                </label>
                 <label className="flex items-center gap-2.5 cursor-pointer">
                   <input
                     type="checkbox"
@@ -455,6 +1433,71 @@ export function LibraryPage({ mode, onNavigate }: LibraryPageProps) {
               </div>
             </div>
 
+            {/* Organized Personal Library Labels / Folders */}
+            {savedOnly && (
+              <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+                <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">
+                  Etiquetas da Biblioteca
+                </span>
+                <div className="space-y-1 text-xs mb-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setActiveLabelFilter('all')}
+                    className={`block w-full text-left px-2 py-1 rounded-md cursor-pointer ${
+                      activeLabelFilter === 'all'
+                        ? 'font-bold text-[#1a5f7a] dark:text-[#61a5c2] bg-slate-100 dark:bg-slate-800'
+                        : 'text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    Todas as pastas ({savedIds.length})
+                  </button>
+                  {customLabels.map((lbl) => (
+                    <button
+                      key={lbl}
+                      type="button"
+                      onClick={() => setActiveLabelFilter(lbl)}
+                      className={`block w-full text-left px-2 py-1 rounded-md cursor-pointer ${
+                        activeLabelFilter === lbl
+                          ? 'font-bold text-[#1a5f7a] dark:text-[#61a5c2] bg-slate-100 dark:bg-slate-800'
+                          : 'text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex gap-1.5">
+                  <input
+                    type="text"
+                    value={newLabelInput}
+                    onChange={(e) => setNewLabelInput(e.target.value)}
+                    placeholder="Nova etiqueta..."
+                    className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleCreateCustomLabel}
+                    className="px-2.5 py-1.5 rounded-lg bg-[#1a5f7a] text-white text-xs font-semibold cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Create Research Alert (Google Scholar Sidebar Action) */}
+            <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+              <button
+                type="button"
+                onClick={handleCreateAlertNow}
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[#1a5f7a]/40 text-[#1a5f7a] dark:text-[#61a5c2] hover:bg-sky-50 dark:hover:bg-sky-950/30 text-xs font-bold transition-colors cursor-pointer"
+              >
+                <BellPlus className="w-4 h-4" />
+                <span>Criar alerta de pesquisa</span>
+              </button>
+            </div>
+
             {/* Popular Keywords */}
             {popularKeywords.length > 0 && (
               <div>
@@ -471,7 +1514,14 @@ export function LibraryPage({ mode, onNavigate }: LibraryPageProps) {
                         <input
                           type="checkbox"
                           checked={selectedKeywords.includes(kw)}
-                          onChange={() => handleToggleKeyword(kw)}
+                          onChange={() => {
+                            setRelatedTarget(null);
+                            setCitedByTarget(null);
+                            setCurrentPage(1);
+                            setSelectedKeywords((prev) =>
+                              prev.includes(kw) ? prev.filter((item) => item !== kw) : [...prev, kw],
+                            );
+                          }}
                           className="accent-[#1a5f7a] w-4 h-4 rounded shrink-0"
                         />
                         <span className="truncate">{kw}</span>
@@ -485,49 +1535,141 @@ export function LibraryPage({ mode, onNavigate }: LibraryPageProps) {
           </div>
         </aside>
 
-        {/* Articles List Container */}
+        {/* Results Container */}
         <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200/80 dark:border-slate-800 min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-2 border-b border-slate-200 dark:border-slate-800">
-            <p className="text-sm font-medium text-slate-600 dark:text-slate-300 tabular-nums">
-              {loading ? t.articles.loading : countLabel}
-            </p>
-            {(debouncedSearch ||
-              typeFilter !== 'all' ||
-              languageFilter !== 'all' ||
-              yearStart ||
-              yearEnd ||
-              selectedKeywords.length > 0 ||
-              showDraft ||
-              !showPublished) && (
+          {/* Active Cited By / Related Graph Banner */}
+          {(citedByTarget || relatedTarget) && (
+            <div className="mb-4 px-4 py-3 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-900 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="text-slate-700 dark:text-slate-200">
+                <span className="font-semibold text-[#1a5f7a] dark:text-[#61a5c2]">
+                  {citedByTarget ? 'Artigos que citam: ' : `${t.search.relatedBanner} `}
+                </span>
+                <span className="font-medium italic">
+                  “{(citedByTarget || relatedTarget)?.title}”
+                </span>
+              </div>
               <button
                 type="button"
-                onClick={handleResetFilters}
-                className="text-xs font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline cursor-pointer"
+                onClick={() => {
+                  setRelatedTarget(null);
+                  setCitedByTarget(null);
+                  setCurrentPage(1);
+                }}
+                className="font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline cursor-pointer shrink-0"
               >
-                {t.filters.clear}
+                {t.search.clearRelated}
               </button>
+            </div>
+          )}
+
+          {/* Results Header Toolbar */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-2 border-b border-slate-200 dark:border-slate-800">
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-sm font-medium text-slate-600 dark:text-slate-300 tabular-nums">
+                {isLoadingList
+                  ? t.articles.loading
+                  : `Aproximadamente ${totalMatchesDisplay.toLocaleString(locale)} resultado(s)`}
+              </p>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="text-xs font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline cursor-pointer"
+                >
+                  {t.filters.clear}
+                </button>
+              )}
+            </div>
+
+            {/* Bulk Export & Copy Bibliography Controls (.bib, .ris, .csv, ABNT/APA) */}
+            {!isLoadingList && visibleArticles.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void handleBulkCopyBibliography('abnt')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>Copiar Bibliografia (ABNT)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleBulkCopyBibliography('apa')}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <span>APA</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadCitationFile(
+                      buildBulkBibtex(visibleArticles, window.location.origin),
+                      'wazzimagiygg-scholar.bib',
+                      'application/x-bibtex',
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Download className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2]" />
+                  <span>{t.search.exportBibtex}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadCitationFile(
+                      buildBulkRis(visibleArticles, window.location.origin),
+                      'wazzimagiygg-scholar.ris',
+                      'application/x-research-info-systems',
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Download className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2]" />
+                  <span>{t.search.exportRis}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadCitationFile(
+                      buildBulkCsv(visibleArticles, window.location.origin),
+                      'wazzimagiygg-scholar.csv',
+                      'text/csv',
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Download className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2]" />
+                  <span>Exportar .csv</span>
+                </button>
+              </div>
             )}
           </div>
 
-          {loading ? (
+          {globalError && !isLoadingList && (
+            <div className="my-3 px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-300">
+              Índice global temporariamente indisponível ({globalError}). Exibindo resultados do acervo local.
+            </div>
+          )}
+
+          {isLoadingList ? (
             <div className="py-16 flex flex-col items-center justify-center text-slate-500 dark:text-slate-400">
               <div className="w-11 h-11 rounded-full border-4 border-slate-200 dark:border-slate-700 border-t-[#1a5f7a] animate-spin mb-4" />
               <p className="text-sm">{t.articles.loading}</p>
             </div>
-          ) : errorMsg ? (
+          ) : localError && dataSource === 'local' ? (
             <div className="py-16 text-center text-slate-600 dark:text-slate-300">
               <AlertTriangle className="w-12 h-12 text-rose-500 mx-auto mb-3 opacity-80" />
               <h3 className="text-lg font-bold text-slate-800 dark:text-white mb-1">{t.articles.error}</h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-4">{errorMsg}</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-4">{localError}</p>
               <button
                 type="button"
-                onClick={() => void loadArticles()}
+                onClick={() => void loadLocalArticles()}
                 className="px-5 py-2 rounded-xl bg-[#1a5f7a] text-white text-sm font-semibold hover:bg-[#0d3b4f] transition-colors cursor-pointer"
               >
                 Tentar novamente
               </button>
             </div>
-          ) : paginatedArticles.length === 0 ? (
+          ) : visibleArticles.length === 0 ? (
             <div className="py-16 text-center text-slate-500 dark:text-slate-400">
               <SearchX className="w-12 h-12 mx-auto mb-3 opacity-40" />
               <h3 className="text-lg font-bold text-slate-700 dark:text-slate-200 mb-1">{t.articles.noResults}</h3>
@@ -535,108 +1677,368 @@ export function LibraryPage({ mode, onNavigate }: LibraryPageProps) {
             </div>
           ) : (
             <div className="divide-y divide-slate-200 dark:divide-slate-800">
-              {paginatedArticles.map((article) => (
-                <article
-                  key={article.id}
-                  className="py-6 first:pt-4 last:pb-2 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 -mx-3 px-3 rounded-xl transition-colors"
-                >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-                    <h3 className="text-lg sm:text-xl font-bold text-[#1a5f7a] dark:text-[#61a5c2] leading-snug">
-                      <button
-                        type="button"
-                        onClick={() => void handleOpenArticle(article)}
-                        className="text-left hover:text-[#0d3b4f] dark:hover:text-sky-300 hover:underline underline-offset-2 cursor-pointer"
-                      >
-                        {article.title}
-                      </button>
-                    </h3>
-                    {article.status === 'draft' && (
-                      <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">
-                        · {t.status.draft}
+              {visibleArticles.map((article) => {
+                const savedRecord = libraryMap[article.id];
+                const isSaved = Boolean(savedRecord);
+                const readInfo = estimateReadingTime(
+                  article.formattedContent || article.content || article.description,
+                );
+                const pubYear = getSafeYear(article.lastModified || article.createdAt || article.timestamp);
+                const noteOpen = editingNoteId === article.id;
+
+                return (
+                  <article
+                    key={article.id}
+                    className="py-6 first:pt-4 last:pb-2 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 -mx-3 px-3 rounded-xl transition-colors"
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="min-w-0 flex-1">
+                        {/* Unboxed Scholarly Kicker Line (Zero-Pill Discipline) */}
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400 mb-1.5">
+                          <span className="font-semibold text-[#1a5f7a] dark:text-[#61a5c2]">
+                            [{getTypeLabel(article.type, locale)}]
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span>
+                            {article.sourceRepo ||
+                              (article.isExternal ? 'Índice Global' : 'Acervo WazzimaGiygg')}
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span>{getLanguageLabel(article.language)}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="tabular-nums">{pubYear}</span>
+                          {article.doi && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-mono text-[11px]">DOI: {article.doi}</span>
+                            </>
+                          )}
+                          {(article.oaPdfUrl || !article.isExternal) && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="text-emerald-700 dark:text-emerald-400 font-medium">
+                                {t.articles.openAccess}
+                              </span>
+                            </>
+                          )}
+                          {article.status === 'draft' && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-semibold text-amber-700 dark:text-amber-400">
+                                {t.status.draft}
+                              </span>
+                            </>
+                          )}
+                        </div>
+
+                        {/* Title */}
+                        <h3 className="text-lg sm:text-xl font-bold text-[#1a5f7a] dark:text-[#61a5c2] leading-snug mb-1.5">
+                          <button
+                            type="button"
+                            onClick={() => void handleOpenArticle(article)}
+                            className="text-left hover:text-[#0d3b4f] dark:hover:text-sky-300 hover:underline underline-offset-2 cursor-pointer"
+                          >
+                            <HighlightText text={article.title} terms={highlightTerms} />
+                          </button>
+                        </h3>
+                      </div>
+
+                      {/* Right Google Scholar PDF / Source column */}
+                      {(article.oaPdfUrl || article.originalUrl) && (
+                        <a
+                          href={formatExternalUrl(article.oaPdfUrl || article.originalUrl || '')}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="shrink-0 hidden sm:inline-flex items-center gap-1 text-xs font-bold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline pt-1"
+                        >
+                          <FileText className="w-3.5 h-3.5" />
+                          <span>{article.oaPdfUrl ? '[PDF]' : '[HTML/DOI]'}</span>
+                        </a>
+                      )}
+                    </div>
+
+                    {/* Clickable Authors (Opens Google Scholar Bibliometric Profile) */}
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-emerald-800 dark:text-emerald-400 font-medium mb-2">
+                      {article.authors.length > 0 ? (
+                        article.authors.slice(0, 6).map((author, idx) => (
+                          <Fragment key={`${author}-${idx}`}>
+                            <button
+                              type="button"
+                              onClick={() => setProfileAuthor(author)}
+                              title={`Ver perfil bibliométrico de ${author}`}
+                              className="hover:underline cursor-pointer text-left"
+                            >
+                              <HighlightText text={author} terms={highlightTerms} />
+                            </button>
+                            {idx < Math.min(article.authors.length, 6) - 1 && (
+                              <span className="text-slate-400" aria-hidden="true">
+                                ,
+                              </span>
+                            )}
+                          </Fragment>
+                        ))
+                      ) : (
+                        <span>{t.articles.unknownAuthor}</span>
+                      )}
+                      {article.authors.length > 6 && (
+                        <span className="text-xs text-slate-400">et al.</span>
+                      )}
+                      <span className="text-slate-400" aria-hidden="true">
+                        —
                       </span>
+                      <span className="text-xs text-slate-500 dark:text-slate-400 font-normal">
+                        {article.journal || 'WazzimaGiygg Acadêmico'},{' '}
+                        {formatDate(article.lastModified, locale)}
+                      </span>
+                    </div>
+
+                    {/* Abstract Snippet */}
+                    {article.description && (
+                      <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-3 max-w-4xl">
+                        <HighlightText
+                          text={
+                            article.description.length > 290
+                              ? `${article.description.substring(0, 290)}...`
+                              : article.description
+                          }
+                          terms={highlightTerms}
+                        />
+                      </p>
                     )}
-                  </div>
 
-                  {/* Authors & Students */}
-                  <div className="flex items-center gap-1.5 text-sm font-medium text-emerald-800 dark:text-emerald-400 mb-2">
-                    <Users className="w-3.5 h-3.5 shrink-0" />
-                    <span>
-                      {article.authors.length > 0
-                        ? article.authors.join('; ')
-                        : t.articles.unknownAuthor}
-                      {article.students.length > 0 &&
-                        ` (${t.articles.students}: ${article.students.join(', ')})`}
-                    </span>
-                  </div>
-
-                  {/* Clean Metadata */}
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400 mb-3">
-                    <span className="inline-flex items-center gap-1 tabular-nums">
-                      <Calendar className="w-3.5 h-3.5" />
-                      {formatDate(article.lastModified, locale)}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Tag className="w-3.5 h-3.5" />
-                      {getTypeLabel(article.type, locale)}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Globe className="w-3.5 h-3.5" />
-                      {getLanguageLabel(article.language)}
-                    </span>
-                    <span className="inline-flex items-center gap-1 tabular-nums">
-                      <Eye className="w-3.5 h-3.5" />
-                      {(article.views || 0).toLocaleString(locale)} {t.articles.views}
-                    </span>
-                  </div>
-
-                  {/* Abstract */}
-                  {article.description && (
-                    <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-4">
-                      {article.description.length > 220
-                        ? `${article.description.substring(0, 220)}...`
-                        : article.description}
-                    </p>
-                  )}
-
-                  {/* Actions */}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => void handleOpenArticle(article)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#1a5f7a]/10 dark:bg-[#61a5c2]/15 hover:bg-[#1a5f7a]/15 dark:hover:bg-[#61a5c2]/25 text-[#1a5f7a] dark:text-[#61a5c2] text-xs font-semibold transition-colors cursor-pointer"
-                    >
-                      <BookOpen className="w-3.5 h-3.5" />
-                      <span>{t.actions.readMore}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setQuickViewArticle(article)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-[#1a5f7a] dark:hover:text-[#61a5c2] text-xs font-medium transition-colors cursor-pointer"
-                    >
-                      <Eye className="w-3.5 h-3.5" />
-                      <span>{t.actions.view}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCitationArticle(article)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-[#1a5f7a] dark:hover:text-[#61a5c2] text-xs font-medium transition-colors cursor-pointer"
-                    >
-                      <Quote className="w-3.5 h-3.5" />
-                      <span>{t.actions.cite}</span>
-                    </button>
-                    {isAdmin && (
-                      <button
-                        type="button"
-                        onClick={() => onNavigate({ page: 'add-article', id: article.id })}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900/40 text-amber-800 dark:text-amber-300 text-xs font-medium transition-colors cursor-pointer"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                        <span>{t.actions.edit}</span>
-                      </button>
+                    {/* Saved Personal Labels & Notes preview */}
+                    {isSaved && (savedRecord.labels.length > 0 || savedRecord.note) && (
+                      <div className="mb-3 text-xs text-slate-600 dark:text-slate-400 space-y-1">
+                        {savedRecord.labels.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-x-2">
+                            <Tag className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2]" />
+                            <span className="font-semibold">Etiquetas:</span>
+                            <span>{savedRecord.labels.join(' · ')}</span>
+                          </div>
+                        )}
+                        {savedRecord.note && (
+                          <div className="flex items-start gap-2 italic">
+                            <StickyNote className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                            <span>{savedRecord.note}</span>
+                          </div>
+                        )}
+                      </div>
                     )}
-                  </div>
-                </article>
-              ))}
+
+                    {/* Collapsible Personal Note & Labels Editor */}
+                    {isSaved && noteOpen && (
+                      <div className="mb-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2.5 text-xs">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-semibold text-slate-700 dark:text-slate-300">
+                            Etiquetas:
+                          </span>
+                          {customLabels.map((lbl) => {
+                            const hasLbl = savedRecord.labels.includes(lbl);
+                            return (
+                              <button
+                                key={lbl}
+                                type="button"
+                                onClick={() => handleToggleArticleLabel(article.id, lbl)}
+                                className={`px-2.5 py-1 rounded-md font-medium cursor-pointer transition-colors ${
+                                  hasLbl
+                                    ? 'bg-[#1a5f7a] text-white'
+                                    : 'bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                                }`}
+                              >
+                                {lbl}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <textarea
+                          rows={2}
+                          value={savedRecord.note}
+                          onChange={(e) =>
+                            setLibraryMap(
+                              updateSavedRecordMeta(
+                                article.id,
+                                { note: e.target.value },
+                                libraryMap,
+                              ),
+                            )
+                          }
+                          placeholder="Escreva anotações ou fichamento pessoal sobre este artigo..."
+                          className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs focus:outline-none focus:border-[#1a5f7a]"
+                        />
+                      </div>
+                    )}
+
+                    {/* Google Scholar Action Bar */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleSave(article)}
+                          className={`inline-flex items-center gap-1 font-medium transition-colors cursor-pointer ${
+                            isSaved
+                              ? 'text-amber-600 dark:text-amber-400 font-semibold'
+                              : 'text-slate-600 dark:text-slate-300 hover:text-[#1a5f7a] dark:hover:text-[#61a5c2]'
+                          }`}
+                        >
+                          <Star className={`w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}`} />
+                          <span>{isSaved ? t.articles.saved : t.articles.save}</span>
+                        </button>
+
+                        {isSaved && (
+                          <button
+                            type="button"
+                            onClick={() => setEditingNoteId(noteOpen ? null : article.id)}
+                            className="inline-flex items-center gap-1 font-medium text-slate-600 dark:text-slate-300 hover:text-[#1a5f7a] dark:hover:text-[#61a5c2] cursor-pointer"
+                          >
+                            <StickyNote className="w-3.5 h-3.5" />
+                            <span>{noteOpen ? 'Fechar notas' : 'Etiquetas/Nota'}</span>
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => setCitationArticle(article)}
+                          className="inline-flex items-center gap-1 font-medium text-slate-600 dark:text-slate-300 hover:text-[#1a5f7a] dark:hover:text-[#61a5c2] transition-colors cursor-pointer"
+                        >
+                          <Quote className="w-3.5 h-3.5" />
+                          <span>{t.actions.cite}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => void handleQuickCopyAbnt(article)}
+                          className="inline-flex items-center gap-1 font-medium text-slate-600 dark:text-slate-300 hover:text-[#1a5f7a] dark:hover:text-[#61a5c2] transition-colors cursor-pointer"
+                          title="Copiar citação ABNT instantaneamente"
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Copiar ABNT</span>
+                        </button>
+
+                        {typeof article.citedByCount === 'number' &&
+                          article.citedByCount > 0 &&
+                          article.openAlexId && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setRelatedTarget(null);
+                                setCitedByTarget(article);
+                                setCurrentPage(1);
+                                window.scrollTo({ top: 240, behavior: 'smooth' });
+                              }}
+                              className="inline-flex items-center gap-1 font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline cursor-pointer tabular-nums"
+                            >
+                              <span>Citado por {article.citedByCount.toLocaleString(locale)}</span>
+                            </button>
+                          )}
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCitedByTarget(null);
+                            setRelatedTarget(article);
+                            setCurrentPage(1);
+                            window.scrollTo({ top: 240, behavior: 'smooth' });
+                          }}
+                          className="inline-flex items-center gap-1 font-medium text-slate-600 dark:text-slate-300 hover:text-[#1a5f7a] dark:hover:text-[#61a5c2] transition-colors cursor-pointer"
+                        >
+                          <Sparkles className="w-3.5 h-3.5" />
+                          <span>{t.articles.related}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setQuickViewArticle(article)}
+                          className="inline-flex items-center gap-1 font-medium text-slate-600 dark:text-slate-300 hover:text-[#1a5f7a] dark:hover:text-[#61a5c2] transition-colors cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>{t.actions.view}</span>
+                        </button>
+
+                        {!article.isExternal && (
+                          <button
+                            type="button"
+                            onClick={() => void handleOpenArticle(article)}
+                            className="inline-flex items-center gap-1 font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline transition-colors cursor-pointer"
+                          >
+                            <BookOpen className="w-3.5 h-3.5" />
+                            <span>{t.actions.readMore}</span>
+                          </button>
+                        )}
+
+                        {article.originalUrl && (
+                          <a
+                            href={formatExternalUrl(article.originalUrl)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-medium text-slate-600 dark:text-slate-300 hover:text-[#1a5f7a] dark:hover:text-[#61a5c2]"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            <span>Fonte</span>
+                          </a>
+                        )}
+
+                        {isAdmin && !article.isExternal && !article.id.startsWith('gs-') && (
+                          <button
+                            type="button"
+                            onClick={() => onNavigate({ page: 'add-article', id: article.id })}
+                            className="inline-flex items-center gap-1 font-medium text-amber-800 dark:text-amber-300 hover:underline transition-colors cursor-pointer"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                            <span>{t.actions.edit}</span>
+                          </button>
+                        )}
+
+                        {article.id.startsWith('gs-') && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setImportedScholarArticles(removeImportedScholarArticle(article.id));
+                              showToast('Artigo removido da vitrine importada.', 'info');
+                            }}
+                            className="inline-flex items-center gap-1 font-medium text-rose-700 dark:text-rose-400 hover:underline transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Remover importação</span>
+                          </button>
+                        )}
+
+                        {isAdmin && article.isExternal && (
+                          <button
+                            type="button"
+                            disabled={importingId === article.id}
+                            onClick={() => void handleImportSingleToDb(article)}
+                            className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400 hover:underline transition-colors cursor-pointer disabled:opacity-50"
+                          >
+                            <DownloadCloud className="w-3.5 h-3.5" />
+                            <span>
+                              {importingId === article.id ? 'Importando...' : 'Importar para o BD'}
+                            </span>
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                        {!article.isExternal && (
+                          <>
+                            <span className="inline-flex items-center gap-1">
+                              <Clock className="w-3.5 h-3.5" />
+                              {t.articles.readTime.replace('{{min}}', String(readInfo.minutes))}
+                            </span>
+                            <span aria-hidden="true">·</span>
+                            <span className="inline-flex items-center gap-1">
+                              <Calendar className="w-3.5 h-3.5" />
+                              {(article.views || 0).toLocaleString(locale)} {t.articles.views}
+                            </span>
+                          </>
+                        )}
+                        {article.isExternal && typeof article.referencedWorksCount === 'number' && (
+                          <span>{article.referencedWorksCount} referências</span>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           )}
 
@@ -712,9 +2114,82 @@ export function LibraryPage({ mode, onNavigate }: LibraryPageProps) {
         article={quickViewArticle}
         onClose={() => setQuickViewArticle(null)}
         onReadFull={(art) => void handleOpenArticle(art)}
+        onCite={(art) => setCitationArticle(art)}
       />
 
       <CitationModal article={citationArticle} onClose={() => setCitationArticle(null)} />
+
+      <AdvancedSearchModal
+        open={advancedOpen}
+        initialYearStart={yearStart}
+        initialYearEnd={yearEnd}
+        onClose={() => setAdvancedOpen(false)}
+        onApply={({ query: q, scope, yearStart: ys, yearEnd: ye }) => {
+          setCitedByTarget(null);
+          setRelatedTarget(null);
+          setSearchInput(q);
+          setDebouncedSearch(q);
+          setSearchField(scope);
+          setYearStart(ys);
+          setYearEnd(ye);
+          setCurrentPage(1);
+        }}
+      />
+
+      <ResearchAlertsModal
+        open={alertsOpen}
+        alerts={alerts}
+        localArticles={localArticles}
+        currentQuery={searchInput}
+        onUpdateAlerts={setAlerts}
+        onRunAlertQuery={(alert) => {
+          setCitedByTarget(null);
+          setRelatedTarget(null);
+          setSearchInput(alert.query);
+          setDebouncedSearch(alert.query);
+          setSearchField(alert.scope);
+          setDataSource(alert.sourceMode);
+          setCurrentPage(1);
+        }}
+        onClose={() => setAlertsOpen(false)}
+      />
+
+      <AuthorProfileModal
+        authorName={profileAuthor}
+        localPool={mergedSiteArticles}
+        onClose={() => setProfileAuthor(null)}
+        onSelectAuthor={(name) => setProfileAuthor(name)}
+        onFilterLibraryByAuthor={(name) => {
+          const q = `author:"${name}"`;
+          setCitedByTarget(null);
+          setRelatedTarget(null);
+          setSearchField('author');
+          setSearchInput(q);
+          setDebouncedSearch(q);
+          setCurrentPage(1);
+        }}
+        onOpenLocalArticle={(targetUid) => onNavigate({ page: 'view-article', uid: targetUid })}
+        onCiteArticle={(art) => setCitationArticle(art)}
+      />
+
+      <DatabaseImporterModal
+        open={importerOpen}
+        existingArticles={mergedSiteArticles}
+        onImported={loadLocalArticles}
+        onClose={() => setImporterOpen(false)}
+      />
+
+      <GoogleScholarModal
+        open={scholarModalOpen}
+        initialInput={scholarModalInitialInput}
+        existingArticles={mergedSiteArticles}
+        onImportedLocal={(updated) => setImportedScholarArticles(updated)}
+        onImportedFirestore={loadLocalArticles}
+        onClose={() => {
+          setScholarModalOpen(false);
+          setScholarModalInitialInput('');
+        }}
+      />
     </main>
   );
 }

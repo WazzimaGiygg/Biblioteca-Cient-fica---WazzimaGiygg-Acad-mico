@@ -8,6 +8,7 @@ import { LibraryPage } from './components/LibraryPage';
 import { ArticleReaderPage } from './components/ArticleReaderPage';
 import { ArticleEditorPage } from './components/ArticleEditorPage';
 import { PrivacyPage } from './components/PrivacyPage';
+import { ScholarMetricsPage } from './components/ScholarMetricsPage';
 import { LoginModal } from './components/LoginModal';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { BannedOverlay } from './components/BannedOverlay';
@@ -20,6 +21,7 @@ function parseRouteFromLocation(): AppRoute {
   const uid = params.get('uid');
   const id = params.get('id');
   const pageParam = params.get('page');
+  const q = params.get('q') || undefined;
 
   if (pageParam === 'view-article' || path.includes('view-article')) {
     return { page: 'view-article', uid: uid || id || '' };
@@ -33,18 +35,25 @@ function parseRouteFromLocation(): AppRoute {
   if (pageParam === 'privacy' || path.includes('privacidade') || path.includes('about')) {
     return { page: 'privacy' };
   }
-  if (pageParam === 'articles' || path.includes('articles')) {
-    return { page: 'articles' };
+  if (pageParam === 'metrics' || path.includes('metrics') || path.includes('metricas')) {
+    return { page: 'metrics' };
   }
-  return { page: 'home' };
+  if (pageParam === 'articles' || path.includes('articles')) {
+    return { page: 'articles', initialQuery: q };
+  }
+  return { page: 'home', initialQuery: q };
 }
 
 function buildUrlForRoute(route: AppRoute): string {
   switch (route.page) {
     case 'home':
-      return '/';
+      return route.initialQuery ? `/?q=${encodeURIComponent(route.initialQuery)}` : '/';
     case 'articles':
-      return '/?page=articles';
+      return route.initialQuery
+        ? `/?page=articles&q=${encodeURIComponent(route.initialQuery)}`
+        : '/?page=articles';
+    case 'metrics':
+      return '/?page=metrics';
     case 'privacy':
       return '/?page=privacy';
     case 'view-article':
@@ -118,8 +127,13 @@ function AppShell() {
       <Header currentPage={route.page} onNavigate={navigate} />
 
       <div className="flex-1">
-        {route.page === 'home' && <LibraryPage mode="home" onNavigate={navigate} />}
-        {route.page === 'articles' && <LibraryPage mode="articles" onNavigate={navigate} />}
+        {route.page === 'home' && (
+          <LibraryPage mode="home" initialQuery={route.initialQuery} onNavigate={navigate} />
+        )}
+        {route.page === 'articles' && (
+          <LibraryPage mode="articles" initialQuery={route.initialQuery} onNavigate={navigate} />
+        )}
+        {route.page === 'metrics' && <ScholarMetricsPage onNavigate={navigate} />}
         {route.page === 'view-article' && (
           <ArticleReaderPage uid={route.uid} onNavigate={navigate} />
         )}

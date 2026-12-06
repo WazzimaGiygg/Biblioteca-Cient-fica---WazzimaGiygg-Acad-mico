@@ -16,11 +16,16 @@ export type ArticleLanguage = 'pt-BR' | 'en-US' | 'es-ES';
 
 export type ArticleStatus = 'published' | 'draft';
 
-export type SortOrder = 'recent' | 'oldest' | 'title' | 'views';
+export type SortOrder = 'relevance' | 'recent' | 'oldest' | 'title' | 'views' | 'citations';
+
+export type SearchField = 'all' | 'title' | 'author' | 'abstract';
+
+export type DataSourceMode = 'unified' | 'local' | 'global' | 'epmc' | 'doaj' | 'crossref';
 
 export type AppRoute =
-  | { page: 'home' }
-  | { page: 'articles' }
+  | { page: 'home'; initialQuery?: string }
+  | { page: 'articles'; initialQuery?: string }
+  | { page: 'metrics' }
   | { page: 'view-article'; uid: string }
   | { page: 'add-article'; id?: string }
   | { page: 'privacy' };
@@ -48,6 +53,73 @@ export interface Article {
   timestamp?: Date | null;
   sources: string[];
   keywords?: string[];
+  // Extended scholarly metadata (populated for global OpenAlex/EuropePMC/DOAJ/Crossref works or enriched records)
+  doi?: string;
+  journal?: string;
+  volume?: string;
+  issue?: string;
+  pages?: string;
+  citedByCount?: number;
+  openAlexId?: string;
+  oaPdfUrl?: string;
+  isExternal?: boolean;
+  sourceRepo?: string;
+  license?: string;
+  pmid?: string;
+  referencedWorksCount?: number;
+  relatedOpenAlexIds?: string[];
+  relevanceScore?: number;
+}
+
+export interface ScholarAuthorProfile {
+  name: string;
+  openAlexId?: string;
+  orcid?: string;
+  affiliation?: string;
+  countryCode?: string;
+  worksCount: number;
+  citedByCount: number;
+  hIndex: number;
+  i10Index: number;
+  i10Index5y?: number;
+  topics: { name: string; count?: number }[];
+  countsByYear: { year: number; worksCount: number; citedByCount: number }[];
+  localWorks: Article[];
+  globalWorks: Article[];
+  coauthors: string[];
+}
+
+export interface ScholarVenueMetric {
+  id: string;
+  displayName: string;
+  publisher: string;
+  issn?: string;
+  countryCode?: string;
+  homepageUrl?: string;
+  isOa: boolean;
+  worksCount: number;
+  citedByCount: number;
+  hIndex: number;
+  i10Index: number;
+  impactFactor2yr: number;
+}
+
+export interface ResearchAlert {
+  id: string;
+  query: string;
+  scope: SearchField;
+  sourceMode: DataSourceMode;
+  createdAt: string;
+  lastCheckedAt: string;
+  latestMatchCount: number;
+}
+
+export interface SavedLibraryRecord {
+  id: string;
+  savedAt: string;
+  labels: string[];
+  note: string;
+  snapshot?: Article;
 }
 
 export interface UserProfile {

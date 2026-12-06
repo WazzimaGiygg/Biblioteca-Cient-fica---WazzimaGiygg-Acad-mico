@@ -92,6 +92,17 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
           </button>
           <button
             type="button"
+            onClick={() => onNavigate({ page: 'metrics' })}
+            className={`whitespace-nowrap shrink-0 pb-0.5 transition-colors cursor-pointer ${
+              currentPage === 'metrics'
+                ? 'text-white border-b-2 border-[#61a5c2]'
+                : 'hover:text-white'
+            }`}
+          >
+            Métricas
+          </button>
+          <button
+            type="button"
             onClick={() => onNavigate({ page: 'privacy' })}
             className={`whitespace-nowrap shrink-0 pb-0.5 transition-colors cursor-pointer ${
               currentPage === 'privacy'
@@ -265,6 +276,15 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
           }`}
         >
           {t.header.articles}
+        </button>
+        <button
+          type="button"
+          onClick={() => onNavigate({ page: 'metrics' })}
+          className={`whitespace-nowrap cursor-pointer ${
+            currentPage === 'metrics' ? 'text-white font-bold underline underline-offset-4' : ''
+          }`}
+        >
+          Métricas
         </button>
         <button
           type="button"

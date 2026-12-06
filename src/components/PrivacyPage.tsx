@@ -3,6 +3,7 @@ import { ShieldCheck, ArrowLeft, Cookie, Mail, Scale } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
 import { getStoredCookieConsent, storeCookieConsent } from '../context/AuthContext';
 import type { AppRoute } from '../types/academico';
+import { formatExternalUrl } from '../utils/linkUtils';
 import { useToast } from './ToastContainer';
 
 interface PrivacyPageProps {
@@ -225,7 +226,7 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
           <p className="text-sm text-slate-700 dark:text-slate-300">
             <strong>Central de Suporte:</strong>{' '}
             <a
-              href="https://support.wazzimagiygg.com"
+              href={formatExternalUrl('https://support.wazzimagiygg.com')}
               target="_blank"
               rel="noopener noreferrer"
               className="text-[#1a5f7a] dark:text-[#61a5c2] underline"

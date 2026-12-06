@@ -1,0 +1,495 @@
+import dns from 'node:dns/promises';
+import net from 'node:net';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import express from 'express';
+import type { Request, Response } from 'express';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const PORT = Number(process.env.PORT || 3000);
+const MAX_HTML_BYTES = 1_500_000;
+const FETCH_TIMEOUT_MS = 8000;
+
+interface DetectedMetaItem {
+  title: string;
+  description: string;
+  authors: string[];
+  journal?: string;
+  doi?: string;
+  pdfUrl?: string;
+  originalUrl: string;
+  year?: string;
+  volume?: string;
+  issue?: string;
+  pages?: string;
+  language?: string;
+  keywords?: string[];
+  citedByCount?: number;
+  sourceKind: string;
+}
+
+function isPublicIpv4(ip: string): boolean {
+  const parts = ip.split('.').map((n) => Number(n));
+  if (parts.length !== 4 || parts.some((n) => Number.isNaN(n) || n < 0 || n > 255)) {
+    return false;
+  }
+  const [a, b] = parts;
+  if (a === 0 || a === 10 || a === 127) return false;
+  if (a === 169 && b === 254) return false;
+  if (a === 172 && b >= 16 && b <= 31) return false;
+  if (a === 192 && b === 168) return false;
+  if (a === 100 && b >= 64 && b <= 127) return false;
+  if (a >= 224) return false;
+  return true;
+}
+
+function isPublicIp(address: string): boolean {
+  const normalized = address.trim().toLowerCase();
+  if (net.isIPv4(normalized)) {
+    return isPublicIpv4(normalized);
+  }
+  if (net.isIPv6(normalized)) {
+    if (normalized === '::1' || normalized === '::') return false;
+    if (normalized.startsWith('fc') || normalized.startsWith('fd')) return false;
+    if (normalized.startsWith('fe8') || normalized.startsWith('fe9') || normalized.startsWith('fea') || normalized.startsWith('feb')) {
+      return false;
+    }
+    if (normalized.startsWith('::ffff:')) {
+      return isPublicIpv4(normalized.slice(7));
+    }
+    return true;
+  }
+  return false;
+}
+
+async function validateExternalUrl(rawUrl: string): Promise<URL> {
+  const parsed = new URL(rawUrl);
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    throw new Error('Apenas URLs HTTP/HTTPS são permitidas.');
+  }
+  if (parsed.username || parsed.password) {
+    throw new Error('Credenciais embutidas na URL não são permitidas.');
+  }
+
+  const hostname = parsed.hostname.toLowerCase();
+  if (
+    hostname === 'localhost' ||
+    hostname.endsWith('.localhost') ||
+    hostname.endsWith('.local') ||
+    hostname.endsWith('.internal')
+  ) {
+    throw new Error('Destino de rede local não permitido.');
+  }
+
+  if (net.isIP(hostname)) {
+    if (!isPublicIp(hostname)) {
+      throw new Error('Endereço IP privado ou reservado não permitido.');
+    }
+    return parsed;
+  }
+
+  const records = await dns.lookup(hostname, { all: true });
+  if (!records || records.length === 0) {
+    throw new Error('Não foi possível resolver o domínio informado.');
+  }
+  for (const rec of records) {
+    if (!isPublicIp(rec.address)) {
+      throw new Error('O domínio aponta para um endereço de rede reservado.');
+    }
+  }
+  return parsed;
+}
+
+async function fetchPublicHtml(initialUrl: string): Promise<{ finalUrl: string; html: string; status: number }> {
+  let currentUrl = initialUrl;
+
+  for (let hop = 0; hop < 4; hop += 1) {
+    const validated = await validateExternalUrl(currentUrl);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+
+    try {
+      const response = await fetch(validated.toString(), {
+        method: 'GET',
+        redirect: 'manual',
+        signal: controller.signal,
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (compatible; WazzimaGiyggAcademico/2.0; +https://wazzimagiygg.com)',
+          Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+          'Accept-Language': 'pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7',
+        },
+      });
+
+      if (response.status >= 300 && response.status < 400) {
+        const location = response.headers.get('location');
+        if (!location) {
+          throw new Error('Redirecionamento inválido do servidor remoto.');
+        }
+        currentUrl = new URL(location, validated.toString()).toString();
+        continue;
+      }
+
+      const contentType = response.headers.get('content-type') || '';
+      if (contentType && !contentType.includes('html') && !contentType.includes('xml') && !contentType.includes('text')) {
+        return { finalUrl: validated.toString(), html: '', status: response.status };
+      }
+
+      const reader = response.body?.getReader();
+      if (!reader) {
+        return { finalUrl: validated.toString(), html: '', status: response.status };
+      }
+
+      const chunks: Uint8Array[] = [];
+      let total = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) {
+          total += value.byteLength;
+          chunks.push(value);
+          if (total >= MAX_HTML_BYTES) {
+            await reader.cancel().catch(() => {});
+            break;
+          }
+        }
+      }
+
+      const combined = Buffer.concat(chunks.map((c) => Buffer.from(c)));
+      return {
+        finalUrl: validated.toString(),
+        html: combined.toString('utf8'),
+        status: response.status,
+      };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  throw new Error('Limite de redirecionamentos excedido.');
+}
+
+function decodeHtmlEntities(input: string): string {
+  return input
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&#(\d+);/g, (_, code) => {
+      const n = Number(code);
+      return Number.isFinite(n) ? String.fromCharCode(n) : '';
+    })
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function stripTags(html: string): string {
+  return decodeHtmlEntities(html.replace(/<[^>]+>/g, ' '));
+}
+
+function extractMetaTags(html: string): Map<string, string[]> {
+  const map = new Map<string, string[]>();
+  const metaRegex = /<meta\s+([^>]{1,600})>/gi;
+  let match: RegExpExecArray | null;
+
+  while ((match = metaRegex.exec(html)) !== null) {
+    const attrs = match[1];
+    const nameMatch = /(?:name|property)\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
+    const contentMatch = /content\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
+    const rawKey = (nameMatch?.[1] || nameMatch?.[2] || '').trim().toLowerCase();
+    const rawVal = decodeHtmlEntities(contentMatch?.[1] || contentMatch?.[2] || '');
+    if (rawKey && rawVal) {
+      const list = map.get(rawKey) || [];
+      list.push(rawVal);
+      map.set(rawKey, list);
+    }
+  }
+  return map;
+}
+
+function parseGoogleScholarProfileRows(html: string, baseUrl: string): DetectedMetaItem[] {
+  const items: DetectedMetaItem[] = [];
+  const rowRegex = /<tr[^>]*class="[^"]*gsc_a_tr[^"]*"[^>]*>([\s\S]*?)<\/tr>/gi;
+  let match: RegExpExecArray | null;
+
+  while ((match = rowRegex.exec(html)) !== null && items.length < 30) {
+    const rowHtml = match[1];
+    const titleLinkMatch = /<a[^>]*href="([^"]*)"[^>]*class="[^"]*gsc_a_at[^"]*"[^>]*>([\s\S]*?)<\/a>/i.exec(rowHtml)
+      || /<a[^>]*class="[^"]*gsc_a_at[^"]*"[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/i.exec(rowHtml);
+    if (!titleLinkMatch) continue;
+
+    const href = decodeHtmlEntities(titleLinkMatch[1]);
+    const title = stripTags(titleLinkMatch[2]);
+    if (!title) continue;
+
+    const grayMatches = Array.from(rowHtml.matchAll(/<div[^>]*class="[^"]*gs_gray[^"]*"[^>]*>([\s\S]*?)<\/div>/gi));
+    const authorsRaw = grayMatches[0] ? stripTags(grayMatches[0][1]) : '';
+    const journalRaw = grayMatches[1] ? stripTags(grayMatches[1][1]) : '';
+    const authors = authorsRaw
+      ? authorsRaw.split(',').map((a) => a.trim()).filter(Boolean)
+      : [];
+
+    const citesMatch = /<a[^>]*class="[^"]*gsc_a_ac[^"]*"[^>]*>(\d+)<\/a>/i.exec(rowHtml);
+    const yearMatch = /<span[^>]*class="[^"]*gsc_a_h[^"]*"[^>]*>(\d{4})<\/span>/i.exec(rowHtml);
+
+    let fullLink = baseUrl;
+    try {
+      fullLink = new URL(href, baseUrl).toString();
+    } catch {
+      fullLink = baseUrl;
+    }
+
+    items.push({
+      title,
+      description: journalRaw ? `Publicação listada no perfil do Google Acadêmico (${journalRaw}).` : 'Artigo detectado em perfil do Google Acadêmico.',
+      authors,
+      journal: journalRaw || 'Google Acadêmico',
+      originalUrl: fullLink,
+      year: yearMatch?.[1],
+      citedByCount: citesMatch ? Number(citesMatch[1]) : undefined,
+      sourceKind: 'Google Acadêmico (Perfil)',
+    });
+  }
+  return items;
+}
+
+function parseGoogleScholarSearchResults(html: string, baseUrl: string): DetectedMetaItem[] {
+  const items: DetectedMetaItem[] = [];
+  const cardRegex = /<div[^>]*class="[^"]*gs_ri[^"]*"[^>]*>([\s\S]*?)<div[^>]*class="[^"]*gs_fl[^"]*"/gi;
+  let match: RegExpExecArray | null;
+
+  while ((match = cardRegex.exec(html)) !== null && items.length < 20) {
+    const block = match[1];
+    const titleMatch = /<h3[^>]*class="[^"]*gs_rt[^"]*"[^>]*>([\s\S]*?)<\/h3>/i.exec(block);
+    if (!titleMatch) continue;
+
+    const hrefMatch = /href="([^"]+)"/i.exec(titleMatch[1]);
+    const title = stripTags(titleMatch[1]).replace(/^\[(?:PDF|HTML|BOOK|CITATION)\]\s*/i, '');
+    if (!title) continue;
+
+    const authorMetaMatch = /<div[^>]*class="[^"]*gs_a[^"]*"[^>]*>([\s\S]*?)<\/div>/i.exec(block);
+    const snippetMatch = /<div[^>]*class="[^"]*gs_rs[^"]*"[^>]*>([\s\S]*?)<\/div>/i.exec(block);
+
+    const metaText = authorMetaMatch ? stripTags(authorMetaMatch[1]) : '';
+    const segments = metaText.split(' - ');
+    const authors = (segments[0] || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter((s) => s && s !== '...');
+    const yearMatch = /\b(19\d{2}|20\d{2})\b/.exec(metaText);
+
+    let fullUrl = baseUrl;
+    if (hrefMatch?.[1]) {
+      try {
+        fullUrl = new URL(decodeHtmlEntities(hrefMatch[1]), baseUrl).toString();
+      } catch {
+        fullUrl = baseUrl;
+      }
+    }
+
+    items.push({
+      title,
+      description: snippetMatch ? stripTags(snippetMatch[1]) : '',
+      authors,
+      journal: segments[1]?.trim() || 'Google Acadêmico',
+      originalUrl: fullUrl,
+      year: yearMatch?.[1],
+      sourceKind: 'Google Acadêmico',
+    });
+  }
+
+  return items;
+}
+
+function buildMetaItemFromTags(
+  meta: Map<string, string[]>,
+  html: string,
+  finalUrl: string,
+): DetectedMetaItem | null {
+  const titleMatch = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html);
+  const rawTitle =
+    meta.get('citation_title')?.[0] ||
+    meta.get('dc.title')?.[0] ||
+    meta.get('og:title')?.[0] ||
+    (titleMatch ? stripTags(titleMatch[1]) : '');
+
+  const title = rawTitle.trim();
+  if (!title || /sorry|captcha|robot|just a moment/i.test(title)) {
+    return null;
+  }
+
+  const authors = [
+    ...(meta.get('citation_author') || []),
+    ...(meta.get('dc.creator') || []),
+    ...(meta.get('author') || []),
+  ]
+    .map((a) => a.trim())
+    .filter((a, idx, arr) => Boolean(a) && arr.indexOf(a) === idx);
+
+  const description =
+    meta.get('citation_abstract')?.[0] ||
+    meta.get('dc.description')?.[0] ||
+    meta.get('description')?.[0] ||
+    meta.get('og:description')?.[0] ||
+    '';
+
+  const rawDate =
+    meta.get('citation_publication_date')?.[0] ||
+    meta.get('citation_date')?.[0] ||
+    meta.get('dc.date')?.[0] ||
+    '';
+  const yearMatch = /\b(19\d{2}|20\d{2})\b/.exec(rawDate);
+
+  const rawDoi =
+    meta.get('citation_doi')?.[0] ||
+    meta.get('dc.identifier')?.find((v) => /10\.\d{4,9}\//.test(v)) ||
+    '';
+  const doiMatch = /(10\.\d{4,9}\/[^\s"<>]+)/i.exec(rawDoi || html.slice(0, 40000));
+
+  const firstPage = meta.get('citation_firstpage')?.[0];
+  const lastPage = meta.get('citation_lastpage')?.[0];
+  const pages = firstPage && lastPage ? `${firstPage}-${lastPage}` : firstPage || undefined;
+
+  const keywordsRaw = (meta.get('citation_keywords') || meta.get('keywords') || []).join(',');
+  const keywords = keywordsRaw
+    .split(/[;,]/)
+    .map((k) => k.trim())
+    .filter(Boolean)
+    .slice(0, 8);
+
+  const hasCitationTags = Boolean(meta.get('citation_title')?.[0] || meta.get('dc.title')?.[0]);
+
+  return {
+    title,
+    description,
+    authors,
+    journal:
+      meta.get('citation_journal_title')?.[0] ||
+      meta.get('citation_conference_title')?.[0] ||
+      meta.get('dc.publisher')?.[0] ||
+      meta.get('og:site_name')?.[0],
+    doi: doiMatch?.[1]?.replace(/[.,;)\]]+$/, ''),
+    pdfUrl: meta.get('citation_pdf_url')?.[0],
+    originalUrl: finalUrl,
+    year: yearMatch?.[1],
+    volume: meta.get('citation_volume')?.[0],
+    issue: meta.get('citation_issue')?.[0],
+    pages,
+    language: meta.get('citation_language')?.[0] || meta.get('dc.language')?.[0],
+    keywords,
+    sourceKind: hasCitationTags
+      ? 'Google Acadêmico (Metadados citation_*)'
+      : 'Página Científica Detectada',
+  };
+}
+
+async function startServer() {
+  const app = express();
+  app.use(express.json({ limit: '128kb' }));
+
+  app.post('/api/scholar/detect-url', async (req: Request, res: Response) => {
+    const rawUrl = typeof req.body?.url === 'string' ? req.body.url.trim() : '';
+    if (!rawUrl || rawUrl.length > 2048) {
+      res.status(400).json({ error: 'URL inválida para detecção.' });
+      return;
+    }
+
+    let parsedInput: URL;
+    try {
+      parsedInput = new URL(rawUrl);
+    } catch {
+      res.status(400).json({ error: 'Formato de URL inválido.' });
+      return;
+    }
+
+    const isScholarHost = /(^|\.)scholar\.google\./i.test(parsedInput.hostname);
+    const extractedParams = {
+      query:
+        parsedInput.searchParams.get('q') ||
+        parsedInput.searchParams.get('as_q') ||
+        parsedInput.searchParams.get('as_epq') ||
+        '',
+      author: parsedInput.searchParams.get('as_sauthors') || '',
+      cluster: parsedInput.searchParams.get('cluster') || '',
+      cites: parsedInput.searchParams.get('cites') || '',
+      userId: parsedInput.searchParams.get('user') || '',
+      yearStart: parsedInput.searchParams.get('as_ylo') || '',
+      yearEnd: parsedInput.searchParams.get('as_yhi') || '',
+    };
+
+    try {
+      const { finalUrl, html, status } = await fetchPublicHtml(rawUrl);
+      const blockedByCaptcha =
+        status === 429 ||
+        status === 403 ||
+        /sorry\/index|not a robot|gs_captcha_ccl|recaptcha/i.test(html);
+
+      if (!html || blockedByCaptcha) {
+        res.json({
+          finalUrl,
+          isScholarHost,
+          blockedByCaptcha: true,
+          extractedParams,
+          items: [],
+        });
+        return;
+      }
+
+      const items: DetectedMetaItem[] = [];
+      if (isScholarHost) {
+        if (parsedInput.pathname.includes('/citations')) {
+          items.push(...parseGoogleScholarProfileRows(html, finalUrl));
+        }
+        if (items.length === 0) {
+          items.push(...parseGoogleScholarSearchResults(html, finalUrl));
+        }
+      }
+
+      if (items.length === 0) {
+        const meta = extractMetaTags(html);
+        const single = buildMetaItemFromTags(meta, html, finalUrl);
+        if (single) items.push(single);
+      }
+
+      res.json({
+        finalUrl,
+        isScholarHost,
+        blockedByCaptcha: false,
+        extractedParams,
+        items,
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Falha ao consultar URL informada.';
+      res.status(422).json({
+        error: msg,
+        isScholarHost,
+        extractedParams,
+        items: [],
+      });
+    }
+  });
+
+  if (process.env.NODE_ENV !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distPath = path.resolve(__dirname, 'dist');
+    app.use(express.static(distPath));
+    app.get('*', (_req: Request, res: Response) => {
+      res.sendFile(path.join(distPath, 'index.html'));
+    });
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server listening on http://0.0.0.0:${PORT}`);
+  });
+}
+
+void startServer();

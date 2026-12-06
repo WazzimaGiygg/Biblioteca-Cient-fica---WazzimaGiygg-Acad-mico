@@ -17,6 +17,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
 import { fetchArticleByDocId, saveArticleDoc } from '../services/academicoService';
+import { lookupScholarWorkByDoiOrTitle } from '../services/scholarApiService';
 import type { AppRoute } from '../types/academico';
 import { generateUID, sanitizeHtml, stripHtml } from '../utils/formatters';
 import { useToast } from './ToastContainer';
@@ -44,6 +45,17 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
   const [sourcesText, setSourcesText] = useState('');
   const [citation, setCitation] = useState('');
   const [contentHtml, setContentHtml] = useState('');
+  const [doi, setDoi] = useState('');
+  const [journal, setJournal] = useState('');
+  const [volume, setVolume] = useState('');
+  const [issue, setIssue] = useState('');
+  const [pages, setPages] = useState('');
+  const [citedByCount, setCitedByCount] = useState<number | undefined>(undefined);
+  const [openAlexId, setOpenAlexId] = useState<string | undefined>(undefined);
+  const [oaPdfUrl, setOaPdfUrl] = useState<string | undefined>(undefined);
+  const [keywordsList, setKeywordsList] = useState<string[] | undefined>(undefined);
+  const [doiLookupQuery, setDoiLookupQuery] = useState('');
+  const [lookingUpDoi, setLookingUpDoi] = useState(false);
 
   const [loadingArticle, setLoadingArticle] = useState(Boolean(articleId));
   const [saving, setSaving] = useState(false);
@@ -122,6 +134,15 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
         setStudents(doc.students || []);
         setSourcesText(doc.sources.join(', '));
         setCitation(doc.citation || '');
+        setDoi(doc.doi || '');
+        setJournal(doc.journal || '');
+        setVolume(doc.volume || '');
+        setIssue(doc.issue || '');
+        setPages(doc.pages || '');
+        setCitedByCount(doc.citedByCount);
+        setOpenAlexId(doc.openAlexId);
+        setOaPdfUrl(doc.oaPdfUrl);
+        setKeywordsList(doc.keywords);
 
         const html = doc.formattedContent || doc.content || '';
         setContentHtml(html);
@@ -266,6 +287,15 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
         authors: cleanAuthors,
         students: cleanStudents,
         status,
+        keywords: keywordsList,
+        doi: doi.trim() || undefined,
+        journal: journal.trim() || undefined,
+        volume: volume.trim() || undefined,
+        issue: issue.trim() || undefined,
+        pages: pages.trim() || undefined,
+        citedByCount,
+        openAlexId,
+        oaPdfUrl,
       });
 
       setArticleUid(uidToUse);
@@ -332,6 +362,67 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
           </div>
         ) : (
           <form onSubmit={(e) => void handleSave(e)} className="space-y-6">
+            {/* Smart DOI / Title Auto-Fill */}
+            <div className="bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900 rounded-2xl p-4">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#1a5f7a] dark:text-[#61a5c2] mb-2">
+                Preencher Metadados Automaticamente por DOI ou Título (OpenAlex)
+              </div>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  value={doiLookupQuery}
+                  onChange={(e) => setDoiLookupQuery(e.target.value)}
+                  placeholder="Ex: 10.1038/nature14539 ou título do artigo científico"
+                  className="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                />
+                <button
+                  type="button"
+                  disabled={lookingUpDoi || !doiLookupQuery.trim()}
+                  onClick={() => {
+                    setLookingUpDoi(true);
+                    lookupScholarWorkByDoiOrTitle(doiLookupQuery)
+                      .then((found) => {
+                        if (!found) {
+                          showToast('Nenhuma obra correspondente encontrada no índice global.', 'warning');
+                          return;
+                        }
+                        setTitle(found.title);
+                        setLanguage(found.language || 'pt-BR');
+                        setArticleType(found.type || 'cientifico');
+                        setOriginalUrl(found.oaPdfUrl || found.originalUrl || '');
+                        setDescription(found.description.slice(0, 300));
+                        setAuthors(found.authors.length > 0 ? found.authors : ['']);
+                        setDoi(found.doi || '');
+                        setJournal(found.journal || '');
+                        setVolume(found.volume || '');
+                        setIssue(found.issue || '');
+                        setPages(found.pages || '');
+                        setCitedByCount(found.citedByCount);
+                        setOpenAlexId(found.openAlexId);
+                        setOaPdfUrl(found.oaPdfUrl);
+                        setKeywordsList(found.keywords);
+                        setStatus('published');
+                        const importedHtml = found.description
+                          ? `<p>${found.description}</p>`
+                          : '<p>Artigo importado pelo identificador DOI/título.</p>';
+                        setContentHtml(importedHtml);
+                        if (quillRef.current) {
+                          quillRef.current.root.innerHTML = importedHtml;
+                        }
+                        showToast('Metadados importados com sucesso!', 'success');
+                      })
+                      .catch(() => {
+                        showToast('Falha ao consultar metadados do DOI.', 'error');
+                      })
+                      .finally(() => setLookingUpDoi(false));
+                  }}
+                  className="px-4 py-2 rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-xs font-semibold cursor-pointer disabled:opacity-50 shrink-0"
+                >
+                  {lookingUpDoi ? 'Buscando...' : 'Importar Metadados'}
+                </button>
+              </div>
+            </div>
+
             {/* Status */}
             <div>
               <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-2">
@@ -417,6 +508,32 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
                   className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 text-sm focus:outline-none focus:border-[#1a5f7a]"
                 />
                 <span className="block text-xs text-slate-500 dark:text-slate-400 mt-1">{t.editor.urlHelp}</span>
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
+                  DOI (Digital Object Identifier)
+                </label>
+                <input
+                  type="text"
+                  value={doi}
+                  onChange={(e) => setDoi(e.target.value)}
+                  placeholder="Ex: 10.1590/..."
+                  className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono text-sm focus:outline-none focus:border-[#1a5f7a]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
+                  Periódico / Revista / Editora
+                </label>
+                <input
+                  type="text"
+                  value={journal}
+                  onChange={(e) => setJournal(e.target.value)}
+                  placeholder="Ex: Revista Brasileira de Ciência, Nature"
+                  className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-[#1a5f7a]"
+                />
               </div>
             </div>
 

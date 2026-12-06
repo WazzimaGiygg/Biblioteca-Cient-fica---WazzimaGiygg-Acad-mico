@@ -33,6 +33,7 @@ import {
 } from '../firebase/config';
 import type { Article, CookieConsent, NotificationItem } from '../types/academico';
 import { safeToDate } from '../utils/formatters';
+import { getImportedScholarArticles } from '../utils/scholarStorage';
 
 function mapDocToArticle(id: string, data: Record<string, unknown>): Article {
   return {
@@ -58,6 +59,21 @@ function mapDocToArticle(id: string, data: Record<string, unknown>): Article {
     timestamp: safeToDate(data.timestamp),
     sources: Array.isArray(data.sources) ? data.sources.map(String) : [],
     keywords: Array.isArray(data.keywords) ? data.keywords.map(String) : undefined,
+    doi: typeof data.doi === 'string' && data.doi ? data.doi : undefined,
+    journal: typeof data.journal === 'string' && data.journal ? data.journal : undefined,
+    volume: typeof data.volume === 'string' && data.volume ? data.volume : undefined,
+    issue: typeof data.issue === 'string' && data.issue ? data.issue : undefined,
+    pages: typeof data.pages === 'string' && data.pages ? data.pages : undefined,
+    citedByCount: typeof data.citedByCount === 'number' ? data.citedByCount : undefined,
+    openAlexId: typeof data.openAlexId === 'string' && data.openAlexId ? data.openAlexId : undefined,
+    oaPdfUrl: typeof data.oaPdfUrl === 'string' && data.oaPdfUrl ? data.oaPdfUrl : undefined,
+    sourceRepo: typeof data.sourceRepo === 'string' && data.sourceRepo ? data.sourceRepo : undefined,
+    license: typeof data.license === 'string' && data.license ? data.license : undefined,
+    referencedWorksCount:
+      typeof data.referencedWorksCount === 'number' ? data.referencedWorksCount : undefined,
+    relatedOpenAlexIds: Array.isArray(data.relatedOpenAlexIds)
+      ? data.relatedOpenAlexIds.map(String)
+      : undefined,
   };
 }
 
@@ -170,8 +186,22 @@ export async function fetchArticleByUidOrId(uidOrId: string): Promise<Article | 
     if (byId.exists()) {
       return mapDocToArticle(byId.id, byId.data() as Record<string, unknown>);
     }
+
+    const localImported = getImportedScholarArticles().find(
+      (a) => a.uid === uidOrId || a.id === uidOrId,
+    );
+    if (localImported) {
+      return localImported;
+    }
+
     return null;
   } catch (error) {
+    const localImported = getImportedScholarArticles().find(
+      (a) => a.uid === uidOrId || a.id === uidOrId,
+    );
+    if (localImported) {
+      return localImported;
+    }
     throw buildFirestoreError(error, OperationType.GET, `articlesdoc/${uidOrId}`);
   }
 }
@@ -212,10 +242,24 @@ export interface SaveArticleInput {
   authors: string[];
   students: string[];
   status: string;
+  keywords?: string[];
+  doi?: string;
+  journal?: string;
+  volume?: string;
+  issue?: string;
+  pages?: string;
+  citedByCount?: number;
+  openAlexId?: string;
+  oaPdfUrl?: string;
+  sourceRepo?: string;
+  license?: string;
+  referencedWorksCount?: number;
+  relatedOpenAlexIds?: string[];
+  publishedAt?: Date | null;
 }
 
 export async function saveArticleDoc(input: SaveArticleInput): Promise<string> {
-  const basePayload = {
+  const basePayload: Record<string, unknown> = {
     userId: input.userId,
     userEmail: input.userEmail || '',
     title: input.title,
@@ -230,8 +274,26 @@ export async function saveArticleDoc(input: SaveArticleInput): Promise<string> {
     students: input.students,
     status: input.status,
     uid: input.uid,
-    lastModified: serverTimestamp(),
+    lastModified: input.publishedAt ? input.publishedAt : serverTimestamp(),
   };
+
+  if (input.keywords && input.keywords.length > 0) basePayload.keywords = input.keywords;
+  if (input.doi) basePayload.doi = input.doi;
+  if (input.journal) basePayload.journal = input.journal;
+  if (input.volume) basePayload.volume = input.volume;
+  if (input.issue) basePayload.issue = input.issue;
+  if (input.pages) basePayload.pages = input.pages;
+  if (typeof input.citedByCount === 'number') basePayload.citedByCount = input.citedByCount;
+  if (input.openAlexId) basePayload.openAlexId = input.openAlexId;
+  if (input.oaPdfUrl) basePayload.oaPdfUrl = input.oaPdfUrl;
+  if (input.sourceRepo) basePayload.sourceRepo = input.sourceRepo;
+  if (input.license) basePayload.license = input.license;
+  if (typeof input.referencedWorksCount === 'number') {
+    basePayload.referencedWorksCount = input.referencedWorksCount;
+  }
+  if (input.relatedOpenAlexIds && input.relatedOpenAlexIds.length > 0) {
+    basePayload.relatedOpenAlexIds = input.relatedOpenAlexIds;
+  }
 
   if (input.articleId) {
     const targetPath = `articlesdoc/${input.articleId}`;
@@ -246,7 +308,7 @@ export async function saveArticleDoc(input: SaveArticleInput): Promise<string> {
       const docRef = await addDoc(collection(db, 'articlesdoc'), {
         ...basePayload,
         timestamp: serverTimestamp(),
-        createdAt: new Date().toISOString(),
+        createdAt: (input.publishedAt || new Date()).toISOString(),
         views: 0,
         shares: 0,
       });
@@ -255,6 +317,67 @@ export async function saveArticleDoc(input: SaveArticleInput): Promise<string> {
       throw buildFirestoreError(error, OperationType.CREATE, 'articlesdoc');
     }
   }
+}
+
+export async function importScholarArticleToFirestore(
+  article: Article,
+  user: { uid: string; email: string | null },
+  uid: string,
+): Promise<string> {
+  const pubDate = article.lastModified || article.createdAt || new Date();
+  const formattedBody =
+    article.formattedContent && article.formattedContent.trim().length > 0
+      ? article.formattedContent
+      : [
+          article.description ? `<p>${article.description}</p>` : '',
+          article.journal || article.doi
+            ? `<h2>Metadados Bibliográficos</h2><ul>${
+                article.journal ? `<li><strong>Periódico / Fonte:</strong> ${article.journal}</li>` : ''
+              }${article.doi ? `<li><strong>DOI:</strong> ${article.doi}</li>` : ''}${
+                article.volume ? `<li><strong>Volume / Fascículo:</strong> v. ${article.volume}${article.issue ? `(${article.issue})` : ''}</li>` : ''
+              }${article.pages ? `<li><strong>Páginas:</strong> ${article.pages}</li>` : ''}${
+                typeof article.citedByCount === 'number'
+                  ? `<li><strong>Citações indexadas:</strong> ${article.citedByCount}</li>`
+                  : ''
+              }</ul>`
+            : '',
+          article.oaPdfUrl || article.originalUrl
+            ? `<p><a href="${article.oaPdfUrl || article.originalUrl}" target="_blank" rel="noopener noreferrer">Acessar texto completo na fonte original</a></p>`
+            : '',
+        ]
+          .filter(Boolean)
+          .join('');
+
+  return saveArticleDoc({
+    uid,
+    userId: user.uid,
+    userEmail: user.email,
+    title: article.title,
+    description: article.description.slice(0, 1200),
+    formattedContent: formattedBody || '<p>Documento indexado no acervo científico.</p>',
+    originalUrl: article.oaPdfUrl || article.originalUrl || '',
+    sources: article.sources || [],
+    language: article.language || 'pt-BR',
+    articleType: article.type || 'cientifico',
+    citation: article.citation || '',
+    authors: article.authors,
+    students: article.students || [],
+    status: 'published',
+    keywords: article.keywords,
+    doi: article.doi,
+    journal: article.journal,
+    volume: article.volume,
+    issue: article.issue,
+    pages: article.pages,
+    citedByCount: article.citedByCount,
+    openAlexId: article.openAlexId,
+    oaPdfUrl: article.oaPdfUrl,
+    sourceRepo: article.sourceRepo || 'Google Acadêmico',
+    license: article.license,
+    referencedWorksCount: article.referencedWorksCount,
+    relatedOpenAlexIds: article.relatedOpenAlexIds,
+    publishedAt: pubDate,
+  });
 }
 
 export function subscribeUserNotifications(
