@@ -20,7 +20,15 @@ export type SortOrder = 'relevance' | 'recent' | 'oldest' | 'title' | 'views' | 
 
 export type SearchField = 'all' | 'title' | 'author' | 'abstract';
 
-export type DataSourceMode = 'unified' | 'local' | 'global' | 'epmc' | 'doaj' | 'crossref';
+export type DataSourceMode =
+  | 'unified'
+  | 'local'
+  | 'scholar'
+  | 'scielo'
+  | 'global'
+  | 'epmc'
+  | 'doaj'
+  | 'crossref';
 
 export type AppRoute =
   | { page: 'home'; initialQuery?: string }

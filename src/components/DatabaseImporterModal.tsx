@@ -23,6 +23,8 @@ import {
   searchCrossrefWorks,
   searchDoajArticles,
   searchEuropePmc,
+  searchGoogleScholarIntegrated,
+  searchScieloArticles,
 } from '../services/multiRepoService';
 import type { Article } from '../types/academico';
 import {
@@ -52,7 +54,9 @@ export function DatabaseImporterModal({
 
   const [selectedPackId, setSelectedPackId] = useState<string>(CORE_SCHOLAR_PACKS[0].id);
   const [customQuery, setCustomQuery] = useState('');
-  const [searchRepo, setSearchRepo] = useState<'openalex' | 'epmc' | 'doaj' | 'crossref'>('openalex');
+  const [searchRepo, setSearchRepo] = useState<
+    'openalex' | 'scholar' | 'scielo' | 'epmc' | 'doaj' | 'crossref'
+  >('openalex');
   const [langFilter, setLangFilter] = useState('all');
   const [candidates, setCandidates] = useState<Article[]>([]);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -128,7 +132,25 @@ export function DatabaseImporterModal({
     setImportError(null);
     try {
       const q = customQuery.trim();
-      if (searchRepo === 'epmc') {
+      if (searchRepo === 'scholar') {
+        const res = await searchGoogleScholarIntegrated({
+          queryText: q,
+          languageFilter: langFilter,
+          page: 1,
+          perPage: 20,
+          sortBy: 'citations',
+        });
+        populateCandidates(res.items);
+      } else if (searchRepo === 'scielo') {
+        const res = await searchScieloArticles({
+          queryText: q,
+          languageFilter: langFilter,
+          page: 1,
+          perPage: 20,
+          sortBy: 'citations',
+        });
+        populateCandidates(res.items);
+      } else if (searchRepo === 'epmc') {
         const res = await searchEuropePmc({ queryText: q, page: 1, perPage: 20, sortBy: 'citations' });
         populateCandidates(res.items);
       } else if (searchRepo === 'doaj') {
@@ -349,12 +371,16 @@ export function DatabaseImporterModal({
               <select
                 value={searchRepo}
                 onChange={(e) =>
-                  setSearchRepo(e.target.value as 'openalex' | 'epmc' | 'doaj' | 'crossref')
+                  setSearchRepo(
+                    e.target.value as 'openalex' | 'scholar' | 'scielo' | 'epmc' | 'doaj' | 'crossref',
+                  )
                 }
                 aria-label="Repositório de origem"
                 className="px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200"
               >
                 <option value="openalex">OpenAlex</option>
+                <option value="scholar">Google Acadêmico</option>
+                <option value="scielo">SciELO</option>
                 <option value="epmc">Europe PMC / PubMed</option>
                 <option value="doaj">DOAJ Open Access</option>
                 <option value="crossref">Crossref DOI</option>
@@ -366,7 +392,7 @@ export function DatabaseImporterModal({
                 placeholder="Ex: saúde pública, quantum computing, author:Paulo Freire..."
                 className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1a5f7a]"
               />
-              {searchRepo === 'openalex' && (
+              {(searchRepo === 'openalex' || searchRepo === 'scholar' || searchRepo === 'scielo') && (
                 <select
                   value={langFilter}
                   onChange={(e) => setLangFilter(e.target.value)}

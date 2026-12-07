@@ -13,12 +13,20 @@ export function formatExternalUrl(url: string | null | undefined): string {
   if (!url) return '';
   const trimmed = url.trim();
 
+  const lower = trimmed.toLowerCase();
+  if (
+    lower.startsWith('javascript:') ||
+    lower.startsWith('data:') ||
+    lower.startsWith('vbscript:')
+  ) {
+    return '#';
+  }
+
   if (
     trimmed.startsWith('#') ||
     trimmed.startsWith('/') ||
-    trimmed.startsWith('mailto:') ||
-    trimmed.startsWith('tel:') ||
-    trimmed.startsWith('javascript:')
+    lower.startsWith('mailto:') ||
+    lower.startsWith('tel:')
   ) {
     return trimmed;
   }

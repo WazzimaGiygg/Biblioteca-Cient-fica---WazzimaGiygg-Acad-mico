@@ -258,28 +258,30 @@ function parseGoogleScholarProfileRows(html: string, baseUrl: string): DetectedM
 
 function parseGoogleScholarSearchResults(html: string, baseUrl: string): DetectedMetaItem[] {
   const items: DetectedMetaItem[] = [];
-  const cardRegex = /<div[^>]*class="[^"]*gs_ri[^"]*"[^>]*>([\s\S]*?)<div[^>]*class="[^"]*gs_fl[^"]*"/gi;
+  const cardRegex = /<div[^>]*class="[^"]*gs_r\b[^"]*gs_or\b[^"]*"[^>]*>([\s\S]*?)(?=<div[^>]*class="[^"]*gs_r\b[^"]*gs_or\b|<div[^>]*id="gs_res_ccl_bot"|<\/body>)/gi;
   let match: RegExpExecArray | null;
 
   while ((match = cardRegex.exec(html)) !== null && items.length < 20) {
-    const block = match[1];
-    const titleMatch = /<h3[^>]*class="[^"]*gs_rt[^"]*"[^>]*>([\s\S]*?)<\/h3>/i.exec(block);
+    const outerBlock = match[1];
+    const titleMatch = /<h3[^>]*class="[^"]*gs_rt[^"]*"[^>]*>([\s\S]*?)<\/h3>/i.exec(outerBlock);
     if (!titleMatch) continue;
 
     const hrefMatch = /href="([^"]+)"/i.exec(titleMatch[1]);
-    const title = stripTags(titleMatch[1]).replace(/^\[(?:PDF|HTML|BOOK|CITATION)\]\s*/i, '');
+    const title = stripTags(titleMatch[1]).replace(/^\[(?:PDF|HTML|BOOK|LIVRO|CITATION|CITAÇÃO)\]\s*/i, '');
     if (!title) continue;
 
-    const authorMetaMatch = /<div[^>]*class="[^"]*gs_a[^"]*"[^>]*>([\s\S]*?)<\/div>/i.exec(block);
-    const snippetMatch = /<div[^>]*class="[^"]*gs_rs[^"]*"[^>]*>([\s\S]*?)<\/div>/i.exec(block);
+    const authorMetaMatch = /<div[^>]*class="[^"]*gs_a[^"]*"[^>]*>([\s\S]*?)<\/div>/i.exec(outerBlock);
+    const snippetMatch = /<div[^>]*class="[^"]*gs_rs[^"]*"[^>]*>([\s\S]*?)<\/div>/i.exec(outerBlock);
+    const pdfHrefMatch = /<div[^>]*class="[^"]*gs_or_ggsm[^"]*"[^>]*>[\s\S]*?<a[^>]*href="([^"]+)"/i.exec(outerBlock);
+    const citedByMatch = /(?:Citado por|Cited by|Citado por)\s+(\d+)/i.exec(stripTags(outerBlock));
 
     const metaText = authorMetaMatch ? stripTags(authorMetaMatch[1]) : '';
     const segments = metaText.split(' - ');
     const authors = (segments[0] || '')
       .split(',')
       .map((s) => s.trim())
-      .filter((s) => s && s !== '...');
-    const yearMatch = /\b(19\d{2}|20\d{2})\b/.exec(metaText);
+      .filter((s) => s && s !== '...' && s !== '…');
+    const yearMatch = /\b(18\d{2}|19\d{2}|20\d{2})\b/.exec(metaText);
 
     let fullUrl = baseUrl;
     if (hrefMatch?.[1]) {
@@ -290,13 +292,24 @@ function parseGoogleScholarSearchResults(html: string, baseUrl: string): Detecte
       }
     }
 
+    let pdfUrl: string | undefined;
+    if (pdfHrefMatch?.[1]) {
+      try {
+        pdfUrl = new URL(decodeHtmlEntities(pdfHrefMatch[1]), baseUrl).toString();
+      } catch {
+        pdfUrl = undefined;
+      }
+    }
+
     items.push({
       title,
       description: snippetMatch ? stripTags(snippetMatch[1]) : '',
       authors,
       journal: segments[1]?.trim() || 'Google Acadêmico',
       originalUrl: fullUrl,
+      pdfUrl,
       year: yearMatch?.[1],
+      citedByCount: citedByMatch ? Number(citedByMatch[1]) : undefined,
       sourceKind: 'Google Acadêmico',
     });
   }
@@ -467,6 +480,77 @@ async function startServer() {
         error: msg,
         isScholarHost,
         extractedParams,
+        items: [],
+      });
+    }
+  });
+
+  app.post('/api/scholar/search', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 300) : '';
+    const scope =
+      req.body?.scope === 'title' || req.body?.scope === 'author' || req.body?.scope === 'abstract'
+        ? (req.body.scope as 'title' | 'author' | 'abstract')
+        : 'all';
+    const languageFilter =
+      req.body?.languageFilter === 'pt-BR' ||
+      req.body?.languageFilter === 'en-US' ||
+      req.body?.languageFilter === 'es-ES'
+        ? (req.body.languageFilter as string)
+        : 'all';
+    const rawYearStart = typeof req.body?.yearStart === 'string' ? req.body.yearStart.trim() : '';
+    const rawYearEnd = typeof req.body?.yearEnd === 'string' ? req.body.yearEnd.trim() : '';
+    const yearStart = /^\d{4}$/.test(rawYearStart) ? rawYearStart : '';
+    const yearEnd = /^\d{4}$/.test(rawYearEnd) ? rawYearEnd : '';
+    const sortBy = req.body?.sortBy === 'recent' ? 'recent' : 'relevance';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+
+    const effectiveTerm = rawQuery || 'ciência pesquisa acadêmica';
+    let scopedTerm = effectiveTerm;
+    if (scope === 'title' && !/intitle:/i.test(scopedTerm)) {
+      scopedTerm = `intitle:${scopedTerm}`;
+    } else if (scope === 'author' && !/author:/i.test(scopedTerm)) {
+      scopedTerm = `author:"${scopedTerm.replace(/"/g, '')}"`;
+    }
+
+    const scholarUrl = new URL('https://scholar.google.com/scholar');
+    scholarUrl.searchParams.set('q', scopedTerm);
+    scholarUrl.searchParams.set(
+      'hl',
+      languageFilter === 'en-US' ? 'en' : languageFilter === 'es-ES' ? 'es' : 'pt-BR',
+    );
+    if (yearStart) scholarUrl.searchParams.set('as_ylo', yearStart);
+    if (yearEnd) scholarUrl.searchParams.set('as_yhi', yearEnd);
+    if (sortBy === 'recent') scholarUrl.searchParams.set('scisbd', '1');
+    if (page > 1) scholarUrl.searchParams.set('start', String((page - 1) * 10));
+
+    try {
+      const { html, status } = await fetchPublicHtml(scholarUrl.toString());
+      const blockedByCaptcha =
+        status === 429 ||
+        status === 403 ||
+        !html ||
+        /sorry\/index|not a robot|gs_captcha_ccl|recaptcha/i.test(html);
+
+      if (blockedByCaptcha) {
+        res.json({
+          blockedByCaptcha: true,
+          scholarSearchUrl: scholarUrl.toString(),
+          items: [],
+        });
+        return;
+      }
+
+      const items = parseGoogleScholarSearchResults(html, scholarUrl.toString());
+      res.json({
+        blockedByCaptcha: items.length === 0,
+        scholarSearchUrl: scholarUrl.toString(),
+        items,
+      });
+    } catch {
+      res.json({
+        blockedByCaptcha: true,
+        scholarSearchUrl: scholarUrl.toString(),
         items: [],
       });
     }

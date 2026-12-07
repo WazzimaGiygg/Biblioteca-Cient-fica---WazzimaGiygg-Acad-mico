@@ -46,9 +46,13 @@ import {
   searchGlobalScholarWorks,
 } from '../services/scholarApiService';
 import {
+  buildGoogleScholarExternalSearchUrl,
+  buildScieloExternalSearchUrl,
   searchCrossrefWorks,
   searchDoajArticles,
   searchEuropePmc,
+  searchGoogleScholarIntegrated,
+  searchScieloArticles,
 } from '../services/multiRepoService';
 import type {
   AppRoute,
@@ -74,7 +78,11 @@ import {
   getTypeLabel,
 } from '../utils/formatters';
 import { formatExternalUrl } from '../utils/linkUtils';
-import { buildDuplicateIndex, findDuplicateArticle } from '../utils/duplicateChecker';
+import {
+  buildDuplicateIndex,
+  deduplicateArticleBatch,
+  findDuplicateArticle,
+} from '../utils/duplicateChecker';
 import {
   extractHighlightTerms,
   parseScholarQuery,
@@ -158,11 +166,13 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
   const [loadingLocal, setLoadingLocal] = useState(true);
   const [localError, setLocalError] = useState<string | null>(null);
 
-  // Global OpenAlex pool
+  // Global & Federated Repository pool
   const [globalArticles, setGlobalArticles] = useState<Article[]>([]);
   const [globalTotalCount, setGlobalTotalCount] = useState<number>(0);
   const [loadingGlobal, setLoadingGlobal] = useState(false);
   const [globalError, setGlobalError] = useState<string | null>(null);
+  const [repoPortalUrl, setRepoPortalUrl] = useState<string>('');
+  const [scholarUsedFallback, setScholarUsedFallback] = useState(false);
 
   // Data source & saved collection state
   const [dataSource, setDataSource] = useState<DataSourceMode>('unified');
@@ -294,8 +304,10 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  // Fetch external scholarly repositories (OpenAlex, Europe PMC, DOAJ, Crossref)
+  // Fetch external scholarly repositories (Google Acadêmico, SciELO, OpenAlex, Europe PMC, DOAJ, Crossref)
   const isSingleRemoteRepo =
+    dataSource === 'scholar' ||
+    dataSource === 'scielo' ||
     dataSource === 'global' ||
     dataSource === 'epmc' ||
     dataSource === 'doaj' ||
@@ -315,6 +327,8 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       setGlobalTotalCount(0);
       setLoadingGlobal(false);
       setGlobalError(null);
+      setRepoPortalUrl('');
+      setScholarUsedFallback(false);
       return;
     }
 
@@ -337,6 +351,33 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
           perPage: ITEMS_PER_PAGE,
           citedByOpenAlexId: citedByTarget?.openAlexId,
           relatedToOpenAlexId: relatedTarget?.openAlexId,
+        });
+      }
+
+      if (dataSource === 'scholar') {
+        return searchGoogleScholarIntegrated({
+          queryText: debouncedSearch,
+          scope: searchField,
+          languageFilter,
+          yearStart,
+          yearEnd,
+          openAccessOnly: oaOnly,
+          sortBy,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'scielo') {
+        return searchScieloArticles({
+          queryText: debouncedSearch,
+          scope: searchField,
+          languageFilter,
+          yearStart,
+          yearEnd,
+          sortBy,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
         });
       }
 
@@ -374,8 +415,29 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
-      // Unified multi-repository federated query
+      // Unified multi-repository federated query (Google Acadêmico + SciELO + OpenAlex + Europe PMC + DOAJ + Crossref)
       const settled = await Promise.allSettled([
+        searchGoogleScholarIntegrated({
+          queryText: debouncedSearch,
+          scope: searchField,
+          languageFilter,
+          yearStart,
+          yearEnd,
+          openAccessOnly: oaOnly,
+          sortBy,
+          page: 1,
+          perPage: 5,
+        }),
+        searchScieloArticles({
+          queryText: debouncedSearch,
+          scope: searchField,
+          languageFilter,
+          yearStart,
+          yearEnd,
+          sortBy,
+          page: 1,
+          perPage: 5,
+        }),
         searchGlobalScholarWorks({
           queryText: debouncedSearch,
           scope: searchField,
@@ -385,7 +447,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
           openAccessOnly: oaOnly,
           sortBy,
           page: 1,
-          perPage: 6,
+          perPage: 5,
         }),
         searchEuropePmc({
           queryText: debouncedSearch,
@@ -414,40 +476,45 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         }),
       ]);
 
-      const merged: Article[] = [];
-      const seen = new Set<string>();
+      const rawMerged: Article[] = [];
       let total = 0;
 
       for (const outcome of settled) {
         if (outcome.status === 'fulfilled') {
           total += outcome.value.totalCount || 0;
-          for (const item of outcome.value.items) {
-            const key = (item.doi || item.title).trim().toLowerCase();
-            if (!seen.has(key)) {
-              seen.add(key);
-              merged.push(item);
-            }
-          }
+          rawMerged.push(...outcome.value.items);
         }
       }
 
-      if (merged.length === 0 && settled.every((s) => s.status === 'rejected')) {
+      const { uniqueItems } = deduplicateArticleBatch(rawMerged);
+
+      if (uniqueItems.length === 0 && settled.every((s) => s.status === 'rejected')) {
         throw new Error('Todos os repositórios externos falharam temporariamente.');
       }
 
-      return { items: merged, totalCount: total };
+      return { items: uniqueItems, totalCount: total };
     };
 
     runQuery()
       .then((res) => {
         if (!active) return;
-        setGlobalArticles(res.items);
-        setGlobalTotalCount(res.totalCount);
+        const typedRes = res as {
+          items: Article[];
+          totalCount: number;
+          externalPortalUrl?: string;
+          usedFederatedFallback?: boolean;
+        };
+        setGlobalArticles(typedRes.items);
+        setGlobalTotalCount(typedRes.totalCount);
+        setRepoPortalUrl(typedRes.externalPortalUrl || '');
+        setScholarUsedFallback(Boolean(typedRes.usedFederatedFallback));
       })
       .catch((err) => {
         if (!active) return;
         setGlobalError(err instanceof Error ? err.message : 'Erro ao consultar repositórios externos.');
         setGlobalArticles([]);
+        setRepoPortalUrl('');
+        setScholarUsedFallback(false);
       })
       .finally(() => {
         if (active) setLoadingGlobal(false);
@@ -676,10 +743,12 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     sortBy,
   ]);
 
-  // Displayed list logic across Local / Global / Federated Repositories / Unified
+  // Displayed list logic across Local / Google Acadêmico / SciELO / Global / Federated Repositories / Unified
   const isRemotePagedMode =
     !savedOnly &&
-    (dataSource === 'global' ||
+    (dataSource === 'scholar' ||
+      dataSource === 'scielo' ||
+      dataSource === 'global' ||
       dataSource === 'epmc' ||
       dataSource === 'doaj' ||
       dataSource === 'crossref' ||
@@ -691,9 +760,9 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     if (isRemotePagedMode) return globalArticles;
     if (dataSource === 'local') return filteredLocalArticles;
 
-    // Unified: curated WazzimaGiygg results first, followed by live global peer-reviewed works
-    const dedup = new Set(filteredLocalArticles.map((a) => a.title.trim().toLowerCase()));
-    const extraGlobal = globalArticles.filter((g) => !dedup.has(g.title.trim().toLowerCase()));
+    // Unified: curated WazzimaGiygg results first, followed by deduplicated live global peer-reviewed works
+    const localIdx = buildDuplicateIndex(filteredLocalArticles);
+    const extraGlobal = globalArticles.filter((g) => !findDuplicateArticle(g, localIdx).isDuplicate);
     return [...filteredLocalArticles, ...extraGlobal];
   }, [savedOnly, isRemotePagedMode, dataSource, filteredLocalArticles, globalArticles]);
 
@@ -966,9 +1035,11 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 [
                   { id: 'unified', label: 'Pesquisa Unificada', icon: Layers },
                   { id: 'local', label: 'Acervo WazzimaGiygg', icon: Database },
+                  { id: 'scholar', label: 'Google Acadêmico', icon: GraduationCap },
+                  { id: 'scielo', label: 'SciELO', icon: BookOpen },
                   { id: 'global', label: 'OpenAlex (250M+)', icon: Globe },
                   { id: 'epmc', label: 'Europe PMC / PubMed', icon: BookMarked },
-                  { id: 'doaj', label: 'DOAJ Open Access', icon: BookOpen },
+                  { id: 'doaj', label: 'DOAJ Open Access', icon: FileText },
                   { id: 'crossref', label: 'Crossref DOI', icon: ShieldCheck },
                 ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
               ).map((src) => {
@@ -1659,6 +1730,64 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
               </div>
             )}
           </div>
+
+          {(dataSource === 'scholar' || dataSource === 'scielo') && !savedOnly && (
+            <div className="my-3 px-4 py-2.5 rounded-xl bg-sky-50/90 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 text-slate-700 dark:text-slate-200">
+                {dataSource === 'scholar' ? (
+                  <GraduationCap className="w-4 h-4 text-[#1a5f7a] dark:text-[#61a5c2] shrink-0" />
+                ) : (
+                  <BookOpen className="w-4 h-4 text-[#1a5f7a] dark:text-[#61a5c2] shrink-0" />
+                )}
+                <span>
+                  {dataSource === 'scholar'
+                    ? scholarUsedFallback
+                      ? 'Busca integrada do Google Acadêmico sincronizada com o índice federado (SciELO, Crossref, OpenAlex, Europe PMC e DOAJ).'
+                      : 'Resultados diretos integrados do Google Acadêmico.'
+                    : 'Busca integrada ao índice oficial SciELO (Brasil, Chile, Espanha e SciELO Livros) com links diretos e PDFs abertos.'}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {dataSource === 'scholar' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setScholarModalInitialInput(debouncedSearch || '');
+                      setScholarModalOpen(true);
+                    }}
+                    className="px-3 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold cursor-pointer"
+                  >
+                    Importar via Link / BibTeX
+                  </button>
+                )}
+                <a
+                  href={formatExternalUrl(
+                    repoPortalUrl ||
+                      (dataSource === 'scholar'
+                        ? buildGoogleScholarExternalSearchUrl(
+                            debouncedSearch,
+                            searchField,
+                            yearStart,
+                            yearEnd,
+                            languageFilter === 'all' ? 'pt-BR' : languageFilter,
+                          )
+                        : buildScieloExternalSearchUrl(
+                            debouncedSearch,
+                            languageFilter === 'all' ? 'pt-BR' : languageFilter,
+                          )),
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 px-3 py-1 rounded-lg border border-[#1a5f7a]/30 text-[#1a5f7a] dark:text-[#61a5c2] font-semibold hover:bg-white dark:hover:bg-slate-900"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>
+                    {dataSource === 'scholar' ? 'Abrir no Google Acadêmico' : 'Abrir no SciELO'}
+                  </span>
+                </a>
+              </div>
+            </div>
+          )}
 
           {globalError && !isLoadingList && (
             <div className="my-3 px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-300">

@@ -1,10 +1,13 @@
 import type { Article, SearchField, SortOrder } from '../types/academico';
 import { parseScholarQuery } from '../utils/scholarQuery';
-import { stripHtml } from '../utils/formatters';
+import { generateUID, stripHtml } from '../utils/formatters';
+import { deduplicateArticleBatch } from '../utils/duplicateChecker';
+import { searchGlobalScholarWorks } from './scholarApiService';
 
 export interface RepoSearchParams {
   queryText: string;
   scope?: SearchField;
+  languageFilter?: string;
   yearStart?: string;
   yearEnd?: string;
   openAccessOnly?: boolean;
@@ -16,6 +19,8 @@ export interface RepoSearchParams {
 export interface RepoSearchResult {
   items: Article[];
   totalCount: number;
+  externalPortalUrl?: string;
+  usedFederatedFallback?: boolean;
 }
 
 export interface ScholarReferenceItem {
@@ -473,3 +478,396 @@ export async function fetchReferencesByDoi(doi: string): Promise<ScholarReferenc
     }))
     .slice(0, 30);
 }
+
+/**
+ * Direct SciELO Search Portal URL (wrapped later with formatExternalUrl)
+ */
+export function buildScieloExternalSearchUrl(
+  queryText: string,
+  languageFilter = 'pt-BR',
+): string {
+  const url = new URL('https://search.scielo.org/');
+  const clean = queryText.trim();
+  if (clean) url.searchParams.set('q', clean);
+  url.searchParams.set(
+    'lang',
+    languageFilter === 'en-US' ? 'en' : languageFilter === 'es-ES' ? 'es' : 'pt',
+  );
+  return url.toString();
+}
+
+/**
+ * Direct Google Scholar Search Portal URL (wrapped later with formatExternalUrl)
+ */
+export function buildGoogleScholarExternalSearchUrl(
+  queryText: string,
+  scope: SearchField = 'all',
+  yearStart = '',
+  yearEnd = '',
+  languageFilter = 'pt-BR',
+): string {
+  const url = new URL('https://scholar.google.com/scholar');
+  let q = queryText.trim() || 'ciência pesquisa acadêmica';
+  if (scope === 'title' && !/intitle:/i.test(q)) {
+    q = `intitle:${q}`;
+  } else if (scope === 'author' && !/author:/i.test(q)) {
+    q = `author:"${q.replace(/"/g, '')}"`;
+  }
+  url.searchParams.set('q', q);
+  url.searchParams.set(
+    'hl',
+    languageFilter === 'en-US' ? 'en' : languageFilter === 'es-ES' ? 'es' : 'pt-BR',
+  );
+  if (yearStart) url.searchParams.set('as_ylo', yearStart);
+  if (yearEnd) url.searchParams.set('as_yhi', yearEnd);
+  return url.toString();
+}
+
+/**
+ * Search SciELO Scientific Electronic Library Online (~595,000+ indexed works across Brasil, Chile, España, Livros)
+ * Uses Crossref's official SciELO publisher members (530 FapUNIFESP/SciELO, 2516 ANID Chile, 2868 SciELO España)
+ */
+export async function searchScieloArticles(params: RepoSearchParams): Promise<RepoSearchResult> {
+  const {
+    queryText,
+    scope = 'all',
+    languageFilter = 'all',
+    yearStart = '',
+    yearEnd = '',
+    sortBy = 'relevance',
+    page = 1,
+    perPage = 10,
+  } = params;
+
+  const trimmed = queryText.trim();
+  const q = trimmed ? buildEffectiveQuery(trimmed, scope) : '';
+  const offset = Math.max(0, (page - 1) * perPage);
+
+  const url = new URL('https://api.crossref.org/works');
+  url.searchParams.set('rows', String(perPage));
+  url.searchParams.set('offset', String(offset));
+  url.searchParams.set('mailto', 'academico@wazzimagiygg.org');
+
+  if (q) {
+    if (scope === 'title') {
+      url.searchParams.set('query.title', q);
+    } else if (scope === 'author') {
+      url.searchParams.set('query.author', q);
+    } else {
+      url.searchParams.set('query', q);
+    }
+  }
+
+  // Official SciELO Crossref Members: 530 (Brasil/Livros), 2516 (Chile), 2868 (España)
+  const filters: string[] = ['member:530', 'member:2516', 'member:2868'];
+  if (yearStart) filters.push(`from-pub-date:${yearStart}-01-01`);
+  if (yearEnd) filters.push(`until-pub-date:${yearEnd}-12-31`);
+  url.searchParams.set('filter', filters.join(','));
+
+  if (sortBy === 'citations' || (!q && sortBy === 'relevance')) {
+    url.searchParams.set('sort', 'is-referenced-by-count');
+    url.searchParams.set('order', 'desc');
+  } else if (sortBy === 'recent') {
+    url.searchParams.set('sort', 'published');
+    url.searchParams.set('order', 'desc');
+  } else if (sortBy === 'oldest') {
+    url.searchParams.set('sort', 'published');
+    url.searchParams.set('order', 'asc');
+  }
+
+  const res = await fetch(url.toString());
+  if (!res.ok) throw new Error(`SciELO Index error (${res.status})`);
+
+  const data = (await res.json()) as {
+    message?: {
+      'total-results'?: number;
+      items?: Array<{
+        DOI: string;
+        title?: string[];
+        abstract?: string;
+        author?: Array<{ given?: string; family?: string }>;
+        'container-title'?: string[];
+        volume?: string;
+        issue?: string;
+        page?: string;
+        URL?: string;
+        language?: string;
+        'is-referenced-by-count'?: number;
+        'references-count'?: number;
+        published?: { 'date-parts'?: number[][] };
+        resource?: { primary?: { URL?: string } };
+        link?: Array<{ URL?: string; 'content-type'?: string }>;
+        subject?: string[];
+      }>;
+    };
+  };
+
+  const rawItems = data.message?.items || [];
+  const items: Article[] = rawItems.map((c) => {
+    const parts = c.published?.['date-parts']?.[0] || [];
+    const yr = parts[0] || new Date().getFullYear();
+    const mo = parts[1] ? String(parts[1]).padStart(2, '0') : '01';
+    const dy = parts[2] ? String(parts[2]).padStart(2, '0') : '01';
+    const pubDate = new Date(`${yr}-${mo}-${dy}`);
+
+    const authors = (c.author || [])
+      .map((a) => [a.given, a.family].filter(Boolean).join(' ').trim())
+      .filter(Boolean);
+
+    const desc = c.abstract
+      ? stripHtml(c.abstract)
+          .replace(/^(?:RESUMO|ABSTRACT|RESUMEN)\s*[:.-]?\s*/i, '')
+          .trim()
+      : '';
+
+    const primaryResourceUrl = c.resource?.primary?.URL;
+    const pdfLink = (c.link || []).find(
+      (l) =>
+        l['content-type']?.toLowerCase().includes('pdf') ||
+        l.URL?.toLowerCase().includes('.pdf'),
+    );
+
+    const isSpanishPrefix =
+      c.DOI.startsWith('10.4067/') ||
+      c.DOI.startsWith('10.4321/') ||
+      (primaryResourceUrl || '').includes('scielo.cl') ||
+      (primaryResourceUrl || '').includes('scielo.isciii.es');
+
+    const inferredLang =
+      c.language === 'en'
+        ? 'en-US'
+        : c.language === 'es' || isSpanishPrefix
+          ? 'es-ES'
+          : 'pt-BR';
+
+    const title = stripHtml(c.title?.[0] || c.DOI);
+    const journal = stripHtml(c['container-title']?.[0] || 'SciELO');
+
+    return {
+      id: `scielo:${c.DOI}`,
+      uid: `scielo:${c.DOI}`,
+      title,
+      description: desc,
+      content: desc ? `<p>${desc}</p>` : '',
+      formattedContent: desc ? `<p>${desc}</p>` : '',
+      originalUrl: primaryResourceUrl || c.URL || `https://doi.org/${c.DOI}`,
+      oaPdfUrl: pdfLink?.URL,
+      authors,
+      students: [],
+      type: c.DOI.startsWith('10.7476/') ? 'monografia' : 'cientifico',
+      language: inferredLang,
+      status: 'published',
+      views: 0,
+      shares: 0,
+      citation: '',
+      createdAt: pubDate,
+      lastModified: pubDate,
+      timestamp: pubDate,
+      sources: [],
+      keywords: (c.subject || []).slice(0, 6),
+      doi: c.DOI,
+      journal,
+      volume: c.volume,
+      issue: c.issue,
+      pages: c.page,
+      citedByCount: c['is-referenced-by-count'] || 0,
+      referencedWorksCount: c['references-count'],
+      isExternal: true,
+      sourceRepo: 'SciELO',
+    };
+  });
+
+  return {
+    items,
+    totalCount: data.message?.['total-results'] || items.length,
+    externalPortalUrl: buildScieloExternalSearchUrl(
+      trimmed,
+      languageFilter === 'all' ? 'pt-BR' : languageFilter,
+    ),
+  };
+}
+
+/**
+ * Integrated Google Scholar Search:
+ * Attempts direct Google Scholar query via server endpoint (/api/scholar/search)
+ * and transparently falls back to federated Scholar-indexed repositories when rate-limited/CAPTCHA.
+ */
+export async function searchGoogleScholarIntegrated(
+  params: RepoSearchParams,
+): Promise<RepoSearchResult> {
+  const {
+    queryText,
+    scope = 'all',
+    languageFilter = 'all',
+    yearStart = '',
+    yearEnd = '',
+    openAccessOnly = false,
+    sortBy = 'relevance',
+    page = 1,
+    perPage = 10,
+  } = params;
+
+  const trimmed = queryText.trim();
+  const effectiveQuery = trimmed || 'pesquisa científica metodologia';
+  const scholarPortalUrl = buildGoogleScholarExternalSearchUrl(
+    effectiveQuery,
+    scope,
+    yearStart,
+    yearEnd,
+    languageFilter === 'all' ? 'pt-BR' : languageFilter,
+  );
+
+  // 1. Try direct server-side Google Scholar fetch
+  try {
+    const resp = await fetch('/api/scholar/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        queryText: effectiveQuery,
+        scope,
+        languageFilter,
+        yearStart,
+        yearEnd,
+        sortBy: sortBy === 'recent' ? 'recent' : 'relevance',
+        page,
+      }),
+    });
+
+    if (resp.ok) {
+      const payload = (await resp.json()) as {
+        blockedByCaptcha?: boolean;
+        scholarSearchUrl?: string;
+        items?: Array<{
+          title: string;
+          description: string;
+          authors: string[];
+          journal?: string;
+          doi?: string;
+          pdfUrl?: string;
+          originalUrl: string;
+          year?: string;
+          citedByCount?: number;
+        }>;
+      };
+
+      if (!payload.blockedByCaptcha && payload.items && payload.items.length > 0) {
+        const directItems: Article[] = payload.items.map((item) => {
+          const yr = item.year && /^\d{4}$/.test(item.year) ? item.year : String(new Date().getFullYear());
+          const pubDate = new Date(`${yr}-01-01`);
+          const uid = generateUID(item.title);
+          return {
+            id: `gs-live-${uid}`,
+            uid: `gs-live-${uid}`,
+            title: item.title,
+            description: item.description || '',
+            content: item.description ? `<p>${item.description}</p>` : '',
+            formattedContent: item.description ? `<p>${item.description}</p>` : '',
+            originalUrl: item.originalUrl,
+            oaPdfUrl: item.pdfUrl,
+            authors: item.authors || [],
+            students: [],
+            type: 'cientifico',
+            language: languageFilter === 'all' ? 'pt-BR' : languageFilter,
+            status: 'published',
+            views: 0,
+            shares: 0,
+            citation: '',
+            createdAt: pubDate,
+            lastModified: pubDate,
+            timestamp: pubDate,
+            sources: [],
+            doi: item.doi,
+            journal: item.journal || 'Google Acadêmico',
+            citedByCount: item.citedByCount,
+            isExternal: true,
+            sourceRepo: 'Google Acadêmico',
+          };
+        });
+
+        return {
+          items: directItems,
+          totalCount: directItems.length * 10,
+          externalPortalUrl: payload.scholarSearchUrl || scholarPortalUrl,
+          usedFederatedFallback: false,
+        };
+      }
+    }
+  } catch {
+    // Proceed to federated Scholar partners seamlessly
+  }
+
+  // 2. Federated Google Scholar index query (OpenAlex + SciELO + Crossref + Europe PMC + DOAJ)
+  const settled = await Promise.allSettled([
+    searchGlobalScholarWorks({
+      queryText: effectiveQuery,
+      scope,
+      languageFilter,
+      yearStart,
+      yearEnd,
+      openAccessOnly,
+      sortBy,
+      page,
+      perPage: Math.max(4, Math.ceil(perPage / 2)),
+    }),
+    searchScieloArticles({
+      queryText: effectiveQuery,
+      scope,
+      languageFilter,
+      yearStart,
+      yearEnd,
+      sortBy,
+      page,
+      perPage: 4,
+    }),
+    searchCrossrefWorks({
+      queryText: effectiveQuery,
+      scope,
+      yearStart,
+      yearEnd,
+      sortBy,
+      page,
+      perPage: 4,
+    }),
+    searchEuropePmc({
+      queryText: effectiveQuery,
+      scope,
+      yearStart,
+      yearEnd,
+      openAccessOnly,
+      sortBy,
+      page,
+      perPage: 4,
+    }),
+    searchDoajArticles({
+      queryText: effectiveQuery,
+      scope,
+      page,
+      perPage: 3,
+    }),
+  ]);
+
+  const rawMerged: Article[] = [];
+  let total = 0;
+
+  for (const outcome of settled) {
+    if (outcome.status === 'fulfilled') {
+      total += outcome.value.totalCount || 0;
+      for (const item of outcome.value.items) {
+        rawMerged.push({
+          ...item,
+          sourceRepo: `Google Acadêmico · ${item.sourceRepo || 'Indexado'}`,
+        });
+      }
+    }
+  }
+
+  const { uniqueItems } = deduplicateArticleBatch(rawMerged);
+
+  return {
+    items: uniqueItems.slice(0, Math.max(perPage, 12)),
+    totalCount: total || uniqueItems.length,
+    externalPortalUrl: scholarPortalUrl,
+    usedFederatedFallback: true,
+  };
+}
+
