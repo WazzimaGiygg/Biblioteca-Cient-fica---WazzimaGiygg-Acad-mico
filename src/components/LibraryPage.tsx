@@ -74,6 +74,7 @@ import {
   getTypeLabel,
 } from '../utils/formatters';
 import { formatExternalUrl } from '../utils/linkUtils';
+import { buildDuplicateIndex, findDuplicateArticle } from '../utils/duplicateChecker';
 import {
   extractHighlightTerms,
   parseScholarQuery,
@@ -477,14 +478,17 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
   // Combined site showcase articles (Firestore + Google Scholar local imports, deduped)
   const mergedSiteArticles = useMemo(() => {
     if (importedScholarArticles.length === 0) return localArticles;
-    const seen = new Set(
-      localArticles.map((a) => (a.doi || a.title).trim().toLowerCase()),
-    );
+    const dupIndex = buildDuplicateIndex(localArticles);
     const extras = importedScholarArticles.filter(
-      (imp) => !seen.has((imp.doi || imp.title).trim().toLowerCase()),
+      (imp) => !findDuplicateArticle(imp, dupIndex).isDuplicate,
     );
     return [...extras, ...localArticles];
   }, [localArticles, importedScholarArticles]);
+
+  const firestoreDuplicateIndex = useMemo(
+    () => buildDuplicateIndex(localArticles),
+    [localArticles],
+  );
 
   // Institutional Stats
   const stats = useMemo(() => {
@@ -745,9 +749,20 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     setImportingId(article.id);
     try {
       const uid = generateUID(article.title);
-      await importScholarArticleToFirestore(article, { uid: user.uid, email: user.email }, uid);
-      showToast('Artigo importado para o banco de dados do site!', 'success');
-      await loadLocalArticles();
+      const res = await importScholarArticleToFirestore(
+        article,
+        { uid: user.uid, email: user.email },
+        uid,
+      );
+      if (res.skippedDuplicate) {
+        showToast(
+          `Importação bloqueada: artigo duplicado já existe no banco (mesmo ${res.reason || 'registro'}).`,
+          'warning',
+        );
+      } else {
+        showToast('Artigo importado para o banco de dados do site!', 'success');
+        await loadLocalArticles();
+      }
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Erro ao importar artigo.', 'error');
     } finally {
@@ -2002,19 +2017,29 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                           </button>
                         )}
 
-                        {isAdmin && article.isExternal && (
-                          <button
-                            type="button"
-                            disabled={importingId === article.id}
-                            onClick={() => void handleImportSingleToDb(article)}
-                            className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400 hover:underline transition-colors cursor-pointer disabled:opacity-50"
-                          >
-                            <DownloadCloud className="w-3.5 h-3.5" />
-                            <span>
-                              {importingId === article.id ? 'Importando...' : 'Importar para o BD'}
-                            </span>
-                          </button>
-                        )}
+                        {isAdmin && article.isExternal && (() => {
+                          const dupInDb = findDuplicateArticle(article, firestoreDuplicateIndex);
+                          if (dupInDb.isDuplicate) {
+                            return (
+                              <span className="inline-flex items-center gap-1 font-semibold text-slate-500 dark:text-slate-400">
+                                <span>Já no BD ({dupInDb.reason})</span>
+                              </span>
+                            );
+                          }
+                          return (
+                            <button
+                              type="button"
+                              disabled={importingId === article.id}
+                              onClick={() => void handleImportSingleToDb(article)}
+                              className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400 hover:underline transition-colors cursor-pointer disabled:opacity-50"
+                            >
+                              <DownloadCloud className="w-3.5 h-3.5" />
+                              <span>
+                                {importingId === article.id ? 'Importando...' : 'Importar para o BD'}
+                              </span>
+                            </button>
+                          );
+                        })()}
                       </div>
 
                       <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 tabular-nums">

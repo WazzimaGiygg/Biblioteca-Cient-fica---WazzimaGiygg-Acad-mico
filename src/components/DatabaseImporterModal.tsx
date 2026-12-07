@@ -9,7 +9,10 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { importScholarArticleToFirestore } from '../services/academicoService';
+import {
+  fetchFirestoreDuplicateIndex,
+  importScholarArticleToFirestore,
+} from '../services/academicoService';
 import {
   CORE_SCHOLAR_PACKS,
   fetchCorePackWorks,
@@ -22,6 +25,12 @@ import {
   searchEuropePmc,
 } from '../services/multiRepoService';
 import type { Article } from '../types/academico';
+import {
+  buildDuplicateIndex,
+  deduplicateArticleBatch,
+  findDuplicateArticle,
+  type DuplicateMatchResult,
+} from '../utils/duplicateChecker';
 import { generateUID, getSafeYear } from '../utils/formatters';
 import { useToast } from './ToastContainer';
 
@@ -52,30 +61,22 @@ export function DatabaseImporterModal({
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
 
-  const existingKeys = useMemo(() => {
-    const titles = new Set<string>();
-    const dois = new Set<string>();
-    const oaIds = new Set<string>();
-    for (const a of existingArticles) {
-      if (a.title) titles.add(a.title.trim().toLowerCase());
-      if (a.doi) dois.add(a.doi.trim().toLowerCase());
-      if (a.openAlexId) oaIds.add(a.openAlexId.trim().toLowerCase());
-    }
-    return { titles, dois, oaIds };
-  }, [existingArticles]);
+  const existingIndex = useMemo(
+    () => buildDuplicateIndex(existingArticles),
+    [existingArticles],
+  );
 
-  const isAlreadyInDb = (art: Article) => {
-    if (art.openAlexId && existingKeys.oaIds.has(art.openAlexId.trim().toLowerCase())) return true;
-    if (art.doi && existingKeys.dois.has(art.doi.trim().toLowerCase())) return true;
-    if (existingKeys.titles.has(art.title.trim().toLowerCase())) return true;
-    return false;
-  };
+  const checkDuplicate = (art: Article): DuplicateMatchResult =>
+    findDuplicateArticle(art, existingIndex);
+
+  const isAlreadyInDb = (art: Article) => checkDuplicate(art).isDuplicate;
 
   if (!open) return null;
 
   const populateCandidates = (items: Article[]) => {
-    setCandidates(items);
-    const selectable = items.filter((it) => !isAlreadyInDb(it)).map((it) => it.id);
+    const { uniqueItems } = deduplicateArticleBatch(items);
+    setCandidates(uniqueItems);
+    const selectable = uniqueItems.filter((it) => !isAlreadyInDb(it)).map((it) => it.id);
     setSelectedIds(new Set(selectable));
     setImportError(null);
   };
@@ -184,33 +185,51 @@ export function DatabaseImporterModal({
     setProgress({ done: 0, total: targets.length });
 
     let successCount = 0;
+    let skippedDuplicateCount = 0;
     let firstError: string | null = null;
 
-    for (let i = 0; i < targets.length; i += 1) {
-      const item = targets[i];
-      try {
-        const uid = generateUID(item.title);
-        await importScholarArticleToFirestore(
-          item,
-          { uid: user.uid, email: user.email },
-          uid,
-        );
-        successCount += 1;
-      } catch (err) {
-        if (!firstError) {
-          firstError = err instanceof Error ? err.message : 'Erro ao gravar no Firestore.';
+    try {
+      const liveIndex = await fetchFirestoreDuplicateIndex();
+      for (let i = 0; i < targets.length; i += 1) {
+        const item = targets[i];
+        try {
+          const uid = generateUID(item.title);
+          const res = await importScholarArticleToFirestore(
+            item,
+            { uid: user.uid, email: user.email },
+            uid,
+            liveIndex,
+          );
+          if (res.skippedDuplicate) {
+            skippedDuplicateCount += 1;
+          } else {
+            successCount += 1;
+          }
+        } catch (err) {
+          if (!firstError) {
+            firstError = err instanceof Error ? err.message : 'Erro ao gravar no Firestore.';
+          }
         }
+        setProgress({ done: i + 1, total: targets.length });
       }
-      setProgress({ done: i + 1, total: targets.length });
+    } catch (err) {
+      firstError = err instanceof Error ? err.message : 'Erro ao verificar duplicatas no Firestore.';
     }
 
     setImporting(false);
     if (successCount > 0) {
       showToast(
-        `${successCount} artigo(s) científico(s) importado(s) para o banco de dados!`,
+        skippedDuplicateCount > 0
+          ? `${successCount} artigo(s) importado(s) e ${skippedDuplicateCount} duplicata(s) ignorada(s).`
+          : `${successCount} artigo(s) científico(s) importado(s) para o banco de dados!`,
         'success',
       );
       await onImported();
+    } else if (skippedDuplicateCount > 0) {
+      showToast(
+        `${skippedDuplicateCount} duplicata(s) detectada(s) e ignorada(s) (já existem no banco).`,
+        'info',
+      );
     }
     if (firstError) {
       setImportError(firstError);
@@ -432,7 +451,8 @@ export function DatabaseImporterModal({
             {candidates.length > 0 && (
               <div className="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl max-h-72 overflow-y-auto">
                 {candidates.map((item) => {
-                  const already = isAlreadyInDb(item);
+                  const dupMatch = checkDuplicate(item);
+                  const already = dupMatch.isDuplicate;
                   const checked = selectedIds.has(item.id);
                   return (
                     <label
@@ -466,7 +486,7 @@ export function DatabaseImporterModal({
                       {already && (
                         <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 shrink-0">
                           <CheckCircle2 className="w-3.5 h-3.5" />
-                          <span>No banco</span>
+                          <span>Duplicado · {dupMatch.reason}</span>
                         </span>
                       )}
                     </label>

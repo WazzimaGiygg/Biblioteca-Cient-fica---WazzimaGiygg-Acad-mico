@@ -16,7 +16,11 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
-import { fetchArticleByDocId, saveArticleDoc } from '../services/academicoService';
+import {
+  fetchArticleByDocId,
+  findExistingDuplicateInFirestore,
+  saveArticleDoc,
+} from '../services/academicoService';
 import { lookupScholarWorkByDoiOrTitle } from '../services/scholarApiService';
 import type { AppRoute } from '../types/academico';
 import { generateUID, sanitizeHtml, stripHtml } from '../utils/formatters';
@@ -264,6 +268,24 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
     setSaving(true);
     try {
       const uidToUse = articleUid || generateUID(cleanTitle);
+      if (!currentDocId) {
+        const dup = await findExistingDuplicateInFirestore({
+          title: cleanTitle,
+          doi: doi.trim() || undefined,
+          openAlexId,
+          originalUrl: originalUrl.trim() || undefined,
+          uid: uidToUse,
+        });
+        if (dup.isDuplicate) {
+          showToast(
+            `Artigo duplicado detectado (mesmo ${dup.reason}): "${dup.matchedArticle?.title || cleanTitle}" já existe no banco.`,
+            'warning',
+          );
+          setSaving(false);
+          return;
+        }
+      }
+
       const cleanAuthors = authors.map((a) => a.trim()).filter(Boolean);
       const cleanStudents = students.map((s) => s.trim()).filter(Boolean);
       const cleanSources = sourcesText

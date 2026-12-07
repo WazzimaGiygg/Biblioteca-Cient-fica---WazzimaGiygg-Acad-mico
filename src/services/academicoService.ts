@@ -34,6 +34,15 @@ import {
 import type { Article, CookieConsent, NotificationItem } from '../types/academico';
 import { safeToDate } from '../utils/formatters';
 import { getImportedScholarArticles } from '../utils/scholarStorage';
+import {
+  buildDuplicateIndex,
+  findDuplicateArticle,
+  normalizeScholarDoi,
+  registerArticleInIndex,
+  type DuplicateIndex,
+  type DuplicateMatchResult,
+  type DuplicateReason,
+} from '../utils/duplicateChecker';
 
 function mapDocToArticle(id: string, data: Record<string, unknown>): Article {
   return {
@@ -319,21 +328,52 @@ export async function saveArticleDoc(input: SaveArticleInput): Promise<string> {
   }
 }
 
+export async function fetchFirestoreDuplicateIndex(): Promise<DuplicateIndex> {
+  const items = await fetchAllArticles();
+  return buildDuplicateIndex(items);
+}
+
+export async function findExistingDuplicateInFirestore(
+  candidate: Pick<Article, 'title' | 'doi' | 'openAlexId' | 'pmid' | 'originalUrl' | 'uid'>,
+  preloadedIndex?: DuplicateIndex,
+): Promise<DuplicateMatchResult> {
+  const index = preloadedIndex ?? (await fetchFirestoreDuplicateIndex());
+  return findDuplicateArticle(candidate, index);
+}
+
+export interface ScholarFirestoreImportResult {
+  id: string;
+  skippedDuplicate: boolean;
+  reason?: DuplicateReason;
+}
+
 export async function importScholarArticleToFirestore(
   article: Article,
   user: { uid: string; email: string | null },
   uid: string,
-): Promise<string> {
+  preloadedIndex?: DuplicateIndex,
+): Promise<ScholarFirestoreImportResult> {
+  const index = preloadedIndex ?? (await fetchFirestoreDuplicateIndex());
+  const duplicateCheck = findDuplicateArticle({ ...article, uid }, index);
+  if (duplicateCheck.isDuplicate) {
+    return {
+      id: duplicateCheck.matchedArticle?.id || '',
+      skippedDuplicate: true,
+      reason: duplicateCheck.reason,
+    };
+  }
+
+  const cleanDoi = normalizeScholarDoi(article.doi) || undefined;
   const pubDate = article.lastModified || article.createdAt || new Date();
   const formattedBody =
     article.formattedContent && article.formattedContent.trim().length > 0
       ? article.formattedContent
       : [
           article.description ? `<p>${article.description}</p>` : '',
-          article.journal || article.doi
+          article.journal || cleanDoi
             ? `<h2>Metadados Bibliográficos</h2><ul>${
                 article.journal ? `<li><strong>Periódico / Fonte:</strong> ${article.journal}</li>` : ''
-              }${article.doi ? `<li><strong>DOI:</strong> ${article.doi}</li>` : ''}${
+              }${cleanDoi ? `<li><strong>DOI:</strong> ${cleanDoi}</li>` : ''}${
                 article.volume ? `<li><strong>Volume / Fascículo:</strong> v. ${article.volume}${article.issue ? `(${article.issue})` : ''}</li>` : ''
               }${article.pages ? `<li><strong>Páginas:</strong> ${article.pages}</li>` : ''}${
                 typeof article.citedByCount === 'number'
@@ -348,7 +388,7 @@ export async function importScholarArticleToFirestore(
           .filter(Boolean)
           .join('');
 
-  return saveArticleDoc({
+  const savedId = await saveArticleDoc({
     uid,
     userId: user.uid,
     userEmail: user.email,
@@ -364,7 +404,7 @@ export async function importScholarArticleToFirestore(
     students: article.students || [],
     status: 'published',
     keywords: article.keywords,
-    doi: article.doi,
+    doi: cleanDoi,
     journal: article.journal,
     volume: article.volume,
     issue: article.issue,
@@ -378,6 +418,18 @@ export async function importScholarArticleToFirestore(
     relatedOpenAlexIds: article.relatedOpenAlexIds,
     publishedAt: pubDate,
   });
+
+  registerArticleInIndex(index, {
+    ...article,
+    id: savedId,
+    uid,
+    doi: cleanDoi,
+  });
+
+  return {
+    id: savedId,
+    skippedDuplicate: false,
+  };
 }
 
 export function subscribeUserNotifications(

@@ -1,5 +1,6 @@
 import type { Article } from '../types/academico';
 import { generateUID, stripHtml } from '../utils/formatters';
+import { deduplicateArticleBatch } from '../utils/duplicateChecker';
 import { searchGlobalScholarWorks } from './scholarApiService';
 import {
   searchCrossrefWorks,
@@ -549,29 +550,41 @@ export async function detectGoogleScholarInput(rawInput: string): Promise<Schola
   const kind = classifyScholarInput(trimmed);
 
   if (kind === 'bibtex') {
-    const items = parseBibtexEntries(trimmed);
+    const rawItems = parseBibtexEntries(trimmed);
+    const { uniqueItems, internalDuplicatesRemoved } = deduplicateArticleBatch(rawItems);
     return {
       kind,
-      summary: `${items.length} artigo(s) detectado(s) via BibTeX do Google Acadêmico.`,
-      items,
+      summary:
+        internalDuplicatesRemoved > 0
+          ? `${uniqueItems.length} artigo(s) único(s) detectado(s) via BibTeX (${internalDuplicatesRemoved} duplicata(s) interna(s) filtrada(s)).`
+          : `${uniqueItems.length} artigo(s) detectado(s) via BibTeX do Google Acadêmico.`,
+      items: uniqueItems,
     };
   }
 
   if (kind === 'ris') {
-    const items = parseRisEntries(trimmed);
+    const rawItems = parseRisEntries(trimmed);
+    const { uniqueItems, internalDuplicatesRemoved } = deduplicateArticleBatch(rawItems);
     return {
       kind,
-      summary: `${items.length} artigo(s) detectado(s) via arquivo RIS / EndNote.`,
-      items,
+      summary:
+        internalDuplicatesRemoved > 0
+          ? `${uniqueItems.length} artigo(s) único(s) detectado(s) via RIS (${internalDuplicatesRemoved} duplicata(s) interna(s) filtrada(s)).`
+          : `${uniqueItems.length} artigo(s) detectado(s) via arquivo RIS / EndNote.`,
+      items: uniqueItems,
     };
   }
 
   if (kind === 'csv') {
-    const items = parseScholarCsvEntries(trimmed);
+    const rawItems = parseScholarCsvEntries(trimmed);
+    const { uniqueItems, internalDuplicatesRemoved } = deduplicateArticleBatch(rawItems);
     return {
       kind,
-      summary: `${items.length} artigo(s) detectado(s) via planilha CSV do Google Acadêmico.`,
-      items,
+      summary:
+        internalDuplicatesRemoved > 0
+          ? `${uniqueItems.length} artigo(s) único(s) detectado(s) via CSV (${internalDuplicatesRemoved} duplicata(s) interna(s) filtrada(s)).`
+          : `${uniqueItems.length} artigo(s) detectado(s) via planilha CSV do Google Acadêmico.`,
+      items: uniqueItems,
     };
   }
 
@@ -734,29 +747,26 @@ export async function detectGoogleScholarInput(rawInput: string): Promise<Schola
         }),
       ]);
 
-      const merged: Article[] = [];
-      const seen = new Set<string>();
+      const rawMerged = [];
       for (const out of settled) {
         if (out.status === 'fulfilled') {
           for (const it of out.value.items) {
-            const key = (it.doi || it.title).toLowerCase();
-            if (!seen.has(key)) {
-              seen.add(key);
-              merged.push({
-                ...it,
-                isExternal: false,
-                sourceRepo: `Google Acadêmico (${it.sourceRepo || 'Federado'})`,
-              });
-            }
+            rawMerged.push({
+              ...it,
+              isExternal: false,
+              sourceRepo: `Google Acadêmico (${it.sourceRepo || 'Federado'})`,
+            });
           }
         }
       }
 
+      const { uniqueItems } = deduplicateArticleBatch(rawMerged);
+
       return {
         kind,
         fallbackUsed: true,
-        summary: `Parâmetros extraídos do link do Google Acadêmico ("${fallbackQuery}"): ${merged.length} obra(s) localizada(s).`,
-        items: merged,
+        summary: `Parâmetros extraídos do link do Google Acadêmico ("${fallbackQuery}"): ${uniqueItems.length} obra(s) única(s) localizada(s).`,
+        items: uniqueItems,
       };
     }
 
@@ -785,30 +795,27 @@ export async function detectGoogleScholarInput(rawInput: string): Promise<Schola
     searchDoajArticles({ queryText: cleanSearch, scope: 'all', page: 1, perPage: 4 }),
   ]);
 
-  const merged: Article[] = [];
-  const seen = new Set<string>();
+  const rawMerged: Article[] = [];
   for (const outcome of [oaRes, crRes, epRes, doajRes]) {
     if (outcome.status === 'fulfilled') {
       for (const it of outcome.value.items) {
-        const key = (it.doi || it.title).trim().toLowerCase();
-        if (!seen.has(key)) {
-          seen.add(key);
-          merged.push({
-            ...it,
-            isExternal: false,
-            sourceRepo: `Google Acadêmico · ${it.sourceRepo || 'Indexado'}`,
-          });
-        }
+        rawMerged.push({
+          ...it,
+          isExternal: false,
+          sourceRepo: `Google Acadêmico · ${it.sourceRepo || 'Indexado'}`,
+        });
       }
     }
   }
 
+  const { uniqueItems } = deduplicateArticleBatch(rawMerged);
+
   return {
     kind,
     summary:
-      merged.length > 0
-        ? `${merged.length} artigo(s) correspondente(s) detectado(s) para "${cleanSearch}".`
+      uniqueItems.length > 0
+        ? `${uniqueItems.length} artigo(s) correspondente(s) detectado(s) para "${cleanSearch}".`
         : `Nenhum artigo localizado para "${cleanSearch}". Tente informar o DOI ou importar em BibTeX.`,
-    items: merged,
+    items: uniqueItems,
   };
 }

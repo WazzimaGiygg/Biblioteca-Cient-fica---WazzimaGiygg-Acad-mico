@@ -11,7 +11,10 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { importScholarArticleToFirestore } from '../services/academicoService';
+import {
+  fetchFirestoreDuplicateIndex,
+  importScholarArticleToFirestore,
+} from '../services/academicoService';
 import {
   classifyScholarInput,
   detectGoogleScholarInput,
@@ -19,9 +22,14 @@ import {
   type DetectedInputKind,
 } from '../services/googleScholarImportService';
 import type { Article } from '../types/academico';
+import {
+  buildDuplicateIndex,
+  findDuplicateArticle,
+  type DuplicateMatchResult,
+} from '../utils/duplicateChecker';
 import { generateUID, getSafeYear } from '../utils/formatters';
 import { formatExternalUrl } from '../utils/linkUtils';
-import { upsertImportedScholarArticles } from '../utils/scholarStorage';
+import { upsertImportedScholarArticlesWithReport } from '../utils/scholarStorage';
 import { useToast } from './ToastContainer';
 
 interface GoogleScholarModalProps {
@@ -65,20 +73,15 @@ export function GoogleScholarModal({
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const existingKeys = useMemo(() => {
-    const titles = new Set<string>();
-    const dois = new Set<string>();
-    for (const art of existingArticles) {
-      if (art.title) titles.add(art.title.trim().toLowerCase());
-      if (art.doi) dois.add(art.doi.trim().toLowerCase());
-    }
-    return { titles, dois };
-  }, [existingArticles]);
+  const existingIndex = useMemo(
+    () => buildDuplicateIndex(existingArticles),
+    [existingArticles],
+  );
 
-  const isAlreadyOnSite = (art: Article) => {
-    if (art.doi && existingKeys.dois.has(art.doi.trim().toLowerCase())) return true;
-    return existingKeys.titles.has(art.title.trim().toLowerCase());
-  };
+  const checkDuplicate = (art: Article): DuplicateMatchResult =>
+    findDuplicateArticle(art, existingIndex);
+
+  const isAlreadyOnSite = (art: Article) => checkDuplicate(art).isDuplicate;
 
   const detectedKind = useMemo(() => classifyScholarInput(rawInput), [rawInput]);
 
@@ -91,11 +94,17 @@ export function GoogleScholarModal({
     try {
       const result = await detectGoogleScholarInput(clean);
       setDetectedItems(result.items);
-      setSummary(result.summary);
+      const duplicateCount = result.items.filter((it) => isAlreadyOnSite(it)).length;
+      const newCount = result.items.length - duplicateCount;
+      setSummary(
+        duplicateCount > 0
+          ? `${result.summary} · ${duplicateCount} duplicata(s) já existente(s) marcada(s) e bloqueada(s) (${newCount} inédito(s)).`
+          : result.summary,
+      );
       const selectable = result.items
         .filter((it) => !isAlreadyOnSite(it))
         .map((it) => it.id);
-      setSelectedIds(new Set(selectable.length > 0 ? selectable : result.items.map((it) => it.id)));
+      setSelectedIds(new Set(selectable));
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Erro ao detectar artigos do Google Acadêmico.');
       setDetectedItems([]);
@@ -158,13 +167,24 @@ export function GoogleScholarModal({
   const handleDisplayOnSite = () => {
     const targets = detectedItems.filter((it) => selectedIds.has(it.id));
     if (targets.length === 0) {
-      showToast('Selecione ao menos um artigo detectado.', 'warning');
+      showToast('Nenhum artigo inédito selecionado.', 'warning');
       return;
     }
-    const updatedCatalog = upsertImportedScholarArticles(targets);
-    onImportedLocal(updatedCatalog);
+    const report = upsertImportedScholarArticlesWithReport(targets, existingArticles);
+    onImportedLocal(report.articles);
+
+    if (report.addedCount === 0 && report.skippedDuplicates > 0) {
+      showToast(
+        `${report.skippedDuplicates} duplicata(s) ignorada(s) (artigos já presentes no site).`,
+        'info',
+      );
+      return;
+    }
+
     showToast(
-      `${targets.length} artigo(s) do Google Acadêmico importado(s) e exibido(s) no site!`,
+      report.skippedDuplicates > 0
+        ? `${report.addedCount} artigo(s) exibido(s) no site (${report.skippedDuplicates} duplicata(s) ignorada(s)).`
+        : `${report.addedCount} artigo(s) do Google Acadêmico importado(s) e exibido(s) no site!`,
       'success',
     );
     onClose();
@@ -180,15 +200,35 @@ export function GoogleScholarModal({
     setImporting(true);
     setErrorMsg(null);
     let count = 0;
+    let skippedDupCount = 0;
     try {
+      const liveIndex = await fetchFirestoreDuplicateIndex();
       for (const item of targets) {
         const uid = generateUID(item.title);
-        await importScholarArticleToFirestore(item, { uid: user.uid, email: user.email }, uid);
-        count += 1;
+        const res = await importScholarArticleToFirestore(
+          item,
+          { uid: user.uid, email: user.email },
+          uid,
+          liveIndex,
+        );
+        if (res.skippedDuplicate) skippedDupCount += 1;
+        else count += 1;
       }
-      showToast(`${count} artigo(s) publicado(s) no banco Firestore do site!`, 'success');
-      await onImportedFirestore();
-      onClose();
+      if (count > 0) {
+        showToast(
+          skippedDupCount > 0
+            ? `${count} artigo(s) publicado(s) no Firestore (${skippedDupCount} duplicata(s) ignorada(s)).`
+            : `${count} artigo(s) publicado(s) no banco Firestore do site!`,
+          'success',
+        );
+        await onImportedFirestore();
+        onClose();
+      } else {
+        showToast(
+          `${skippedDupCount} duplicata(s) detectada(s) no Firestore e ignorada(s).`,
+          'info',
+        );
+      }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Erro ao gravar artigos no Firestore.');
     } finally {
@@ -333,15 +373,19 @@ export function GoogleScholarModal({
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
                 <span className="font-semibold tabular-nums">
-                  {selectedIds.size} de {detectedItems.length} selecionado(s)
+                  {selectedIds.size} de {detectedItems.filter((it) => !isAlreadyOnSite(it)).length} inédito(s) selecionado(s)
                 </span>
                 <div className="flex gap-3">
                   <button
                     type="button"
-                    onClick={() => setSelectedIds(new Set(detectedItems.map((it) => it.id)))}
+                    onClick={() =>
+                      setSelectedIds(
+                        new Set(detectedItems.filter((it) => !isAlreadyOnSite(it)).map((it) => it.id)),
+                      )
+                    }
                     className="font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline cursor-pointer"
                   >
-                    Selecionar todos
+                    Selecionar inéditos
                   </button>
                   <button
                     type="button"
@@ -355,16 +399,22 @@ export function GoogleScholarModal({
 
               <div className="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl max-h-72 overflow-y-auto">
                 {detectedItems.map((item) => {
-                  const already = isAlreadyOnSite(item);
+                  const dupMatch = checkDuplicate(item);
+                  const already = dupMatch.isDuplicate;
                   const checked = selectedIds.has(item.id);
                   return (
                     <label
                       key={item.id}
-                      className="flex items-start gap-3 p-3 text-xs hover:bg-slate-50/70 dark:hover:bg-slate-800/40 cursor-pointer"
+                      className={`flex items-start gap-3 p-3 text-xs cursor-pointer ${
+                        already
+                          ? 'opacity-60 bg-slate-50 dark:bg-slate-800/40'
+                          : 'hover:bg-slate-50/70 dark:hover:bg-slate-800/40'
+                      }`}
                     >
                       <input
                         type="checkbox"
-                        checked={checked}
+                        disabled={already || importing}
+                        checked={already ? false : checked}
                         onChange={() => handleToggleItem(item.id)}
                         className="accent-[#1a5f7a] mt-0.5 w-4 h-4 shrink-0"
                       />
@@ -405,7 +455,7 @@ export function GoogleScholarModal({
                       {already && (
                         <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 shrink-0">
                           <CheckCircle2 className="w-3.5 h-3.5" />
-                          <span>No acervo</span>
+                          <span>Duplicado · {dupMatch.reason}</span>
                         </span>
                       )}
                     </label>

@@ -6,6 +6,12 @@ import type {
   SearchField,
 } from '../types/academico';
 import { getSavedArticleIds, setSavedArticleIds, buildCitations } from './formatters';
+import {
+  buildDuplicateIndex,
+  findDuplicateArticle,
+  normalizeScholarDoi,
+  registerArticleInIndex,
+} from './duplicateChecker';
 
 const LIBRARY_RECORDS_KEY = 'academico_library_records_v2';
 const CUSTOM_LABELS_KEY = 'academico_library_labels_v2';
@@ -292,33 +298,63 @@ export function getImportedScholarArticles(): Article[] {
   }
 }
 
-export function upsertImportedScholarArticles(newArticles: Article[]): Article[] {
-  const existing = getImportedScholarArticles();
-  const byKey = new Map<string, Article>();
+export interface LocalImportReport {
+  articles: Article[];
+  addedCount: number;
+  skippedDuplicates: number;
+}
 
-  for (const art of existing) {
-    byKey.set((art.doi || art.title).trim().toLowerCase(), art);
-  }
+export function upsertImportedScholarArticlesWithReport(
+  newArticles: Article[],
+  externalExistingArticles: Article[] = [],
+): LocalImportReport {
+  const existing = getImportedScholarArticles();
+  const duplicateIndex = buildDuplicateIndex([...existing, ...externalExistingArticles]);
+  const added: Article[] = [];
+  let skippedDuplicates = 0;
 
   for (const art of newArticles) {
+    const match = findDuplicateArticle(art, duplicateIndex);
+    if (match.isDuplicate) {
+      skippedDuplicates += 1;
+      continue;
+    }
+
+    const cleanDoi = normalizeScholarDoi(art.doi);
     const normalized: Article = {
       ...art,
+      doi: cleanDoi || undefined,
       isExternal: false,
       sourceRepo: art.sourceRepo || 'Google Acadêmico',
       createdAt: art.createdAt || new Date(),
       lastModified: art.lastModified || new Date(),
       timestamp: art.timestamp || new Date(),
     };
-    byKey.set((normalized.doi || normalized.title).trim().toLowerCase(), normalized);
+    registerArticleInIndex(duplicateIndex, normalized);
+    added.push(normalized);
   }
 
-  const merged = Array.from(byKey.values());
-  try {
-    localStorage.setItem(IMPORTED_SCHOLAR_KEY, JSON.stringify(merged));
-  } catch {
-    // Ignore storage quota errors
+  const merged = [...added, ...existing];
+  if (added.length > 0) {
+    try {
+      localStorage.setItem(IMPORTED_SCHOLAR_KEY, JSON.stringify(merged));
+    } catch {
+      // Ignore storage quota errors
+    }
   }
-  return merged;
+
+  return {
+    articles: merged,
+    addedCount: added.length,
+    skippedDuplicates,
+  };
+}
+
+export function upsertImportedScholarArticles(
+  newArticles: Article[],
+  externalExistingArticles: Article[] = [],
+): Article[] {
+  return upsertImportedScholarArticlesWithReport(newArticles, externalExistingArticles).articles;
 }
 
 export function removeImportedScholarArticle(articleId: string): Article[] {
