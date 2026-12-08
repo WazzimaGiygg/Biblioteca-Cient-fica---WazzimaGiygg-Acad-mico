@@ -45,6 +45,14 @@ import {
   type DuplicateReason,
 } from '../utils/duplicateChecker';
 
+export const SYSTEM_CONFIG_ARTICLE_DOC_ID = '__wad08_system_config__';
+
+export function isInternalSystemDoc(id: string, data?: Record<string, unknown>): boolean {
+  if (id === SYSTEM_CONFIG_ARTICLE_DOC_ID) return true;
+  if (!data) return false;
+  return data.articleType === 'system_config' || data.uid === SYSTEM_CONFIG_ARTICLE_DOC_ID;
+}
+
 function mapDocToArticle(id: string, data: Record<string, unknown>): Article {
   return {
     id,
@@ -177,7 +185,9 @@ export async function fetchAllArticles(): Promise<Article[]> {
   try {
     const q = query(collection(db, 'articlesdoc'), orderBy('lastModified', 'desc'));
     const snapshot = await getDocs(q);
-    return snapshot.docs.map((d) => mapDocToArticle(d.id, d.data() as Record<string, unknown>));
+    return snapshot.docs
+      .filter((d) => !isInternalSystemDoc(d.id, d.data() as Record<string, unknown>))
+      .map((d) => mapDocToArticle(d.id, d.data() as Record<string, unknown>));
   } catch (error) {
     throw buildFirestoreError(error, OperationType.LIST, 'articlesdoc');
   }
@@ -191,9 +201,9 @@ export function subscribeArticlesRealtime(
   return onSnapshot(
     q,
     (snapshot) => {
-      const items = snapshot.docs.map((d) =>
-        mapDocToArticle(d.id, d.data() as Record<string, unknown>),
-      );
+      const items = snapshot.docs
+        .filter((d) => !isInternalSystemDoc(d.id, d.data() as Record<string, unknown>))
+        .map((d) => mapDocToArticle(d.id, d.data() as Record<string, unknown>));
       onUpdate(items);
     },
     (error) => {
@@ -224,17 +234,22 @@ export async function archiveArticleAsDraft(articleId: string): Promise<void> {
 }
 
 export async function fetchArticleByUidOrId(uidOrId: string): Promise<Article | null> {
+  if (!uidOrId || uidOrId === SYSTEM_CONFIG_ARTICLE_DOC_ID) return null;
   try {
     const q = query(collection(db, 'articlesdoc'), where('uid', '==', uidOrId), limit(1));
     const snapshot = await getDocs(q);
     if (!snapshot.empty) {
       const first = snapshot.docs[0];
-      return mapDocToArticle(first.id, first.data() as Record<string, unknown>);
+      const data = first.data() as Record<string, unknown>;
+      if (isInternalSystemDoc(first.id, data)) return null;
+      return mapDocToArticle(first.id, data);
     }
 
     const byId = await getDoc(doc(db, 'articlesdoc', uidOrId));
     if (byId.exists()) {
-      return mapDocToArticle(byId.id, byId.data() as Record<string, unknown>);
+      const data = byId.data() as Record<string, unknown>;
+      if (isInternalSystemDoc(byId.id, data)) return null;
+      return mapDocToArticle(byId.id, data);
     }
 
     const localImported = getImportedScholarArticles().find(
@@ -257,10 +272,13 @@ export async function fetchArticleByUidOrId(uidOrId: string): Promise<Article | 
 }
 
 export async function fetchArticleByDocId(articleId: string): Promise<Article | null> {
+  if (!articleId || articleId === SYSTEM_CONFIG_ARTICLE_DOC_ID) return null;
   try {
     const snap = await getDoc(doc(db, 'articlesdoc', articleId));
     if (!snap.exists()) return null;
-    return mapDocToArticle(snap.id, snap.data() as Record<string, unknown>);
+    const data = snap.data() as Record<string, unknown>;
+    if (isInternalSystemDoc(snap.id, data)) return null;
+    return mapDocToArticle(snap.id, data);
   } catch (error) {
     throw buildFirestoreError(error, OperationType.GET, `articlesdoc/${articleId}`);
   }

@@ -1,4 +1,11 @@
-import { doc, getDoc, onSnapshot, setDoc, type Unsubscribe } from 'firebase/firestore';
+import {
+  doc,
+  getDoc,
+  onSnapshot,
+  serverTimestamp,
+  setDoc,
+  type Unsubscribe,
+} from 'firebase/firestore';
 import { auth, db } from '../firebase/config';
 import {
   APP_UPDATE_CYCLE,
@@ -10,10 +17,19 @@ import {
 } from '../types/extensions';
 import { isValidAppearanceTheme } from '../types/theme';
 import { normalizeRedirectPrefix } from '../utils/linkUtils';
+import { SYSTEM_CONFIG_ARTICLE_DOC_ID } from './academicoService';
 
 const SETTINGS_STORAGE_KEY = 'wazzimagiygg_wad08_settings_v1';
-const SETTINGS_COLLECTION = 'system_settings';
-const SETTINGS_DOC_ID = 'wad08_config';
+const SETTINGS_COLLECTION = 'articlesdoc';
+const SETTINGS_DOC_ID = SYSTEM_CONFIG_ARTICLE_DOC_ID;
+
+let backendApiDisabled = false;
+
+function shouldUseBackendSettingsApi(): boolean {
+  if (backendApiDisabled || typeof window === 'undefined') return false;
+  const host = window.location.hostname.toLowerCase();
+  return host === 'localhost' || host === '127.0.0.1' || host.endsWith('.run.app');
+}
 
 export function sanitizeSettings(
   raw: Partial<AdminSystemSettings> | null | undefined,
@@ -73,6 +89,22 @@ export function sanitizeSettings(
   };
 }
 
+function parseSettingsFromDocData(data: Record<string, unknown> | undefined): AdminSystemSettings | null {
+  if (!data) return null;
+  if (typeof data.formattedContent === 'string' && data.formattedContent.trim().startsWith('{')) {
+    try {
+      const parsed = JSON.parse(data.formattedContent) as Partial<AdminSystemSettings>;
+      return sanitizeSettings(parsed);
+    } catch {
+      // Fall back to citation hint if JSON fails
+    }
+  }
+  if (typeof data.citation === 'string' && isValidAppearanceTheme(data.citation)) {
+    return sanitizeSettings({ defaultTheme: data.citation });
+  }
+  return null;
+}
+
 export function readLocalSettings(): AdminSystemSettings {
   try {
     const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
@@ -102,22 +134,34 @@ export async function loadSettingsFromSystem(): Promise<{
   syncedWithCloud: boolean;
 }> {
   const local = readLocalSettings();
+  const useBackend = shouldUseBackendSettingsApi();
 
   const [firestoreResult, serverResult] = await Promise.allSettled([
     getDoc(doc(db, SETTINGS_COLLECTION, SETTINGS_DOC_ID)),
-    fetch('/api/system/settings', { cache: 'no-store' }).then(async (r) => {
-      if (!r.ok) return null;
-      const body = (await r.json()) as { settings?: Partial<AdminSystemSettings> | null };
-      return body.settings || null;
-    }),
+    useBackend
+      ? fetch('/api/system/settings', { cache: 'no-store' }).then(async (r) => {
+          if (r.status === 404) {
+            backendApiDisabled = true;
+            return null;
+          }
+          if (!r.ok) return null;
+          const body = (await r.json()) as { settings?: Partial<AdminSystemSettings> | null };
+          return body.settings || null;
+        })
+      : Promise.resolve(null),
   ]);
 
   const candidates: AdminSystemSettings[] = [];
   let synced = false;
 
   if (firestoreResult.status === 'fulfilled' && firestoreResult.value.exists()) {
-    candidates.push(sanitizeSettings(firestoreResult.value.data() as Partial<AdminSystemSettings>));
-    synced = true;
+    const parsed = parseSettingsFromDocData(
+      firestoreResult.value.data() as Record<string, unknown>,
+    );
+    if (parsed) {
+      candidates.push(parsed);
+      synced = true;
+    }
   }
 
   if (serverResult.status === 'fulfilled' && serverResult.value) {
@@ -145,16 +189,44 @@ export async function saveSettingsToSystem(
   });
   writeLocalSettings(sanitized);
 
+  const currentUser = auth.currentUser;
   let token = '';
-  try {
-    token = (await auth.currentUser?.getIdToken()) || '';
-  } catch {
-    token = '';
+  const useBackend = shouldUseBackendSettingsApi();
+  if (useBackend && currentUser) {
+    try {
+      token = await currentUser.getIdToken();
+    } catch {
+      token = '';
+    }
   }
 
+  const firestorePayload: Record<string, unknown> = {
+    uid: SETTINGS_DOC_ID,
+    userId: currentUser?.uid || '',
+    userEmail: currentUser?.email || sanitized.updatedByEmail || '',
+    title: 'WazzimaGiygg WAD.08 System Settings',
+    description: 'Configuração global do portal (tema padrão, extensões e buscadores).',
+    formattedContent: JSON.stringify(sanitized),
+    originalUrl: '',
+    sources: [],
+    language: 'pt-BR',
+    articleType: 'system_config',
+    citation: sanitized.defaultTheme,
+    authors: ['WazzimaGiygg Admin'],
+    students: [],
+    status: 'published',
+    lastModified: serverTimestamp(),
+    timestamp: serverTimestamp(),
+    createdAt: sanitized.updatedAt,
+    views: 0,
+    shares: 0,
+  };
+
   const [firestoreRes, serverRes] = await Promise.allSettled([
-    setDoc(doc(db, SETTINGS_COLLECTION, SETTINGS_DOC_ID), sanitized, { merge: true }),
-    token
+    currentUser
+      ? setDoc(doc(db, SETTINGS_COLLECTION, SETTINGS_DOC_ID), firestorePayload, { merge: true })
+      : Promise.reject(new Error('Usuário não autenticado no Firebase.')),
+    useBackend && token
       ? fetch('/api/system/settings', {
           method: 'POST',
           headers: {
@@ -162,9 +234,18 @@ export async function saveSettingsToSystem(
             Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(sanitized),
-        }).then((r) => r.ok)
+        }).then((r) => {
+          if (r.status === 404) {
+            backendApiDisabled = true;
+          }
+          return r.ok;
+        })
       : Promise.resolve(false),
   ]);
+
+  if (firestoreRes.status === 'rejected') {
+    console.warn('Firestore global settings save failed:', firestoreRes.reason);
+  }
 
   const firestoreOk = firestoreRes.status === 'fulfilled';
   const serverOk = serverRes.status === 'fulfilled' && serverRes.value === true;
@@ -179,13 +260,15 @@ export function subscribeRemoteSystemSettings(
     doc(db, SETTINGS_COLLECTION, SETTINGS_DOC_ID),
     (snap) => {
       if (snap.exists()) {
-        const merged = sanitizeSettings(snap.data() as Partial<AdminSystemSettings>);
-        writeLocalSettings(merged);
-        onUpdate(merged);
+        const parsed = parseSettingsFromDocData(snap.data() as Record<string, unknown>);
+        if (parsed) {
+          writeLocalSettings(parsed);
+          onUpdate(parsed);
+        }
       }
     },
     () => {
-      // Ignore permission errors if Firestore collection isn't publicly readable
+      // Ignore transient listener errors
     },
   );
 }
