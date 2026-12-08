@@ -168,7 +168,8 @@ export function Footer({
               .
             </p>
             <p className="text-slate-500 dark:text-slate-500">
-              WikiWorldWeb Enciclopédia Aberta © 2026 • WazzimaGiygg Acadêmico. Infraestrutura e
+              WikiWorldWeb Enciclopédia Aberta © 2026 • WazzimaGiygg Acadêmico (Versão{' '}
+              <strong className="text-slate-600 dark:text-slate-300">WAD.08</strong>). Infraestrutura e
               Banco de Dados alimentados por{' '}
               <a
                 href={formatExternalUrl('https://firebase.google.com/products/firestore')}

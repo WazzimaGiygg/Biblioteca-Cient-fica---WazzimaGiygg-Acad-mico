@@ -28,12 +28,17 @@ export type DataSourceMode =
   | 'global'
   | 'epmc'
   | 'doaj'
-  | 'crossref';
+  | 'crossref'
+  | 'arxiv'
+  | 'zenodo'
+  | 'plos'
+  | 'hal';
 
 export type AppRoute =
   | { page: 'home'; initialQuery?: string }
   | { page: 'articles'; initialQuery?: string }
   | { page: 'metrics' }
+  | { page: 'admin' }
   | { page: 'view-article'; uid: string }
   | { page: 'add-article'; id?: string }
   | { page: 'privacy' };

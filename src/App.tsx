@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { I18nProvider } from './i18n/I18nContext';
 import { AuthProvider } from './context/AuthContext';
+import { ExtensionProvider, useExtensions } from './context/ExtensionContext';
 import { ToastProvider } from './components/ToastContainer';
 import { Header } from './components/Header';
 import { Footer, type DeviceMode } from './components/Footer';
@@ -9,6 +10,8 @@ import { ArticleReaderPage } from './components/ArticleReaderPage';
 import { ArticleEditorPage } from './components/ArticleEditorPage';
 import { PrivacyPage } from './components/PrivacyPage';
 import { ScholarMetricsPage } from './components/ScholarMetricsPage';
+import { AdminPage } from './components/AdminPage';
+import { ExtensionGateScreen } from './components/ExtensionGateScreen';
 import { LoginModal } from './components/LoginModal';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { BannedOverlay } from './components/BannedOverlay';
@@ -38,6 +41,9 @@ function parseRouteFromLocation(): AppRoute {
   if (pageParam === 'metrics' || path.includes('metrics') || path.includes('metricas')) {
     return { page: 'metrics' };
   }
+  if (pageParam === 'admin' || path === '/admin') {
+    return { page: 'admin' };
+  }
   if (pageParam === 'articles' || path.includes('articles')) {
     return { page: 'articles', initialQuery: q };
   }
@@ -54,6 +60,8 @@ function buildUrlForRoute(route: AppRoute): string {
         : '/?page=articles';
     case 'metrics':
       return '/?page=metrics';
+    case 'admin':
+      return '/?page=admin';
     case 'privacy':
       return '/?page=privacy';
     case 'view-article':
@@ -78,6 +86,7 @@ function getInitialTheme(): AppearanceTheme {
 }
 
 function AppShell() {
+  const { bootStatus } = useExtensions();
   const [route, setRoute] = useState<AppRoute>(parseRouteFromLocation);
   const [deviceMode, setDeviceMode] = useState<DeviceMode>('auto');
   const [theme, setTheme] = useState<AppearanceTheme>(getInitialTheme);
@@ -120,6 +129,17 @@ function AppShell() {
         ? 'text-[112%]'
         : '';
 
+  // Regra WAD.08.GJ.01: O site não pode abrir se as extensões não forem carregadas
+  if (bootStatus !== 'ready') {
+    return (
+      <>
+        <ExtensionGateScreen />
+        <LoginModal />
+        <BannedOverlay />
+      </>
+    );
+  }
+
   return (
     <div
       className={`min-h-screen flex flex-col bg-[#f8f9fa] dark:bg-[#0b0f17] text-[#2c3e50] dark:text-slate-100 transition-colors ${shellWidthClass}`}
@@ -134,6 +154,7 @@ function AppShell() {
           <LibraryPage mode="articles" initialQuery={route.initialQuery} onNavigate={navigate} />
         )}
         {route.page === 'metrics' && <ScholarMetricsPage onNavigate={navigate} />}
+        {route.page === 'admin' && <AdminPage onNavigate={navigate} />}
         {route.page === 'view-article' && (
           <ArticleReaderPage uid={route.uid} onNavigate={navigate} />
         )}
@@ -168,7 +189,9 @@ export default function App() {
     <I18nProvider>
       <ToastProvider>
         <AuthProvider>
-          <AppShell />
+          <ExtensionProvider>
+            <AppShell />
+          </ExtensionProvider>
         </AuthProvider>
       </ToastProvider>
     </I18nProvider>

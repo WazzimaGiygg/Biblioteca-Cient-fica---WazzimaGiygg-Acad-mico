@@ -112,6 +112,19 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
           >
             {t.header.privacy}
           </button>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => onNavigate({ page: 'admin' })}
+              className={`whitespace-nowrap shrink-0 pb-0.5 transition-colors cursor-pointer ${
+                currentPage === 'admin'
+                  ? 'text-amber-300 border-b-2 border-amber-300 font-bold'
+                  : 'text-amber-200 hover:text-white'
+              }`}
+            >
+              Painel Admin
+            </button>
+          )}
         </nav>
 
         {/* Right Controls */}
@@ -295,6 +308,19 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
         >
           {t.header.privacy}
         </button>
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={() => onNavigate({ page: 'admin' })}
+            className={`whitespace-nowrap cursor-pointer ${
+              currentPage === 'admin'
+                ? 'text-amber-300 font-bold underline underline-offset-4'
+                : 'text-amber-200'
+            }`}
+          >
+            Admin
+          </button>
+        )}
       </div>
     </header>
   );

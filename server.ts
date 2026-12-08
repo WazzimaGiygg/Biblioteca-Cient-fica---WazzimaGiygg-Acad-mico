@@ -556,6 +556,104 @@ async function startServer() {
     }
   });
 
+  app.post('/api/repos/arxiv', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const scope =
+      req.body?.scope === 'title' || req.body?.scope === 'author' || req.body?.scope === 'abstract'
+        ? (req.body.scope as 'title' | 'author' | 'abstract')
+        : 'all';
+    const sortBy = req.body?.sortBy === 'recent' ? 'submittedDate' : 'relevance';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+
+    const cleanTerm = (rawQuery || 'machine learning quantum physics').replace(/[()"]/g, ' ').trim();
+    const fieldPrefix =
+      scope === 'title' ? 'ti:' : scope === 'author' ? 'au:' : scope === 'abstract' ? 'abs:' : 'all:';
+    const searchExpr = cleanTerm
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 8)
+      .map((t: string) => `${fieldPrefix}${t}`)
+      .join(' AND ');
+
+    const arxivUrl = new URL('https://export.arxiv.org/api/query');
+    arxivUrl.searchParams.set('search_query', searchExpr || 'all:science');
+    arxivUrl.searchParams.set('start', String((page - 1) * perPage));
+    arxivUrl.searchParams.set('max_results', String(perPage));
+    arxivUrl.searchParams.set('sortBy', sortBy);
+    arxivUrl.searchParams.set('sortOrder', 'descending');
+
+    try {
+      const { html: xml } = await fetchPublicHtml(arxivUrl.toString());
+      if (!xml) {
+        res.json({ totalCount: 0, items: [] });
+        return;
+      }
+
+      const totalMatch = /<opensearch:totalResults[^>]*>(\d+)<\/opensearch:totalResults>/i.exec(xml);
+      const totalCount = totalMatch ? Number(totalMatch[1]) : 0;
+
+      const entries: Array<{
+        id: string;
+        title: string;
+        summary: string;
+        authors: string[];
+        published: string;
+        landingUrl: string;
+        pdfUrl?: string;
+        doi?: string;
+        category?: string;
+      }> = [];
+
+      const entryRegex = /<entry>([\s\S]*?)<\/entry>/gi;
+      let match: RegExpExecArray | null;
+      while ((match = entryRegex.exec(xml)) !== null && entries.length < perPage) {
+        const block = match[1];
+        const idRaw = /<id>([\s\S]*?)<\/id>/i.exec(block)?.[1]?.trim() || '';
+        const titleRaw = /<title>([\s\S]*?)<\/title>/i.exec(block)?.[1] || '';
+        const summaryRaw = /<summary>([\s\S]*?)<\/summary>/i.exec(block)?.[1] || '';
+        const publishedRaw = /<published>([\s\S]*?)<\/published>/i.exec(block)?.[1]?.trim() || '';
+        const doiRaw = /<arxiv:doi[^>]*>([\s\S]*?)<\/arxiv:doi>/i.exec(block)?.[1]?.trim();
+        const catMatch = /<arxiv:primary_category[^>]*term="([^"]+)"/i.exec(block)?.[1];
+
+        const authors = Array.from(
+          block.matchAll(/<author>\s*<name>([\s\S]*?)<\/name>[\s\S]*?<\/author>/gi),
+        )
+          .map((m) => decodeHtmlEntities(m[1]))
+          .filter(Boolean);
+
+        const pdfMatch = /<link[^>]*title="pdf"[^>]*href="([^"]+)"/i.exec(block)?.[1]
+          || /<link[^>]*href="([^"]+)"[^>]*title="pdf"/i.exec(block)?.[1];
+
+        const title = decodeHtmlEntities(titleRaw);
+        const summary = decodeHtmlEntities(summaryRaw);
+        if (!title) continue;
+
+        const cleanId = idRaw.replace(/^https?:\/\/arxiv\.org\/abs\//i, '').trim();
+        entries.push({
+          id: cleanId || title,
+          title,
+          summary,
+          authors,
+          published: publishedRaw,
+          landingUrl: idRaw.startsWith('http') ? idRaw : `https://arxiv.org/abs/${cleanId}`,
+          pdfUrl: pdfMatch || (cleanId ? `https://arxiv.org/pdf/${cleanId}.pdf` : undefined),
+          doi: doiRaw,
+          category: catMatch,
+        });
+      }
+
+      res.json({
+        totalCount: totalCount || entries.length,
+        items: entries,
+      });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar arXiv.' });
+    }
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({

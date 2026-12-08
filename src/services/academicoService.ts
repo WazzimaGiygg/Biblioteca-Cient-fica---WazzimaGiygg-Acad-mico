@@ -14,6 +14,7 @@ import {
   increment,
   serverTimestamp,
   writeBatch,
+  deleteDoc,
   type Unsubscribe,
 } from 'firebase/firestore';
 import {
@@ -179,6 +180,46 @@ export async function fetchAllArticles(): Promise<Article[]> {
     return snapshot.docs.map((d) => mapDocToArticle(d.id, d.data() as Record<string, unknown>));
   } catch (error) {
     throw buildFirestoreError(error, OperationType.LIST, 'articlesdoc');
+  }
+}
+
+export function subscribeArticlesRealtime(
+  onUpdate: (items: Article[]) => void,
+  onError?: (error: Error) => void,
+): Unsubscribe {
+  const q = query(collection(db, 'articlesdoc'), orderBy('lastModified', 'desc'), limit(250));
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const items = snapshot.docs.map((d) =>
+        mapDocToArticle(d.id, d.data() as Record<string, unknown>),
+      );
+      onUpdate(items);
+    },
+    (error) => {
+      const wrapped = buildFirestoreError(error, OperationType.LIST, 'articlesdoc');
+      console.warn('Realtime articles listener error:', wrapped.message);
+      onError?.(wrapped);
+    },
+  );
+}
+
+export async function deleteArticleDoc(articleId: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, 'articlesdoc', articleId));
+  } catch (error) {
+    throw buildFirestoreError(error, OperationType.DELETE, `articlesdoc/${articleId}`);
+  }
+}
+
+export async function archiveArticleAsDraft(articleId: string): Promise<void> {
+  try {
+    await updateDoc(doc(db, 'articlesdoc', articleId), {
+      status: 'draft',
+      lastModified: serverTimestamp(),
+    });
+  } catch (error) {
+    throw buildFirestoreError(error, OperationType.UPDATE, `articlesdoc/${articleId}`);
   }
 }
 

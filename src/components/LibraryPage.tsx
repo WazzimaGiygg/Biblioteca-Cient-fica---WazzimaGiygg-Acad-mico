@@ -33,13 +33,20 @@ import {
   ShieldCheck,
   GraduationCap,
   Trash2,
+  Atom,
+  Archive,
+  FlaskConical,
+  Library,
+  Sliders,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useExtensions } from '../context/ExtensionContext';
 import { useI18n } from '../i18n/I18nContext';
 import {
   fetchAllArticles,
   importScholarArticleToFirestore,
   incrementArticleViews,
+  subscribeArticlesRealtime,
 } from '../services/academicoService';
 import {
   fetchGlobalScholarSuggestions,
@@ -48,11 +55,16 @@ import {
 import {
   buildGoogleScholarExternalSearchUrl,
   buildScieloExternalSearchUrl,
+  searchAllActiveReposStreaming,
+  searchArxivPapers,
   searchCrossrefWorks,
   searchDoajArticles,
   searchEuropePmc,
   searchGoogleScholarIntegrated,
+  searchHalArchives,
+  searchPlosArticles,
   searchScieloArticles,
+  searchZenodoRecords,
 } from '../services/multiRepoService';
 import type {
   AppRoute,
@@ -153,6 +165,7 @@ function HighlightText({ text, terms }: { text: string; terms: string[] }) {
 
 export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPageProps) {
   const { user, isAdmin } = useAuth();
+  const { settings, isExtensionEnabled, enabledRepoModes } = useExtensions();
   const { locale, t } = useI18n();
   const { showToast } = useToast();
 
@@ -166,16 +179,21 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
   const [loadingLocal, setLoadingLocal] = useState(true);
   const [localError, setLocalError] = useState<string | null>(null);
 
-  // Global & Federated Repository pool
+  // Global & Federated Repository pool + real-time streaming progress (WAD.08.1AY.01)
   const [globalArticles, setGlobalArticles] = useState<Article[]>([]);
   const [globalTotalCount, setGlobalTotalCount] = useState<number>(0);
   const [loadingGlobal, setLoadingGlobal] = useState(false);
   const [globalError, setGlobalError] = useState<string | null>(null);
   const [repoPortalUrl, setRepoPortalUrl] = useState<string>('');
   const [scholarUsedFallback, setScholarUsedFallback] = useState(false);
+  const [streamingStatus, setStreamingStatus] = useState<{
+    completed: string[];
+    total: number;
+    done: boolean;
+  } | null>(null);
 
   // Data source & saved collection state
-  const [dataSource, setDataSource] = useState<DataSourceMode>('unified');
+  const [dataSource, setDataSource] = useState<DataSourceMode>(settings.defaultDataSource || 'unified');
   const [libraryMap, setLibraryMap] = useState<Record<string, SavedLibraryRecord>>(getSavedLibraryMap);
   const [customLabels, setCustomLabels] = useState<string[]>(getCustomLabels);
   const [activeLabelFilter, setActiveLabelFilter] = useState<string>('all');
@@ -201,7 +219,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
   const [sortBy, setSortBy] = useState<SortOrder>('relevance');
   const [yearStart, setYearStart] = useState('');
   const [yearEnd, setYearEnd] = useState('');
-  const [oaOnly, setOaOnly] = useState(false);
+  const [oaOnly, setOaOnly] = useState(settings.autoOpenAccessOnlyDefault);
   const [showPublished, setShowPublished] = useState(true);
   const [showDraft, setShowDraft] = useState(false);
   const [savedOnly, setSavedOnly] = useState(false);
@@ -273,8 +291,23 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
   }, [t.articles.error]);
 
   useEffect(() => {
+    if (settings.realtimeFirestoreSync) {
+      setLoadingLocal(true);
+      const unsub = subscribeArticlesRealtime(
+        (items) => {
+          setLocalArticles(items);
+          setLoadingLocal(false);
+          setLocalError(null);
+        },
+        () => {
+          void loadLocalArticles();
+        },
+      );
+      return () => unsub();
+    }
     void loadLocalArticles();
-  }, [loadLocalArticles]);
+    return undefined;
+  }, [settings.realtimeFirestoreSync, loadLocalArticles]);
 
   // Debounce search query
   useEffect(() => {
@@ -304,14 +337,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  // Fetch external scholarly repositories (Google Acadêmico, SciELO, OpenAlex, Europe PMC, DOAJ, Crossref)
+  // Fetch external scholarly repositories (including arXiv, Zenodo, PLOS, HAL + Real-time Streaming Unified)
   const isSingleRemoteRepo =
     dataSource === 'scholar' ||
     dataSource === 'scielo' ||
     dataSource === 'global' ||
     dataSource === 'epmc' ||
     dataSource === 'doaj' ||
-    dataSource === 'crossref';
+    dataSource === 'crossref' ||
+    dataSource === 'arxiv' ||
+    dataSource === 'zenodo' ||
+    dataSource === 'plos' ||
+    dataSource === 'hal';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -329,6 +366,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       setGlobalError(null);
       setRepoPortalUrl('');
       setScholarUsedFallback(false);
+      setStreamingStatus(null);
       return;
     }
 
@@ -336,6 +374,85 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     setGlobalError(null);
 
     const targetPage = isSingleRemoteRepo || citedByTarget || relatedTarget ? currentPage : 1;
+
+    // WAD.08.1AY.01: Real-time Streaming Unified Search across all active search extensions
+    if (
+      dataSource === 'unified' &&
+      !citedByTarget?.openAlexId &&
+      !relatedTarget?.openAlexId
+    ) {
+      const useStreaming =
+        settings.realtimeStreamingUnified && isExtensionEnabled('ext_realtime_unified');
+
+      setGlobalArticles([]);
+      setRepoPortalUrl('');
+      setScholarUsedFallback(false);
+
+      if (useStreaming) {
+        setStreamingStatus({
+          completed: [],
+          total: enabledRepoModes.length,
+          done: enabledRepoModes.length === 0,
+        });
+      } else {
+        setStreamingStatus(null);
+      }
+
+      searchAllActiveReposStreaming(
+        {
+          queryText: debouncedSearch,
+          scope: searchField,
+          languageFilter,
+          yearStart,
+          yearEnd,
+          openAccessOnly: oaOnly,
+          sortBy,
+          page: 1,
+          perPage: settings.unifiedMaxPerRepo,
+        },
+        enabledRepoModes,
+        (chunk) => {
+          if (!active || !useStreaming) return;
+          setGlobalArticles(chunk.items);
+          setGlobalTotalCount(chunk.totalCount);
+          setStreamingStatus({
+            completed: chunk.completedRepos,
+            total: chunk.totalRepos,
+            done: chunk.done,
+          });
+          if (chunk.items.length > 0) {
+            setLoadingGlobal(false);
+          }
+        },
+        () => !active,
+      )
+        .then((finalChunk) => {
+          if (!active) return;
+          setGlobalArticles(finalChunk.items);
+          setGlobalTotalCount(finalChunk.totalCount);
+          if (useStreaming) {
+            setStreamingStatus({
+              completed: finalChunk.completedRepos,
+              total: finalChunk.totalRepos,
+              done: true,
+            });
+          }
+        })
+        .catch((err) => {
+          if (!active) return;
+          setGlobalError(err instanceof Error ? err.message : 'Erro ao consultar repositórios externos.');
+          setGlobalArticles([]);
+        })
+        .finally(() => {
+          if (active) setLoadingGlobal(false);
+        });
+
+      return () => {
+        active = false;
+      };
+    }
+
+    setStreamingStatus(null);
 
     const runQuery = async () => {
       if (citedByTarget?.openAlexId || relatedTarget?.openAlexId || dataSource === 'global') {
@@ -415,84 +532,47 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
-      // Unified multi-repository federated query (Google Acadêmico + SciELO + OpenAlex + Europe PMC + DOAJ + Crossref)
-      const settled = await Promise.allSettled([
-        searchGoogleScholarIntegrated({
+      if (dataSource === 'arxiv') {
+        return searchArxivPapers({
           queryText: debouncedSearch,
           scope: searchField,
-          languageFilter,
-          yearStart,
-          yearEnd,
-          openAccessOnly: oaOnly,
           sortBy,
-          page: 1,
-          perPage: 5,
-        }),
-        searchScieloArticles({
-          queryText: debouncedSearch,
-          scope: searchField,
-          languageFilter,
-          yearStart,
-          yearEnd,
-          sortBy,
-          page: 1,
-          perPage: 5,
-        }),
-        searchGlobalScholarWorks({
-          queryText: debouncedSearch,
-          scope: searchField,
-          languageFilter,
-          yearStart,
-          yearEnd,
-          openAccessOnly: oaOnly,
-          sortBy,
-          page: 1,
-          perPage: 5,
-        }),
-        searchEuropePmc({
-          queryText: debouncedSearch,
-          scope: searchField,
-          yearStart,
-          yearEnd,
-          openAccessOnly: oaOnly,
-          sortBy,
-          page: 1,
-          perPage: 4,
-        }),
-        searchDoajArticles({
-          queryText: debouncedSearch,
-          scope: searchField,
-          page: 1,
-          perPage: 4,
-        }),
-        searchCrossrefWorks({
-          queryText: debouncedSearch,
-          scope: searchField,
-          yearStart,
-          yearEnd,
-          sortBy,
-          page: 1,
-          perPage: 4,
-        }),
-      ]);
-
-      const rawMerged: Article[] = [];
-      let total = 0;
-
-      for (const outcome of settled) {
-        if (outcome.status === 'fulfilled') {
-          total += outcome.value.totalCount || 0;
-          rawMerged.push(...outcome.value.items);
-        }
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
       }
 
-      const { uniqueItems } = deduplicateArticleBatch(rawMerged);
-
-      if (uniqueItems.length === 0 && settled.every((s) => s.status === 'rejected')) {
-        throw new Error('Todos os repositórios externos falharam temporariamente.');
+      if (dataSource === 'zenodo') {
+        return searchZenodoRecords({
+          queryText: debouncedSearch,
+          scope: searchField,
+          sortBy,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
       }
 
-      return { items: uniqueItems, totalCount: total };
+      if (dataSource === 'plos') {
+        return searchPlosArticles({
+          queryText: debouncedSearch,
+          scope: searchField,
+          sortBy,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'hal') {
+        return searchHalArchives({
+          queryText: debouncedSearch,
+          scope: searchField,
+          sortBy,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      return { items: [], totalCount: 0 };
     };
 
     runQuery()
@@ -537,6 +617,10 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     currentPage,
     citedByTarget,
     relatedTarget,
+    enabledRepoModes,
+    settings.realtimeStreamingUnified,
+    settings.unifiedMaxPerRepo,
+    isExtensionEnabled,
   ]);
 
   const parsedQuery = useMemo(() => parseScholarQuery(debouncedSearch), [debouncedSearch]);
@@ -743,7 +827,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     sortBy,
   ]);
 
-  // Displayed list logic across Local / Google Acadêmico / SciELO / Global / Federated Repositories / Unified
+  // Displayed list logic across Local / All 10 External Repositories / Unified
   const isRemotePagedMode =
     !savedOnly &&
     (dataSource === 'scholar' ||
@@ -752,6 +836,10 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'epmc' ||
       dataSource === 'doaj' ||
       dataSource === 'crossref' ||
+      dataSource === 'arxiv' ||
+      dataSource === 'zenodo' ||
+      dataSource === 'plos' ||
+      dataSource === 'hal' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -1007,6 +1095,14 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
           <div className="max-w-[1400px] mx-auto px-5 sm:px-8 flex flex-wrap justify-end gap-2.5">
             <button
               type="button"
+              onClick={() => onNavigate({ page: 'admin' })}
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold transition-all shadow-sm cursor-pointer"
+            >
+              <Sliders className="w-4 h-4" />
+              <span>Configurações &amp; Extensões (Admin)</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setImporterOpen(true)}
               className="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-[#1a5f7a] text-[#1a5f7a] dark:text-[#61a5c2] dark:border-[#61a5c2] hover:bg-sky-50 dark:hover:bg-sky-950/40 text-sm font-semibold transition-all cursor-pointer"
             >
@@ -1041,43 +1137,56 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                   { id: 'epmc', label: 'Europe PMC / PubMed', icon: BookMarked },
                   { id: 'doaj', label: 'DOAJ Open Access', icon: FileText },
                   { id: 'crossref', label: 'Crossref DOI', icon: ShieldCheck },
+                  { id: 'arxiv', label: 'arXiv Pre-prints', icon: Atom },
+                  { id: 'zenodo', label: 'Zenodo / CERN', icon: Archive },
+                  { id: 'plos', label: 'PLOS Open Science', icon: FlaskConical },
+                  { id: 'hal', label: 'HAL Science Ouverte', icon: Library },
                 ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
-              ).map((src) => {
-                const Icon = src.icon;
-                const active = dataSource === src.id;
-                return (
-                  <button
-                    key={src.id}
-                    type="button"
-                    onClick={() => {
-                      setDataSource(src.id);
-                      setCurrentPage(1);
-                    }}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                      active
-                        ? 'bg-[#1a5f7a] text-white'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                    <span>{src.label}</span>
-                  </button>
-                );
-              })}
+              )
+                .filter(
+                  (src) =>
+                    src.id === 'unified' ||
+                    src.id === 'local' ||
+                    enabledRepoModes.includes(src.id),
+                )
+                .map((src) => {
+                  const Icon = src.icon;
+                  const active = dataSource === src.id;
+                  return (
+                    <button
+                      key={src.id}
+                      type="button"
+                      onClick={() => {
+                        setDataSource(src.id);
+                        setCurrentPage(1);
+                      }}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#1a5f7a] text-white'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{src.label}</span>
+                    </button>
+                  );
+                })}
             </div>
 
             <div className="flex flex-wrap items-center gap-3 text-xs">
-              <button
-                type="button"
-                onClick={() => {
-                  setScholarModalInitialInput('');
-                  setScholarModalOpen(true);
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold transition-colors cursor-pointer"
-              >
-                <GraduationCap className="w-3.5 h-3.5" />
-                <span>Importar / Detectar Google Acadêmico</span>
-              </button>
+              {isExtensionEnabled('ext_scholar_importer') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setScholarModalInitialInput('');
+                    setScholarModalOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold transition-colors cursor-pointer"
+                >
+                  <GraduationCap className="w-3.5 h-3.5" />
+                  <span>Importar / Detectar Google Acadêmico</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setAdvancedOpen(true)}
@@ -1730,6 +1839,29 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
               </div>
             )}
           </div>
+
+          {/* WAD.08.1AY.01 Real-Time Unified Streaming Indicator */}
+          {dataSource === 'unified' && debouncedSearch.length > 0 && streamingStatus && (
+            <div className="my-3 px-4 py-2 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-900 dark:text-emerald-200">
+              <div className="flex items-center gap-2">
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    streamingStatus.done ? 'bg-emerald-600' : 'bg-amber-500 animate-ping'
+                  }`}
+                />
+                <span className="font-semibold">
+                  {streamingStatus.done
+                    ? `Busca em tempo real concluída em ${streamingStatus.total} buscadores ativos.`
+                    : `Exibindo artigos em tempo real (${streamingStatus.completed.length}/${streamingStatus.total} buscadores)...`}
+                </span>
+              </div>
+              {streamingStatus.completed.length > 0 && (
+                <span className="text-[11px] text-emerald-800/80 dark:text-emerald-300/80 truncate max-w-full">
+                  Fontes: {streamingStatus.completed.join(' · ')}
+                </span>
+              )}
+            </div>
+          )}
 
           {(dataSource === 'scholar' || dataSource === 'scielo') && !savedOnly && (
             <div className="my-3 px-4 py-2.5 rounded-xl bg-sky-50/90 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 flex flex-wrap items-center justify-between gap-2 text-xs">

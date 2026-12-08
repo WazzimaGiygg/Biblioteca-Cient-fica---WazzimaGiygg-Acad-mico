@@ -19,12 +19,18 @@ import {
   searchGlobalScholarWorks,
   type CoreScholarPack,
 } from '../services/scholarApiService';
+import { useExtensions } from '../context/ExtensionContext';
 import {
+  searchAllActiveReposStreaming,
+  searchArxivPapers,
   searchCrossrefWorks,
   searchDoajArticles,
   searchEuropePmc,
   searchGoogleScholarIntegrated,
+  searchHalArchives,
+  searchPlosArticles,
   searchScieloArticles,
+  searchZenodoRecords,
 } from '../services/multiRepoService';
 import type { Article } from '../types/academico';
 import {
@@ -50,13 +56,24 @@ export function DatabaseImporterModal({
   onClose,
 }: DatabaseImporterModalProps) {
   const { user, isAdmin, openLoginModal } = useAuth();
+  const { enabledRepoModes } = useExtensions();
   const { showToast } = useToast();
 
   const [selectedPackId, setSelectedPackId] = useState<string>(CORE_SCHOLAR_PACKS[0].id);
   const [customQuery, setCustomQuery] = useState('');
   const [searchRepo, setSearchRepo] = useState<
-    'openalex' | 'scholar' | 'scielo' | 'epmc' | 'doaj' | 'crossref'
-  >('openalex');
+    | 'all_streaming'
+    | 'openalex'
+    | 'scholar'
+    | 'scielo'
+    | 'epmc'
+    | 'doaj'
+    | 'crossref'
+    | 'arxiv'
+    | 'zenodo'
+    | 'plos'
+    | 'hal'
+  >('all_streaming');
   const [langFilter, setLangFilter] = useState('all');
   const [candidates, setCandidates] = useState<Article[]>([]);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -132,7 +149,22 @@ export function DatabaseImporterModal({
     setImportError(null);
     try {
       const q = customQuery.trim();
-      if (searchRepo === 'scholar') {
+      if (searchRepo === 'all_streaming') {
+        const finalChunk = await searchAllActiveReposStreaming(
+          {
+            queryText: q,
+            languageFilter: langFilter,
+            page: 1,
+            perPage: 4,
+            sortBy: 'citations',
+          },
+          enabledRepoModes,
+          (chunk) => {
+            populateCandidates(chunk.items);
+          },
+        );
+        populateCandidates(finalChunk.items);
+      } else if (searchRepo === 'scholar') {
         const res = await searchGoogleScholarIntegrated({
           queryText: q,
           languageFilter: langFilter,
@@ -158,6 +190,18 @@ export function DatabaseImporterModal({
         populateCandidates(res.items);
       } else if (searchRepo === 'crossref') {
         const res = await searchCrossrefWorks({ queryText: q, page: 1, perPage: 20, sortBy: 'citations' });
+        populateCandidates(res.items);
+      } else if (searchRepo === 'arxiv') {
+        const res = await searchArxivPapers({ queryText: q, page: 1, perPage: 20, sortBy: 'recent' });
+        populateCandidates(res.items);
+      } else if (searchRepo === 'zenodo') {
+        const res = await searchZenodoRecords({ queryText: q, page: 1, perPage: 20 });
+        populateCandidates(res.items);
+      } else if (searchRepo === 'plos') {
+        const res = await searchPlosArticles({ queryText: q, page: 1, perPage: 20 });
+        populateCandidates(res.items);
+      } else if (searchRepo === 'hal') {
+        const res = await searchHalArchives({ queryText: q, page: 1, perPage: 20 });
         populateCandidates(res.items);
       } else {
         const res = await searchGlobalScholarWorks({
@@ -372,18 +416,34 @@ export function DatabaseImporterModal({
                 value={searchRepo}
                 onChange={(e) =>
                   setSearchRepo(
-                    e.target.value as 'openalex' | 'scholar' | 'scielo' | 'epmc' | 'doaj' | 'crossref',
+                    e.target.value as
+                      | 'all_streaming'
+                      | 'openalex'
+                      | 'scholar'
+                      | 'scielo'
+                      | 'epmc'
+                      | 'doaj'
+                      | 'crossref'
+                      | 'arxiv'
+                      | 'zenodo'
+                      | 'plos'
+                      | 'hal',
                   )
                 }
                 aria-label="Repositório de origem"
                 className="px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200"
               >
+                <option value="all_streaming">Todos os Buscadores (Tempo Real)</option>
                 <option value="openalex">OpenAlex</option>
                 <option value="scholar">Google Acadêmico</option>
                 <option value="scielo">SciELO</option>
                 <option value="epmc">Europe PMC / PubMed</option>
                 <option value="doaj">DOAJ Open Access</option>
                 <option value="crossref">Crossref DOI</option>
+                <option value="arxiv">arXiv Pre-prints</option>
+                <option value="zenodo">Zenodo / CERN</option>
+                <option value="plos">PLOS Open Science</option>
+                <option value="hal">HAL Science Ouverte</option>
               </select>
               <input
                 type="text"
@@ -392,7 +452,10 @@ export function DatabaseImporterModal({
                 placeholder="Ex: saúde pública, quantum computing, author:Paulo Freire..."
                 className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1a5f7a]"
               />
-              {(searchRepo === 'openalex' || searchRepo === 'scholar' || searchRepo === 'scielo') && (
+              {(searchRepo === 'all_streaming' ||
+                searchRepo === 'openalex' ||
+                searchRepo === 'scholar' ||
+                searchRepo === 'scielo') && (
                 <select
                   value={langFilter}
                   onChange={(e) => setLangFilter(e.target.value)}
