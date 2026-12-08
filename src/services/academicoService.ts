@@ -45,7 +45,7 @@ import {
   type DuplicateReason,
 } from '../utils/duplicateChecker';
 
-export const SYSTEM_CONFIG_ARTICLE_DOC_ID = '__wad08_system_config__';
+export const SYSTEM_CONFIG_ARTICLE_DOC_ID = 'wad08-system-config';
 
 export function isInternalSystemDoc(id: string, data?: Record<string, unknown>): boolean {
   if (id === SYSTEM_CONFIG_ARTICLE_DOC_ID) return true;
