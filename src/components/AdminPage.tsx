@@ -35,7 +35,7 @@ import {
   type ExtensionId,
 } from '../types/extensions';
 import type { AppRoute, Article, DataSourceMode } from '../types/academico';
-import { ALL_THEME_OPTIONS } from '../types/theme';
+import { ALL_THEME_OPTIONS, type AppearanceTheme } from '../types/theme';
 import {
   cleanupAllDuplicateClusters,
   cleanupDuplicateArticle,
@@ -84,7 +84,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
     reloadExtensions,
     resetAllSettings,
     effectiveTheme,
-    setActiveTheme,
+    setAdminDefaultTheme,
   } = useExtensions();
   const { showToast } = useToast();
 
@@ -624,21 +624,27 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                           </span>
                           <span className="text-[11px] text-slate-500 dark:text-slate-400">
                             {enabled
-                              ? 'Clique em qualquer tema para aplicar imediatamente no site.'
+                              ? 'O tema escolhido aqui fica salvo globalmente para todos ao entrar no site.'
                               : 'Extensão desativada: o site permanece no Modo Claro padrão.'}
                           </span>
                         </div>
                         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
                           {ALL_THEME_OPTIONS.map((themeOpt) => {
-                            const isSelected = effectiveTheme === themeOpt.id;
+                            const activeGlobal = settings.defaultTheme || effectiveTheme;
+                            const isSelected = activeGlobal === themeOpt.id;
                             return (
                               <button
                                 key={themeOpt.id}
                                 type="button"
                                 disabled={!enabled}
-                                onClick={() => {
-                                  setActiveTheme(themeOpt.id);
-                                  showToast(`Tema alterado para: ${themeOpt.label}`, 'success');
+                                onClick={async () => {
+                                  const res = await setAdminDefaultTheme(themeOpt.id, user.email);
+                                  showToast(
+                                    res.syncedWithCloud
+                                      ? `Tema padrão global alterado para: ${themeOpt.label}`
+                                      : `Tema salvo localmente (${themeOpt.label}); servidor/nuvem indisponível no momento.`,
+                                    res.syncedWithCloud ? 'success' : 'info',
+                                  );
                                 }}
                                 className={`p-2 rounded-lg border text-left transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
                                   isSelected
@@ -1000,6 +1006,41 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 }
                 className="w-full accent-[#1a5f7a]"
               />
+            </div>
+
+            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2 md:col-span-2">
+              <label
+                htmlFor="admin-global-default-theme"
+                className="font-bold text-sm text-slate-900 dark:text-white block"
+              >
+                Tema Padrão ao Entrar no Site (Global)
+              </label>
+              <p className="text-slate-500 dark:text-slate-400">
+                Define o tema carregado automaticamente para todos os usuários e visitantes assim que acessam o portal.
+              </p>
+              <select
+                id="admin-global-default-theme"
+                value={settings.defaultTheme || 'light'}
+                disabled={!isExtensionEnabled('ext_theme_switcher')}
+                onChange={async (e) => {
+                  const chosen = e.target.value as AppearanceTheme;
+                  const meta = ALL_THEME_OPTIONS.find((opt) => opt.id === chosen);
+                  const res = await setAdminDefaultTheme(chosen, user.email);
+                  showToast(
+                    res.syncedWithCloud
+                      ? `Tema padrão global atualizado para ${meta?.label || chosen}.`
+                      : `Tema salvo localmente (${meta?.label || chosen}).`,
+                    res.syncedWithCloud ? 'success' : 'info',
+                  );
+                }}
+                className="w-full sm:max-w-md px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium disabled:opacity-50"
+              >
+                {ALL_THEME_OPTIONS.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.label} — {opt.subtitle}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 

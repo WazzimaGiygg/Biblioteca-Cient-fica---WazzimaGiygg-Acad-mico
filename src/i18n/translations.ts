@@ -40,6 +40,7 @@ export interface TranslationTree {
     applyFilters: string;
     exportBibtex: string;
     exportRis: string;
+    exportLatex: string;
     relatedBanner: string;
     clearRelated: string;
   };
@@ -102,8 +103,10 @@ export interface TranslationTree {
       harvard: string;
       bibtex: string;
       ris: string;
+      latex: string;
       downloadBibtex: string;
       downloadRis: string;
+      downloadLatex: string;
       allFormats: string;
       copySuccess: string;
     };
@@ -302,6 +305,7 @@ export const translations: Record<Locale, TranslationTree> = {
       applyFilters: 'Aplicar Filtros',
       exportBibtex: 'Exportar .bib',
       exportRis: 'Exportar .ris',
+      exportLatex: 'Exportar .tex',
       relatedBanner: 'Exibindo artigos relacionados a:',
       clearRelated: 'Voltar para todos',
     },
@@ -364,8 +368,10 @@ export const translations: Record<Locale, TranslationTree> = {
         harvard: 'Harvard',
         bibtex: 'BibTeX (.bib)',
         ris: 'RIS (Zotero / Mendeley / EndNote)',
+        latex: 'LaTeX (\\bibitem)',
         downloadBibtex: 'Baixar .bib',
         downloadRis: 'Baixar .ris',
+        downloadLatex: 'Baixar .tex',
         allFormats: 'Ver todos os formatos',
         copySuccess: 'Citação copiada para a área de transferência!',
       },
@@ -563,6 +569,7 @@ export const translations: Record<Locale, TranslationTree> = {
       applyFilters: 'Apply Filters',
       exportBibtex: 'Export .bib',
       exportRis: 'Export .ris',
+      exportLatex: 'Export .tex',
       relatedBanner: 'Showing articles related to:',
       clearRelated: 'Show all',
     },
@@ -625,8 +632,10 @@ export const translations: Record<Locale, TranslationTree> = {
         harvard: 'Harvard',
         bibtex: 'BibTeX (.bib)',
         ris: 'RIS (Zotero / Mendeley / EndNote)',
+        latex: 'LaTeX (\\bibitem)',
         downloadBibtex: 'Download .bib',
         downloadRis: 'Download .ris',
+        downloadLatex: 'Download .tex',
         allFormats: 'View all formats',
         copySuccess: 'Citation copied to clipboard!',
       },
@@ -824,6 +833,7 @@ export const translations: Record<Locale, TranslationTree> = {
       applyFilters: 'Aplicar Filtros',
       exportBibtex: 'Exportar .bib',
       exportRis: 'Exportar .ris',
+      exportLatex: 'Exportar .tex',
       relatedBanner: 'Mostrando artículos relacionados con:',
       clearRelated: 'Ver todos',
     },
@@ -886,8 +896,10 @@ export const translations: Record<Locale, TranslationTree> = {
         harvard: 'Harvard',
         bibtex: 'BibTeX (.bib)',
         ris: 'RIS (Zotero / Mendeley / EndNote)',
+        latex: 'LaTeX (\\bibitem)',
         downloadBibtex: 'Descargar .bib',
         downloadRis: 'Descargar .ris',
+        downloadLatex: 'Descargar .tex',
         allFormats: 'Ver todos los formatos',
         copySuccess: '¡Cita copiada al portapapeles!',
       },

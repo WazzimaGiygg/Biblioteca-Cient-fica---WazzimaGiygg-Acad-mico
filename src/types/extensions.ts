@@ -1,5 +1,6 @@
 import type { Article, DataSourceMode } from './academico';
 import type { DuplicateReason } from '../utils/duplicateChecker';
+import type { AppearanceTheme } from './theme';
 
 export const APP_UPDATE_CYCLE = 'WAD.08';
 
@@ -50,6 +51,7 @@ export interface AdminSystemSettings {
   autoRunDuplicateBotsOnLoad: boolean;
   autoOpenAccessOnlyDefault: boolean;
   defaultDataSource: DataSourceMode;
+  defaultTheme: AppearanceTheme;
   unifiedMaxPerRepo: number;
   externalRedirectPrefix: string;
   extensionStates: Record<ExtensionId, boolean>;
@@ -280,8 +282,8 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
   {
     id: 'ext_citations_abnt',
     name: 'Gerador Multi-Normas de Citações',
-    description: 'Geração em 1 clique para ABNT NBR 6023, APA, Vancouver, Chicago, MLA, IEEE, BibTeX e RIS.',
-    version: '2.3.0',
+    description: 'Geração em 1 clique para ABNT NBR 6023, APA, Vancouver, Chicago, MLA, IEEE, BibTeX, LaTeX (\\bibitem) e RIS.',
+    version: '2.4.0',
     category: 'citation',
     required: false,
     defaultEnabled: true,
@@ -335,6 +337,7 @@ export function createDefaultAdminSettings(): AdminSystemSettings {
     autoRunDuplicateBotsOnLoad: true,
     autoOpenAccessOnlyDefault: false,
     defaultDataSource: 'unified',
+    defaultTheme: 'light',
     unifiedMaxPerRepo: 5,
     externalRedirectPrefix: 'https://wazzimagiygg.com/rv/?uid=',
     extensionStates: createDefaultExtensionStates(),

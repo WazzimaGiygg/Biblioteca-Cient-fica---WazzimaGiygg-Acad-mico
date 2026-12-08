@@ -53,6 +53,7 @@ export function CitationModal({ article, onClose }: CitationModalProps) {
       value: citations.harvard,
     },
     { key: 'bibtex', label: t.modals.citation.bibtex, shortLabel: 'BibTeX', value: citations.bibtex },
+    { key: 'latex', label: t.modals.citation.latex, shortLabel: 'LaTeX', value: citations.latex },
     { key: 'ris', label: t.modals.citation.ris, shortLabel: 'RIS', value: citations.ris },
   ];
 
@@ -132,7 +133,7 @@ export function CitationModal({ article, onClose }: CitationModalProps) {
               ))}
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() =>
@@ -142,6 +143,16 @@ export function CitationModal({ article, onClose }: CitationModalProps) {
               >
                 <Download className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2]" />
                 <span>{t.modals.citation.downloadBibtex}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  downloadCitationFile(citations.latex, `${fileBase}.tex`, 'application/x-tex')
+                }
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2]" />
+                <span>{t.modals.citation.downloadLatex}</span>
               </button>
               <button
                 type="button"

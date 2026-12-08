@@ -8,27 +8,15 @@ import {
   type ExtensionLoadDiagnostic,
 } from '../types/extensions';
 import type { DataSourceMode } from '../types/academico';
-import { isValidAppearanceTheme, type AppearanceTheme } from '../types/theme';
+import { type AppearanceTheme } from '../types/theme';
 import {
   getEnabledRepositoryModes,
   loadSettingsFromSystem,
+  readLocalSettings,
   saveSettingsToSystem,
+  subscribeRemoteSystemSettings,
 } from '../services/systemSettingsService';
 import { syncLinkGuardRuntime } from '../utils/linkUtils';
-
-const THEME_STORAGE_KEY = 'academico_theme';
-
-function readStoredTheme(): AppearanceTheme {
-  try {
-    const saved = localStorage.getItem(THEME_STORAGE_KEY);
-    if (isValidAppearanceTheme(saved)) {
-      return saved;
-    }
-  } catch {
-    // Ignore storage errors
-  }
-  return 'light';
-}
 
 interface ExtensionContextValue {
   bootStatus: ExtensionBootStatus;
@@ -52,6 +40,10 @@ interface ExtensionContextValue {
   activeTheme: AppearanceTheme;
   effectiveTheme: AppearanceTheme;
   setActiveTheme: (theme: AppearanceTheme) => void;
+  setAdminDefaultTheme: (
+    theme: AppearanceTheme,
+    adminEmail?: string | null,
+  ) => Promise<{ syncedWithCloud: boolean }>;
 }
 
 const ExtensionContext = createContext<ExtensionContextValue | null>(null);
@@ -60,17 +52,13 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
   const [bootStatus, setBootStatus] = useState<ExtensionBootStatus>('loading');
   const [bootError, setBootError] = useState<string | null>(null);
   const [syncedWithCloud, setSyncedWithCloud] = useState(false);
-  const [settings, setSettings] = useState<AdminSystemSettings>(createDefaultAdminSettings);
+  const [settings, setSettings] = useState<AdminSystemSettings>(readLocalSettings);
   const [diagnostics, setDiagnostics] = useState<ExtensionLoadDiagnostic[]>([]);
-  const [activeTheme, setActiveThemeState] = useState<AppearanceTheme>(readStoredTheme);
+  // Optional temporary session preview override; every fresh visit starts with settings.defaultTheme
+  const [sessionUserTheme, setSessionUserTheme] = useState<AppearanceTheme | null>(null);
 
   const setActiveTheme = useCallback((nextTheme: AppearanceTheme) => {
-    setActiveThemeState(nextTheme);
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
-    } catch {
-      // Ignore storage errors
-    }
+    setSessionUserTheme(nextTheme);
   }, []);
 
   const loadAndVerifyExtensions = useCallback(async (overrideBypassSim = false) => {
@@ -134,7 +122,6 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      // Verify at least one core module loaded
       if (loadedDiagnostics.filter((d) => d.loaded).length === 0) {
         throw new Error('Nenhuma extensão foi carregada no runtime.');
       }
@@ -160,6 +147,19 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
     void loadAndVerifyExtensions(false);
   }, [loadAndVerifyExtensions]);
 
+  // Live updates if Firestore system_settings changes
+  useEffect(() => {
+    const unsubscribe = subscribeRemoteSystemSettings((remote) => {
+      syncLinkGuardRuntime(
+        remote.extensionStates.ext_link_guard !== false,
+        remote.externalRedirectPrefix,
+      );
+      setSettings(remote);
+      setSyncedWithCloud(true);
+    });
+    return () => unsubscribe();
+  }, []);
+
   const updateSettings = useCallback(
     async (patch: Partial<AdminSystemSettings>, adminEmail?: string | null) => {
       const next: AdminSystemSettings = {
@@ -178,6 +178,14 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
       return { syncedWithCloud: cloudOk };
     },
     [settings],
+  );
+
+  const setAdminDefaultTheme = useCallback(
+    async (theme: AppearanceTheme, adminEmail?: string | null) => {
+      setSessionUserTheme(null);
+      return updateSettings({ defaultTheme: theme }, adminEmail);
+    },
+    [updateSettings],
   );
 
   const toggleExtension = useCallback(
@@ -223,6 +231,7 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
     async (adminEmail?: string | null) => {
       const fresh = createDefaultAdminSettings();
       fresh.updatedByEmail = adminEmail || undefined;
+      setSessionUserTheme(null);
       syncLinkGuardRuntime(
         fresh.extensionStates.ext_link_guard !== false,
         fresh.externalRedirectPrefix,
@@ -250,6 +259,7 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
     [settings.extensionStates],
   );
 
+  const activeTheme: AppearanceTheme = sessionUserTheme ?? settings.defaultTheme ?? 'light';
   const effectiveTheme: AppearanceTheme =
     settings.extensionStates.ext_theme_switcher === false ? 'light' : activeTheme;
 
@@ -270,6 +280,7 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
         activeTheme,
         effectiveTheme,
         setActiveTheme,
+        setAdminDefaultTheme,
       }}
     >
       {children}

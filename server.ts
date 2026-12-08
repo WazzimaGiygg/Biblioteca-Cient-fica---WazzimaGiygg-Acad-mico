@@ -1,4 +1,6 @@
+import crypto from 'node:crypto';
 import dns from 'node:dns/promises';
+import fs from 'node:fs/promises';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -912,6 +914,234 @@ async function startServer() {
       res.status(400).json({
         error: err instanceof Error ? err.message : 'Não foi possível buscar o arquivo robots.txt deste domínio.',
       });
+    }
+  });
+
+  // Shared Admin System Settings persistence & Firebase Admin Token verification
+  const FIREBASE_PROJECT_ID = 'wzzm-ce3fc';
+  const FIREBASE_ADMIN_UIDS = new Set([
+    'sZxfMuOBPbXdR8nttVPXIN8QOOl1',
+    '6aPqWVh8JVYL5NqEb78iDGPD7dH3',
+  ]);
+  const SETTINGS_DIR = path.resolve(__dirname, '.data');
+  const SETTINGS_FILE_PATH = path.resolve(SETTINGS_DIR, 'system-settings.json');
+  const ALLOWED_THEMES = new Set([
+    'light',
+    'dark',
+    'sepia',
+    'win95',
+    'winxp',
+    'winme',
+    'google',
+    'wikidiota',
+    'stardew',
+  ]);
+  const ALLOWED_SOURCES = new Set([
+    'unified',
+    'local',
+    'scholar',
+    'scielo',
+    'global',
+    'epmc',
+    'doaj',
+    'crossref',
+    'arxiv',
+    'zenodo',
+    'plos',
+    'hal',
+  ]);
+
+  let cachedCerts: Record<string, string> = {};
+  let cachedCertsExpiresAt = 0;
+  let cachedSystemSettings: Record<string, unknown> | null = null;
+
+  async function loadServerSystemSettings(): Promise<Record<string, unknown> | null> {
+    if (cachedSystemSettings) return cachedSystemSettings;
+    try {
+      const raw = await fs.readFile(SETTINGS_FILE_PATH, 'utf8');
+      const parsed = JSON.parse(raw) as unknown;
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        cachedSystemSettings = parsed as Record<string, unknown>;
+        return cachedSystemSettings;
+      }
+    } catch {
+      // Settings file not yet created
+    }
+    return null;
+  }
+
+  async function saveServerSystemSettings(data: Record<string, unknown>): Promise<void> {
+    cachedSystemSettings = data;
+    try {
+      await fs.mkdir(SETTINGS_DIR, { recursive: true });
+      await fs.writeFile(SETTINGS_FILE_PATH, JSON.stringify(data, null, 2), 'utf8');
+    } catch {
+      // Keep in memory if filesystem is read-only
+    }
+  }
+
+  async function getFirebasePublicCerts(): Promise<Record<string, string>> {
+    if (Date.now() < cachedCertsExpiresAt && Object.keys(cachedCerts).length > 0) {
+      return cachedCerts;
+    }
+    const resp = await fetch(
+      'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com',
+    );
+    if (!resp.ok) {
+      throw new Error('Não foi possível obter chaves públicas de autenticação.');
+    }
+    const maxAgeMatch = /max-age=(\d+)/i.exec(resp.headers.get('cache-control') || '');
+    const ttlMs = maxAgeMatch ? Number(maxAgeMatch[1]) * 1000 : 3_600_000;
+    const certs = (await resp.json()) as Record<string, string>;
+    cachedCerts = certs;
+    cachedCertsExpiresAt = Date.now() + Math.max(60_000, ttlMs);
+    return certs;
+  }
+
+  async function verifyFirebaseAdminBearer(
+    authHeader: string | undefined,
+  ): Promise<{ uid: string; email?: string }> {
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      throw new Error('Token de autenticação ausente.');
+    }
+    const token = authHeader.slice(7).trim();
+    const parts = token.split('.');
+    if (parts.length !== 3) {
+      throw new Error('Formato de token inválido.');
+    }
+    const [headerB64, payloadB64, sigB64] = parts;
+    const header = JSON.parse(Buffer.from(headerB64, 'base64url').toString('utf8')) as {
+      alg?: string;
+      kid?: string;
+    };
+    const payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as {
+      aud?: string;
+      iss?: string;
+      sub?: string;
+      exp?: number;
+      iat?: number;
+      email?: string;
+    };
+
+    if (header.alg !== 'RS256' || !header.kid) {
+      throw new Error('Cabeçalho criptográfico inválido.');
+    }
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (
+      payload.aud !== FIREBASE_PROJECT_ID ||
+      payload.iss !== `https://securetoken.google.com/${FIREBASE_PROJECT_ID}` ||
+      typeof payload.exp !== 'number' ||
+      payload.exp <= nowSec ||
+      typeof payload.iat !== 'number' ||
+      payload.iat > nowSec + 300 ||
+      !payload.sub
+    ) {
+      throw new Error('Sessão expirada ou inválida.');
+    }
+
+    const certs = await getFirebasePublicCerts();
+    const cert = certs[header.kid];
+    if (!cert) {
+      throw new Error('Chave pública de assinatura não encontrada.');
+    }
+    const verifier = crypto.createVerify('RSA-SHA256');
+    verifier.update(`${headerB64}.${payloadB64}`);
+    verifier.end();
+    if (!verifier.verify(cert, sigB64, 'base64url')) {
+      throw new Error('Assinatura do token inválida.');
+    }
+
+    if (!FIREBASE_ADMIN_UIDS.has(payload.sub)) {
+      throw new Error('Acesso restrito a administradores.');
+    }
+    return { uid: payload.sub, email: payload.email };
+  }
+
+  function sanitizeIncomingSystemSettings(raw: unknown): Record<string, unknown> {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      throw new Error('Payload de configurações inválido.');
+    }
+    const body = raw as Record<string, unknown>;
+    const nextExtStates: Record<string, boolean> = {};
+    if (body.extensionStates && typeof body.extensionStates === 'object' && !Array.isArray(body.extensionStates)) {
+      for (const [k, v] of Object.entries(body.extensionStates as Record<string, unknown>)) {
+        if (/^ext_[a-z0-9_]{2,40}$/.test(k) && typeof v === 'boolean') {
+          nextExtStates[k] = v;
+        }
+      }
+    }
+
+    let safePrefix = 'https://wazzimagiygg.com/rv/?uid=';
+    if (typeof body.externalRedirectPrefix === 'string') {
+      const candidate = body.externalRedirectPrefix.trim();
+      try {
+        const parsed = new URL(candidate);
+        if ((parsed.protocol === 'https:' || parsed.protocol === 'http:') && !parsed.username && !parsed.password) {
+          safePrefix = candidate.slice(0, 300);
+        }
+      } catch {
+        // Keep safe default
+      }
+    }
+
+    return {
+      version: typeof body.version === 'string' ? body.version.slice(0, 24) : 'WAD.08',
+      strictBootGate: typeof body.strictBootGate === 'boolean' ? body.strictBootGate : true,
+      simulateBootFailure: typeof body.simulateBootFailure === 'boolean' ? body.simulateBootFailure : false,
+      realtimeStreamingUnified:
+        typeof body.realtimeStreamingUnified === 'boolean' ? body.realtimeStreamingUnified : true,
+      realtimeFirestoreSync:
+        typeof body.realtimeFirestoreSync === 'boolean' ? body.realtimeFirestoreSync : true,
+      autoRunDuplicateBotsOnLoad:
+        typeof body.autoRunDuplicateBotsOnLoad === 'boolean' ? body.autoRunDuplicateBotsOnLoad : true,
+      autoOpenAccessOnlyDefault:
+        typeof body.autoOpenAccessOnlyDefault === 'boolean' ? body.autoOpenAccessOnlyDefault : false,
+      defaultDataSource:
+        typeof body.defaultDataSource === 'string' && ALLOWED_SOURCES.has(body.defaultDataSource)
+          ? body.defaultDataSource
+          : 'unified',
+      defaultTheme:
+        typeof body.defaultTheme === 'string' && ALLOWED_THEMES.has(body.defaultTheme)
+          ? body.defaultTheme
+          : 'light',
+      unifiedMaxPerRepo:
+        typeof body.unifiedMaxPerRepo === 'number' &&
+        Number.isFinite(body.unifiedMaxPerRepo) &&
+        body.unifiedMaxPerRepo >= 2 &&
+        body.unifiedMaxPerRepo <= 12
+          ? Math.round(body.unifiedMaxPerRepo)
+          : 5,
+      externalRedirectPrefix: safePrefix,
+      extensionStates: nextExtStates,
+      updatedAt: new Date().toISOString(),
+      updatedByEmail: typeof body.updatedByEmail === 'string' ? body.updatedByEmail.slice(0, 120) : undefined,
+    };
+  }
+
+  app.get('/api/system/settings', async (_req: Request, res: Response) => {
+    const settings = await loadServerSystemSettings();
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ settings });
+  });
+
+  app.post('/api/system/settings', async (req: Request, res: Response) => {
+    let adminInfo: { uid: string; email?: string };
+    try {
+      adminInfo = await verifyFirebaseAdminBearer(req.headers.authorization);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Não autorizado.';
+      const status = msg.includes('restrito') ? 403 : 401;
+      res.status(status).json({ error: msg });
+      return;
+    }
+
+    try {
+      const sanitized = sanitizeIncomingSystemSettings(req.body);
+      sanitized.updatedByEmail = adminInfo.email || sanitized.updatedByEmail;
+      await saveServerSystemSettings(sanitized);
+      res.json({ ok: true, settings: sanitized });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Erro ao salvar configurações.' });
     }
   });
 

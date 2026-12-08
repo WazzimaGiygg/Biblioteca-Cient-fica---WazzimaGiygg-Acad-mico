@@ -1,5 +1,5 @@
-import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { db } from '../firebase/config';
+import { doc, getDoc, onSnapshot, setDoc, type Unsubscribe } from 'firebase/firestore';
+import { auth, db } from '../firebase/config';
 import {
   APP_UPDATE_CYCLE,
   EXTENSION_REGISTRY,
@@ -8,13 +8,16 @@ import {
   type AdminSystemSettings,
   type ExtensionId,
 } from '../types/extensions';
+import { isValidAppearanceTheme } from '../types/theme';
 import { normalizeRedirectPrefix } from '../utils/linkUtils';
 
 const SETTINGS_STORAGE_KEY = 'wazzimagiygg_wad08_settings_v1';
 const SETTINGS_COLLECTION = 'system_settings';
 const SETTINGS_DOC_ID = 'wad08_config';
 
-function sanitizeSettings(raw: Partial<AdminSystemSettings> | null | undefined): AdminSystemSettings {
+export function sanitizeSettings(
+  raw: Partial<AdminSystemSettings> | null | undefined,
+): AdminSystemSettings {
   const defaults = createDefaultAdminSettings();
   if (!raw || typeof raw !== 'object') return defaults;
 
@@ -32,7 +35,8 @@ function sanitizeSettings(raw: Partial<AdminSystemSettings> | null | undefined):
 
   return {
     version: APP_UPDATE_CYCLE,
-    strictBootGate: typeof raw.strictBootGate === 'boolean' ? raw.strictBootGate : defaults.strictBootGate,
+    strictBootGate:
+      typeof raw.strictBootGate === 'boolean' ? raw.strictBootGate : defaults.strictBootGate,
     simulateBootFailure:
       typeof raw.simulateBootFailure === 'boolean' ? raw.simulateBootFailure : false,
     realtimeStreamingUnified:
@@ -52,6 +56,9 @@ function sanitizeSettings(raw: Partial<AdminSystemSettings> | null | undefined):
         ? raw.autoOpenAccessOnlyDefault
         : defaults.autoOpenAccessOnlyDefault,
     defaultDataSource: raw.defaultDataSource || defaults.defaultDataSource,
+    defaultTheme: isValidAppearanceTheme(raw.defaultTheme)
+      ? raw.defaultTheme
+      : defaults.defaultTheme,
     unifiedMaxPerRepo:
       typeof raw.unifiedMaxPerRepo === 'number' &&
       raw.unifiedMaxPerRepo >= 2 &&
@@ -84,23 +91,48 @@ export function writeLocalSettings(settings: AdminSystemSettings): void {
   }
 }
 
+function getTimeMs(iso: string | undefined): number {
+  if (!iso) return 0;
+  const parsed = Date.parse(iso);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
 export async function loadSettingsFromSystem(): Promise<{
   settings: AdminSystemSettings;
   syncedWithCloud: boolean;
 }> {
   const local = readLocalSettings();
-  try {
-    const snap = await getDoc(doc(db, SETTINGS_COLLECTION, SETTINGS_DOC_ID));
-    if (snap.exists()) {
-      const merged = sanitizeSettings(snap.data() as Partial<AdminSystemSettings>);
-      writeLocalSettings(merged);
-      return { settings: merged, syncedWithCloud: true };
-    }
-    return { settings: local, syncedWithCloud: false };
-  } catch {
-    // Fallback cleanly to local cached admin settings if Firestore collection isn't readable publicly
-    return { settings: local, syncedWithCloud: false };
+
+  const [firestoreResult, serverResult] = await Promise.allSettled([
+    getDoc(doc(db, SETTINGS_COLLECTION, SETTINGS_DOC_ID)),
+    fetch('/api/system/settings', { cache: 'no-store' }).then(async (r) => {
+      if (!r.ok) return null;
+      const body = (await r.json()) as { settings?: Partial<AdminSystemSettings> | null };
+      return body.settings || null;
+    }),
+  ]);
+
+  const candidates: AdminSystemSettings[] = [];
+  let synced = false;
+
+  if (firestoreResult.status === 'fulfilled' && firestoreResult.value.exists()) {
+    candidates.push(sanitizeSettings(firestoreResult.value.data() as Partial<AdminSystemSettings>));
+    synced = true;
   }
+
+  if (serverResult.status === 'fulfilled' && serverResult.value) {
+    candidates.push(sanitizeSettings(serverResult.value));
+    synced = true;
+  }
+
+  if (candidates.length > 0) {
+    candidates.sort((a, b) => getTimeMs(b.updatedAt) - getTimeMs(a.updatedAt));
+    const latestRemote = candidates[0];
+    writeLocalSettings(latestRemote);
+    return { settings: latestRemote, syncedWithCloud: synced };
+  }
+
+  return { settings: local, syncedWithCloud: false };
 }
 
 export async function saveSettingsToSystem(
@@ -113,12 +145,49 @@ export async function saveSettingsToSystem(
   });
   writeLocalSettings(sanitized);
 
+  let token = '';
   try {
-    await setDoc(doc(db, SETTINGS_COLLECTION, SETTINGS_DOC_ID), sanitized, { merge: true });
-    return { syncedWithCloud: true };
+    token = (await auth.currentUser?.getIdToken()) || '';
   } catch {
-    return { syncedWithCloud: false };
+    token = '';
   }
+
+  const [firestoreRes, serverRes] = await Promise.allSettled([
+    setDoc(doc(db, SETTINGS_COLLECTION, SETTINGS_DOC_ID), sanitized, { merge: true }),
+    token
+      ? fetch('/api/system/settings', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(sanitized),
+        }).then((r) => r.ok)
+      : Promise.resolve(false),
+  ]);
+
+  const firestoreOk = firestoreRes.status === 'fulfilled';
+  const serverOk = serverRes.status === 'fulfilled' && serverRes.value === true;
+
+  return { syncedWithCloud: firestoreOk || serverOk };
+}
+
+export function subscribeRemoteSystemSettings(
+  onUpdate: (settings: AdminSystemSettings) => void,
+): Unsubscribe {
+  return onSnapshot(
+    doc(db, SETTINGS_COLLECTION, SETTINGS_DOC_ID),
+    (snap) => {
+      if (snap.exists()) {
+        const merged = sanitizeSettings(snap.data() as Partial<AdminSystemSettings>);
+        writeLocalSettings(merged);
+        onUpdate(merged);
+      }
+    },
+    () => {
+      // Ignore permission errors if Firestore collection isn't publicly readable
+    },
+  );
 }
 
 export function getEnabledRepositoryModes(

@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { I18nProvider } from './i18n/I18nContext';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { ExtensionProvider, useExtensions } from './context/ExtensionContext';
-import { ToastProvider } from './components/ToastContainer';
+import { ToastProvider, useToast } from './components/ToastContainer';
 import { Header } from './components/Header';
 import { Footer, type DeviceMode } from './components/Footer';
 import { LibraryPage } from './components/LibraryPage';
@@ -74,7 +74,9 @@ function buildUrlForRoute(route: AppRoute): string {
 }
 
 function AppShell() {
-  const { bootStatus, effectiveTheme, setActiveTheme } = useExtensions();
+  const { user, isAdmin } = useAuth();
+  const { showToast } = useToast();
+  const { bootStatus, effectiveTheme, setActiveTheme, setAdminDefaultTheme } = useExtensions();
   const [route, setRoute] = useState<AppRoute>(parseRouteFromLocation);
   const [deviceMode, setDeviceMode] = useState<DeviceMode>('auto');
   const [appearanceOpen, setAppearanceOpen] = useState(false);
@@ -157,7 +159,21 @@ function AppShell() {
       <AppearanceModal
         open={appearanceOpen}
         theme={effectiveTheme}
-        onSelectTheme={setActiveTheme}
+        isAdminMode={isAdmin}
+        onSelectTheme={(nextTheme) => {
+          if (isAdmin) {
+            void setAdminDefaultTheme(nextTheme, user?.email).then((res) => {
+              showToast(
+                res.syncedWithCloud
+                  ? 'Tema global salvo para todos os visitantes do site.'
+                  : 'Tema salvo localmente; servidor/nuvem indisponível.',
+                res.syncedWithCloud ? 'success' : 'info',
+              );
+            });
+          } else {
+            setActiveTheme(nextTheme);
+          }
+        }}
         onClose={() => setAppearanceOpen(false)}
       />
       <LoginModal />

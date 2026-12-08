@@ -78,6 +78,7 @@ import type {
 } from '../types/academico';
 import {
   buildBulkBibtex,
+  buildBulkLatex,
   buildBulkRis,
   buildCitations,
   downloadCitationFile,
@@ -976,12 +977,27 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     }
   };
 
-  const handleBulkCopyBibliography = async (style: 'abnt' | 'apa' | 'vancouver') => {
+  const handleQuickCopyLatex = async (article: Article) => {
+    try {
+      const latex = buildCitations(article, window.location.origin).latex;
+      await navigator.clipboard.writeText(latex);
+      showToast('Referência LaTeX (\\bibitem) copiada!', 'success');
+    } catch {
+      showToast('Não foi possível copiar a citação LaTeX.', 'error');
+    }
+  };
+
+  const handleBulkCopyBibliography = async (style: 'abnt' | 'apa' | 'vancouver' | 'latex') => {
     if (visibleArticles.length === 0) return;
     try {
       const text = buildBulkFormattedBibliography(visibleArticles, style, window.location.origin);
       await navigator.clipboard.writeText(text);
-      showToast(`Bibliografia (${style.toUpperCase()}) da página copiada!`, 'success');
+      showToast(
+        style === 'latex'
+          ? 'Bibliografia LaTeX (\\begin{thebibliography}) copiada!'
+          : `Bibliografia (${style.toUpperCase()}) da página copiada!`,
+        'success',
+      );
     } catch {
       showToast('Erro ao copiar bibliografia.', 'error');
     }
@@ -1851,6 +1867,13 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 </button>
                 <button
                   type="button"
+                  onClick={() => void handleBulkCopyBibliography('latex')}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <span>LaTeX</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() =>
                     downloadCitationFile(
                       buildBulkBibtex(visibleArticles, window.location.origin),
@@ -1862,6 +1885,20 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 >
                   <Download className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2]" />
                   <span>{t.search.exportBibtex}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadCitationFile(
+                      buildBulkLatex(visibleArticles, window.location.origin),
+                      'wazzimagiygg-scholar.tex',
+                      'application/x-tex',
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Download className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2]" />
+                  <span>{t.search.exportLatex}</span>
                 </button>
                 <button
                   type="button"
@@ -2243,6 +2280,16 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                         >
                           <Copy className="w-3.5 h-3.5" />
                           <span>Copiar ABNT</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => void handleQuickCopyLatex(article)}
+                          className="inline-flex items-center gap-1 font-medium text-slate-600 dark:text-slate-300 hover:text-[#1a5f7a] dark:hover:text-[#61a5c2] transition-colors cursor-pointer"
+                          title="Copiar referência em LaTeX (\bibitem)"
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Copiar LaTeX</span>
                         </button>
 
                         {typeof article.citedByCount === 'number' &&

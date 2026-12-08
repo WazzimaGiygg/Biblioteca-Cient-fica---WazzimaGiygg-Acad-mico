@@ -5,7 +5,7 @@ import type {
   SavedLibraryRecord,
   SearchField,
 } from '../types/academico';
-import { getSavedArticleIds, setSavedArticleIds, buildCitations } from './formatters';
+import { getSavedArticleIds, setSavedArticleIds, buildCitations, buildBulkLatex } from './formatters';
 import {
   buildDuplicateIndex,
   findDuplicateArticle,
@@ -264,9 +264,12 @@ export function pushReadingHistory(article: Article): Article[] {
 
 export function buildBulkFormattedBibliography(
   articles: Article[],
-  style: 'abnt' | 'apa' | 'vancouver',
+  style: 'abnt' | 'apa' | 'vancouver' | 'latex',
   origin: string,
 ): string {
+  if (style === 'latex') {
+    return buildBulkLatex(articles, origin);
+  }
   return articles
     .map((art, index) => {
       const citations = buildCitations(art, origin);

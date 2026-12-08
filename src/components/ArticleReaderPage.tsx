@@ -575,6 +575,7 @@ export function ArticleReaderPage({ uid, onNavigate }: ArticleReaderPageProps) {
                   { key: 'ieee', label: 'IEEE' },
                   { key: 'harvard', label: 'Harvard' },
                   { key: 'bibtex', label: 'BibTeX' },
+                  { key: 'latex', label: 'LaTeX' },
                   { key: 'ris', label: 'RIS' },
                 ] as { key: keyof ArticleCitations; label: string }[]
               ).map((fmt) => (
@@ -619,6 +620,20 @@ export function ArticleReaderPage({ uid, onNavigate }: ArticleReaderPageProps) {
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>.bib</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  downloadCitationFile(
+                    citations.latex,
+                    `${(article.uid || article.id).replace(/[^a-zA-Z0-9-_]/g, '-')}.tex`,
+                    'application/x-tex',
+                  )
+                }
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>.tex</span>
               </button>
               <button
                 type="button"

@@ -216,6 +216,20 @@ export interface ArticleCitations {
   harvard: string;
   bibtex: string;
   ris: string;
+  latex: string;
+}
+
+function escapeLatex(raw: string): string {
+  return raw
+    .replace(/\\/g, '\\textbackslash{}')
+    .replace(/([&%$#_{}])/g, '\\$1')
+    .replace(/~/g, '\\textasciitilde{}')
+    .replace(/\^/g, '\\textasciicircum{}');
+}
+
+function formatLatexPages(pages?: string): string {
+  if (!pages) return '';
+  return escapeLatex(pages.trim().replace(/\s*-\s*/g, '--'));
 }
 
 const ABNT_MONTHS = [
@@ -444,6 +458,27 @@ export function buildCitations(article: Article, origin: string): ArticleCitatio
     .filter(Boolean)
     .join('\n');
 
+  const latexAuthors = escapeLatex(formatAbntAuthors(rawAuthors));
+  const latexTitle = escapeLatex(article.title);
+  const latexJournal = escapeLatex(journalName);
+  const latexMetaParts = [
+    article.volume ? `v. ${escapeLatex(article.volume)}` : '',
+    article.issue ? `n. ${escapeLatex(article.issue)}` : '',
+    article.pages ? `p. ${formatLatexPages(article.pages)}` : '',
+  ]
+    .filter(Boolean)
+    .join(', ');
+  const latexVenue = latexMetaParts
+    ? `\\textit{${latexJournal}}, ${latexMetaParts}, ${year}`
+    : `\\textit{${latexJournal}}, ${year}`;
+  const latexDoi = cleanDoi ? ` DOI: \\texttt{${escapeLatex(cleanDoi)}}.` : '';
+  const latexSafeUrl = articleUrl.replace(/([%#])/g, '\\$1');
+  const latex = [
+    `% Uso no texto: \\cite{${citeKey}} (pacote url ou hyperref recomendado)`,
+    `\\bibitem{${citeKey}}`,
+    `${latexAuthors}. \\textbf{${latexTitle}}. ${latexVenue}.${latexDoi} Disponível em: \\url{${latexSafeUrl}}. Acesso em: ${abntAccessDate}.`,
+  ].join('\n');
+
   return {
     abnt,
     apa,
@@ -454,6 +489,7 @@ export function buildCitations(article: Article, origin: string): ArticleCitatio
     harvard,
     bibtex,
     ris,
+    latex,
   };
 }
 
@@ -601,6 +637,32 @@ export function buildBulkBibtex(articles: Article[], origin: string): string {
 
 export function buildBulkRis(articles: Article[], origin: string): string {
   return articles.map((a) => buildCitations(a, origin).ris).join('\n\n');
+}
+
+export function buildBulkLatex(articles: Article[], origin: string): string {
+  const usedKeys = new Map<string, number>();
+  const entries = articles.map((a) => {
+    const raw = buildCitations(a, origin).latex;
+    const match = raw.match(/\\bibitem\{([^}]+)\}/);
+    if (!match) return raw;
+    const baseKey = match[1];
+    const count = usedKeys.get(baseKey) || 0;
+    usedKeys.set(baseKey, count + 1);
+    if (count === 0) return raw;
+    const uniqueKey = `${baseKey}_${count + 1}`;
+    return raw
+      .replace(`\\cite{${baseKey}}`, `\\cite{${uniqueKey}}`)
+      .replace(`\\bibitem{${baseKey}}`, `\\bibitem{${uniqueKey}}`);
+  });
+  return [
+    '% Bibliografia gerada pelo WazzimaGiygg Acadêmico (LaTeX)',
+    '% Certifique-se de incluir \\usepackage{url} ou \\usepackage{hyperref} no preâmbulo',
+    `\\begin{thebibliography}{${articles.length > 9 ? '99' : '9'}}`,
+    '',
+    entries.join('\n\n'),
+    '',
+    '\\end{thebibliography}',
+  ].join('\n');
 }
 
 

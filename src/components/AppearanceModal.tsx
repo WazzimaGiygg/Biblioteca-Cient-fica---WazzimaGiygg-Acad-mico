@@ -12,6 +12,7 @@ interface AppearanceModalProps {
   theme: AppearanceTheme;
   onSelectTheme: (theme: AppearanceTheme) => void;
   onClose: () => void;
+  isAdminMode?: boolean;
 }
 
 const GROUPS: { id: ThemeOptionMeta['group']; title: string }[] = [
@@ -25,6 +26,7 @@ export function AppearanceModal({
   theme,
   onSelectTheme,
   onClose,
+  isAdminMode = false,
 }: AppearanceModalProps) {
   if (!open) return null;
 
@@ -49,7 +51,9 @@ export function AppearanceModal({
               <span>Extensão de Aparência &amp; Temas</span>
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Escolha o visual completo do portal científico em tempo real
+              {isAdminMode
+                ? 'Modo Administrador: o tema selecionado aqui torna-se o padrão global ao entrar no site.'
+                : 'Escolha o visual do portal científico nesta sessão de leitura'}
             </p>
           </div>
           <button
