@@ -8,12 +8,27 @@ import {
   type ExtensionLoadDiagnostic,
 } from '../types/extensions';
 import type { DataSourceMode } from '../types/academico';
+import { isValidAppearanceTheme, type AppearanceTheme } from '../types/theme';
 import {
   getEnabledRepositoryModes,
   loadSettingsFromSystem,
   saveSettingsToSystem,
 } from '../services/systemSettingsService';
 import { syncLinkGuardRuntime } from '../utils/linkUtils';
+
+const THEME_STORAGE_KEY = 'academico_theme';
+
+function readStoredTheme(): AppearanceTheme {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (isValidAppearanceTheme(saved)) {
+      return saved;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return 'light';
+}
 
 interface ExtensionContextValue {
   bootStatus: ExtensionBootStatus;
@@ -34,6 +49,9 @@ interface ExtensionContextValue {
     adminEmail?: string | null,
   ) => Promise<{ syncedWithCloud: boolean }>;
   resetAllSettings: (adminEmail?: string | null) => Promise<{ syncedWithCloud: boolean }>;
+  activeTheme: AppearanceTheme;
+  effectiveTheme: AppearanceTheme;
+  setActiveTheme: (theme: AppearanceTheme) => void;
 }
 
 const ExtensionContext = createContext<ExtensionContextValue | null>(null);
@@ -44,6 +62,16 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
   const [syncedWithCloud, setSyncedWithCloud] = useState(false);
   const [settings, setSettings] = useState<AdminSystemSettings>(createDefaultAdminSettings);
   const [diagnostics, setDiagnostics] = useState<ExtensionLoadDiagnostic[]>([]);
+  const [activeTheme, setActiveThemeState] = useState<AppearanceTheme>(readStoredTheme);
+
+  const setActiveTheme = useCallback((nextTheme: AppearanceTheme) => {
+    setActiveThemeState(nextTheme);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   const loadAndVerifyExtensions = useCallback(async (overrideBypassSim = false) => {
     setBootStatus('loading');
@@ -222,6 +250,9 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
     [settings.extensionStates],
   );
 
+  const effectiveTheme: AppearanceTheme =
+    settings.extensionStates.ext_theme_switcher === false ? 'light' : activeTheme;
+
   return (
     <ExtensionContext.Provider
       value={{
@@ -236,6 +267,9 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
         updateSettings,
         toggleExtension,
         resetAllSettings,
+        activeTheme,
+        effectiveTheme,
+        setActiveTheme,
       }}
     >
       {children}

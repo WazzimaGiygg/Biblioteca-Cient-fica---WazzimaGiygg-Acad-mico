@@ -21,6 +21,7 @@ import {
   LogIn,
   Link2,
   Save,
+  Palette,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useExtensions } from '../context/ExtensionContext';
@@ -34,6 +35,7 @@ import {
   type ExtensionId,
 } from '../types/extensions';
 import type { AppRoute, Article, DataSourceMode } from '../types/academico';
+import { ALL_THEME_OPTIONS } from '../types/theme';
 import {
   cleanupAllDuplicateClusters,
   cleanupDuplicateArticle,
@@ -67,6 +69,7 @@ const CATEGORY_LABELS: Record<ExtensionCategory, string> = {
   verification: 'Robôs de Auditoria',
   citation: 'Citações & Referências',
   security: 'Segurança Obrigatória',
+  ui: 'Aparência & Interface',
 };
 
 export function AdminPage({ onNavigate }: AdminPageProps) {
@@ -80,6 +83,8 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
     updateSettings,
     reloadExtensions,
     resetAllSettings,
+    effectiveTheme,
+    setActiveTheme,
   } = useExtensions();
   const { showToast } = useToast();
 
@@ -511,11 +516,12 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 const enabled = isExtensionEnabled(ext.id);
                 const diag = diagnostics.find((d) => d.id === ext.id);
                 const isLinkGuard = ext.id === 'ext_link_guard';
+                const isThemeSwitcher = ext.id === 'ext_theme_switcher';
                 return (
                   <div
                     key={ext.id}
                     className={`p-4 rounded-xl border space-y-3 ${
-                      isLinkGuard ? 'md:col-span-2' : ''
+                      isLinkGuard || isThemeSwitcher ? 'md:col-span-2' : ''
                     } ${
                       enabled
                         ? 'border-slate-200 dark:border-slate-800'
@@ -559,7 +565,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                         }`}
                       >
                         {ext.required ? <Lock className="w-3.5 h-3.5" /> : <Power className="w-3.5 h-3.5" />}
-                        <span>{ext.required ? 'Protegida' : enabled ? 'Ativa' : 'Inativa (Links Diretos)'}</span>
+                        <span>{ext.required ? 'Protegida' : enabled ? 'Ativa' : 'Inativa'}</span>
                       </button>
                     </div>
 
@@ -605,6 +611,61 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                         </div>
                         <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono break-all">
                           Pré-visualização: {formatExternalUrl('https://scielo.org/')}
+                        </div>
+                      </div>
+                    )}
+
+                    {isThemeSwitcher && (
+                      <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5 text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200">
+                            <Palette className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2]" />
+                            <span>Temas Disponíveis ({ALL_THEME_OPTIONS.length}):</span>
+                          </span>
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                            {enabled
+                              ? 'Clique em qualquer tema para aplicar imediatamente no site.'
+                              : 'Extensão desativada: o site permanece no Modo Claro padrão.'}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+                          {ALL_THEME_OPTIONS.map((themeOpt) => {
+                            const isSelected = effectiveTheme === themeOpt.id;
+                            return (
+                              <button
+                                key={themeOpt.id}
+                                type="button"
+                                disabled={!enabled}
+                                onClick={() => {
+                                  setActiveTheme(themeOpt.id);
+                                  showToast(`Tema alterado para: ${themeOpt.label}`, 'success');
+                                }}
+                                className={`p-2 rounded-lg border text-left transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                                  isSelected
+                                    ? 'border-[#1a5f7a] ring-2 ring-[#1a5f7a]/25 bg-sky-50/50 dark:bg-sky-950/30'
+                                    : 'border-slate-200 dark:border-slate-800 hover:border-slate-400'
+                                }`}
+                              >
+                                <div className="flex items-center gap-1.5 mb-1">
+                                  <span
+                                    className="w-3 h-3 rounded-xs border border-black/20 shrink-0"
+                                    style={{ backgroundColor: themeOpt.swatchHeader }}
+                                  />
+                                  <span
+                                    className="w-3 h-3 rounded-xs border border-black/20 shrink-0"
+                                    style={{ backgroundColor: themeOpt.swatchBg }}
+                                  />
+                                  <span
+                                    className="w-3 h-3 rounded-xs border border-black/20 shrink-0"
+                                    style={{ backgroundColor: themeOpt.swatchAccent }}
+                                  />
+                                </div>
+                                <div className="text-[11px] font-bold text-slate-900 dark:text-slate-100 truncate">
+                                  {themeOpt.label}
+                                </div>
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
                     )}

@@ -167,7 +167,7 @@ function HighlightText({ text, terms }: { text: string; terms: string[] }) {
 
 export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPageProps) {
   const { user, isAdmin } = useAuth();
-  const { settings, isExtensionEnabled, enabledRepoModes } = useExtensions();
+  const { settings, isExtensionEnabled, enabledRepoModes, effectiveTheme } = useExtensions();
   const { locale, t } = useI18n();
   const { showToast } = useToast();
 
@@ -1035,11 +1035,20 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       {mode === 'home' && (
         <section className="bg-gradient-to-br from-[#1a5f7a] to-[#2c7da0] text-white py-9 px-6 text-center">
           <div className="max-w-4xl mx-auto">
+            {effectiveTheme === 'wikidiota' && (
+              <p className="text-xs font-serif italic text-slate-600 mb-1.5">
+                Wikidiota — Wikiomite Foundation · Edição Sátira &amp; Paródia Livre
+              </p>
+            )}
             <h1 className="text-2xl sm:text-4xl font-bold tracking-tight mb-2.5 text-balance">
-              {t.banner.title}
+              {effectiveTheme === 'wikidiota'
+                ? 'Wikidiota Acadêmico — A Enciclopédia que Quase Sabe Tudo'
+                : t.banner.title}
             </h1>
             <p className="text-sm sm:text-base text-sky-100 max-w-2xl mx-auto">
-              {t.banner.subtitle}
+              {effectiveTheme === 'wikidiota'
+                ? 'Wikiomite Foundation (Paródia) · «Onde até as notas de rodapé carecem de fontes imaginárias.»'
+                : t.banner.subtitle}
             </p>
           </div>
         </section>

@@ -3,7 +3,13 @@ import type { DuplicateReason } from '../utils/duplicateChecker';
 
 export const APP_UPDATE_CYCLE = 'WAD.08';
 
-export type ExtensionCategory = 'search-engine' | 'importer' | 'security' | 'verification' | 'citation';
+export type ExtensionCategory =
+  | 'search-engine'
+  | 'importer'
+  | 'security'
+  | 'verification'
+  | 'citation'
+  | 'ui';
 
 export type ExtensionId =
   | 'ext_search_scholar'
@@ -21,7 +27,8 @@ export type ExtensionId =
   | 'ext_scholar_importer'
   | 'ext_citations_abnt'
   | 'ext_link_guard'
-  | 'ext_robots_txt';
+  | 'ext_robots_txt'
+  | 'ext_theme_switcher';
 
 export interface ExtensionDefinition {
   id: ExtensionId;
@@ -295,6 +302,16 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
     description: 'Consulta arquivos robots.txt, sitemaps e regras de indexação de repositórios e do site cientifico.wazzimagiygg.com.',
     version: '1.0.0',
     category: 'verification',
+    required: false,
+    defaultEnabled: true,
+  },
+  {
+    id: 'ext_theme_switcher',
+    name: 'Extensão de Aparência & Temas Clássicos',
+    description:
+      'Habilita os temas Windows 95, Windows XP, Windows ME, Google, Wikidiota (Wikiomite Foundation) e Stardew Valley além dos modos padrão.',
+    version: '1.0.0',
+    category: 'ui',
     required: false,
     defaultEnabled: true,
   },

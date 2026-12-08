@@ -222,6 +222,378 @@ html.dark .ql-container.ql-snow {
   color: #e2e8f0;
 }
 
+/* ==========================================================================
+   WAD.08 Theme Switcher Extension Styles
+   ========================================================================== */
+
+/* 1. Windows 95 */
+html[data-theme="win95"] body,
+html[data-theme="win95"] .min-h-screen {
+  background-color: #008080 !important;
+  color: #000000;
+  font-family: 'Tahoma', 'Lato', sans-serif;
+}
+
+html[data-theme="win95"] header {
+  background: linear-gradient(90deg, #000080 0%, #1084d0 100%) !important;
+  border-bottom: 2px solid #c0c0c0;
+}
+
+html[data-theme="win95"] main > section:first-child {
+  background: linear-gradient(90deg, #000080 0%, #1084d0 100%) !important;
+  border-bottom: 3px solid #dfdfdf;
+}
+
+html[data-theme="win95"] main section .bg-white,
+html[data-theme="win95"] main > div .bg-white,
+html[data-theme="win95"] footer {
+  background-color: #c0c0c0 !important;
+  color: #000000 !important;
+  border-radius: 0px !important;
+  border: 2px solid !important;
+  border-top-color: #ffffff !important;
+  border-left-color: #ffffff !important;
+  border-right-color: #404040 !important;
+  border-bottom-color: #404040 !important;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf !important;
+}
+
+html[data-theme="win95"] main input,
+html[data-theme="win95"] main select,
+html[data-theme="win95"] main textarea {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-radius: 0px !important;
+  border: 2px solid !important;
+  border-top-color: #808080 !important;
+  border-left-color: #808080 !important;
+  border-right-color: #ffffff !important;
+  border-bottom-color: #ffffff !important;
+}
+
+html[data-theme="win95"] main button.bg-\[\#1a5f7a\],
+html[data-theme="win95"] main button[type="submit"] {
+  background-color: #000080 !important;
+  color: #ffffff !important;
+  border-radius: 0px !important;
+  border: 2px outset #dfdfdf !important;
+}
+
+html[data-theme="win95"] h1,
+html[data-theme="win95"] h2,
+html[data-theme="win95"] h3 {
+  font-family: 'Tahoma', 'Lato', sans-serif;
+}
+
+/* 2. Windows XP (Luna Blue & Bliss) */
+html[data-theme="winxp"] body,
+html[data-theme="winxp"] .min-h-screen {
+  background: linear-gradient(180deg, #98c6f8 0%, #dcecfb 260px, #dfeccf 100%) !important;
+  color: #111827;
+  font-family: 'Tahoma', 'Lato', sans-serif;
+}
+
+html[data-theme="winxp"] header {
+  background: linear-gradient(180deg, #3d95ff 0%, #0053ee 48%, #003dd9 100%) !important;
+  border-bottom: 2px solid #00289c;
+  box-shadow: 0 2px 6px rgba(0, 56, 168, 0.35);
+}
+
+html[data-theme="winxp"] main > section:first-child {
+  background: linear-gradient(180deg, #245edb 0%, #1842a8 100%) !important;
+  border-bottom: 3px solid #3c9a2e;
+}
+
+html[data-theme="winxp"] main section .bg-white,
+html[data-theme="winxp"] main > div .bg-white,
+html[data-theme="winxp"] footer {
+  background-color: #ece9d8 !important;
+  color: #111827 !important;
+  border: 1px solid #aca899 !important;
+  border-top: 3px solid #0054e3 !important;
+  border-radius: 8px !important;
+}
+
+html[data-theme="winxp"] main button.bg-\[\#1a5f7a\],
+html[data-theme="winxp"] main button[type="submit"] {
+  background: linear-gradient(180deg, #56b93b 0%, #378d24 100%) !important;
+  border: 1px solid #246414 !important;
+  color: #ffffff !important;
+  border-radius: 6px !important;
+}
+
+html[data-theme="winxp"] h1,
+html[data-theme="winxp"] h2,
+html[data-theme="winxp"] h3 {
+  font-family: 'Tahoma', 'Lato', sans-serif;
+}
+
+/* 3. Windows ME (Millennium Edition) */
+html[data-theme="winme"] body,
+html[data-theme="winme"] .min-h-screen {
+  background: linear-gradient(180deg, #3a6ea5 0%, #2d5582 100%) !important;
+  color: #111827;
+  font-family: 'Tahoma', 'Lato', sans-serif;
+}
+
+html[data-theme="winme"] header {
+  background: linear-gradient(90deg, #0a246a 0%, #4b7bb5 55%, #a6caf0 100%) !important;
+  border-bottom: 2px solid #d4d0c8;
+}
+
+html[data-theme="winme"] header * {
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="winme"] header div.bg-white,
+html[data-theme="winme"] header div.bg-white * {
+  text-shadow: none;
+}
+
+html[data-theme="winme"] main > section:first-child {
+  background: linear-gradient(90deg, #0a246a 0%, #3a6ea5 100%) !important;
+  border-bottom: 2px solid #ffffff;
+}
+
+html[data-theme="winme"] main section .bg-white,
+html[data-theme="winme"] main > div .bg-white,
+html[data-theme="winme"] footer {
+  background-color: #d4d0c8 !important;
+  color: #111827 !important;
+  border-radius: 3px !important;
+  border: 1px solid #808080 !important;
+  box-shadow: inset 1px 1px 0 #ffffff !important;
+}
+
+html[data-theme="winme"] main input,
+html[data-theme="winme"] main select,
+html[data-theme="winme"] main textarea {
+  background-color: #ffffff !important;
+  border-radius: 2px !important;
+  border-color: #808080 !important;
+}
+
+html[data-theme="winme"] main button.bg-\[\#1a5f7a\],
+html[data-theme="winme"] main button[type="submit"] {
+  background-color: #0a246a !important;
+  color: #ffffff !important;
+  border-radius: 3px !important;
+  border: 1px solid #d4d0c8 !important;
+}
+
+/* 4. Google */
+html[data-theme="google"] body,
+html[data-theme="google"] .min-h-screen {
+  background-color: #ffffff !important;
+  color: #202124 !important;
+  font-family: 'Lato', Arial, sans-serif;
+}
+
+html[data-theme="google"] header {
+  background: #ffffff !important;
+  color: #202124 !important;
+  border-top: 3px solid transparent;
+  border-image: linear-gradient(90deg, #4285f4 0% 25%, #ea4335 25% 50%, #fbbc05 50% 75%, #34a853 75% 100%) 1;
+  border-bottom: 1px solid #dadce0 !important;
+  box-shadow: 0 1px 4px rgba(60, 64, 67, 0.08) !important;
+}
+
+html[data-theme="google"] header span,
+html[data-theme="google"] header button,
+html[data-theme="google"] header select {
+  color: #202124 !important;
+}
+
+html[data-theme="google"] header .text-slate-300 {
+  color: #5f6368 !important;
+}
+
+html[data-theme="google"] header .bg-white\/10,
+html[data-theme="google"] header .bg-white\/15 {
+  background-color: #f1f3f4 !important;
+  border-color: #dadce0 !important;
+}
+
+html[data-theme="google"] header nav button.border-b-2 {
+  color: #1a73e8 !important;
+  border-color: #1a73e8 !important;
+}
+
+html[data-theme="google"] main > section:first-child {
+  background: #f8f9fa !important;
+  border-bottom: 1px solid #dadce0;
+}
+
+html[data-theme="google"] main > section:first-child h1 {
+  color: #202124 !important;
+  font-family: 'Lato', Arial, sans-serif;
+}
+
+html[data-theme="google"] main > section:first-child p {
+  color: #5f6368 !important;
+}
+
+html[data-theme="google"] main section .bg-white,
+html[data-theme="google"] main > div .bg-white {
+  background-color: #ffffff !important;
+  border-color: #dadce0 !important;
+  box-shadow: 0 1px 3px rgba(60, 64, 67, 0.08);
+}
+
+html[data-theme="google"] main button.bg-\[\#1a5f7a\],
+html[data-theme="google"] main button[type="submit"] {
+  background-color: #1a73e8 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="google"] main button.bg-\[\#1a5f7a\]:hover,
+html[data-theme="google"] main button[type="submit"]:hover {
+  background-color: #1557b0 !important;
+}
+
+html[data-theme="google"] footer {
+  background-color: #f2f2f2 !important;
+  border-top: 1px solid #dadce0 !important;
+}
+
+/* 5. Wikidiota — Wikiomite Foundation (Tema Sátira Paródia) */
+html[data-theme="wikidiota"] body,
+html[data-theme="wikidiota"] .min-h-screen {
+  background-color: #f6f6f6 !important;
+  color: #202122 !important;
+  font-family: 'Lato', sans-serif;
+}
+
+html[data-theme="wikidiota"] header {
+  background: #ffffff !important;
+  color: #202122 !important;
+  border-top: 4px solid #3366cc;
+  border-bottom: 2px solid #a7d7f9 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="wikidiota"] header span,
+html[data-theme="wikidiota"] header button,
+html[data-theme="wikidiota"] header select {
+  color: #202122 !important;
+}
+
+html[data-theme="wikidiota"] header .text-slate-300 {
+  color: #54595d !important;
+}
+
+html[data-theme="wikidiota"] header .bg-white\/10,
+html[data-theme="wikidiota"] header .bg-white\/15 {
+  background-color: #eaecf0 !important;
+  border-color: #a2a9b1 !important;
+}
+
+html[data-theme="wikidiota"] header nav button.border-b-2 {
+  color: #0645ad !important;
+  border-color: #0645ad !important;
+}
+
+html[data-theme="wikidiota"] main > section:first-child {
+  background: #ffffff !important;
+  border-bottom: 2px solid #a7d7f9;
+}
+
+html[data-theme="wikidiota"] main > section:first-child h1 {
+  color: #000000 !important;
+  font-family: 'Merriweather', Georgia, serif;
+  border-bottom: 1px solid #a2a9b1;
+  padding-bottom: 0.45rem;
+}
+
+html[data-theme="wikidiota"] main > section:first-child p {
+  color: #54595d !important;
+}
+
+html[data-theme="wikidiota"] main section .bg-white,
+html[data-theme="wikidiota"] main > div .bg-white {
+  background-color: #ffffff !important;
+  border-color: #a2a9b1 !important;
+  border-radius: 2px !important;
+}
+
+html[data-theme="wikidiota"] main a,
+html[data-theme="wikidiota"] main .text-\[\#1a5f7a\] {
+  color: #0645ad !important;
+}
+
+html[data-theme="wikidiota"] main button.bg-\[\#1a5f7a\],
+html[data-theme="wikidiota"] main button[type="submit"] {
+  background-color: #3366cc !important;
+  color: #ffffff !important;
+  border-radius: 2px !important;
+}
+
+html[data-theme="wikidiota"] h1,
+html[data-theme="wikidiota"] h2,
+html[data-theme="wikidiota"] h3 {
+  font-family: 'Merriweather', Georgia, serif;
+}
+
+html[data-theme="wikidiota"] footer {
+  background-color: #f8f9fa !important;
+  border-top: 2px solid #a7d7f9 !important;
+}
+
+/* 6. Stardew Valley */
+html[data-theme="stardew"] body,
+html[data-theme="stardew"] .min-h-screen {
+  background: linear-gradient(180deg, #b8e0f6 0%, #dcebc2 280px, #cfe4ad 100%) !important;
+  color: #3e1f0d !important;
+  font-family: 'Lato', sans-serif;
+}
+
+html[data-theme="stardew"] header {
+  background: linear-gradient(180deg, #7a3e16 0%, #5c2c0e 100%) !important;
+  border-bottom: 3px solid #e09f3e !important;
+  color: #fff8e7 !important;
+}
+
+html[data-theme="stardew"] main > section:first-child {
+  background: linear-gradient(180deg, #1b5e7a 0%, #2e7048 100%) !important;
+  border-bottom: 4px solid #7c3f14;
+}
+
+html[data-theme="stardew"] main section .bg-white,
+html[data-theme="stardew"] main > div .bg-white,
+html[data-theme="stardew"] footer {
+  background-color: #fff3d1 !important;
+  color: #3e1f0d !important;
+  border: 3px solid #7c3f14 !important;
+  box-shadow: inset 0 0 0 2px #e6b86a, 0 4px 10px rgba(62, 31, 13, 0.14) !important;
+  border-radius: 10px !important;
+}
+
+html[data-theme="stardew"] main .bg-slate-50,
+html[data-theme="stardew"] main .bg-slate-100 {
+  background-color: #f4dfb0 !important;
+}
+
+html[data-theme="stardew"] main input,
+html[data-theme="stardew"] main select,
+html[data-theme="stardew"] main textarea {
+  background-color: #fffaf0 !important;
+  color: #3e1f0d !important;
+  border-color: #a66227 !important;
+}
+
+html[data-theme="stardew"] main button.bg-\[\#1a5f7a\],
+html[data-theme="stardew"] main button[type="submit"] {
+  background-color: #4d8c3a !important;
+  border: 2px solid #2e5921 !important;
+  color: #fffaf0 !important;
+}
+
+html[data-theme="stardew"] h1,
+html[data-theme="stardew"] h2,
+html[data-theme="stardew"] h3 {
+  font-family: 'Roboto Slab', Georgia, serif;
+}
+
 @media print {
   .no-print {
     display: none !important;

@@ -1,6 +1,11 @@
-import { X, Sun, Moon, BookOpen, Palette } from 'lucide-react';
+import { X, Palette, Check } from 'lucide-react';
+import {
+  ALL_THEME_OPTIONS,
+  type AppearanceTheme,
+  type ThemeOptionMeta,
+} from '../types/theme';
 
-export type AppearanceTheme = 'light' | 'dark' | 'sepia';
+export type { AppearanceTheme };
 
 interface AppearanceModalProps {
   open: boolean;
@@ -8,6 +13,12 @@ interface AppearanceModalProps {
   onSelectTheme: (theme: AppearanceTheme) => void;
   onClose: () => void;
 }
+
+const GROUPS: { id: ThemeOptionMeta['group']; title: string }[] = [
+  { id: 'padrao', title: 'Modos Padrão de Leitura' },
+  { id: 'retro', title: 'Sistemas Retrô' },
+  { id: 'tematico', title: 'Portais, Sátira & Jogos' },
+];
 
 export function AppearanceModal({
   open,
@@ -17,39 +28,9 @@ export function AppearanceModal({
 }: AppearanceModalProps) {
   if (!open) return null;
 
-  const options: {
-    id: AppearanceTheme;
-    label: string;
-    desc: string;
-    icon: typeof Sun;
-    previewClass: string;
-  }[] = [
-    {
-      id: 'light',
-      label: 'Modo Claro (Padrão)',
-      desc: 'Fundo claro de alto contraste para leitura científica diurna.',
-      icon: Sun,
-      previewClass: 'bg-[#f8f9fa] border-slate-300 text-slate-900',
-    },
-    {
-      id: 'dark',
-      label: 'Modo Escuro',
-      desc: 'Superfícies escuras suaves para leitura confortável à noite.',
-      icon: Moon,
-      previewClass: 'bg-slate-900 border-slate-700 text-slate-100',
-    },
-    {
-      id: 'sepia',
-      label: 'Modo Sépia Editorial',
-      desc: 'Tom de papel clássico para leitura prolongada de artigos.',
-      icon: BookOpen,
-      previewClass: 'bg-[#f4ecd8] border-[#d6c7a9] text-[#3b2f20]',
-    },
-  ];
-
   return (
     <div
-      className="fixed inset-0 z-[105] bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-4 no-print"
+      className="fixed inset-0 z-[105] bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-4 no-print overflow-y-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -57,15 +38,20 @@ export function AppearanceModal({
       aria-modal="true"
       aria-labelledby="appearance-modal-title"
     >
-      <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-6">
         <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <h3
-            id="appearance-modal-title"
-            className="text-base font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2"
-          >
-            <Palette className="w-5 h-5" />
-            <span>Aparência &amp; Temas</span>
-          </h3>
+          <div>
+            <h3
+              id="appearance-modal-title"
+              className="text-base font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2"
+            >
+              <Palette className="w-5 h-5" />
+              <span>Extensão de Aparência &amp; Temas</span>
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Escolha o visual completo do portal científico em tempo real
+            </p>
+          </div>
           <button
             type="button"
             onClick={onClose}
@@ -76,40 +62,76 @@ export function AppearanceModal({
           </button>
         </div>
 
-        <div className="p-6 space-y-3">
-          {options.map((opt) => {
-            const Icon = opt.icon;
-            const active = theme === opt.id;
+        <div className="p-5 sm:p-6 space-y-6 max-h-[76vh] overflow-y-auto">
+          {GROUPS.map((grp) => {
+            const items = ALL_THEME_OPTIONS.filter((opt) => opt.group === grp.id);
             return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => onSelectTheme(opt.id)}
-                className={`w-full text-left p-4 rounded-xl border-2 transition-all flex items-start gap-3.5 cursor-pointer ${
-                  active
-                    ? 'border-[#1a5f7a] dark:border-[#61a5c2] ring-2 ring-[#1a5f7a]/20'
-                    : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
-                }`}
-              >
-                <div
-                  className={`w-10 h-10 rounded-lg border flex items-center justify-center shrink-0 ${opt.previewClass}`}
-                >
-                  <Icon className="w-5 h-5" />
+              <div key={grp.id} className="space-y-2.5">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  {grp.title}
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {items.map((opt) => {
+                    const active = theme === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => onSelectTheme(opt.id)}
+                        className={`text-left p-3.5 rounded-xl border-2 transition-all flex flex-col gap-2.5 cursor-pointer ${
+                          active
+                            ? 'border-[#1a5f7a] dark:border-[#61a5c2] ring-2 ring-[#1a5f7a]/20 bg-sky-50/40 dark:bg-sky-950/20'
+                            : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                        }`}
+                      >
+                        {/* Mini Visual Preview Swatch */}
+                        <div
+                          className="w-full h-12 rounded-lg border border-black/15 overflow-hidden flex flex-col"
+                          style={{ backgroundColor: opt.swatchBg }}
+                        >
+                          <div
+                            className="h-4 px-2 flex items-center justify-between"
+                            style={{ backgroundColor: opt.swatchHeader }}
+                          >
+                            <span className="w-8 h-1.5 rounded-xs bg-white/75" />
+                            <span
+                              className="w-2.5 h-2.5 rounded-xs"
+                              style={{ backgroundColor: opt.swatchAccent }}
+                            />
+                          </div>
+                          <div className="flex-1 p-1.5 flex items-center justify-between gap-2">
+                            <span
+                              className="h-1.5 w-16 rounded-xs opacity-75"
+                              style={{ backgroundColor: opt.swatchText }}
+                            />
+                            <span
+                              className="h-2.5 w-8 rounded-xs"
+                              style={{ backgroundColor: opt.swatchAccent }}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="min-w-0">
+                          <div className="flex items-start justify-between gap-1.5">
+                            <span className="text-xs font-bold text-slate-900 dark:text-slate-100 leading-snug">
+                              {opt.label}
+                            </span>
+                            {active && (
+                              <Check className="w-4 h-4 text-[#1a5f7a] dark:text-[#61a5c2] shrink-0" />
+                            )}
+                          </div>
+                          <span className="text-[10px] font-semibold text-[#1a5f7a] dark:text-[#61a5c2] block mt-0.5">
+                            {opt.subtitle}
+                          </span>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                            {opt.desc}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                      {opt.label}
-                    </span>
-                    {active && (
-                      <span className="text-[11px] font-bold text-[#1a5f7a] dark:text-[#61a5c2]">
-                        Ativo
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{opt.desc}</p>
-                </div>
-              </button>
+              </div>
             );
           })}
         </div>

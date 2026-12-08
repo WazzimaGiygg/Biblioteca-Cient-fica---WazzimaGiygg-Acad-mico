@@ -7,6 +7,8 @@ import {
   isSupportTicketsEnabled,
   getSupportTicketsUrl,
 } from '../utils/linkUtils';
+import { useExtensions } from '../context/ExtensionContext';
+import { ALL_THEME_OPTIONS } from '../types/theme';
 
 export type DeviceMode = 'auto' | 'mobile' | 'desktop' | 'tv';
 
@@ -74,6 +76,11 @@ export function Footer({
   onToggleDeviceMode,
   onOpenAppearance,
 }: FooterProps) {
+  const { isExtensionEnabled, effectiveTheme } = useExtensions();
+  const themeExtensionActive = isExtensionEnabled('ext_theme_switcher');
+  const activeThemeLabel =
+    ALL_THEME_OPTIONS.find((t) => t.id === effectiveTheme)?.label || 'Aparência & Temas';
+
   return (
     <footer className="mt-12 bg-[#f8f9fa] dark:bg-[#0b0f17] border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 py-6 pb-20 md:pb-6 transition-colors select-none font-sans no-print w-full max-w-full overflow-x-clip">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 space-y-4 min-w-0">
@@ -149,16 +156,18 @@ export function Footer({
               )}
             </button>
 
-            <button
-              id="btn-footer-appearance-page"
-              type="button"
-              onClick={onOpenAppearance}
-              className="px-3 py-1 rounded text-xs font-semibold flex items-center gap-1.5 transition bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 hover:text-blue-600 dark:hover:text-blue-400 shadow-2xs cursor-pointer whitespace-nowrap"
-              title="Abrir personalização de aparência, temas e leitura"
-            >
-              <Palette size={13} className="text-amber-500" />
-              <span>Aparência &amp; Temas</span>
-            </button>
+            {themeExtensionActive && (
+              <button
+                id="btn-footer-appearance-page"
+                type="button"
+                onClick={onOpenAppearance}
+                className="px-3 py-1 rounded text-xs font-semibold flex items-center gap-1.5 transition bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 hover:text-blue-600 dark:hover:text-blue-400 shadow-2xs cursor-pointer whitespace-nowrap"
+                title="Abrir personalização de aparência e temas do portal"
+              >
+                <Palette size={13} className="text-amber-500" />
+                <span>Aparência: {activeThemeLabel}</span>
+              </button>
+            )}
           </div>
         </div>
 

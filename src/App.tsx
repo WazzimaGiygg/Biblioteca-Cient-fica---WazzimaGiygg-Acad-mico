@@ -15,7 +15,7 @@ import { ExtensionGateScreen } from './components/ExtensionGateScreen';
 import { LoginModal } from './components/LoginModal';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { BannedOverlay } from './components/BannedOverlay';
-import { AppearanceModal, type AppearanceTheme } from './components/AppearanceModal';
+import { AppearanceModal } from './components/AppearanceModal';
 import type { AppRoute } from './types/academico';
 
 function parseRouteFromLocation(): AppRoute {
@@ -73,39 +73,22 @@ function buildUrlForRoute(route: AppRoute): string {
   }
 }
 
-function getInitialTheme(): AppearanceTheme {
-  try {
-    const saved = localStorage.getItem('academico_theme');
-    if (saved === 'light' || saved === 'dark' || saved === 'sepia') {
-      return saved;
-    }
-  } catch {
-    // Ignore storage errors
-  }
-  return 'light';
-}
-
 function AppShell() {
-  const { bootStatus } = useExtensions();
+  const { bootStatus, effectiveTheme, setActiveTheme } = useExtensions();
   const [route, setRoute] = useState<AppRoute>(parseRouteFromLocation);
   const [deviceMode, setDeviceMode] = useState<DeviceMode>('auto');
-  const [theme, setTheme] = useState<AppearanceTheme>(getInitialTheme);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
 
   useEffect(() => {
     const root = document.documentElement;
     root.classList.remove('dark', 'sepia');
-    if (theme === 'dark') {
+    root.setAttribute('data-theme', effectiveTheme);
+    if (effectiveTheme === 'dark') {
       root.classList.add('dark');
-    } else if (theme === 'sepia') {
+    } else if (effectiveTheme === 'sepia') {
       root.classList.add('sepia');
     }
-    try {
-      localStorage.setItem('academico_theme', theme);
-    } catch {
-      // Ignore storage errors
-    }
-  }, [theme]);
+  }, [effectiveTheme]);
 
   const navigate = useCallback((nextRoute: AppRoute) => {
     setRoute(nextRoute);
@@ -173,8 +156,8 @@ function AppShell() {
 
       <AppearanceModal
         open={appearanceOpen}
-        theme={theme}
-        onSelectTheme={setTheme}
+        theme={effectiveTheme}
+        onSelectTheme={setActiveTheme}
         onClose={() => setAppearanceOpen(false)}
       />
       <LoginModal />
