@@ -45,6 +45,7 @@ import {
 } from '../utils/scholarStorage';
 import { DatabaseImporterModal } from './DatabaseImporterModal';
 import { GoogleScholarModal } from './GoogleScholarModal';
+import { RobotsTxtModal } from './RobotsTxtModal';
 import { useToast } from './ToastContainer';
 
 interface AdminPageProps {
@@ -84,9 +85,10 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
   const [cleaningId, setCleaningId] = useState<string | null>(null);
   const [botReport, setBotReport] = useState<DuplicateBotReport | null>(null);
 
-  // Centralized Importer modals (WAD.08.H0.01)
+  // Centralized Importer & Tools modals (WAD.08.H0.01)
   const [importerOpen, setImporterOpen] = useState(false);
   const [scholarModalOpen, setScholarModalOpen] = useState(false);
+  const [robotsModalOpen, setRobotsModalOpen] = useState(false);
 
   const loadArticles = useCallback(async () => {
     setLoadingArticles(true);
@@ -284,6 +286,14 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
             >
               <GraduationCap className="w-3.5 h-3.5" />
               <span>Google Acadêmico (Link/BibTeX)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setRobotsModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+            >
+              <Bot className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2]" />
+              <span>Buscador robots.txt</span>
             </button>
             <button
               type="button"
@@ -931,6 +941,11 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
           if (activeTab === 'bots') await handleRunDuplicateBots();
         }}
         onClose={() => setScholarModalOpen(false)}
+      />
+
+      <RobotsTxtModal
+        open={robotsModalOpen}
+        onClose={() => setRobotsModalOpen(false)}
       />
     </main>
   );

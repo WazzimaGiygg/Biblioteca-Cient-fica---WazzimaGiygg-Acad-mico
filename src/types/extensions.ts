@@ -20,7 +20,8 @@ export type ExtensionId =
   | 'ext_duplicate_bots'
   | 'ext_scholar_importer'
   | 'ext_citations_abnt'
-  | 'ext_link_guard';
+  | 'ext_link_guard'
+  | 'ext_robots_txt';
 
 export interface ExtensionDefinition {
   id: ExtensionId;
@@ -285,6 +286,15 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
     version: '1.4.0',
     category: 'security',
     required: true,
+    defaultEnabled: true,
+  },
+  {
+    id: 'ext_robots_txt',
+    name: 'Buscador & Verificador robots.txt',
+    description: 'Consulta arquivos robots.txt, sitemaps e regras de indexação de repositórios e do site cientifico.wazzimagiygg.com.',
+    version: '1.0.0',
+    category: 'verification',
+    required: false,
     defaultEnabled: true,
   },
 ];

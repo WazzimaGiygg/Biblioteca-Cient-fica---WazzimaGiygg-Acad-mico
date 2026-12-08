@@ -38,6 +38,7 @@ import {
   FlaskConical,
   Library,
   Sliders,
+  Bot,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useExtensions } from '../context/ExtensionContext';
@@ -118,6 +119,7 @@ import {
   updateSavedRecordMeta,
 } from '../utils/scholarStorage';
 import { QuickViewModal } from './QuickViewModal';
+import { RobotsTxtModal } from './RobotsTxtModal';
 import { CitationModal } from './CitationModal';
 import { AdvancedSearchModal } from './AdvancedSearchModal';
 import { AuthorProfileModal } from './AuthorProfileModal';
@@ -238,6 +240,8 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
   const [importerOpen, setImporterOpen] = useState(false);
   const [scholarModalOpen, setScholarModalOpen] = useState(false);
   const [scholarModalInitialInput, setScholarModalInitialInput] = useState('');
+  const [robotsModalOpen, setRobotsModalOpen] = useState(false);
+  const [robotsModalInitialDomain, setRobotsModalInitialDomain] = useState('');
   const [importingId, setImportingId] = useState<string | null>(null);
   const [profileAuthor, setProfileAuthor] = useState<string | null>(null);
 
@@ -1187,6 +1191,19 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                   <span>Importar / Detectar Google Acadêmico</span>
                 </button>
               )}
+              {isExtensionEnabled('ext_robots_txt') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRobotsModalInitialDomain('');
+                    setRobotsModalOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline cursor-pointer"
+                >
+                  <Bot className="w-3.5 h-3.5" />
+                  <span>Buscar robots.txt</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setAdvancedOpen(true)}
@@ -1402,6 +1419,35 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
               </button>
             </div>
           )}
+
+          {/* Instant robots.txt Lookup Auto-Detection Banner */}
+          {isExtensionEnabled('ext_robots_txt') &&
+            /(^robots:|robots\.txt)/i.test(searchInput.trim()) && (
+              <div className="mb-4 px-4 py-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-2 text-sky-900 dark:text-sky-200">
+                  <Bot className="w-4 h-4 shrink-0" />
+                  <span>
+                    Detectamos uma consulta para <strong>robots.txt</strong> na sua busca.
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const cleaned = searchInput
+                      .trim()
+                      .replace(/^robots:\s*/i, '')
+                      .replace(/\/robots\.txt.*$/i, '')
+                      .replace(/\s*robots\.txt\s*/i, '')
+                      .trim();
+                    setRobotsModalInitialDomain(cleaned || 'self');
+                    setRobotsModalOpen(true);
+                  }}
+                  className="px-3.5 py-1.5 rounded-lg bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white font-semibold cursor-pointer shrink-0"
+                >
+                  Abrir Buscador robots.txt
+                </button>
+              </div>
+            )}
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <select
@@ -2474,6 +2520,15 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         onClose={() => {
           setScholarModalOpen(false);
           setScholarModalInitialInput('');
+        }}
+      />
+
+      <RobotsTxtModal
+        open={robotsModalOpen}
+        initialDomain={robotsModalInitialDomain}
+        onClose={() => {
+          setRobotsModalOpen(false);
+          setRobotsModalInitialDomain('');
         }}
       />
     </main>

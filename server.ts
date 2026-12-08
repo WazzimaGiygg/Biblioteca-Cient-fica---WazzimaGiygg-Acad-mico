@@ -654,6 +654,267 @@ async function startServer() {
     }
   });
 
+  const SITE_ROBOTS_TXT = [
+    '# WazzimaGiygg Acadêmico - Biblioteca Científica Livre e Gratuita',
+    '# https://cientifico.wazzimagiygg.com/',
+    '',
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /api/',
+    '',
+    'User-agent: Googlebot',
+    'Allow: /',
+    '',
+    'User-agent: Googlebot-Scholar',
+    'Allow: /',
+    '',
+    'Sitemap: https://cientifico.wazzimagiygg.com/sitemap.xml',
+    '',
+  ].join('\n');
+
+  interface RobotsGroup {
+    userAgents: string[];
+    allow: string[];
+    disallow: string[];
+    crawlDelay?: number;
+  }
+
+  function parseRobotsTxtContent(raw: string): { groups: RobotsGroup[]; sitemaps: string[] } {
+    const groups: RobotsGroup[] = [];
+    const sitemaps: string[] = [];
+    let currentGroup: RobotsGroup | null = null;
+    let sawRuleInGroup = false;
+
+    const lines = raw.split(/\r?\n/).slice(0, 2000);
+    for (const rawLine of lines) {
+      const noComment = rawLine.replace(/#.*$/, '').trim();
+      if (!noComment) continue;
+      const colonIdx = noComment.indexOf(':');
+      if (colonIdx <= 0) continue;
+
+      const field = noComment.slice(0, colonIdx).trim().toLowerCase();
+      const value = noComment.slice(colonIdx + 1).trim();
+
+      if (field === 'user-agent') {
+        if (!currentGroup || sawRuleInGroup) {
+          currentGroup = { userAgents: [], allow: [], disallow: [] };
+          groups.push(currentGroup);
+          sawRuleInGroup = false;
+        }
+        if (value) {
+          currentGroup.userAgents.push(value);
+        }
+      } else if (field === 'allow') {
+        if (!currentGroup) {
+          currentGroup = { userAgents: ['*'], allow: [], disallow: [] };
+          groups.push(currentGroup);
+        }
+        sawRuleInGroup = true;
+        if (value) currentGroup.allow.push(value);
+      } else if (field === 'disallow') {
+        if (!currentGroup) {
+          currentGroup = { userAgents: ['*'], allow: [], disallow: [] };
+          groups.push(currentGroup);
+        }
+        sawRuleInGroup = true;
+        currentGroup.disallow.push(value);
+      } else if (field === 'crawl-delay') {
+        if (!currentGroup) {
+          currentGroup = { userAgents: ['*'], allow: [], disallow: [] };
+          groups.push(currentGroup);
+        }
+        sawRuleInGroup = true;
+        const parsedDelay = Number(value);
+        if (Number.isFinite(parsedDelay) && parsedDelay >= 0) {
+          currentGroup.crawlDelay = parsedDelay;
+        }
+      } else if (field === 'sitemap') {
+        if (/^https?:\/\//i.test(value) && !sitemaps.includes(value)) {
+          sitemaps.push(value);
+        }
+      }
+    }
+    return { groups, sitemaps };
+  }
+
+  function matchesRobotsPattern(testPath: string, pattern: string): boolean {
+    if (!pattern) return false;
+    const escaped = pattern
+      .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+      .replace(/\*/g, '.*');
+    const anchoredEnd = pattern.endsWith('$') ? escaped.slice(0, -2) + '$' : escaped;
+    try {
+      const regex = new RegExp(`^${anchoredEnd}`);
+      return regex.test(testPath);
+    } catch {
+      return testPath.startsWith(pattern);
+    }
+  }
+
+  function evaluateRobotsAccess(
+    groups: RobotsGroup[],
+    targetAgent: string,
+    targetPath: string,
+  ): { allowed: boolean; matchedAgent: string | null; matchedRule: string | null } {
+    const cleanAgent = (targetAgent || '*').toLowerCase();
+    const cleanPath = targetPath.startsWith('/') ? targetPath : `/${targetPath}`;
+
+    let bestGroup: RobotsGroup | null = null;
+    let bestAgentMatchLen = -1;
+
+    for (const grp of groups) {
+      for (const ua of grp.userAgents) {
+        const uaLower = ua.toLowerCase();
+        if (uaLower === '*') {
+          if (bestAgentMatchLen < 1) {
+            bestGroup = grp;
+            bestAgentMatchLen = 1;
+          }
+        } else if (cleanAgent.includes(uaLower) && uaLower.length > bestAgentMatchLen) {
+          bestGroup = grp;
+          bestAgentMatchLen = uaLower.length;
+        }
+      }
+    }
+
+    if (!bestGroup) {
+      return { allowed: true, matchedAgent: null, matchedRule: null };
+    }
+
+    let longestAllow = -1;
+    let allowRule: string | null = null;
+    for (const rule of bestGroup.allow) {
+      if (rule && matchesRobotsPattern(cleanPath, rule) && rule.length > longestAllow) {
+        longestAllow = rule.length;
+        allowRule = `Allow: ${rule}`;
+      }
+    }
+
+    let longestDisallow = -1;
+    let disallowRule: string | null = null;
+    for (const rule of bestGroup.disallow) {
+      if (rule && matchesRobotsPattern(cleanPath, rule) && rule.length > longestDisallow) {
+        longestDisallow = rule.length;
+        disallowRule = `Disallow: ${rule}`;
+      }
+    }
+
+    if (longestDisallow > longestAllow) {
+      return {
+        allowed: false,
+        matchedAgent: bestGroup.userAgents.join(', '),
+        matchedRule: disallowRule,
+      };
+    }
+
+    return {
+      allowed: true,
+      matchedAgent: bestGroup.userAgents.join(', '),
+      matchedRule: allowRule,
+    };
+  }
+
+  app.get('/robots.txt', (_req: Request, res: Response) => {
+    res.type('text/plain; charset=utf-8').send(SITE_ROBOTS_TXT);
+  });
+
+  app.get('/sitemap.xml', (_req: Request, res: Response) => {
+    const base = 'https://cientifico.wazzimagiygg.com';
+    const urls = [
+      { loc: `${base}/`, priority: '1.0', changefreq: 'daily' },
+      { loc: `${base}/?page=articles`, priority: '0.9', changefreq: 'daily' },
+      { loc: `${base}/?page=metrics`, priority: '0.7', changefreq: 'weekly' },
+      { loc: `${base}/?page=privacy`, priority: '0.5', changefreq: 'monthly' },
+    ];
+    const xml = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      ...urls.map(
+        (u) =>
+          `  <url><loc>${u.loc}</loc><changefreq>${u.changefreq}</changefreq><priority>${u.priority}</priority></url>`,
+      ),
+      '</urlset>',
+    ].join('\n');
+    res.type('application/xml; charset=utf-8').send(xml);
+  });
+
+  app.post('/api/robots/search', async (req: Request, res: Response) => {
+    const rawTarget = typeof req.body?.domainOrUrl === 'string' ? req.body.domainOrUrl.trim().slice(0, 300) : '';
+    const testPath = typeof req.body?.testPath === 'string' && req.body.testPath.trim()
+      ? req.body.testPath.trim().slice(0, 200)
+      : '/';
+    const testAgent = typeof req.body?.testAgent === 'string' && req.body.testAgent.trim()
+      ? req.body.testAgent.trim().slice(0, 80)
+      : 'Googlebot-Scholar';
+
+    if (!rawTarget) {
+      res.status(400).json({ error: 'Informe um domínio ou URL pública para buscar o robots.txt.' });
+      return;
+    }
+
+    const normalizedLower = rawTarget.toLowerCase();
+    if (normalizedLower === 'local' || normalizedLower === 'self') {
+      const parsed = parseRobotsTxtContent(SITE_ROBOTS_TXT);
+      res.json({
+        targetRobotsUrl: 'https://cientifico.wazzimagiygg.com/robots.txt',
+        finalUrl: 'https://cientifico.wazzimagiygg.com/robots.txt',
+        status: 200,
+        found: true,
+        rawText: SITE_ROBOTS_TXT,
+        groups: parsed.groups,
+        sitemaps: parsed.sitemaps,
+        summary: {
+          allowsGooglebot: evaluateRobotsAccess(parsed.groups, 'Googlebot', testPath).allowed,
+          allowsScholarBot: evaluateRobotsAccess(parsed.groups, 'Googlebot-Scholar', testPath).allowed,
+          hasWildcardDisallowAll: parsed.groups.some(
+            (g) => g.userAgents.includes('*') && g.disallow.includes('/'),
+          ),
+        },
+        pathEvaluation: evaluateRobotsAccess(parsed.groups, testAgent, testPath),
+      });
+      return;
+    }
+
+    let targetRobotsUrl = '';
+    try {
+      const withScheme = /^https?:\/\//i.test(rawTarget) ? rawTarget : `https://${rawTarget}`;
+      const parsedUrl = new URL(withScheme);
+      targetRobotsUrl = `${parsedUrl.origin}/robots.txt`;
+    } catch {
+      res.status(400).json({ error: 'Domínio ou URL inválida para consulta de robots.txt.' });
+      return;
+    }
+
+    try {
+      const { finalUrl, html: rawBody, status } = await fetchPublicHtml(targetRobotsUrl);
+      const found = status >= 200 && status < 300 && rawBody.trim().length > 0 && !/<!doctype\s+html/i.test(rawBody.slice(0, 200));
+      const cleanText = found ? rawBody.slice(0, 120_000) : '';
+      const parsed = parseRobotsTxtContent(cleanText);
+
+      res.json({
+        targetRobotsUrl,
+        finalUrl,
+        status,
+        found,
+        rawText: cleanText,
+        groups: parsed.groups,
+        sitemaps: parsed.sitemaps,
+        summary: {
+          allowsGooglebot: evaluateRobotsAccess(parsed.groups, 'Googlebot', testPath).allowed,
+          allowsScholarBot: evaluateRobotsAccess(parsed.groups, 'Googlebot-Scholar', testPath).allowed,
+          hasWildcardDisallowAll: parsed.groups.some(
+            (g) => g.userAgents.includes('*') && g.disallow.includes('/'),
+          ),
+        },
+        pathEvaluation: evaluateRobotsAccess(parsed.groups, testAgent, testPath),
+      });
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : 'Não foi possível buscar o arquivo robots.txt deste domínio.',
+      });
+    }
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({

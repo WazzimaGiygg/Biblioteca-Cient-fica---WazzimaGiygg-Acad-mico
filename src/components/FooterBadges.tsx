@@ -284,9 +284,34 @@ export const WikiWorldWebBadge: React.FC = () => (
   </a>
 );
 
+export const CientificoWazzimaBadge: React.FC = () => (
+  <a
+    href={formatExternalUrl('https://cientifico.wazzimagiygg.com/')}
+    target="_blank"
+    rel="noopener noreferrer"
+    title="WazzimaGiygg Acadêmico — Biblioteca Científica Oficial: https://cientifico.wazzimagiygg.com/"
+    className="inline-flex items-center justify-between w-[88px] h-[31px] bg-gradient-to-br from-[#0d3b4f] via-[#1a5f7a] to-[#0b1726] border border-sky-500/60 hover:border-sky-300 rounded transition p-1 shadow-xs group cursor-pointer"
+  >
+    <img
+      src="/assets/aistudio/image_370f9ede_370f9ede.png"
+      alt="cientifico.wazzimagiygg.com"
+      className="w-5 h-5 object-cover rounded-xs shrink-0 bg-white/10"
+    />
+    <div className="flex flex-col text-right leading-none pr-0.5">
+      <span className="text-[5.2px] font-mono tracking-tighter text-sky-300 font-bold uppercase">
+        CIENTÍFICO
+      </span>
+      <span className="text-[7px] font-sans font-bold text-white group-hover:text-sky-200 tracking-tight">
+        WazzimaGiygg
+      </span>
+    </div>
+  </a>
+);
+
 export const FooterBadges: React.FC<{ onNavigate?: (route: AppRoute) => void }> = ({ onNavigate }) => {
   return (
     <div className="flex flex-wrap items-center justify-center md:justify-end gap-2 pt-1">
+      <CientificoWazzimaBadge />
       <WikiWorldWebBadge />
       <WazzimaSupportBadge />
       <LgpdMarcoCivilBadge onClick={() => onNavigate?.({ page: 'privacy' })} />

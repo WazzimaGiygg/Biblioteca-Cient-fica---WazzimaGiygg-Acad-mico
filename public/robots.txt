@@ -1,0 +1,14 @@
+# WazzimaGiygg Acadêmico - Biblioteca Científica Livre e Gratuita
+# https://cientifico.wazzimagiygg.com/
+
+User-agent: *
+Allow: /
+Disallow: /api/
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Scholar
+Allow: /
+
+Sitemap: https://cientifico.wazzimagiygg.com/sitemap.xml
