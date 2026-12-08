@@ -282,10 +282,11 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
   {
     id: 'ext_link_guard',
     name: 'Proteção de Links Externos (RV Guard)',
-    description: 'Prefixa todos os links externos com o algoritmo de verificação wazzimagiygg.com/rv/?uid=.',
-    version: '1.4.0',
+    description:
+      'Prefixa links externos com URL configurável (padrão wazzimagiygg.com/rv/?uid=), permitindo alterar o endereço ou desativar o redirecionamento.',
+    version: '1.5.0',
     category: 'security',
-    required: true,
+    required: false,
     defaultEnabled: true,
   },
   {

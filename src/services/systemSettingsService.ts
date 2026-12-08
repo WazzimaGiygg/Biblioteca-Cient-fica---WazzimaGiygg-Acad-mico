@@ -8,6 +8,7 @@ import {
   type AdminSystemSettings,
   type ExtensionId,
 } from '../types/extensions';
+import { normalizeRedirectPrefix } from '../utils/linkUtils';
 
 const SETTINGS_STORAGE_KEY = 'wazzimagiygg_wad08_settings_v1';
 const SETTINGS_COLLECTION = 'system_settings';
@@ -58,9 +59,7 @@ function sanitizeSettings(raw: Partial<AdminSystemSettings> | null | undefined):
         ? raw.unifiedMaxPerRepo
         : defaults.unifiedMaxPerRepo,
     externalRedirectPrefix:
-      typeof raw.externalRedirectPrefix === 'string' && raw.externalRedirectPrefix.startsWith('https://')
-        ? raw.externalRedirectPrefix
-        : defaults.externalRedirectPrefix,
+      normalizeRedirectPrefix(raw.externalRedirectPrefix) || defaults.externalRedirectPrefix,
     extensionStates: mergedStates,
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : defaults.updatedAt,
     updatedByEmail: typeof raw.updatedByEmail === 'string' ? raw.updatedByEmail : undefined,

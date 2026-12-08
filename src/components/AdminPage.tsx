@@ -19,6 +19,8 @@ import {
   RotateCcw,
   Sparkles,
   LogIn,
+  Link2,
+  Save,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useExtensions } from '../context/ExtensionContext';
@@ -46,6 +48,11 @@ import {
 import { DatabaseImporterModal } from './DatabaseImporterModal';
 import { GoogleScholarModal } from './GoogleScholarModal';
 import { RobotsTxtModal } from './RobotsTxtModal';
+import {
+  DEFAULT_EXTERNAL_REDIRECT_PREFIX,
+  formatExternalUrl,
+  normalizeRedirectPrefix,
+} from '../utils/linkUtils';
 import { useToast } from './ToastContainer';
 
 interface AdminPageProps {
@@ -89,6 +96,13 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
   const [importerOpen, setImporterOpen] = useState(false);
   const [scholarModalOpen, setScholarModalOpen] = useState(false);
   const [robotsModalOpen, setRobotsModalOpen] = useState(false);
+  const [redirectPrefixInput, setRedirectPrefixInput] = useState(
+    settings.externalRedirectPrefix || DEFAULT_EXTERNAL_REDIRECT_PREFIX,
+  );
+
+  useEffect(() => {
+    setRedirectPrefixInput(settings.externalRedirectPrefix || DEFAULT_EXTERNAL_REDIRECT_PREFIX);
+  }, [settings.externalRedirectPrefix]);
 
   const loadArticles = useCallback(async () => {
     setLoadingArticles(true);
@@ -183,6 +197,31 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
         : 'Extensão atualizada nesta estação (cache local).',
       'success',
     );
+  };
+
+  const handleSaveRedirectPrefix = async () => {
+    const normalized = normalizeRedirectPrefix(redirectPrefixInput);
+    if (!normalized) {
+      showToast(
+        'Informe um URL válido começando com https:// ou http:// (ex: https://wazzimagiygg.com/rv/?uid=).',
+        'error',
+      );
+      return;
+    }
+    const res = await updateSettings({ externalRedirectPrefix: normalized }, user?.email);
+    setRedirectPrefixInput(normalized);
+    showToast(
+      res.syncedWithCloud
+        ? 'URL de endereçamento externo atualizado e salvo no Firestore.'
+        : 'URL de endereçamento externo atualizado localmente.',
+      'success',
+    );
+  };
+
+  const handleResetRedirectPrefix = async () => {
+    setRedirectPrefixInput(DEFAULT_EXTERNAL_REDIRECT_PREFIX);
+    await updateSettings({ externalRedirectPrefix: DEFAULT_EXTERNAL_REDIRECT_PREFIX }, user?.email);
+    showToast('URL padrão de endereçamento externo restaurado.', 'info');
   };
 
   const handleCleanupOne = async (articleId: string, action: 'delete' | 'archive') => {
@@ -471,49 +510,104 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
               {systemExtensions.map((ext) => {
                 const enabled = isExtensionEnabled(ext.id);
                 const diag = diagnostics.find((d) => d.id === ext.id);
+                const isLinkGuard = ext.id === 'ext_link_guard';
                 return (
                   <div
                     key={ext.id}
-                    className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3"
+                    className={`p-4 rounded-xl border space-y-3 ${
+                      isLinkGuard ? 'md:col-span-2' : ''
+                    } ${
+                      enabled
+                        ? 'border-slate-200 dark:border-slate-800'
+                        : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40'
+                    }`}
                   >
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-bold text-sm text-slate-900 dark:text-white">
-                          {ext.name}
-                        </span>
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
-                          {CATEGORY_LABELS[ext.category]}
-                        </span>
-                        {ext.required && (
-                          <span className="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400">
-                            Obrigatória
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-bold text-sm text-slate-900 dark:text-white">
+                            {ext.name}
                           </span>
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                            {CATEGORY_LABELS[ext.category]}
+                          </span>
+                          {ext.required && (
+                            <span className="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400">
+                              Obrigatória
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                          {ext.description}
+                        </p>
+                        {diag && (
+                          <p className="text-[11px] text-slate-400 mt-1 font-mono">
+                            Status: {diag.statusText}
+                          </p>
                         )}
                       </div>
-                      <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                        {ext.description}
-                      </p>
-                      {diag && (
-                        <p className="text-[11px] text-slate-400 mt-1 font-mono">
-                          Status: {diag.statusText}
-                        </p>
-                      )}
+                      <button
+                        type="button"
+                        disabled={ext.required}
+                        onClick={() => void handleToggleExt(ext.id, !enabled)}
+                        className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                          ext.required
+                            ? 'bg-[#1a5f7a]/15 text-[#1a5f7a] dark:text-[#61a5c2] cursor-not-allowed'
+                            : enabled
+                              ? 'bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer'
+                              : 'bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer'
+                        }`}
+                      >
+                        {ext.required ? <Lock className="w-3.5 h-3.5" /> : <Power className="w-3.5 h-3.5" />}
+                        <span>{ext.required ? 'Protegida' : enabled ? 'Ativa' : 'Inativa (Links Diretos)'}</span>
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      disabled={ext.required}
-                      onClick={() => void handleToggleExt(ext.id, !enabled)}
-                      className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                        ext.required
-                          ? 'bg-[#1a5f7a]/15 text-[#1a5f7a] dark:text-[#61a5c2] cursor-not-allowed'
-                          : enabled
-                            ? 'bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer'
-                            : 'bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer'
-                      }`}
-                    >
-                      {ext.required ? <Lock className="w-3.5 h-3.5" /> : <Power className="w-3.5 h-3.5" />}
-                      <span>{ext.required ? 'Protegida' : enabled ? 'Ativa' : 'Inativa'}</span>
-                    </button>
+
+                    {isLinkGuard && (
+                      <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5 text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200">
+                            <Link2 className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2]" />
+                            <span>URL de Endereçamento Externo:</span>
+                          </span>
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                            {enabled
+                              ? 'Ativo: todos os links externos usam o prefixo abaixo.'
+                              : 'Desativado: links externos abrem diretamente sem redirecionamento.'}
+                          </span>
+                        </div>
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <input
+                            type="url"
+                            value={redirectPrefixInput}
+                            onChange={(e) => setRedirectPrefixInput(e.target.value)}
+                            disabled={!enabled}
+                            placeholder={DEFAULT_EXTERNAL_REDIRECT_PREFIX}
+                            className="flex-1 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-mono text-slate-900 dark:text-white disabled:opacity-50 focus:outline-none focus:border-[#1a5f7a]"
+                          />
+                          <button
+                            type="button"
+                            disabled={!enabled}
+                            onClick={() => void handleSaveRedirectPrefix()}
+                            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1a5f7a] hover:bg-[#0d3b4f] disabled:opacity-50 text-white font-semibold cursor-pointer shrink-0"
+                          >
+                            <Save className="w-3.5 h-3.5" />
+                            <span>Salvar URL</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleResetRedirectPrefix()}
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold cursor-pointer shrink-0"
+                          >
+                            <RotateCcw className="w-3.5 h-3.5" />
+                            <span>Restaurar Padrão</span>
+                          </button>
+                        </div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono break-all">
+                          Pré-visualização: {formatExternalUrl('https://scielo.org/')}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -848,13 +942,67 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-xs">
-            <span className="font-bold text-slate-800 dark:text-slate-200 block mb-1">
-              Algoritmo de Segurança de Links Externos (RV Guard)
-            </span>
-            <code className="text-[11px] font-mono text-[#1a5f7a] dark:text-[#61a5c2]">
-              {settings.externalRedirectPrefix}&lt;URL_DESTINO&gt;
-            </code>
+          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-xs space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="font-bold text-sm text-slate-800 dark:text-slate-200 block">
+                  Extensão de Endereçamento Externo (RV Guard)
+                </span>
+                <span className="text-slate-500 dark:text-slate-400">
+                  Altere o URL de redirecionamento aplicado aos links externos ou desative a necessidade do prefixo.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  void handleToggleExt('ext_link_guard', !isExtensionEnabled('ext_link_guard'))
+                }
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                  isExtensionEnabled('ext_link_guard')
+                    ? 'bg-emerald-700 hover:bg-emerald-800 text-white'
+                    : 'bg-slate-300 dark:bg-slate-700 text-slate-800 dark:text-slate-100'
+                }`}
+              >
+                <Power className="w-3.5 h-3.5" />
+                <span>
+                  {isExtensionEnabled('ext_link_guard')
+                    ? 'Endereçamento Ativo'
+                    : 'Desativado (Links Diretos)'}
+                </span>
+              </button>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="url"
+                value={redirectPrefixInput}
+                onChange={(e) => setRedirectPrefixInput(e.target.value)}
+                disabled={!isExtensionEnabled('ext_link_guard')}
+                placeholder={DEFAULT_EXTERNAL_REDIRECT_PREFIX}
+                className="flex-1 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono text-slate-900 dark:text-white disabled:opacity-50 focus:outline-none focus:border-[#1a5f7a]"
+              />
+              <button
+                type="button"
+                disabled={!isExtensionEnabled('ext_link_guard')}
+                onClick={() => void handleSaveRedirectPrefix()}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1a5f7a] hover:bg-[#0d3b4f] disabled:opacity-50 text-white font-semibold cursor-pointer shrink-0"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span>Salvar URL</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleResetRedirectPrefix()}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 font-semibold cursor-pointer shrink-0"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Restaurar Padrão</span>
+              </button>
+            </div>
+
+            <div className="text-[11px] font-mono text-[#1a5f7a] dark:text-[#61a5c2] break-all">
+              Exemplo em tempo real: {formatExternalUrl('https://scielo.org/')}
+            </div>
           </div>
         </div>
       )}

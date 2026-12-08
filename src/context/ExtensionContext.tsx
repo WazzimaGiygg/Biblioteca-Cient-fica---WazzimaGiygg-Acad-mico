@@ -13,6 +13,7 @@ import {
   loadSettingsFromSystem,
   saveSettingsToSystem,
 } from '../services/systemSettingsService';
+import { syncLinkGuardRuntime } from '../utils/linkUtils';
 
 interface ExtensionContextValue {
   bootStatus: ExtensionBootStatus;
@@ -110,6 +111,10 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
         throw new Error('Nenhuma extensão foi carregada no runtime.');
       }
 
+      syncLinkGuardRuntime(
+        loadedSettings.extensionStates.ext_link_guard !== false,
+        loadedSettings.externalRedirectPrefix,
+      );
       setSettings(loadedSettings);
       setDiagnostics(loadedDiagnostics);
       setBootStatus('ready');
@@ -135,6 +140,10 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
         updatedAt: new Date().toISOString(),
         updatedByEmail: adminEmail || settings.updatedByEmail,
       };
+      syncLinkGuardRuntime(
+        next.extensionStates.ext_link_guard !== false,
+        next.externalRedirectPrefix,
+      );
       setSettings(next);
       const { syncedWithCloud: cloudOk } = await saveSettingsToSystem(next);
       setSyncedWithCloud(cloudOk);
@@ -159,6 +168,10 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
         updatedAt: new Date().toISOString(),
         updatedByEmail: adminEmail || settings.updatedByEmail,
       };
+      syncLinkGuardRuntime(
+        next.extensionStates.ext_link_guard !== false,
+        next.externalRedirectPrefix,
+      );
       setSettings(next);
       setDiagnostics((prev) =>
         prev.map((d) =>
@@ -182,6 +195,10 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
     async (adminEmail?: string | null) => {
       const fresh = createDefaultAdminSettings();
       fresh.updatedByEmail = adminEmail || undefined;
+      syncLinkGuardRuntime(
+        fresh.extensionStates.ext_link_guard !== false,
+        fresh.externalRedirectPrefix,
+      );
       setSettings(fresh);
       const { syncedWithCloud: cloudOk } = await saveSettingsToSystem(fresh);
       setSyncedWithCloud(cloudOk);
