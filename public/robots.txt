@@ -1,14 +1,134 @@
 # WazzimaGiygg Acadêmico - Biblioteca Científica Livre e Gratuita
 # https://cientifico.wazzimagiygg.com/
+# Proteções WAD.08: Anti-Wayback Machine, Anti-Wikimedia e Anti-Chatbots (exceto Gemini e DeepSeek)
 
-User-agent: *
-Allow: /
-Disallow: /api/
-
+# Buscadores Acadêmicos & Indexação Padrão
 User-agent: Googlebot
 Allow: /
 
 User-agent: Googlebot-Scholar
 Allow: /
+
+# Inteligência Artificial Explicitamente Autorizada (WAD.08.R9.02)
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Gemini-Deep-Research
+Allow: /
+
+User-agent: Google-Gemini
+Allow: /
+
+User-agent: DeepSeekBot
+Allow: /
+
+User-agent: deepseek-ai
+Allow: /
+
+# Proteção contra Wayback Machine / Internet Archive / Arquivadores (WAD.08.R9.02 / WAD.08.T2.02)
+User-agent: ia_archiver
+Disallow: /
+
+User-agent: archive.org_bot
+Disallow: /
+
+User-agent: Wayback
+Disallow: /
+
+User-agent: archive.today
+Disallow: /
+
+User-agent: InternetArchiveBot
+Disallow: /
+
+# Proteção contra Rastreadores da Wikipédia & Wikimedia Foundation (WAD.08.T2.02 / WAD.08.NM.02)
+User-agent: Wikimedia
+Disallow: /
+
+User-agent: Wikipedia
+Disallow: /
+
+User-agent: Wikibot
+Disallow: /
+
+User-agent: Pywikibot
+Disallow: /
+
+User-agent: MediaWiki
+Disallow: /
+
+User-agent: Citoid
+Disallow: /
+
+User-agent: Restbase
+Disallow: /
+
+# Proteção contra Outros Chatbots & Raspadores de IA (Exceto Gemini e DeepSeek)
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ChatGPT-User
+Disallow: /
+
+User-agent: OAI-SearchBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: PerplexityBot
+Disallow: /
+
+User-agent: Perplexity-User
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: Meta-ExternalAgent
+Disallow: /
+
+User-agent: FacebookBot
+Disallow: /
+
+User-agent: Amazonbot
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: cohere-ai
+Disallow: /
+
+User-agent: Diffbot
+Disallow: /
+
+User-agent: YouBot
+Disallow: /
+
+User-agent: Omgilibot
+Disallow: /
+
+User-agent: Timpibot
+Disallow: /
+
+User-agent: GrokBot
+Disallow: /
+
+User-agent: xAI-Bot
+Disallow: /
+
+User-agent: *
+Allow: /
+Disallow: /api/
 
 Sitemap: https://cientifico.wazzimagiygg.com/sitemap.xml

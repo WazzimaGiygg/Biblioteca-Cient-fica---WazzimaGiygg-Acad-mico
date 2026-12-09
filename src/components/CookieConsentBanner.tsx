@@ -12,8 +12,9 @@ export function CookieConsentBanner({ onOpenPrivacy }: CookieConsentBannerProps)
   const { t } = useI18n();
   const { showToast } = useToast();
   const [visible, setVisible] = useState(false);
-  const [analytics, setAnalytics] = useState(true);
-  const [advertising, setAdvertising] = useState(true);
+  // LGPD Art. 7º, I / Art. 8º: cookies não essenciais começam desmarcados (opt-in explícito)
+  const [analytics, setAnalytics] = useState(false);
+  const [advertising, setAdvertising] = useState(false);
 
   useEffect(() => {
     const existing = getStoredCookieConsent();

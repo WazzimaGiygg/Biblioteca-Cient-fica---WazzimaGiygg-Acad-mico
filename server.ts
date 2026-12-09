@@ -405,6 +405,229 @@ async function startServer() {
   const app = express();
   app.use(express.json({ limit: '128kb' }));
 
+  const SETTINGS_DIR = path.resolve(__dirname, '.data');
+  const SETTINGS_FILE_PATH = path.resolve(SETTINGS_DIR, 'system-settings.json');
+  let cachedSystemSettings: Record<string, unknown> | null = null;
+
+  async function loadServerSystemSettings(): Promise<Record<string, unknown> | null> {
+    if (cachedSystemSettings) return cachedSystemSettings;
+    try {
+      const raw = await fs.readFile(SETTINGS_FILE_PATH, 'utf8');
+      const parsed = JSON.parse(raw) as unknown;
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        cachedSystemSettings = parsed as Record<string, unknown>;
+        return cachedSystemSettings;
+      }
+    } catch {
+      // Settings file not yet created
+    }
+    return null;
+  }
+
+  async function saveServerSystemSettings(data: Record<string, unknown>): Promise<void> {
+    cachedSystemSettings = data;
+    try {
+      await fs.mkdir(SETTINGS_DIR, { recursive: true });
+      await fs.writeFile(SETTINGS_FILE_PATH, JSON.stringify(data, null, 2), 'utf8');
+    } catch {
+      // Keep in memory if filesystem is read-only
+    }
+  }
+
+  function isServerExtEnabled(
+    settingsObj: Record<string, unknown> | null,
+    extId: string,
+  ): boolean {
+    const extStates = settingsObj?.extensionStates;
+    if (extStates && typeof extStates === 'object' && !Array.isArray(extStates)) {
+      const val = (extStates as Record<string, unknown>)[extId];
+      if (typeof val === 'boolean') return val;
+    }
+    return true;
+  }
+
+  const ALLOWED_AI_BOT_REGEX = /google-extended|gemini|deepseek/i;
+  const WAYBACK_BOT_REGEX =
+    /ia_archiver|archive\.org_bot|wayback|internetarchivebot|archive\.today|archive\.ph|archive\.is/i;
+  const BLOCKED_CHATBOT_REGEX =
+    /gptbot|chatgpt-user|oai-searchbot|claudebot|claude-web|anthropic-ai|perplexitybot|perplexity-user|ccbot|bytespider|meta-externalagent|facebookbot|amazonbot|applebot-extended|cohere-ai|diffbot|youbot|omgilibot|timpibot|grokbot|xai-bot|mistralai|ai2bot/i;
+  const WIKIMEDIA_BOT_REGEX =
+    /wikimedia|wikipedia|pywikibot|mediawiki|citoid|restbase|wikibot|wmflabs|toolforge/i;
+  const WIKIMEDIA_REFERRER_REGEX =
+    /https?:\/\/([^/]+\.)?(wikipedia\.org|wikimedia\.org|wikidata\.org|wikisource\.org|wiktionary\.org|mediawiki\.org|wmflabs\.org|toolforge\.org)/i;
+  const ARCHIVE_REFERRER_REGEX =
+    /https?:\/\/([^/]+\.)?(web\.archive\.org|archive\.org|archive\.today|archive\.ph|archive\.is|webcache\.googleusercontent\.com)/i;
+
+  function buildSiteRobotsTxt(settingsObj: Record<string, unknown> | null): string {
+    const archiveAiShield = isServerExtEnabled(settingsObj, 'ext_archive_ai_shield');
+    const wikimediaAntiCopy = isServerExtEnabled(settingsObj, 'ext_wikimedia_anti_copy');
+
+    const lines = [
+      '# WazzimaGiygg Acadêmico - Biblioteca Científica Livre e Gratuita',
+      '# https://cientifico.wazzimagiygg.com/',
+      '',
+      'User-agent: Googlebot',
+      'Allow: /',
+      '',
+      'User-agent: Googlebot-Scholar',
+      'Allow: /',
+      '',
+      '# IA Autorizada (WAD.08.R9.02)',
+      'User-agent: Google-Extended',
+      'Allow: /',
+      '',
+      'User-agent: Gemini-Deep-Research',
+      'Allow: /',
+      '',
+      'User-agent: DeepSeekBot',
+      'Allow: /',
+      '',
+      'User-agent: deepseek-ai',
+      'Allow: /',
+      '',
+    ];
+
+    if (archiveAiShield) {
+      lines.push(
+        '# Proteção Anti-Wayback Machine & Arquivadores (WAD.08.R9.02 / WAD.08.T2.02)',
+        'User-agent: ia_archiver',
+        'Disallow: /',
+        '',
+        'User-agent: archive.org_bot',
+        'Disallow: /',
+        '',
+        'User-agent: Wayback',
+        'Disallow: /',
+        '',
+        'User-agent: archive.today',
+        'Disallow: /',
+        '',
+        'User-agent: InternetArchiveBot',
+        'Disallow: /',
+        '',
+        '# Proteção Anti-Chatbots de IA (Exceto Gemini e DeepSeek)',
+        ...[
+          'GPTBot',
+          'ChatGPT-User',
+          'OAI-SearchBot',
+          'ClaudeBot',
+          'Claude-Web',
+          'anthropic-ai',
+          'PerplexityBot',
+          'Perplexity-User',
+          'CCBot',
+          'Bytespider',
+          'Meta-ExternalAgent',
+          'FacebookBot',
+          'Amazonbot',
+          'Applebot-Extended',
+          'cohere-ai',
+          'Diffbot',
+          'YouBot',
+          'Omgilibot',
+          'Timpibot',
+          'GrokBot',
+          'xAI-Bot',
+        ].flatMap((bot) => [`User-agent: ${bot}`, 'Disallow: /', '']),
+      );
+    }
+
+    if (wikimediaAntiCopy) {
+      lines.push(
+        '# Proteção Anti-Cópia Wikipédia & Wikimedia Foundation (WAD.08.T2.02 / WAD.08.NM.02)',
+        ...[
+          'Wikimedia',
+          'Wikipedia',
+          'Wikibot',
+          'Pywikibot',
+          'MediaWiki',
+          'Citoid',
+          'Restbase',
+        ].flatMap((bot) => [`User-agent: ${bot}`, 'Disallow: /', '']),
+      );
+    }
+
+    lines.push(
+      'User-agent: *',
+      'Allow: /',
+      'Disallow: /api/',
+      '',
+      'Sitemap: https://cientifico.wazzimagiygg.com/sitemap.xml',
+      '',
+    );
+
+    return lines.join('\n');
+  }
+
+  // Middleware de proteção WAD.08 (Wayback Machine, Chatbots exceto Gemini/DeepSeek, Wikipédia/Wikimedia)
+  app.use(async (req: Request, res: Response, next) => {
+    const reqPath = (req.path || '/').toLowerCase();
+    const settingsObj = await loadServerSystemSettings();
+    const archiveAiShield = isServerExtEnabled(settingsObj, 'ext_archive_ai_shield');
+    const wikimediaAntiCopy = isServerExtEnabled(settingsObj, 'ext_wikimedia_anti_copy');
+
+    if (archiveAiShield) {
+      res.setHeader('X-Robots-Tag', 'noarchive');
+      res.setHeader('X-AI-Crawler-Policy', 'allow=Gemini,DeepSeek; disallow=all');
+    }
+    if (wikimediaAntiCopy) {
+      res.setHeader('TDM-Reservation', '1');
+      res.setHeader('X-Wikimedia-Protection', 'enforced');
+    }
+
+    // Permitir leitura de /robots.txt, /sitemap.xml e endpoints administrativos de configuração
+    if (
+      reqPath === '/robots.txt' ||
+      reqPath === '/sitemap.xml' ||
+      reqPath === '/api/system/settings'
+    ) {
+      next();
+      return;
+    }
+
+    const ua = String(req.headers['user-agent'] || '');
+    const referer = String(req.headers.referer || '');
+    const via = String(req.headers.via || '');
+
+    if (
+      wikimediaAntiCopy &&
+      (WIKIMEDIA_BOT_REGEX.test(ua) || WIKIMEDIA_REFERRER_REGEX.test(referer))
+    ) {
+      res.setHeader('X-Robots-Tag', 'noarchive, noindex');
+      res.status(403).json({
+        error:
+          'Acesso bloqueado pela extensão WAD.08.NM.02: raspagem e cópia pela Wikipédia / Wikimedia Foundation não permitidas.',
+      });
+      return;
+    }
+
+    if (archiveAiShield) {
+      if (
+        WAYBACK_BOT_REGEX.test(ua) ||
+        WAYBACK_BOT_REGEX.test(via) ||
+        ARCHIVE_REFERRER_REGEX.test(referer)
+      ) {
+        res.setHeader('X-Robots-Tag', 'noarchive, noindex');
+        res.status(403).json({
+          error:
+            'Acesso bloqueado pela extensão WAD.08.R9.02: arquivamento no Wayback Machine desabilitado.',
+        });
+        return;
+      }
+
+      if (BLOCKED_CHATBOT_REGEX.test(ua) && !ALLOWED_AI_BOT_REGEX.test(ua)) {
+        res.setHeader('X-Robots-Tag', 'noarchive, noindex');
+        res.status(403).json({
+          error:
+            'Robô de chatbot bloqueado pela política WAD.08.R9.02. Apenas Gemini e DeepSeek são permitidos.',
+        });
+        return;
+      }
+    }
+
+    next();
+  });
+
   app.post('/api/scholar/detect-url', async (req: Request, res: Response) => {
     const rawUrl = typeof req.body?.url === 'string' ? req.body.url.trim() : '';
     if (!rawUrl || rawUrl.length > 2048) {
@@ -656,24 +879,6 @@ async function startServer() {
     }
   });
 
-  const SITE_ROBOTS_TXT = [
-    '# WazzimaGiygg Acadêmico - Biblioteca Científica Livre e Gratuita',
-    '# https://cientifico.wazzimagiygg.com/',
-    '',
-    'User-agent: *',
-    'Allow: /',
-    'Disallow: /api/',
-    '',
-    'User-agent: Googlebot',
-    'Allow: /',
-    '',
-    'User-agent: Googlebot-Scholar',
-    'Allow: /',
-    '',
-    'Sitemap: https://cientifico.wazzimagiygg.com/sitemap.xml',
-    '',
-  ].join('\n');
-
   interface RobotsGroup {
     userAgents: string[];
     allow: string[];
@@ -816,8 +1021,10 @@ async function startServer() {
     };
   }
 
-  app.get('/robots.txt', (_req: Request, res: Response) => {
-    res.type('text/plain; charset=utf-8').send(SITE_ROBOTS_TXT);
+  app.get('/robots.txt', async (_req: Request, res: Response) => {
+    const settingsObj = await loadServerSystemSettings();
+    res.setHeader('Cache-Control', 'no-store');
+    res.type('text/plain; charset=utf-8').send(buildSiteRobotsTxt(settingsObj));
   });
 
   app.get('/sitemap.xml', (_req: Request, res: Response) => {
@@ -856,13 +1063,15 @@ async function startServer() {
 
     const normalizedLower = rawTarget.toLowerCase();
     if (normalizedLower === 'local' || normalizedLower === 'self') {
-      const parsed = parseRobotsTxtContent(SITE_ROBOTS_TXT);
+      const settingsObj = await loadServerSystemSettings();
+      const dynamicRobots = buildSiteRobotsTxt(settingsObj);
+      const parsed = parseRobotsTxtContent(dynamicRobots);
       res.json({
         targetRobotsUrl: 'https://cientifico.wazzimagiygg.com/robots.txt',
         finalUrl: 'https://cientifico.wazzimagiygg.com/robots.txt',
         status: 200,
         found: true,
-        rawText: SITE_ROBOTS_TXT,
+        rawText: dynamicRobots,
         groups: parsed.groups,
         sitemaps: parsed.sitemaps,
         summary: {
@@ -923,8 +1132,6 @@ async function startServer() {
     'sZxfMuOBPbXdR8nttVPXIN8QOOl1',
     '6aPqWVh8JVYL5NqEb78iDGPD7dH3',
   ]);
-  const SETTINGS_DIR = path.resolve(__dirname, '.data');
-  const SETTINGS_FILE_PATH = path.resolve(SETTINGS_DIR, 'system-settings.json');
   const ALLOWED_THEMES = new Set([
     'light',
     'dark',
@@ -950,35 +1157,8 @@ async function startServer() {
     'plos',
     'hal',
   ]);
-
   let cachedCerts: Record<string, string> = {};
   let cachedCertsExpiresAt = 0;
-  let cachedSystemSettings: Record<string, unknown> | null = null;
-
-  async function loadServerSystemSettings(): Promise<Record<string, unknown> | null> {
-    if (cachedSystemSettings) return cachedSystemSettings;
-    try {
-      const raw = await fs.readFile(SETTINGS_FILE_PATH, 'utf8');
-      const parsed = JSON.parse(raw) as unknown;
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        cachedSystemSettings = parsed as Record<string, unknown>;
-        return cachedSystemSettings;
-      }
-    } catch {
-      // Settings file not yet created
-    }
-    return null;
-  }
-
-  async function saveServerSystemSettings(data: Record<string, unknown>): Promise<void> {
-    cachedSystemSettings = data;
-    try {
-      await fs.mkdir(SETTINGS_DIR, { recursive: true });
-      await fs.writeFile(SETTINGS_FILE_PATH, JSON.stringify(data, null, 2), 'utf8');
-    } catch {
-      // Keep in memory if filesystem is read-only
-    }
-  }
 
   async function getFirebasePublicCerts(): Promise<Record<string, string>> {
     if (Date.now() < cachedCertsExpiresAt && Object.keys(cachedCerts).length > 0) {

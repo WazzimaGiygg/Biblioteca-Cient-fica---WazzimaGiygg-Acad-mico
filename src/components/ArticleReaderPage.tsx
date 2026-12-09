@@ -24,6 +24,7 @@ import {
   List,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useExtensions } from '../context/ExtensionContext';
 import { useI18n } from '../i18n/I18nContext';
 import {
   fetchAllArticles,
@@ -51,6 +52,7 @@ import { CitationModal } from './CitationModal';
 import { AuthorProfileModal } from './AuthorProfileModal';
 import { getSavedLibraryMap, pushReadingHistory, toggleArticleInLibrary } from '../utils/scholarStorage';
 import { formatExternalUrl } from '../utils/linkUtils';
+import { isTextCopyBlockedOnProtectedProse } from '../utils/contentProtection';
 import { fetchReferencesByDoi, type ScholarReferenceItem } from '../services/multiRepoService';
 
 interface ArticleReaderPageProps {
@@ -60,8 +62,11 @@ interface ArticleReaderPageProps {
 
 export function ArticleReaderPage({ uid, onNavigate }: ArticleReaderPageProps) {
   const { isAdmin } = useAuth();
+  const { isExtensionEnabled } = useExtensions();
   const { locale, t } = useI18n();
   const { showToast } = useToast();
+  const wikimediaAntiCopyEnabled = isExtensionEnabled('ext_wikimedia_anti_copy');
+  const archiveAiShieldEnabled = isExtensionEnabled('ext_archive_ai_shield');
 
   const [article, setArticle] = useState<Article | null>(null);
   const [localPool, setLocalPool] = useState<Article[]>([]);
@@ -445,7 +450,21 @@ export function ArticleReaderPage({ uid, onNavigate }: ArticleReaderPageProps) {
             )}
 
             {article.description && (
-              <div className="mt-6 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl p-5">
+              <div
+                onCopy={(e) => {
+                  const selected = window.getSelection()?.toString() || '';
+                  if (wikimediaAntiCopyEnabled && isTextCopyBlockedOnProtectedProse(selected)) {
+                    e.preventDefault();
+                    showToast(
+                      'Proteção WAD.08.NM.02: cópia direta bloqueada contra reprodução na Wikipédia/Wikimedia. Use "Como Citar".',
+                      'info',
+                    );
+                  }
+                }}
+                className={`mt-6 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl p-5 ${
+                  wikimediaAntiCopyEnabled ? 'select-none' : ''
+                }`}
+              >
                 <div className="text-xs font-bold uppercase tracking-wider text-[#1a5f7a] dark:text-[#61a5c2] mb-2">
                   {t.articles.abstract}
                 </div>
@@ -457,7 +476,39 @@ export function ArticleReaderPage({ uid, onNavigate }: ArticleReaderPageProps) {
           </div>
 
           {/* Prose Body */}
-          <div className="p-6 sm:p-10">
+          <div
+            onCopy={(e) => {
+              const selected = window.getSelection()?.toString() || '';
+              if (wikimediaAntiCopyEnabled && isTextCopyBlockedOnProtectedProse(selected)) {
+                e.preventDefault();
+                showToast(
+                  'Proteção WAD.08.NM.02: cópia direta do conteúdo bloqueada contra reprodução na Wikipédia/Wikimedia Foundation.',
+                  'info',
+                );
+              }
+            }}
+            onContextMenu={(e) => {
+              if (wikimediaAntiCopyEnabled) {
+                e.preventDefault();
+              }
+            }}
+            data-wikimedia-protected={wikimediaAntiCopyEnabled ? 'true' : 'false'}
+            data-archive-ai-shield={archiveAiShieldEnabled ? 'true' : 'false'}
+            className={`p-6 sm:p-10 ${wikimediaAntiCopyEnabled ? 'select-none' : ''}`}
+          >
+            {(wikimediaAntiCopyEnabled || archiveAiShieldEnabled) && (
+              <div className="max-w-3xl mx-auto mb-5 flex flex-wrap items-center gap-2 text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 no-print">
+                {wikimediaAntiCopyEnabled && (
+                  <span>
+                    Proteção Anti-Cópia Wikipédia/Wikimedia ativa (use <strong>Como Citar</strong> para referenciar)
+                  </span>
+                )}
+                {wikimediaAntiCopyEnabled && archiveAiShieldEnabled && <span aria-hidden="true">·</span>}
+                {archiveAiShieldEnabled && (
+                  <span>Anti-Wayback &amp; IA (apenas Gemini e DeepSeek autorizados)</span>
+                )}
+              </div>
+            )}
             <div
               className="max-w-3xl mx-auto article-prose"
               style={{ fontSize: `${fontScale}rem` }}

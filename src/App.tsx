@@ -17,6 +17,10 @@ import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { BannedOverlay } from './components/BannedOverlay';
 import { AppearanceModal } from './components/AppearanceModal';
 import type { AppRoute } from './types/academico';
+import {
+  isArchiveProxyEnvironment,
+  isWikimediaEnvironment,
+} from './utils/contentProtection';
 
 function parseRouteFromLocation(): AppRoute {
   const path = window.location.pathname.toLowerCase();
@@ -76,7 +80,13 @@ function buildUrlForRoute(route: AppRoute): string {
 function AppShell() {
   const { user, isAdmin } = useAuth();
   const { showToast } = useToast();
-  const { bootStatus, effectiveTheme, setActiveTheme, setAdminDefaultTheme } = useExtensions();
+  const {
+    bootStatus,
+    effectiveTheme,
+    isExtensionEnabled,
+    setActiveTheme,
+    setAdminDefaultTheme,
+  } = useExtensions();
   const [route, setRoute] = useState<AppRoute>(parseRouteFromLocation);
   const [deviceMode, setDeviceMode] = useState<DeviceMode>('auto');
   const [appearanceOpen, setAppearanceOpen] = useState(false);
@@ -122,6 +132,37 @@ function AppShell() {
         <LoginModal />
         <BannedOverlay />
       </>
+    );
+  }
+
+  // Camadas de proteção WAD.08.R9.02 / WAD.08.T2.02 / WAD.08.NM.02
+  const blockedByArchiveShield =
+    isExtensionEnabled('ext_archive_ai_shield') && isArchiveProxyEnvironment();
+  const blockedByWikimediaShield =
+    isExtensionEnabled('ext_wikimedia_anti_copy') && isWikimediaEnvironment();
+
+  if (blockedByArchiveShield || blockedByWikimediaShield) {
+    return (
+      <main className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6">
+        <div className="max-w-lg w-full bg-slate-900 border border-rose-500/40 rounded-2xl p-8 text-center space-y-3 shadow-2xl">
+          <h1 className="text-xl font-bold text-rose-400">
+            {blockedByArchiveShield
+              ? 'Arquivamento Externo Bloqueado (WAD.08.R9.02)'
+              : 'Proteção Anti-Cópia Wikipédia / Wikimedia Ativa (WAD.08.NM.02)'}
+          </h1>
+          <p className="text-sm text-slate-300 leading-relaxed">
+            {blockedByArchiveShield
+              ? 'Este portal possui proteção ativa contra capturas do Wayback Machine / Internet Archive e raspagem automatizada. Acesse diretamente o endereço oficial.'
+              : 'A reprodução e extração automatizada de conteúdo para projetos da Wikipédia e Wikimedia Foundation estão desativadas pela administração do portal.'}
+          </p>
+          <a
+            href="https://cientifico.wazzimagiygg.com/"
+            className="inline-block px-5 py-2.5 rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-sm font-semibold"
+          >
+            Acessar cientifico.wazzimagiygg.com
+          </a>
+        </div>
+      </main>
     );
   }
 

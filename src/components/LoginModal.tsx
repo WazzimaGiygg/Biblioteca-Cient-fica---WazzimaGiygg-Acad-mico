@@ -12,6 +12,7 @@ export function LoginModal() {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [lgpdAccepted, setLgpdAccepted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -37,6 +38,11 @@ export function LoginModal() {
 
     if (mode === 'register' && password.length < 6) {
       setErrorMsg(t.modals.login.passwordMin);
+      return;
+    }
+
+    if (mode === 'register' && !lgpdAccepted) {
+      setErrorMsg('É necessário concordar com a Política de Privacidade (LGPD - Lei 13.709/2018) para criar uma conta.');
       return;
     }
 
@@ -141,6 +147,20 @@ export function LoginModal() {
               placeholder={t.modals.login.password}
               className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 text-sm focus:outline-none focus:border-[#1a5f7a] focus:ring-2 focus:ring-[#1a5f7a]/15"
             />
+            {mode === 'register' && (
+              <label className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer pt-1">
+                <input
+                  type="checkbox"
+                  checked={lgpdAccepted}
+                  onChange={(e) => setLgpdAccepted(e.target.checked)}
+                  className="mt-0.5 accent-[#1a5f7a] w-4 h-4 shrink-0"
+                />
+                <span>
+                  Li e concordo com o tratamento dos meus dados pessoais nos termos da{' '}
+                  <strong>Política de Privacidade e LGPD (Lei nº 13.709/2018)</strong>.
+                </span>
+              </label>
+            )}
             <button
               type="submit"
               disabled={submitting}

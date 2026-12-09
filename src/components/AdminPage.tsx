@@ -675,6 +675,30 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                         </div>
                       </div>
                     )}
+                    {ext.id === 'ext_archive_ai_shield' && (
+                      <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-300">
+                        <span>
+                          {enabled
+                            ? 'Ativo: bloqueia Wayback Machine (ia_archiver/archive.org) e chatbots (GPTBot, ClaudeBot, PerplexityBot, CCBot). Gemini e DeepSeek continuam autorizados.'
+                            : 'Desativado: arquivadores externos e crawlers de IA não estão bloqueados.'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setRobotsModalOpen(true)}
+                          className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+                        >
+                          Verificar robots.txt
+                        </button>
+                      </div>
+                    )}
+
+                    {ext.id === 'ext_wikimedia_anti_copy' && (
+                      <div className="pt-3 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-300">
+                        {enabled
+                          ? 'Ativo: bloqueia Pywikibot/MediaWiki/Citoid/Wikimedia no servidor, ativa TDM-Reservation e impede cópia direta do texto dos artigos para a Wikipédia.'
+                          : 'Desativado: cópia direta de texto e rastreadores Wikimedia estão liberados.'}
+                      </div>
+                    )}
                   </div>
                 );
               })}

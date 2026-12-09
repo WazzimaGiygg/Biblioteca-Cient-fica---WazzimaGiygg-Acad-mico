@@ -220,6 +220,14 @@ export function RobotsTxtModal({ open, initialDomain = '', onClose }: RobotsTxtM
               >
                 <option value="Googlebot-Scholar">Googlebot-Scholar</option>
                 <option value="Googlebot">Googlebot</option>
+                <option value="Google-Extended">Google Gemini (Google-Extended)</option>
+                <option value="DeepSeekBot">DeepSeekBot</option>
+                <option value="ia_archiver">Wayback Machine (ia_archiver)</option>
+                <option value="GPTBot">ChatGPT (GPTBot)</option>
+                <option value="ClaudeBot">Claude (ClaudeBot)</option>
+                <option value="PerplexityBot">PerplexityBot</option>
+                <option value="Wikimedia">Wikimedia / Wikipedia</option>
+                <option value="Pywikibot">Pywikibot</option>
                 <option value="*">Qualquer (*)</option>
                 <option value="WazzimaGiyggAcademico">WazzimaGiyggBot</option>
               </select>

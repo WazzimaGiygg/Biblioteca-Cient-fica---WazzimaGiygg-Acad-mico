@@ -17,6 +17,7 @@ import {
   subscribeRemoteSystemSettings,
 } from '../services/systemSettingsService';
 import { syncLinkGuardRuntime } from '../utils/linkUtils';
+import { syncContentProtectionRuntime } from '../utils/contentProtection';
 
 interface ExtensionContextValue {
   bootStatus: ExtensionBootStatus;
@@ -130,6 +131,10 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
         loadedSettings.extensionStates.ext_link_guard !== false,
         loadedSettings.externalRedirectPrefix,
       );
+      syncContentProtectionRuntime({
+        archiveAiShieldEnabled: loadedSettings.extensionStates.ext_archive_ai_shield !== false,
+        wikimediaAntiCopyEnabled: loadedSettings.extensionStates.ext_wikimedia_anti_copy !== false,
+      });
       setSettings(loadedSettings);
       setDiagnostics(loadedDiagnostics);
       setBootStatus('ready');
@@ -154,6 +159,10 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
         remote.extensionStates.ext_link_guard !== false,
         remote.externalRedirectPrefix,
       );
+      syncContentProtectionRuntime({
+        archiveAiShieldEnabled: remote.extensionStates.ext_archive_ai_shield !== false,
+        wikimediaAntiCopyEnabled: remote.extensionStates.ext_wikimedia_anti_copy !== false,
+      });
       setSettings(remote);
       setSyncedWithCloud(true);
     });
@@ -172,6 +181,10 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
         next.extensionStates.ext_link_guard !== false,
         next.externalRedirectPrefix,
       );
+      syncContentProtectionRuntime({
+        archiveAiShieldEnabled: next.extensionStates.ext_archive_ai_shield !== false,
+        wikimediaAntiCopyEnabled: next.extensionStates.ext_wikimedia_anti_copy !== false,
+      });
       setSettings(next);
       const { syncedWithCloud: cloudOk } = await saveSettingsToSystem(next);
       setSyncedWithCloud(cloudOk);
@@ -208,6 +221,10 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
         next.extensionStates.ext_link_guard !== false,
         next.externalRedirectPrefix,
       );
+      syncContentProtectionRuntime({
+        archiveAiShieldEnabled: next.extensionStates.ext_archive_ai_shield !== false,
+        wikimediaAntiCopyEnabled: next.extensionStates.ext_wikimedia_anti_copy !== false,
+      });
       setSettings(next);
       setDiagnostics((prev) =>
         prev.map((d) =>
@@ -236,6 +253,10 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
         fresh.extensionStates.ext_link_guard !== false,
         fresh.externalRedirectPrefix,
       );
+      syncContentProtectionRuntime({
+        archiveAiShieldEnabled: fresh.extensionStates.ext_archive_ai_shield !== false,
+        wikimediaAntiCopyEnabled: fresh.extensionStates.ext_wikimedia_anti_copy !== false,
+      });
       setSettings(fresh);
       const { syncedWithCloud: cloudOk } = await saveSettingsToSystem(fresh);
       setSyncedWithCloud(cloudOk);

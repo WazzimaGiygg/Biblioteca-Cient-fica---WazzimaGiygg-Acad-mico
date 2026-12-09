@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { auth, testFirestoreConnection } from '../firebase/config';
+import { doc, setDoc } from 'firebase/firestore';
+import { auth, db, testFirestoreConnection } from '../firebase/config';
 import {
   fetchUserAccessFlags,
   signInWithGoogle,
@@ -25,17 +26,100 @@ export function getStoredCookieConsent(): CookieConsent | null {
 }
 
 export function storeCookieConsent(consent: CookieConsent): void {
+  const stamped: CookieConsent = { ...consent, timestamp: new Date().toISOString() };
   try {
-    localStorage.setItem(
-      COOKIE_STORAGE_KEY,
-      JSON.stringify({ ...consent, timestamp: new Date().toISOString() }),
-    );
+    localStorage.setItem(COOKIE_STORAGE_KEY, JSON.stringify(stamped));
+    const secureFlag = typeof window !== 'undefined' && window.location.protocol === 'https:' ? '; secure' : '';
     document.cookie = `ad_personalization=${
       consent.advertising ? 'enabled' : 'disabled'
-    }; path=/; max-age=31536000; samesite=lax`;
+    }; path=/; max-age=31536000; samesite=lax${secureFlag}`;
+    document.cookie = `lgpd_analytics=${
+      consent.analytics ? 'enabled' : 'disabled'
+    }; path=/; max-age=31536000; samesite=lax${secureFlag}`;
   } catch {
     // Ignore storage errors
   }
+
+  if (auth.currentUser) {
+    void setDoc(
+      doc(db, 'users', auth.currentUser.uid),
+      { cookiePreferences: stamped },
+      { merge: true },
+    ).catch(() => {
+      // Non-blocking consent sync
+    });
+  }
+}
+
+export async function revokeLgpdConsentAndClearLocalHistory(): Promise<void> {
+  const revoked: CookieConsent = {
+    essential: true,
+    analytics: false,
+    advertising: false,
+    timestamp: new Date().toISOString(),
+  };
+  storeCookieConsent(revoked);
+
+  try {
+    const keysToClear = [
+      'academico_reading_history_v1',
+      'academico_scholar_alerts_v1',
+      'academico_saved_articles',
+      'academico_scholar_library_v1',
+    ];
+    for (const key of keysToClear) {
+      localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+
+  if (auth.currentUser) {
+    try {
+      await setDoc(
+        doc(db, 'users', auth.currentUser.uid),
+        {
+          cookiePreferences: revoked,
+          lgpdRevokedAt: new Date().toISOString(),
+        },
+        { merge: true },
+      );
+    } catch {
+      // Ignore transient Firestore error
+    }
+  }
+}
+
+export function buildLgpdPersonalDataExport(currentUser: User | null): string {
+  const safeParse = (key: string): unknown => {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    legalBasis: 'Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018, Art. 18, V)',
+    portal: 'WazzimaGiygg Acadêmico (https://cientifico.wazzimagiygg.com/)',
+    account: currentUser
+      ? {
+          uid: currentUser.uid,
+          email: currentUser.email,
+          displayName: currentUser.displayName,
+          emailVerified: currentUser.emailVerified,
+        }
+      : null,
+    cookieConsent: getStoredCookieConsent(),
+    savedLibrary: safeParse('academico_scholar_library_v1'),
+    savedArticleIds: safeParse('academico_saved_articles'),
+    researchAlerts: safeParse('academico_scholar_alerts_v1'),
+    readingHistory: safeParse('academico_reading_history_v1'),
+  };
+
+  return JSON.stringify(payload, null, 2);
 }
 
 interface AuthContextValue {

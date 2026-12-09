@@ -29,7 +29,9 @@ export type ExtensionId =
   | 'ext_citations_abnt'
   | 'ext_link_guard'
   | 'ext_robots_txt'
-  | 'ext_theme_switcher';
+  | 'ext_theme_switcher'
+  | 'ext_archive_ai_shield'
+  | 'ext_wikimedia_anti_copy';
 
 export interface ExtensionDefinition {
   id: ExtensionId;
@@ -146,6 +148,46 @@ export const WAD08_CHANGELOG: UpdateCycleEntry[] = [
     title: 'Ciclo de Updates Versão WAD.08',
     description:
       'Publicação e rastreabilidade completa do pacote de atualizações acadêmicas e administrativas versão WAD.08.',
+    cycle: 'WAD.08',
+    status: 'verificado',
+  },
+  {
+    id: 'WAD.08.R9.02',
+    title: 'Escudo Anti-Wayback Machine & Anti-Chatbots (Exceto Gemini e DeepSeek)',
+    description:
+      'Extensão configurável para bloquear arquivamento pelo Internet Archive / Wayback Machine e bloquear crawlers de chatbots de IA, liberando exclusivamente Gemini e DeepSeek.',
+    cycle: 'WAD.08',
+    status: 'ativo',
+  },
+  {
+    id: 'WAD.08.T2.02',
+    title: 'Camadas Iniciais Anti-Wayback e Anti-Rastreadores Wikimedia',
+    description:
+      'Camadas iniciais em robots.txt, cabeçalhos HTTP (X-Robots-Tag noarchive / TDM-Reservation) e metatags contra Wayback Machine e rastreadores da Wikipédia e Wikimedia Foundation.',
+    cycle: 'WAD.08',
+    status: 'verificado',
+  },
+  {
+    id: 'WAD.08.B9.02',
+    title: 'Adequação Integral às Normas da LGPD (Lei nº 13.709/2018)',
+    description:
+      'Consentimento opt-in real para cookies não essenciais, portabilidade de dados em JSON (Art. 18, V), revogação/eliminação imediata e transparência no cadastro e Política de Privacidade.',
+    cycle: 'WAD.08',
+    status: 'verificado',
+  },
+  {
+    id: 'WAD.08.NM.02',
+    title: 'Extensão Anti-Cópia Wikipédia & Wikimedia Foundation',
+    description:
+      'Extensão dedicada para impedir raspagem automatizada e cópia direta de artigos pela Wikipédia e Wikimedia Foundation, preservando citações acadêmicas autorizadas.',
+    cycle: 'WAD.08',
+    status: 'ativo',
+  },
+  {
+    id: 'WAD.08.6S.02',
+    title: 'Ciclo de Updates Versão WAD.08 (Lote 02)',
+    description:
+      'Consolidação e verificação das atualizações de privacidade LGPD, proteção anti-arquivo/chatbots e escudo anti-Wikimedia da série WAD.08.',
     cycle: 'WAD.08',
     status: 'verificado',
   },
@@ -314,6 +356,26 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
       'Habilita os temas Windows 95, Windows XP, Windows ME, Google, Wikidiota (Wikiomite Foundation) e Stardew Valley além dos modos padrão.',
     version: '1.0.0',
     category: 'ui',
+    required: false,
+    defaultEnabled: true,
+  },
+  {
+    id: 'ext_archive_ai_shield',
+    name: 'Proteção Anti-Wayback Machine & Anti-Chatbots (Exceto Gemini/DeepSeek)',
+    description:
+      'Bloqueia Wayback Machine (ia_archiver/archive.org) e crawlers/chatbots de IA (GPTBot, ClaudeBot, PerplexityBot, CCBot), permitindo apenas Google Gemini e DeepSeek.',
+    version: '1.0.0',
+    category: 'security',
+    required: false,
+    defaultEnabled: true,
+  },
+  {
+    id: 'ext_wikimedia_anti_copy',
+    name: 'Proteção Anti-Cópia Wikipédia & Wikimedia Foundation',
+    description:
+      'Bloqueia rastreadores Wikimedia/Pywikibot/Citoid/MediaWiki e previne cópia não autorizada do texto integral dos artigos pela Wikipédia e Wikimedia Foundation.',
+    version: '1.0.0',
+    category: 'security',
     required: false,
     defaultEnabled: true,
   },

@@ -1,8 +1,15 @@
 import { useState } from 'react';
-import { ShieldCheck, ArrowLeft, Cookie, Mail, Scale } from 'lucide-react';
+import { ShieldCheck, ArrowLeft, Cookie, Mail, Scale, Download, Trash2 } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
-import { getStoredCookieConsent, storeCookieConsent } from '../context/AuthContext';
+import {
+  buildLgpdPersonalDataExport,
+  getStoredCookieConsent,
+  revokeLgpdConsentAndClearLocalHistory,
+  storeCookieConsent,
+  useAuth,
+} from '../context/AuthContext';
 import type { AppRoute } from '../types/academico';
+import { downloadCitationFile } from '../utils/formatters';
 import { formatExternalUrl } from '../utils/linkUtils';
 import { useToast } from './ToastContainer';
 
@@ -11,15 +18,40 @@ interface PrivacyPageProps {
 }
 
 export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
+  const { user } = useAuth();
   const { t } = useI18n();
   const { showToast } = useToast();
   const initialConsent = getStoredCookieConsent();
-  const [analytics, setAnalytics] = useState(initialConsent?.analytics !== false);
-  const [advertising, setAdvertising] = useState(initialConsent?.advertising !== false);
+  const [analytics, setAnalytics] = useState(initialConsent?.analytics === true);
+  const [advertising, setAdvertising] = useState(initialConsent?.advertising === true);
+  const [confirmRevoke, setConfirmRevoke] = useState(false);
+  const [revoking, setRevoking] = useState(false);
 
   const handleSavePreferences = () => {
     storeCookieConsent({ essential: true, analytics, advertising });
     showToast(t.cookie.saved, 'success');
+  };
+
+  const handleExportLgpdData = () => {
+    const json = buildLgpdPersonalDataExport(user);
+    downloadCitationFile(json, 'meus-dados-lgpd-wazzimagiygg.json', 'application/json');
+    showToast('Cópia dos seus dados exportada em JSON (LGPD Art. 18, V).', 'success');
+  };
+
+  const handleRevokeAndClear = async () => {
+    setRevoking(true);
+    try {
+      await revokeLgpdConsentAndClearLocalHistory();
+      setAnalytics(false);
+      setAdvertising(false);
+      setConfirmRevoke(false);
+      showToast(
+        'Consentimento não essencial revogado e registros locais do navegador removidos (LGPD Art. 18, VI e IX).',
+        'info',
+      );
+    } finally {
+      setRevoking(false);
+    }
   };
 
   return (
@@ -32,7 +64,9 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
             Em conformidade com a Lei Geral de Proteção de Dados (LGPD - Lei 13.709/2018) e o Marco
             Civil da Internet (Lei 12.965/2014)
           </p>
-          <p className="text-xs text-sky-200/80 mt-3">Última atualização: 30 de maio de 2026 · Versão 2.0</p>
+          <p className="text-xs text-sky-200/80 mt-3">
+            Última atualização: 09 de dezembro de 2026 · Versão WAD.08.B9.02
+          </p>
         </div>
       </section>
 
@@ -58,14 +92,21 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
           </p>
           <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl p-4 text-sm text-slate-700 dark:text-slate-300 space-y-1">
             <p className="font-bold text-[#1a5f7a] dark:text-[#61a5c2]">Encarregado de Proteção de Dados (DPO)</p>
-            <p>Nome: Encarregado WZZM</p>
+            <p>Responsável: Encarregado de Privacidade WZZM</p>
             <p>
-              E-mail:{' '}
+              E-mails oficiais:{' '}
               <a href="mailto:wazzimagiygg@gmail.com" className="text-[#1a5f7a] dark:text-[#61a5c2] underline">
                 wazzimagiygg@gmail.com
+              </a>{' '}
+              ·{' '}
+              <a
+                href="mailto:pedrohenriquecardonaperes@gmail.com"
+                className="text-[#1a5f7a] dark:text-[#61a5c2] underline"
+              >
+                pedrohenriquecardonaperes@gmail.com
               </a>
             </p>
-            <p>Assuntos: LGPD, privacidade, direitos do titular, solicitações de dados</p>
+            <p>Assuntos: LGPD (Lei nº 13.709/2018), direitos do titular, portabilidade e eliminação de dados</p>
           </div>
         </section>
 
@@ -172,12 +213,16 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
           </p>
         </section>
 
-        {/* Interactive Cookie Controls */}
-        <section className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+        {/* Interactive Cookie Controls + LGPD Art. 18 Self-Service */}
+        <section className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-800 space-y-5">
           <h2 className="text-xl font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2">
             <Cookie className="w-5 h-5" />
-            <span>Gerenciar Preferências de Cookies</span>
+            <span>Gerenciar Consentimento &amp; Direitos LGPD (Arts. 7º e 18)</span>
           </h2>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+            Cookies não essenciais permanecem desativados por padrão (consentimento opt-in) até que
+            você autorize expressamente abaixo.
+          </p>
           <div className="space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
             <label className="flex items-center gap-2.5 opacity-75 cursor-not-allowed">
               <input type="checkbox" checked disabled className="accent-[#1a5f7a] w-4 h-4" />
@@ -202,13 +247,71 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
               <span>{t.cookie.advertising}</span>
             </label>
           </div>
-          <button
-            type="button"
-            onClick={handleSavePreferences}
-            className="px-5 py-2.5 rounded-full bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-sm font-semibold transition-colors cursor-pointer"
-          >
-            Salvar preferências
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={handleSavePreferences}
+              className="px-5 py-2.5 rounded-full bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-sm font-semibold transition-colors cursor-pointer"
+            >
+              Salvar preferências
+            </button>
+
+            <button
+              type="button"
+              onClick={handleExportLgpdData}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#1a5f7a] text-[#1a5f7a] dark:text-[#61a5c2] dark:border-[#61a5c2] hover:bg-sky-50 dark:hover:bg-slate-800 text-sm font-semibold transition-colors cursor-pointer"
+            >
+              <Download className="w-4 h-4" />
+              <span>Exportar Meus Dados (JSON)</span>
+            </button>
+
+            {!confirmRevoke ? (
+              <button
+                type="button"
+                onClick={() => setConfirmRevoke(true)}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-sm font-semibold transition-colors cursor-pointer"
+              >
+                <Trash2 className="w-4 h-4" />
+                <span>Revogar Consentimento &amp; Limpar Dados Locais</span>
+              </button>
+            ) : (
+              <div className="inline-flex flex-wrap items-center gap-2 p-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs">
+                <span className="font-semibold text-rose-800 dark:text-rose-200">
+                  Confirmar revogação e limpeza local?
+                </span>
+                <button
+                  type="button"
+                  disabled={revoking}
+                  onClick={() => void handleRevokeAndClear()}
+                  className="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  {revoking ? 'Limpando...' : 'Sim, revogar e limpar'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmRevoke(false)}
+                  className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold cursor-pointer"
+                >
+                  Cancelar
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Crawler / Archive / AI Transparency */}
+        <section className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+          <h2 className="text-lg font-bold text-[#1a5f7a] dark:text-[#61a5c2]">
+            Política de Proteção contra Arquivadores, Raspagem Wikimedia &amp; Robôs de IA (WAD.08)
+          </h2>
+          <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+            Para proteger a integridade dos dados acadêmicos, autorais e registros de titulares no
+            portal, aplicamos restrições ativas contra arquivamento automático pelo{' '}
+            <strong>Wayback Machine / Internet Archive</strong>, contra raspagem automatizada pela{' '}
+            <strong>Wikipédia / Wikimedia Foundation</strong> e contra coletores de chatbots
+            externos, permitindo acesso exclusivamente a buscadores acadêmicos (Google Scholar) e às
+            plataformas autorizadas <strong>Google Gemini</strong> e <strong>DeepSeek</strong>.
+          </p>
         </section>
 
         {/* Contact */}
