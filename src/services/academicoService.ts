@@ -121,6 +121,7 @@ export async function fetchUserAccessFlags(
 
 export async function signInWithGoogle(cookieConsent: CookieConsent | null): Promise<User> {
   const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
   const result = await signInWithPopup(auth, provider);
   const user = result.user;
 

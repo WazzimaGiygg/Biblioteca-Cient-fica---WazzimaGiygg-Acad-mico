@@ -594,6 +594,45 @@ html[data-theme="stardew"] h3 {
   font-family: 'Roboto Slab', Georgia, serif;
 }
 
+/* 7. Modo Manutenção (Visual Técnico Âmbar/Ardósia para Admin autenticado via Google) */
+html[data-theme="maintenance"] body,
+html[data-theme="maintenance"] .min-h-screen {
+  background-color: #fffbeb !important;
+  color: #1e293b !important;
+}
+
+html[data-theme="maintenance"] header {
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%) !important;
+  border-bottom: 3px solid #d97706 !important;
+}
+
+html[data-theme="maintenance"] main > section:first-child {
+  background: linear-gradient(135deg, #0f172a 0%, #451a03 100%) !important;
+  border-bottom: 3px solid #d97706;
+}
+
+html[data-theme="maintenance"] main section .bg-white,
+html[data-theme="maintenance"] main > div .bg-white {
+  background-color: #ffffff !important;
+  border-color: #fcd34d !important;
+}
+
+html[data-theme="maintenance"] main button.bg-\[\#1a5f7a\],
+html[data-theme="maintenance"] main button[type="submit"] {
+  background-color: #b45309 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="maintenance"] main button.bg-\[\#1a5f7a\]:hover,
+html[data-theme="maintenance"] main button[type="submit"]:hover {
+  background-color: #92400e !important;
+}
+
+html[data-theme="maintenance"] footer {
+  background-color: #fef3c7 !important;
+  border-top: 2px solid #f59e0b !important;
+}
+
 @media print {
   .no-print {
     display: none !important;

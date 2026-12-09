@@ -11,7 +11,9 @@ import { ArticleEditorPage } from './components/ArticleEditorPage';
 import { PrivacyPage } from './components/PrivacyPage';
 import { ScholarMetricsPage } from './components/ScholarMetricsPage';
 import { AdminPage } from './components/AdminPage';
+import { Wrench } from 'lucide-react';
 import { ExtensionGateScreen } from './components/ExtensionGateScreen';
+import { MaintenanceGateScreen } from './components/MaintenanceGateScreen';
 import { LoginModal } from './components/LoginModal';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { BannedOverlay } from './components/BannedOverlay';
@@ -78,7 +80,7 @@ function buildUrlForRoute(route: AppRoute): string {
 }
 
 function AppShell() {
-  const { user, isAdmin } = useAuth();
+  const { user, authReady, isAdmin } = useAuth();
   const { showToast } = useToast();
   const {
     bootStatus,
@@ -166,10 +168,63 @@ function AppShell() {
     );
   }
 
+  // Regra Modo Manutenção: bloqueia visitantes e logins comuns, liberando apenas Administrador via Login Google
+  const isGoogleProvider = Boolean(
+    user?.providerData?.some((provider) => provider.providerId === 'google.com'),
+  );
+  const isGoogleAdmin = Boolean(user && isAdmin && isGoogleProvider);
+  const isMaintenanceActive = effectiveTheme === 'maintenance';
+
+  if (isMaintenanceActive && (!authReady || !isGoogleAdmin)) {
+    return (
+      <>
+        <MaintenanceGateScreen />
+        <BannedOverlay />
+      </>
+    );
+  }
+
   return (
     <div
       className={`min-h-screen flex flex-col bg-[#f8f9fa] dark:bg-[#0b0f17] text-[#2c3e50] dark:text-slate-100 transition-colors ${shellWidthClass}`}
     >
+      {isMaintenanceActive && isGoogleAdmin && (
+        <div className="bg-amber-600 text-white px-4 py-2 text-xs font-medium flex flex-wrap items-center justify-between gap-2 no-print border-b border-amber-700">
+          <div className="flex items-center gap-2">
+            <Wrench className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              <strong>Modo Manutenção ativo para visitantes:</strong> você está acessando via Login
+              Google de Administrador.
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => navigate({ page: 'admin' })}
+              className="px-2.5 py-1 rounded bg-white/15 hover:bg-white/25 text-white font-semibold cursor-pointer"
+            >
+              Painel Admin
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                void setAdminDefaultTheme('light', user?.email).then((res) => {
+                  showToast(
+                    res.syncedWithCloud
+                      ? 'Modo Manutenção desativado. Site voltou ao Modo Claro.'
+                      : 'Modo Claro salvo localmente; servidor/nuvem indisponível.',
+                    res.syncedWithCloud ? 'success' : 'info',
+                  );
+                });
+              }}
+              className="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-amber-200 font-semibold cursor-pointer"
+            >
+              Desativar Manutenção
+            </button>
+          </div>
+        </div>
+      )}
+
       <Header currentPage={route.page} onNavigate={navigate} />
 
       <div className="flex-1">

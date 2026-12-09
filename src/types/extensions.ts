@@ -353,8 +353,8 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
     id: 'ext_theme_switcher',
     name: 'Extensão de Aparência & Temas Clássicos',
     description:
-      'Habilita os temas Windows 95, Windows XP, Windows ME, Google, Wikidiota (Wikiomite Foundation) e Stardew Valley além dos modos padrão.',
-    version: '1.0.0',
+      'Habilita os temas Windows 95, Windows XP, Windows ME, Google, Wikidiota (Wikiomite Foundation), Stardew Valley e Modo Manutenção além dos modos padrão.',
+    version: '1.1.0',
     category: 'ui',
     required: false,
     defaultEnabled: true,

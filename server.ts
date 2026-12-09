@@ -1142,6 +1142,7 @@ async function startServer() {
     'google',
     'wikidiota',
     'stardew',
+    'maintenance',
   ]);
   const ALLOWED_SOURCES = new Set([
     'unified',

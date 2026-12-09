@@ -19,6 +19,7 @@ const GROUPS: { id: ThemeOptionMeta['group']; title: string }[] = [
   { id: 'padrao', title: 'Modos Padrão de Leitura' },
   { id: 'retro', title: 'Sistemas Retrô' },
   { id: 'tematico', title: 'Portais, Sátira & Jogos' },
+  { id: 'sistema', title: 'Operação & Manutenção (Admin)' },
 ];
 
 export function AppearanceModal({
@@ -67,7 +68,7 @@ export function AppearanceModal({
         </div>
 
         <div className="p-5 sm:p-6 space-y-6 max-h-[76vh] overflow-y-auto">
-          {GROUPS.map((grp) => {
+          {GROUPS.filter((grp) => grp.id !== 'sistema' || isAdminMode).map((grp) => {
             const items = ALL_THEME_OPTIONS.filter((opt) => opt.group === grp.id);
             return (
               <div key={grp.id} className="space-y-2.5">

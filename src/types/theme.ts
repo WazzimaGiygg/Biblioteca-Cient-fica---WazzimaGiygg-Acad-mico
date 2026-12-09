@@ -7,14 +7,15 @@ export type AppearanceTheme =
   | 'winme'
   | 'google'
   | 'wikidiota'
-  | 'stardew';
+  | 'stardew'
+  | 'maintenance';
 
 export interface ThemeOptionMeta {
   id: AppearanceTheme;
   label: string;
   subtitle: string;
   desc: string;
-  group: 'padrao' | 'retro' | 'tematico';
+  group: 'padrao' | 'retro' | 'tematico' | 'sistema';
   swatchBg: string;
   swatchHeader: string;
   swatchAccent: string;
@@ -121,6 +122,17 @@ export const ALL_THEME_OPTIONS: ThemeOptionMeta[] = [
     swatchAccent: '#4d8c3a',
     swatchText: '#3e1f0d',
   },
+  {
+    id: 'maintenance',
+    label: 'Modo Manutenção',
+    subtitle: 'Acesso Restrito ao Admin (Google)',
+    desc: 'Coloca o portal em manutenção para visitantes e contas comuns; acesso liberado apenas ao Administrador via Login Google.',
+    group: 'sistema',
+    swatchBg: '#fef3c7',
+    swatchHeader: '#1e293b',
+    swatchAccent: '#d97706',
+    swatchText: '#78350f',
+  },
 ];
 
 export function isValidAppearanceTheme(value: unknown): value is AppearanceTheme {
@@ -133,6 +145,7 @@ export function isValidAppearanceTheme(value: unknown): value is AppearanceTheme
     value === 'winme' ||
     value === 'google' ||
     value === 'wikidiota' ||
-    value === 'stardew'
+    value === 'stardew' ||
+    value === 'maintenance'
   );
 }

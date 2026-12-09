@@ -59,6 +59,7 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
   const [sessionUserTheme, setSessionUserTheme] = useState<AppearanceTheme | null>(null);
 
   const setActiveTheme = useCallback((nextTheme: AppearanceTheme) => {
+    if (nextTheme === 'maintenance') return;
     setSessionUserTheme(nextTheme);
   }, []);
 
