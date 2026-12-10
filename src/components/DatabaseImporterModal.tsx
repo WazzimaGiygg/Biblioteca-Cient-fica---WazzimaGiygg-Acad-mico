@@ -306,7 +306,7 @@ export function DatabaseImporterModal({
 
   return (
     <div
-      className="fixed inset-0 z-[105] bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-4 no-print"
+      className="fixed inset-0 z-[105] bg-black/70 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-2 sm:p-4 no-print"
       onClick={(e) => {
         if (e.target === e.currentTarget && !importing) onClose();
       }}
@@ -314,18 +314,18 @@ export function DatabaseImporterModal({
       aria-modal="true"
       aria-labelledby="db-importer-title"
     >
-      <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900 shrink-0">
-          <div>
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900 shrink-0">
+          <div className="min-w-0 pr-2">
             <h3
               id="db-importer-title"
               className="text-base sm:text-lg font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2"
             >
-              <Database className="w-5 h-5" />
+              <Database className="w-5 h-5 shrink-0" />
               <span>Importar Conteúdo Principal para o Banco de Dados (Firestore)</span>
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2 sm:line-clamp-none">
               Carregue coleções seminais e artigos indexados com DOI, resumo, citações e links de PDF diretamente no acervo deste site.
             </p>
           </div>
@@ -333,7 +333,7 @@ export function DatabaseImporterModal({
             type="button"
             disabled={importing}
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-40"
+            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-40 shrink-0"
             aria-label="Fechar"
           >
             <X className="w-5 h-5" />
@@ -341,7 +341,7 @@ export function DatabaseImporterModal({
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-5 overflow-y-auto flex-1">
+        <div className="p-4 sm:p-6 space-y-5 overflow-y-auto flex-1">
           {!isAdmin && (
             <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 flex items-center justify-between gap-3 text-xs text-amber-800 dark:text-amber-300">
               <div className="flex items-center gap-2">
@@ -431,7 +431,7 @@ export function DatabaseImporterModal({
                   )
                 }
                 aria-label="Repositório de origem"
-                className="px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                className="px-3 min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-xs font-semibold text-slate-700 dark:text-slate-200"
               >
                 <option value="all_streaming">Todos os Buscadores (Tempo Real)</option>
                 <option value="openalex">OpenAlex</option>
@@ -450,7 +450,7 @@ export function DatabaseImporterModal({
                 value={customQuery}
                 onChange={(e) => setCustomQuery(e.target.value)}
                 placeholder="Ex: saúde pública, quantum computing, author:Paulo Freire..."
-                className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1a5f7a]"
+                className="flex-1 px-3.5 min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1a5f7a]"
               />
               {(searchRepo === 'all_streaming' ||
                 searchRepo === 'openalex' ||
@@ -459,7 +459,7 @@ export function DatabaseImporterModal({
                 <select
                   value={langFilter}
                   onChange={(e) => setLangFilter(e.target.value)}
-                  className="px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-700 dark:text-slate-200"
+                  className="px-3 min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-xs text-slate-700 dark:text-slate-200"
                 >
                   <option value="all">Todos idiomas</option>
                   <option value="pt-BR">Português</option>
@@ -470,7 +470,7 @@ export function DatabaseImporterModal({
               <button
                 type="submit"
                 disabled={loadingFetch || importing}
-                className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-1.5 px-5 min-h-[42px] rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
               >
                 <Search className="w-3.5 h-3.5" />
                 <span>Buscar obras</span>
@@ -587,16 +587,16 @@ export function DatabaseImporterModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex flex-wrap items-center justify-between gap-3 shrink-0">
-          <span className="text-xs text-slate-500 dark:text-slate-400">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 shrink-0">
+          <span className="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">
             Os artigos importados ficam gravados permanentemente no acervo Firebase deste site.
           </span>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
             <button
               type="button"
               disabled={importing}
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 cursor-pointer disabled:opacity-40"
+              className="px-4 min-h-[40px] rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 cursor-pointer disabled:opacity-40"
             >
               Fechar
             </button>
@@ -604,7 +604,7 @@ export function DatabaseImporterModal({
               type="button"
               disabled={importing || selectedIds.size === 0 || !isAdmin}
               onClick={() => void handleRunImport()}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 sm:px-5 min-h-[40px] rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
             >
               <DownloadCloud className="w-4 h-4" />
               <span>

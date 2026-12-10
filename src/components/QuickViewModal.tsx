@@ -48,7 +48,7 @@ export function QuickViewModal({ article, onClose, onReadFull, onCite }: QuickVi
 
   return (
     <div
-      className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-4 no-print"
+      className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-2 sm:p-4 no-print"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -56,30 +56,30 @@ export function QuickViewModal({ article, onClose, onReadFull, onCite }: QuickVi
       aria-modal="true"
       aria-labelledby="quickview-modal-title"
     >
-      <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-3xl w-full max-h-[88vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-700">
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white dark:bg-slate-900 z-10">
-          <div className="min-w-0 pr-4">
+      <div className="bg-white dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl max-w-3xl w-full max-h-[92vh] sm:max-h-[88vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-700">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white dark:bg-slate-900 z-10">
+          <div className="min-w-0 pr-3">
             {article.sourceRepo && (
               <div className="text-[11px] font-bold uppercase tracking-wider text-[#1a5f7a] dark:text-[#61a5c2] mb-0.5">
                 {article.sourceRepo}
               </div>
             )}
-            <h3 id="quickview-modal-title" className="text-lg font-bold text-[#1a5f7a] dark:text-[#61a5c2]">
+            <h3 id="quickview-modal-title" className="text-base sm:text-lg font-bold text-[#1a5f7a] dark:text-[#61a5c2] break-words">
               {article.title}
             </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer shrink-0"
+            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer shrink-0"
             aria-label={t.actions.close}
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6 space-y-4">
-          <div className="text-sm text-emerald-800 dark:text-emerald-400 font-medium">
+        <div className="p-4 sm:p-6 space-y-4">
+          <div className="text-sm text-emerald-800 dark:text-emerald-400 font-medium break-words">
             <span className="font-bold text-slate-700 dark:text-slate-300">{t.articles.authors}:</span>{' '}
             {article.authors.length > 0 ? article.authors.join('; ') : t.articles.unknownAuthor}
           </div>
@@ -225,11 +225,11 @@ export function QuickViewModal({ article, onClose, onReadFull, onCite }: QuickVi
             </div>
           )}
 
-          <div className="pt-2 flex flex-wrap justify-end gap-2.5">
+          <div className="pt-2 flex flex-wrap justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="px-4 min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
               {t.actions.close}
             </button>
@@ -241,7 +241,7 @@ export function QuickViewModal({ article, onClose, onReadFull, onCite }: QuickVi
                   onClose();
                   onCite(article);
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
               >
                 <Quote className="w-4 h-4" />
                 <span>{t.actions.cite}</span>
@@ -253,7 +253,7 @@ export function QuickViewModal({ article, onClose, onReadFull, onCite }: QuickVi
                 href={formatExternalUrl(article.oaPdfUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition-colors"
+                className="inline-flex items-center gap-2 px-4 min-h-[42px] rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition-colors"
               >
                 <FileText className="w-4 h-4" />
                 <span>Abrir PDF Aberto</span>
@@ -265,7 +265,7 @@ export function QuickViewModal({ article, onClose, onReadFull, onCite }: QuickVi
                 href={formatExternalUrl(article.originalUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-sm font-semibold transition-colors"
+                className="inline-flex items-center gap-2 px-5 min-h-[42px] rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-sm font-semibold transition-colors"
               >
                 <BookMarked className="w-4 h-4" />
                 <span>Acessar na Fonte</span>
@@ -277,7 +277,7 @@ export function QuickViewModal({ article, onClose, onReadFull, onCite }: QuickVi
                   onClose();
                   onReadFull(article);
                 }}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-sm font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 min-h-[42px] rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-sm font-semibold transition-colors cursor-pointer"
               >
                 <ExternalLink className="w-4 h-4" />
                 <span>{t.actions.readMore}</span>

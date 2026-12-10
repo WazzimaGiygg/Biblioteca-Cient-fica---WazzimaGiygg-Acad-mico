@@ -8,9 +8,10 @@ import type { AppRoute, Locale } from '../types/academico';
 interface HeaderProps {
   currentPage: AppRoute['page'];
   onNavigate: (route: AppRoute) => void;
+  forceMobile?: boolean;
 }
 
-export function Header({ currentPage, onNavigate }: HeaderProps) {
+export function Header({ currentPage, onNavigate, forceMobile = false }: HeaderProps) {
   const {
     user,
     isAdmin,
@@ -41,33 +42,41 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
 
   return (
     <header className="sticky top-0 z-50 bg-gradient-to-r from-[#1a1a2e] to-[#16213e] text-white shadow-md no-print">
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <div className="max-w-[1400px] mx-auto px-3 sm:px-6 py-2 sm:py-3 flex items-center justify-between gap-2 sm:gap-4 min-h-[52px]">
         {/* Brand Zone */}
         <button
           type="button"
           onClick={() => onNavigate({ page: 'home' })}
-          className="flex items-center gap-3 text-left cursor-pointer shrink-0 group"
+          className="flex items-center gap-2 sm:gap-3 text-left cursor-pointer min-w-0 shrink group"
         >
           <img
             src="/Favicom.png"
             alt="WazzimaGiygg Logo"
-            className="h-9 w-9 rounded-lg object-cover bg-white/10"
+            className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg object-cover bg-white/10 shrink-0"
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).style.display = 'none';
             }}
           />
-          <div className="leading-tight">
-            <span className="block text-base font-bold tracking-tight whitespace-nowrap group-hover:text-[#61a5c2] transition-colors">
+          <div className="leading-tight min-w-0">
+            <span className="block text-sm sm:text-base font-bold tracking-tight whitespace-nowrap truncate group-hover:text-[#61a5c2] transition-colors">
               {t.header.title}
             </span>
-            <span className="block text-[11px] text-slate-300 font-normal whitespace-nowrap">
+            <span
+              className={`${
+                forceMobile ? 'hidden' : 'hidden sm:block'
+              } text-[11px] text-slate-300 font-normal whitespace-nowrap`}
+            >
               {t.header.subtitle}
             </span>
           </div>
         </button>
 
-        {/* Navigation Links */}
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-200">
+        {/* Navigation Links (Desktop; mobile uses MobileBottomNav thumb bar) */}
+        <nav
+          className={`${
+            forceMobile ? 'hidden' : 'hidden md:flex'
+          } items-center gap-6 text-sm font-medium text-slate-200`}
+        >
           <button
             type="button"
             onClick={() => onNavigate({ page: 'home' })}
@@ -128,15 +137,15 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
         </nav>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           {/* Language Selector */}
-          <div className="flex items-center gap-1.5 bg-white/10 border border-white/15 rounded-full px-2.5 py-1">
+          <div className="flex items-center gap-1 bg-white/10 border border-white/15 rounded-full px-2 sm:px-2.5 py-1 min-h-[38px]">
             <Globe className="w-3.5 h-3.5 text-slate-300 shrink-0" aria-hidden="true" />
             <select
               value={locale}
               onChange={(e) => setLocale(e.target.value as Locale)}
               aria-label="Seletor de idioma"
-              className="bg-transparent text-xs text-white focus:outline-none cursor-pointer pr-1"
+              className="bg-transparent text-xs text-white focus:outline-none cursor-pointer pr-0.5 max-w-[68px] sm:max-w-none"
             >
               <option value="pt-BR" className="bg-[#1a1a2e] text-white">
                 Português
@@ -155,7 +164,7 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
             <button
               type="button"
               onClick={() => setNotifOpen((prev) => !prev)}
-              className="relative p-2 rounded-full hover:bg-white/10 transition-colors cursor-pointer"
+              className="relative min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full hover:bg-white/10 transition-colors cursor-pointer"
               aria-label={t.notifications.title}
             >
               <Bell className="w-5 h-5" />
@@ -245,10 +254,10 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
               <button
                 type="button"
                 onClick={() => void logout()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 min-h-[38px] rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                <span>{t.nav.logout}</span>
+                <span className="hidden xs:inline sm:inline">{t.nav.logout}</span>
               </button>
             </div>
           ) : (
@@ -260,7 +269,7 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
               <button
                 type="button"
                 onClick={openLoginModal}
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 sm:px-4 min-h-[38px] rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>{t.nav.login}</span>
@@ -268,59 +277,6 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
             </div>
           )}
         </div>
-      </div>
-
-      {/* Mobile Navigation Sub-row */}
-      <div className="flex md:hidden items-center justify-center gap-6 px-4 pb-2.5 text-xs font-medium text-slate-300 border-t border-white/10 pt-2">
-        <button
-          type="button"
-          onClick={() => onNavigate({ page: 'home' })}
-          className={`whitespace-nowrap cursor-pointer ${
-            currentPage === 'home' ? 'text-white font-bold underline underline-offset-4' : ''
-          }`}
-        >
-          {t.header.home}
-        </button>
-        <button
-          type="button"
-          onClick={() => onNavigate({ page: 'articles' })}
-          className={`whitespace-nowrap cursor-pointer ${
-            currentPage === 'articles' ? 'text-white font-bold underline underline-offset-4' : ''
-          }`}
-        >
-          {t.header.articles}
-        </button>
-        <button
-          type="button"
-          onClick={() => onNavigate({ page: 'metrics' })}
-          className={`whitespace-nowrap cursor-pointer ${
-            currentPage === 'metrics' ? 'text-white font-bold underline underline-offset-4' : ''
-          }`}
-        >
-          Métricas
-        </button>
-        <button
-          type="button"
-          onClick={() => onNavigate({ page: 'privacy' })}
-          className={`whitespace-nowrap cursor-pointer ${
-            currentPage === 'privacy' ? 'text-white font-bold underline underline-offset-4' : ''
-          }`}
-        >
-          {t.header.privacy}
-        </button>
-        {isAdmin && (
-          <button
-            type="button"
-            onClick={() => onNavigate({ page: 'admin' })}
-            className={`whitespace-nowrap cursor-pointer ${
-              currentPage === 'admin'
-                ? 'text-amber-300 font-bold underline underline-offset-4'
-                : 'text-amber-200'
-            }`}
-          >
-            Admin
-          </button>
-        )}
       </div>
     </header>
   );

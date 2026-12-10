@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ExtensionProvider, useExtensions } from './context/ExtensionContext';
 import { ToastProvider, useToast } from './components/ToastContainer';
 import { Header } from './components/Header';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { Footer, type DeviceMode } from './components/Footer';
 import { LibraryPage } from './components/LibraryPage';
 import { ArticleReaderPage } from './components/ArticleReaderPage';
@@ -226,7 +227,11 @@ function AppShell() {
         </div>
       )}
 
-      <Header currentPage={route.page} onNavigate={navigate} />
+      <Header
+        currentPage={route.page}
+        onNavigate={navigate}
+        forceMobile={deviceMode === 'mobile'}
+      />
 
       <div className="flex-1">
         {route.page === 'home' && (
@@ -253,6 +258,12 @@ function AppShell() {
         onOpenAppearance={() => setAppearanceOpen(true)}
       />
 
+      <MobileBottomNav
+        currentPage={route.page}
+        onNavigate={navigate}
+        forceMobile={deviceMode === 'mobile'}
+      />
+
       <AppearanceModal
         open={appearanceOpen}
         theme={effectiveTheme}
@@ -274,7 +285,10 @@ function AppShell() {
         onClose={() => setAppearanceOpen(false)}
       />
       <LoginModal />
-      <CookieConsentBanner onOpenPrivacy={() => navigate({ page: 'privacy' })} />
+      <CookieConsentBanner
+        onOpenPrivacy={() => navigate({ page: 'privacy' })}
+        forceMobile={deviceMode === 'mobile'}
+      />
       <BannedOverlay />
     </div>
   );

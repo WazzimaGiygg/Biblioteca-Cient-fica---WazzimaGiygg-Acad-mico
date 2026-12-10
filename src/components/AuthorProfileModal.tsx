@@ -69,7 +69,7 @@ export function AuthorProfileModal({
 
   return (
     <div
-      className="fixed inset-0 z-[105] bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-4 no-print"
+      className="fixed inset-0 z-[105] bg-black/70 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-2 sm:p-4 no-print"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -77,13 +77,13 @@ export function AuthorProfileModal({
       aria-modal="true"
       aria-labelledby="author-profile-title"
     >
-      <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-700">
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white dark:bg-slate-900 z-10">
+      <div className="bg-white dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl max-w-4xl w-full max-h-[92vh] sm:max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-700">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white dark:bg-slate-900 z-10">
           <div className="flex items-center gap-2.5 min-w-0">
             <UserCheck className="w-5 h-5 text-[#1a5f7a] dark:text-[#61a5c2] shrink-0" />
             <h3
               id="author-profile-title"
-              className="text-lg font-bold text-slate-900 dark:text-white truncate"
+              className="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate"
             >
               {profile?.name || authorName}
             </h3>
@@ -91,14 +91,14 @@ export function AuthorProfileModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
             aria-label="Fechar"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           {loading ? (
             <div className="py-14 flex flex-col items-center justify-center text-slate-500">
               <div className="w-10 h-10 rounded-full border-4 border-slate-200 border-t-[#1a5f7a] animate-spin mb-3" />
@@ -158,7 +158,7 @@ export function AuthorProfileModal({
                         onFilterLibraryByAuthor(authorName);
                         onClose();
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-xs font-semibold cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 min-h-[40px] rounded-full bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-xs font-semibold cursor-pointer"
                     >
                       <BookOpen className="w-3.5 h-3.5" />
                       <span>Pesquisar todos os artigos na biblioteca</span>
@@ -223,14 +223,14 @@ export function AuthorProfileModal({
                   <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-3">
                     Impacto e Citações por Ano
                   </h4>
-                  <div className="flex items-end gap-2 h-28 pt-3">
+                  <div className="flex items-end gap-2 h-28 pt-3 overflow-x-auto no-scrollbar">
                     {profile.countsByYear.map((row) => {
                       const val = row.citedByCount || row.worksCount;
                       const heightPct = Math.max(8, Math.round((val / maxBarCount) * 100));
                       return (
                         <div
                           key={row.year}
-                          className="flex-1 flex flex-col items-center gap-1 min-w-0"
+                          className="flex-1 flex flex-col items-center gap-1 min-w-[26px]"
                         >
                           <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
                             {val}

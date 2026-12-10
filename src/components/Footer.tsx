@@ -82,10 +82,14 @@ export function Footer({
     ALL_THEME_OPTIONS.find((t) => t.id === effectiveTheme)?.label || 'Aparência & Temas';
 
   return (
-    <footer className="mt-12 bg-[#f8f9fa] dark:bg-[#0b0f17] border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 py-6 pb-20 md:pb-6 transition-colors select-none font-sans no-print w-full max-w-full overflow-x-clip">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 space-y-4 min-w-0">
+    <footer
+      className={`mt-10 sm:mt-12 bg-[#f8f9fa] dark:bg-[#0b0f17] border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 py-6 ${
+        deviceMode === 'mobile' ? 'pb-24' : 'pb-24 md:pb-6'
+      } transition-colors select-none font-sans no-print w-full max-w-full overflow-x-clip`}
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4 min-w-0">
         {/* Official Wikimedia-style Mobile / Desktop View Selector Bar */}
-        <div className="bg-slate-200/70 dark:bg-slate-900 p-2 rounded-lg flex flex-wrap items-center justify-between gap-2 border border-slate-300/80 dark:border-slate-800">
+        <div className="bg-slate-200/70 dark:bg-slate-900 p-2.5 rounded-xl flex flex-wrap items-center justify-between gap-2 border border-slate-300/80 dark:border-slate-800">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
               Modo de Exibição:
@@ -100,7 +104,7 @@ export function Footer({
               id="btn-footer-mobile-view"
               type="button"
               onClick={() => onToggleDeviceMode(deviceMode === 'mobile' ? 'auto' : 'mobile')}
-              className={`px-3 py-1 rounded text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap ${
+              className={`px-3 min-h-[38px] rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap ${
                 deviceMode === 'mobile'
                   ? 'bg-blue-600 text-white shadow-xs'
                   : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700'
@@ -120,7 +124,7 @@ export function Footer({
               id="btn-footer-desktop-view"
               type="button"
               onClick={() => onToggleDeviceMode(deviceMode === 'desktop' ? 'auto' : 'desktop')}
-              className={`px-3 py-1 rounded text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap ${
+              className={`px-3 min-h-[38px] rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap ${
                 deviceMode === 'desktop'
                   ? 'bg-blue-600 text-white shadow-xs'
                   : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700'
@@ -140,7 +144,7 @@ export function Footer({
               id="btn-footer-tv-view"
               type="button"
               onClick={() => onToggleDeviceMode(deviceMode === 'tv' ? 'auto' : 'tv')}
-              className={`px-3 py-1 rounded text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap ${
+              className={`px-3 min-h-[38px] rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap ${
                 deviceMode === 'tv'
                   ? 'bg-indigo-600 text-white shadow-xs'
                   : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700'
@@ -161,7 +165,7 @@ export function Footer({
                 id="btn-footer-appearance-page"
                 type="button"
                 onClick={onOpenAppearance}
-                className="px-3 py-1 rounded text-xs font-semibold flex items-center gap-1.5 transition bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 hover:text-blue-600 dark:hover:text-blue-400 shadow-2xs cursor-pointer whitespace-nowrap"
+                className="px-3 min-h-[38px] rounded-lg text-xs font-semibold flex items-center gap-1.5 transition bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 hover:text-blue-600 dark:hover:text-blue-400 shadow-2xs cursor-pointer whitespace-nowrap"
                 title="Abrir personalização de aparência e temas do portal"
               >
                 <Palette size={13} className="text-amber-500" />

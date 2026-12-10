@@ -349,21 +349,21 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
   };
 
   return (
-    <main className="max-w-5xl mx-auto px-4 sm:px-8 py-8">
-      <div className="mb-5">
+    <main className="max-w-5xl mx-auto px-3 sm:px-8 py-5 sm:py-8">
+      <div className="mb-4 sm:mb-5">
         <button
           type="button"
           onClick={() => onNavigate({ page: 'articles' })}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-medium transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 min-h-[40px] rounded-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-medium transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{t.header.articles}</span>
         </button>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-10 shadow-sm border border-slate-200 dark:border-slate-800">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-slate-200 dark:border-slate-800">
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#1a5f7a] dark:text-[#61a5c2]">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-10 shadow-sm border border-slate-200 dark:border-slate-800">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 sm:pb-5 mb-5 sm:mb-6 border-b border-slate-200 dark:border-slate-800">
+          <h1 className="text-xl sm:text-3xl font-bold text-[#1a5f7a] dark:text-[#61a5c2]">
             {currentDocId ? t.editor.editTitle : t.editor.addTitle}
           </h1>
           <span
@@ -395,7 +395,7 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
                   value={doiLookupQuery}
                   onChange={(e) => setDoiLookupQuery(e.target.value)}
                   placeholder="Ex: 10.1038/nature14539 ou título do artigo científico"
-                  className="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                  className="flex-1 px-3.5 min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-base sm:text-sm text-slate-900 dark:text-white"
                 />
                 <button
                   type="button"
@@ -438,7 +438,7 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
                       })
                       .finally(() => setLookingUpDoi(false));
                   }}
-                  className="px-4 py-2 rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-xs font-semibold cursor-pointer disabled:opacity-50 shrink-0"
+                  className="px-4 min-h-[44px] rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-xs font-semibold cursor-pointer disabled:opacity-50 shrink-0"
                 >
                   {lookingUpDoi ? 'Buscando...' : 'Importar Metadados'}
                 </button>
@@ -453,7 +453,7 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as 'published' | 'draft')}
-                className="px-4 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-medium focus:outline-none focus:border-[#1a5f7a]"
+                className="w-full sm:w-auto px-4 min-h-[44px] rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-base sm:text-sm font-medium focus:outline-none focus:border-[#1a5f7a]"
               >
                 <option value="published">{t.editor.publishedOption}</option>
                 <option value="draft">{t.editor.draftOption}</option>
@@ -461,7 +461,7 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
             </div>
 
             {/* Grid fields */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
               <div>
                 <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
                   {t.editor.titleLabel} <span className="text-rose-600">*</span>
@@ -473,7 +473,7 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder={t.editor.titlePlaceholder}
-                  className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 text-sm focus:outline-none focus:border-[#1a5f7a]"
+                  className="w-full px-4 min-h-[44px] rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 text-base sm:text-sm focus:outline-none focus:border-[#1a5f7a]"
                 />
                 <div className="text-right text-xs text-slate-400 mt-1 tabular-nums">
                   {title.length}/200
@@ -488,7 +488,7 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
                   required
                   value={language}
                   onChange={(e) => setLanguage(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-[#1a5f7a]"
+                  className="w-full px-4 min-h-[44px] rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-base sm:text-sm focus:outline-none focus:border-[#1a5f7a]"
                 >
                   <option value="">{t.editor.selectPlaceholder}</option>
                   <option value="pt-BR">Português (Brasil)</option>
@@ -505,7 +505,7 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
                   required
                   value={articleType}
                   onChange={(e) => setArticleType(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-[#1a5f7a]"
+                  className="w-full px-4 min-h-[44px] rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-base sm:text-sm focus:outline-none focus:border-[#1a5f7a]"
                 >
                   <option value="">{t.editor.selectPlaceholder}</option>
                   {Object.entries(t.search.types)
@@ -527,7 +527,7 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
                   value={originalUrl}
                   onChange={(e) => setOriginalUrl(e.target.value)}
                   placeholder="https://..."
-                  className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 text-sm focus:outline-none focus:border-[#1a5f7a]"
+                  className="w-full px-4 min-h-[44px] rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 text-base sm:text-sm focus:outline-none focus:border-[#1a5f7a]"
                 />
                 <span className="block text-xs text-slate-500 dark:text-slate-400 mt-1">{t.editor.urlHelp}</span>
               </div>
@@ -541,7 +541,7 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
                   value={doi}
                   onChange={(e) => setDoi(e.target.value)}
                   placeholder="Ex: 10.1590/..."
-                  className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono text-sm focus:outline-none focus:border-[#1a5f7a]"
+                  className="w-full px-4 min-h-[44px] rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono text-base sm:text-sm focus:outline-none focus:border-[#1a5f7a]"
                 />
               </div>
 
@@ -554,7 +554,7 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
                   value={journal}
                   onChange={(e) => setJournal(e.target.value)}
                   placeholder="Ex: Revista Brasileira de Ciência, Nature"
-                  className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-[#1a5f7a]"
+                  className="w-full px-4 min-h-[44px] rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-base sm:text-sm focus:outline-none focus:border-[#1a5f7a]"
                 />
               </div>
             </div>
@@ -570,7 +570,7 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder={t.editor.abstractPlaceholder}
-                className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 text-sm focus:outline-none focus:border-[#1a5f7a]"
+                className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 text-base sm:text-sm focus:outline-none focus:border-[#1a5f7a]"
               />
               <div className="text-right text-xs text-slate-400 mt-1 tabular-nums">
                 {description.length}/300
@@ -578,7 +578,7 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
             </div>
 
             {/* Authors */}
-            <div className="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-5 border border-slate-200 dark:border-slate-700">
+            <div className="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-700">
               <div className="text-sm font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2 mb-3">
                 <Users className="w-4 h-4" />
                 <span>{t.editor.authorsSection}</span>
@@ -594,7 +594,7 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
                         setAuthors((prev) => prev.map((v, i) => (i === idx ? e.target.value : v)))
                       }
                       placeholder={t.editor.authorPlaceholder}
-                      className="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400 text-sm focus:outline-none focus:border-[#1a5f7a]"
+                      className="flex-1 px-3.5 min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400 text-base sm:text-sm focus:outline-none focus:border-[#1a5f7a]"
                     />
                     <button
                       type="button"
@@ -603,7 +603,7 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
                           prev.length > 1 ? prev.filter((_, i) => i !== idx) : [''],
                         )
                       }
-                      className="w-8 h-8 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shrink-0 cursor-pointer"
+                      className="w-10 h-10 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shrink-0 cursor-pointer"
                       aria-label="Remover autor"
                     >
                       <X className="w-4 h-4" />
@@ -614,7 +614,7 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
               <button
                 type="button"
                 onClick={() => setAuthors((prev) => [...prev, ''])}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-xs font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 min-h-[40px] rounded-full bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-xs font-semibold transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{t.editor.addAuthor}</span>
@@ -622,7 +622,7 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
             </div>
 
             {/* Students */}
-            <div className="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-5 border border-slate-200 dark:border-slate-700">
+            <div className="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-700">
               <div className="text-sm font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2 mb-3">
                 <GraduationCap className="w-4 h-4" />
                 <span>{t.editor.studentsSection}</span>
@@ -641,14 +641,14 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
                           )
                         }
                         placeholder={t.editor.studentPlaceholder}
-                        className="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400 text-sm focus:outline-none focus:border-[#1a5f7a]"
+                        className="flex-1 px-3.5 min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400 text-base sm:text-sm focus:outline-none focus:border-[#1a5f7a]"
                       />
                       <button
                         type="button"
                         onClick={() =>
                           setStudents((prev) => prev.filter((_, i) => i !== idx))
                         }
-                        className="w-8 h-8 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shrink-0 cursor-pointer"
+                        className="w-10 h-10 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shrink-0 cursor-pointer"
                         aria-label="Remover discente"
                       >
                         <X className="w-4 h-4" />
@@ -660,7 +660,7 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
               <button
                 type="button"
                 onClick={() => setStudents((prev) => [...prev, ''])}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-xs font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 min-h-[40px] rounded-full bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-xs font-semibold transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{t.editor.addStudent}</span>
@@ -688,7 +688,7 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
                 value={sourcesText}
                 onChange={(e) => setSourcesText(e.target.value)}
                 placeholder={t.editor.sourcesPlaceholder}
-                className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 text-sm focus:outline-none focus:border-[#1a5f7a]"
+                className="w-full px-4 min-h-[44px] rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 text-base sm:text-sm focus:outline-none focus:border-[#1a5f7a]"
               />
               <span className="block text-xs text-slate-500 dark:text-slate-400 mt-1">{t.editor.sourcesHelp}</span>
             </div>
@@ -703,14 +703,14 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
                 value={citation}
                 onChange={(e) => setCitation(e.target.value)}
                 placeholder={t.editor.citationPlaceholder}
-                className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 text-sm focus:outline-none focus:border-[#1a5f7a]"
+                className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 text-base sm:text-sm focus:outline-none focus:border-[#1a5f7a]"
               />
               <span className="block text-xs text-slate-500 dark:text-slate-400 mt-1">{t.editor.citationHelp}</span>
             </div>
 
             {/* Link Info */}
             {articleUid && (
-              <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 space-y-3">
+              <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 sm:p-5 space-y-3">
                 <h4 className="text-sm font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2">
                   <Share2 className="w-4 h-4" />
                   <span>{t.editor.linksTitle}</span>
@@ -724,7 +724,7 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
                       type="text"
                       readOnly
                       value={articleUid}
-                      className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-mono text-xs text-slate-700 dark:text-slate-200"
+                      className="w-full px-3 min-h-[40px] rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-mono text-xs text-slate-700 dark:text-slate-200"
                     />
                   </div>
                   <div>
@@ -735,7 +735,7 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
                       type="text"
                       readOnly
                       value={publicUrl}
-                      className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-mono text-xs text-slate-700 dark:text-slate-200"
+                      className="w-full px-3 min-h-[40px] rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-mono text-xs text-slate-700 dark:text-slate-200"
                     />
                   </div>
                 </div>
@@ -743,7 +743,7 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
                   <button
                     type="button"
                     onClick={() => void handleCopyPublicLink()}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 min-h-[40px] rounded-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                   >
                     <Copy className="w-3.5 h-3.5" />
                     <span>{t.editor.copyLink}</span>
@@ -751,7 +751,7 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
                   <button
                     type="button"
                     onClick={() => onNavigate({ page: 'view-article', uid: articleUid })}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 min-h-[40px] rounded-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     <span>{t.editor.openLink}</span>
@@ -761,11 +761,11 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
             )}
 
             {/* Form Actions */}
-            <div className="flex flex-wrap items-center justify-end gap-3 pt-5 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 sm:gap-3 pt-5 border-t border-slate-200 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => setPreviewOpen(true)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 min-h-[42px] rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-semibold transition-colors cursor-pointer"
               >
                 <Eye className="w-4 h-4" />
                 <span>{t.editor.preview}</span>
@@ -773,7 +773,7 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
               <button
                 type="button"
                 onClick={() => setConfirmCancelOpen(true)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 min-h-[42px] rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-semibold transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
                 <span>{t.editor.cancel}</span>
@@ -781,7 +781,7 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-[#1a5f7a] to-[#2c7da0] hover:from-[#0d3b4f] hover:to-[#1a5f7a] text-white text-sm font-semibold shadow-sm transition-all cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center gap-2 px-6 min-h-[42px] rounded-full bg-gradient-to-r from-[#1a5f7a] to-[#2c7da0] hover:from-[#0d3b4f] hover:to-[#1a5f7a] text-white text-sm font-semibold shadow-sm transition-all cursor-pointer disabled:opacity-60"
               >
                 <Save className="w-4 h-4" />
                 <span>{saving ? t.editor.saving : t.editor.save}</span>

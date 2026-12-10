@@ -56,10 +56,10 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
 
   return (
     <main>
-      <section className="bg-gradient-to-br from-[#0d3b4f] to-[#1a5f7a] text-white py-12 px-6 text-center">
+      <section className="bg-gradient-to-br from-[#0d3b4f] to-[#1a5f7a] text-white py-8 sm:py-12 px-4 sm:px-6 text-center">
         <div className="max-w-3xl mx-auto">
-          <ShieldCheck className="w-12 h-12 mx-auto mb-3 text-[#61a5c2]" />
-          <h1 className="text-3xl sm:text-4xl font-bold mb-2">Política de Privacidade</h1>
+          <ShieldCheck className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-3 text-[#61a5c2]" />
+          <h1 className="text-2xl sm:text-4xl font-bold mb-2">Política de Privacidade</h1>
           <p className="text-sm sm:text-base text-sky-100">
             Em conformidade com a Lei Geral de Proteção de Dados (LGPD - Lei 13.709/2018) e o Marco
             Civil da Internet (Lei 12.965/2014)
@@ -70,19 +70,19 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
         </div>
       </section>
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-8 py-10 space-y-6">
+      <div className="max-w-4xl mx-auto px-3 sm:px-8 py-6 sm:py-10 space-y-5 sm:space-y-6">
         <button
           type="button"
           onClick={() => onNavigate({ page: 'home' })}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-medium transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 min-h-[42px] rounded-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-medium transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{t.actions.backToLibrary}</span>
         </button>
 
         {/* Overview */}
-        <section className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
-          <h2 className="text-xl font-bold text-[#1a5f7a] dark:text-[#61a5c2]">Visão Geral</h2>
+        <section className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+          <h2 className="text-lg sm:text-xl font-bold text-[#1a5f7a] dark:text-[#61a5c2]">Visão Geral</h2>
           <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
             A WZZM Acadêmico está comprometida com a proteção da sua privacidade e com a
             transparência no tratamento dos seus dados pessoais. Esta Política de Privacidade descreve
@@ -90,18 +90,18 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
             <strong>Lei Geral de Proteção de Dados (LGPD - Lei 13.709/2018)</strong> e o{' '}
             <strong>Marco Civil da Internet (Lei 12.965/2014)</strong>.
           </p>
-          <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl p-4 text-sm text-slate-700 dark:text-slate-300 space-y-1">
+          <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl p-4 text-sm text-slate-700 dark:text-slate-300 space-y-1 break-words">
             <p className="font-bold text-[#1a5f7a] dark:text-[#61a5c2]">Encarregado de Proteção de Dados (DPO)</p>
             <p>Responsável: Encarregado de Privacidade WZZM</p>
             <p>
               E-mails oficiais:{' '}
-              <a href="mailto:wazzimagiygg@gmail.com" className="text-[#1a5f7a] dark:text-[#61a5c2] underline">
+              <a href="mailto:wazzimagiygg@gmail.com" className="text-[#1a5f7a] dark:text-[#61a5c2] underline break-all">
                 wazzimagiygg@gmail.com
               </a>{' '}
               ·{' '}
               <a
                 href="mailto:pedrohenriquecardonaperes@gmail.com"
-                className="text-[#1a5f7a] dark:text-[#61a5c2] underline"
+                className="text-[#1a5f7a] dark:text-[#61a5c2] underline break-all"
               >
                 pedrohenriquecardonaperes@gmail.com
               </a>
@@ -111,7 +111,7 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
         </section>
 
         {/* LGPD */}
-        <section className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-800 space-y-5">
+        <section className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-800 space-y-5">
           <h2 className="text-xl font-bold text-[#1a5f7a] dark:text-[#61a5c2]">
             Lei Geral de Proteção de Dados (Lei 13.709/2018)
           </h2>
@@ -201,9 +201,9 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
         </section>
 
         {/* Marco Civil */}
-        <section className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
-          <h2 className="text-xl font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2">
-            <Scale className="w-5 h-5" />
+        <section className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+          <h2 className="text-lg sm:text-xl font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2">
+            <Scale className="w-5 h-5 shrink-0" />
             <span>Marco Civil da Internet (Lei 12.965/2014)</span>
           </h2>
           <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -214,9 +214,9 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
         </section>
 
         {/* Interactive Cookie Controls + LGPD Art. 18 Self-Service */}
-        <section className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-800 space-y-5">
-          <h2 className="text-xl font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2">
-            <Cookie className="w-5 h-5" />
+        <section className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-800 space-y-5">
+          <h2 className="text-lg sm:text-xl font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2">
+            <Cookie className="w-5 h-5 shrink-0" />
             <span>Gerenciar Consentimento &amp; Direitos LGPD (Arts. 7º e 18)</span>
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
@@ -224,34 +224,34 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
             você autorize expressamente abaixo.
           </p>
           <div className="space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
-            <label className="flex items-center gap-2.5 opacity-75 cursor-not-allowed">
-              <input type="checkbox" checked disabled className="accent-[#1a5f7a] w-4 h-4" />
+            <label className="flex items-center gap-2.5 min-h-[36px] opacity-75 cursor-not-allowed">
+              <input type="checkbox" checked disabled className="accent-[#1a5f7a] w-4 h-4 shrink-0" />
               <span>{t.cookie.essential}</span>
             </label>
-            <label className="flex items-center gap-2.5 cursor-pointer">
+            <label className="flex items-center gap-2.5 min-h-[36px] cursor-pointer">
               <input
                 type="checkbox"
                 checked={analytics}
                 onChange={(e) => setAnalytics(e.target.checked)}
-                className="accent-[#1a5f7a] w-4 h-4"
+                className="accent-[#1a5f7a] w-4 h-4 shrink-0"
               />
               <span>{t.cookie.analytics}</span>
             </label>
-            <label className="flex items-center gap-2.5 cursor-pointer">
+            <label className="flex items-center gap-2.5 min-h-[36px] cursor-pointer">
               <input
                 type="checkbox"
                 checked={advertising}
                 onChange={(e) => setAdvertising(e.target.checked)}
-                className="accent-[#1a5f7a] w-4 h-4"
+                className="accent-[#1a5f7a] w-4 h-4 shrink-0"
               />
               <span>{t.cookie.advertising}</span>
             </label>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={handleSavePreferences}
-              className="px-5 py-2.5 rounded-full bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-sm font-semibold transition-colors cursor-pointer"
+              className="px-5 min-h-[42px] rounded-full bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-sm font-semibold transition-colors cursor-pointer"
             >
               Salvar preferências
             </button>
@@ -259,7 +259,7 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
             <button
               type="button"
               onClick={handleExportLgpdData}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#1a5f7a] text-[#1a5f7a] dark:text-[#61a5c2] dark:border-[#61a5c2] hover:bg-sky-50 dark:hover:bg-slate-800 text-sm font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 min-h-[42px] rounded-full border border-[#1a5f7a] text-[#1a5f7a] dark:text-[#61a5c2] dark:border-[#61a5c2] hover:bg-sky-50 dark:hover:bg-slate-800 text-sm font-semibold transition-colors cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>Exportar Meus Dados (JSON)</span>
@@ -269,13 +269,13 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
               <button
                 type="button"
                 onClick={() => setConfirmRevoke(true)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-sm font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 min-h-[42px] rounded-full border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-sm font-semibold transition-colors cursor-pointer"
               >
                 <Trash2 className="w-4 h-4" />
                 <span>Revogar Consentimento &amp; Limpar Dados Locais</span>
               </button>
             ) : (
-              <div className="inline-flex flex-wrap items-center gap-2 p-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs">
+              <div className="inline-flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs">
                 <span className="font-semibold text-rose-800 dark:text-rose-200">
                   Confirmar revogação e limpeza local?
                 </span>
@@ -283,14 +283,14 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
                   type="button"
                   disabled={revoking}
                   onClick={() => void handleRevokeAndClear()}
-                  className="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-semibold cursor-pointer disabled:opacity-50"
+                  className="px-3 min-h-[38px] rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-semibold cursor-pointer disabled:opacity-50"
                 >
                   {revoking ? 'Limpando...' : 'Sim, revogar e limpar'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmRevoke(false)}
-                  className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold cursor-pointer"
+                  className="px-3 min-h-[38px] rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -300,8 +300,8 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
         </section>
 
         {/* Crawler / Archive / AI Transparency */}
-        <section className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
-          <h2 className="text-lg font-bold text-[#1a5f7a] dark:text-[#61a5c2]">
+        <section className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+          <h2 className="text-base sm:text-lg font-bold text-[#1a5f7a] dark:text-[#61a5c2]">
             Política de Proteção contra Arquivadores, Raspagem Wikimedia &amp; Robôs de IA (WAD.08)
           </h2>
           <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -315,7 +315,7 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
         </section>
 
         {/* Contact */}
-        <section className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-800 space-y-2">
+        <section className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-800 space-y-2 break-words">
           <h2 className="text-xl font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2">
             <Mail className="w-5 h-5" />
             <span>Canais de Atendimento</span>

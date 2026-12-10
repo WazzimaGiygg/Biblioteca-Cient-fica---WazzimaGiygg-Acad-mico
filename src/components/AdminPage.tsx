@@ -158,10 +158,10 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
 
   if (!user || !isAdmin) {
     return (
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 py-14">
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-8 text-center">
+      <main className="max-w-3xl mx-auto px-3 sm:px-6 py-8 sm:py-14">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-8 text-center">
           <ShieldCheck className="w-12 h-12 text-[#1a5f7a] dark:text-[#61a5c2] mx-auto mb-3" />
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-2">
             Página do Administrador ({APP_UPDATE_CYCLE})
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-300 mb-6">
@@ -174,7 +174,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
               <button
                 type="button"
                 onClick={openLoginModal}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-sm font-semibold cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 min-h-[42px] rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-sm font-semibold cursor-pointer"
               >
                 <LogIn className="w-4 h-4" />
                 <span>Entrar como Administrador</span>
@@ -183,7 +183,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
             <button
               type="button"
               onClick={() => onNavigate({ page: 'home' })}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Voltar ao Início</span>
@@ -288,21 +288,21 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
   const systemExtensions = EXTENSION_REGISTRY.filter((e) => e.category !== 'search-engine');
 
   return (
-    <main className="max-w-[1400px] mx-auto px-4 sm:px-8 py-8">
+    <main className="max-w-[1400px] mx-auto px-3 sm:px-8 py-5 sm:py-8">
       {/* Top Header */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-5 sm:p-7 mb-6">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-4 sm:p-7 mb-5 sm:mb-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <button
               type="button"
               onClick={() => onNavigate({ page: 'home' })}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline mb-2 cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[38px] text-xs font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline mb-1 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Voltar à Biblioteca Científica</span>
             </button>
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+              <h1 className="text-xl sm:text-3xl font-bold text-slate-900 dark:text-white">
                 Painel & Configurações do Administrador
               </h1>
               <span className="px-2.5 py-0.5 rounded-md bg-[#1a5f7a] text-white text-xs font-mono font-bold">
@@ -314,11 +314,11 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="w-full lg:w-auto flex lg:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
             <button
               type="button"
               onClick={() => setImporterOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#1a5f7a] text-[#1a5f7a] dark:text-[#61a5c2] text-xs font-semibold hover:bg-sky-50 dark:hover:bg-sky-950/30 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-xl border border-[#1a5f7a] text-[#1a5f7a] dark:text-[#61a5c2] text-xs font-semibold hover:bg-sky-50 dark:hover:bg-sky-950/30 cursor-pointer whitespace-nowrap shrink-0"
             >
               <DownloadCloud className="w-3.5 h-3.5" />
               <span>Importar para BD</span>
@@ -326,7 +326,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
             <button
               type="button"
               onClick={() => setScholarModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
             >
               <GraduationCap className="w-3.5 h-3.5" />
               <span>Google Acadêmico (Link/BibTeX)</span>
@@ -334,7 +334,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
             <button
               type="button"
               onClick={() => setRobotsModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap shrink-0"
             >
               <Bot className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2]" />
               <span>Buscador robots.txt</span>
@@ -342,7 +342,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
             <button
               type="button"
               onClick={() => onNavigate({ page: 'add-article' })}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-xs font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Novo Artigo</span>
@@ -351,7 +351,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
         </div>
 
         {/* Summary KPIs */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-5 pt-5 border-t border-slate-100 dark:border-slate-800 text-xs">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mt-4 sm:mt-5 pt-4 sm:pt-5 border-t border-slate-100 dark:border-slate-800 text-xs">
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
             <span className="text-slate-500 dark:text-slate-400 block">Extensões Ativas</span>
             <span className="text-lg font-bold text-[#1a5f7a] dark:text-[#61a5c2] tabular-nums">
@@ -385,7 +385,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
         </div>
 
         {/* Admin Sub-Tabs */}
-        <div className="flex flex-wrap items-center gap-2 mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex sm:flex-wrap items-center gap-2 mt-4 sm:mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
           {(
             [
               { id: 'extensions', label: 'Extensões & Regra de Boot', icon: Puzzle },
@@ -405,13 +405,13 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-4 min-h-[40px] rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   active
                     ? 'bg-[#1a5f7a] text-white'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
                 }`}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="w-4 h-4 shrink-0" />
                 <span>{tab.label}</span>
               </button>
             );
@@ -421,13 +421,13 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
 
       {/* TAB 1: EXTENSIONS & BOOT GATE (WAD.08.PY.01 & WAD.08.GJ.01) */}
       {activeTab === 'extensions' && (
-        <div className="space-y-6">
+        <div className="space-y-5 sm:space-y-6">
           {/* Boot Gate Status Card */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <Lock className="w-4 h-4 text-[#1a5f7a] dark:text-[#61a5c2]" />
+                  <Lock className="w-4 h-4 text-[#1a5f7a] dark:text-[#61a5c2] shrink-0" />
                   <span>Regra WAD.08.GJ.01 — Bloqueio de Abertura Sem Extensões</span>
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -438,7 +438,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <button
                   type="button"
                   onClick={() => void reloadExtensions(true)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   <span>Recarregar Extensões</span>
@@ -449,7 +449,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                     await updateSettings({ simulateBootFailure: true }, user.email);
                     await reloadExtensions(false);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 text-xs font-semibold hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-xl border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 text-xs font-semibold hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
                 >
                   <AlertTriangle className="w-3.5 h-3.5" />
                   <span>Testar Bloqueio de Boot</span>
@@ -459,7 +459,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
           </div>
 
           {/* Search Engine Extensions */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6">
             <h3 className="text-sm font-bold uppercase tracking-wider text-[#1a5f7a] dark:text-[#61a5c2] mb-4">
               {CATEGORY_LABELS['search-engine']} ({searchExtensions.length})
             </h3>
@@ -491,7 +491,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                     <button
                       type="button"
                       onClick={() => void handleToggleExt(ext.id, !enabled)}
-                      className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                      className={`shrink-0 inline-flex items-center gap-1.5 px-3 min-h-[38px] rounded-lg text-xs font-bold cursor-pointer transition-colors ${
                         enabled
                           ? 'bg-emerald-700 hover:bg-emerald-800 text-white'
                           : 'bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-400'
@@ -507,7 +507,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
           </div>
 
           {/* Core & Feature Extensions */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6">
             <h3 className="text-sm font-bold uppercase tracking-wider text-[#1a5f7a] dark:text-[#61a5c2] mb-4">
               Módulos de Sistema, Tempo Real, Robôs & Segurança ({systemExtensions.length})
             </h3>
@@ -547,7 +547,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                           {ext.description}
                         </p>
                         {diag && (
-                          <p className="text-[11px] text-slate-400 mt-1 font-mono">
+                          <p className="text-[11px] text-slate-400 mt-1 font-mono break-words">
                             Status: {diag.statusText}
                           </p>
                         )}
@@ -556,7 +556,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                         type="button"
                         disabled={ext.required}
                         onClick={() => void handleToggleExt(ext.id, !enabled)}
-                        className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                        className={`shrink-0 inline-flex items-center gap-1.5 px-3 min-h-[38px] rounded-lg text-xs font-bold transition-colors ${
                           ext.required
                             ? 'bg-[#1a5f7a]/15 text-[#1a5f7a] dark:text-[#61a5c2] cursor-not-allowed'
                             : enabled
@@ -589,13 +589,13 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                             onChange={(e) => setRedirectPrefixInput(e.target.value)}
                             disabled={!enabled}
                             placeholder={DEFAULT_EXTERNAL_REDIRECT_PREFIX}
-                            className="flex-1 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-mono text-slate-900 dark:text-white disabled:opacity-50 focus:outline-none focus:border-[#1a5f7a]"
+                            className="flex-1 px-3 min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-xs font-mono text-slate-900 dark:text-white disabled:opacity-50 focus:outline-none focus:border-[#1a5f7a]"
                           />
                           <button
                             type="button"
                             disabled={!enabled}
                             onClick={() => void handleSaveRedirectPrefix()}
-                            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1a5f7a] hover:bg-[#0d3b4f] disabled:opacity-50 text-white font-semibold cursor-pointer shrink-0"
+                            className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[42px] rounded-lg bg-[#1a5f7a] hover:bg-[#0d3b4f] disabled:opacity-50 text-white font-semibold cursor-pointer shrink-0"
                           >
                             <Save className="w-3.5 h-3.5" />
                             <span>Salvar URL</span>
@@ -603,7 +603,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                           <button
                             type="button"
                             onClick={() => void handleResetRedirectPrefix()}
-                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold cursor-pointer shrink-0"
+                            className="inline-flex items-center justify-center gap-1.5 px-3 min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold cursor-pointer shrink-0"
                           >
                             <RotateCcw className="w-3.5 h-3.5" />
                             <span>Restaurar Padrão</span>
@@ -709,11 +709,11 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
 
       {/* TAB 2: DUPLICATE BOTS IN FIRESTORE (WAD.08.HM.01) */}
       {activeTab === 'bots' && (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-5">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Bot className="w-5 h-5 text-[#1a5f7a] dark:text-[#61a5c2]" />
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <Bot className="w-5 h-5 text-[#1a5f7a] dark:text-[#61a5c2] shrink-0" />
                 <span>Robôs de Verificação de Artigos Repetidos no Banco de Dados</span>
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -725,7 +725,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 type="button"
                 disabled={scanningBots}
                 onClick={() => void handleRunDuplicateBots()}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-4 min-h-[40px] rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${scanningBots ? 'animate-spin' : ''}`} />
                 <span>{scanningBots ? 'Varrendo BD...' : 'Executar Robôs Agora'}</span>
@@ -736,7 +736,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                   type="button"
                   disabled={cleaningId === 'all-clusters'}
                   onClick={() => void handleCleanupAll('delete')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-4 min-h-[40px] rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Remover Todas as Duplicatas ({botReport.totalRedundantDocs})</span>
@@ -887,10 +887,10 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
 
       {/* TAB 3: ALL ADMIN CONFIGURATIONS CENTRALIZED (WAD.08.H0.01) */}
       {activeTab === 'settings' && (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-6">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 Configurações Gerais do Sistema (WAD.08.H0.01)
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -903,7 +903,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 await resetAllSettings(user.email);
                 showToast('Configurações restauradas ao padrão WAD.08.', 'info');
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Restaurar Padrão {APP_UPDATE_CYCLE}</span>
@@ -999,7 +999,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                     user.email,
                   )
                 }
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium"
+                className="w-full px-3 min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-xs font-medium"
               >
                 <option value="unified">Pesquisa Unificada (Todos os Buscadores)</option>
                 <option value="local">Acervo WazzimaGiygg</option>
@@ -1057,7 +1057,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                     res.syncedWithCloud ? 'success' : 'info',
                   );
                 }}
-                className="w-full sm:max-w-md px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium disabled:opacity-50"
+                className="w-full sm:max-w-md px-3 min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-xs font-medium disabled:opacity-50"
               >
                 {ALL_THEME_OPTIONS.map((opt) => (
                   <option key={opt.id} value={opt.id}>
@@ -1083,7 +1083,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 onClick={() =>
                   void handleToggleExt('ext_link_guard', !isExtensionEnabled('ext_link_guard'))
                 }
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-3 min-h-[38px] rounded-lg text-xs font-bold cursor-pointer transition-colors ${
                   isExtensionEnabled('ext_link_guard')
                     ? 'bg-emerald-700 hover:bg-emerald-800 text-white'
                     : 'bg-slate-300 dark:bg-slate-700 text-slate-800 dark:text-slate-100'
@@ -1105,13 +1105,13 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 onChange={(e) => setRedirectPrefixInput(e.target.value)}
                 disabled={!isExtensionEnabled('ext_link_guard')}
                 placeholder={DEFAULT_EXTERNAL_REDIRECT_PREFIX}
-                className="flex-1 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono text-slate-900 dark:text-white disabled:opacity-50 focus:outline-none focus:border-[#1a5f7a]"
+                className="flex-1 px-3 min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-base sm:text-xs font-mono text-slate-900 dark:text-white disabled:opacity-50 focus:outline-none focus:border-[#1a5f7a]"
               />
               <button
                 type="button"
                 disabled={!isExtensionEnabled('ext_link_guard')}
                 onClick={() => void handleSaveRedirectPrefix()}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1a5f7a] hover:bg-[#0d3b4f] disabled:opacity-50 text-white font-semibold cursor-pointer shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[42px] rounded-lg bg-[#1a5f7a] hover:bg-[#0d3b4f] disabled:opacity-50 text-white font-semibold cursor-pointer shrink-0"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>Salvar URL</span>
@@ -1119,7 +1119,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
               <button
                 type="button"
                 onClick={() => void handleResetRedirectPrefix()}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 font-semibold cursor-pointer shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 px-3 min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 font-semibold cursor-pointer shrink-0"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Restaurar Padrão</span>
@@ -1135,11 +1135,11 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
 
       {/* TAB 4: WAD.08 UPDATE CYCLE CHANGELOG (WAD.08.6S.01) */}
       {activeTab === 'changelog' && (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-[#1a5f7a] dark:text-[#61a5c2]" />
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-[#1a5f7a] dark:text-[#61a5c2] shrink-0" />
                 <span>Ciclo de Updates — Versão {APP_UPDATE_CYCLE}</span>
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -1151,7 +1151,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
             </span>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="-mx-4 sm:mx-0 px-4 sm:px-0 overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">

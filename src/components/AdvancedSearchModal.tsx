@@ -57,7 +57,7 @@ export function AdvancedSearchModal({
 
   return (
     <div
-      className="fixed inset-0 z-[105] bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-4 no-print"
+      className="fixed inset-0 z-[105] bg-black/70 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-2 sm:p-4 no-print"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -65,26 +65,26 @@ export function AdvancedSearchModal({
       aria-modal="true"
       aria-labelledby="advanced-search-title"
     >
-      <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-700">
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white dark:bg-slate-900 z-10">
+      <div className="bg-white dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl max-w-2xl w-full max-h-[92vh] sm:max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-700">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white dark:bg-slate-900 z-10">
           <h3
             id="advanced-search-title"
             className="text-base font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2"
           >
-            <SlidersHorizontal className="w-4 h-4" />
+            <SlidersHorizontal className="w-4 h-4 shrink-0" />
             <span>Pesquisa Avançada Acadêmica</span>
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
             aria-label="Fechar"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Localize documentos científicos combinando operadores booleanos (como no Google Acadêmico:
             aspas para frase exata, <code className="font-mono">OR</code>,{' '}
@@ -101,7 +101,7 @@ export function AdvancedSearchModal({
               value={allWords}
               onChange={(e) => setAllWords(e.target.value)}
               placeholder="ex: inteligência artificial diagnóstico"
-              className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1a5f7a]"
+              className="px-3 min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1a5f7a]"
             />
           </div>
 
@@ -114,7 +114,7 @@ export function AdvancedSearchModal({
               value={exactPhrase}
               onChange={(e) => setExactPhrase(e.target.value)}
               placeholder="ex: revisão sistemática"
-              className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1a5f7a]"
+              className="px-3 min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1a5f7a]"
             />
           </div>
 
@@ -127,7 +127,7 @@ export function AdvancedSearchModal({
               value={anyWords}
               onChange={(e) => setAnyWords(e.target.value)}
               placeholder="ex: vacina imunização anticorpos"
-              className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1a5f7a]"
+              className="px-3 min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1a5f7a]"
             />
           </div>
 
@@ -140,7 +140,7 @@ export function AdvancedSearchModal({
               value={withoutWords}
               onChange={(e) => setWithoutWords(e.target.value)}
               placeholder="ex: editorial resumo"
-              className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1a5f7a]"
+              className="px-3 min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1a5f7a]"
             />
           </div>
 
@@ -149,7 +149,7 @@ export function AdvancedSearchModal({
               Onde minhas palavras ocorrem
             </label>
             <div className="flex flex-wrap gap-4 text-xs text-slate-700 dark:text-slate-300">
-              <label className="inline-flex items-center gap-2 cursor-pointer">
+              <label className="inline-flex items-center gap-2 min-h-[36px] cursor-pointer">
                 <input
                   type="radio"
                   name="occurrence"
@@ -159,7 +159,7 @@ export function AdvancedSearchModal({
                 />
                 <span>Em qualquer parte do artigo</span>
               </label>
-              <label className="inline-flex items-center gap-2 cursor-pointer">
+              <label className="inline-flex items-center gap-2 min-h-[36px] cursor-pointer">
                 <input
                   type="radio"
                   name="occurrence"
@@ -181,7 +181,7 @@ export function AdvancedSearchModal({
               value={author}
               onChange={(e) => setAuthor(e.target.value)}
               placeholder='ex: "Silva" ou Paulo Freire'
-              className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1a5f7a]"
+              className="px-3 min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1a5f7a]"
             />
           </div>
 
@@ -194,7 +194,7 @@ export function AdvancedSearchModal({
               value={publication}
               onChange={(e) => setPublication(e.target.value)}
               placeholder="ex: SciELO, Nature, Lancet"
-              className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1a5f7a]"
+              className="px-3 min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1a5f7a]"
             />
           </div>
 
@@ -210,7 +210,7 @@ export function AdvancedSearchModal({
                 placeholder="ex: 2018"
                 min={1800}
                 max={2035}
-                className="w-28 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm tabular-nums"
+                className="w-28 px-3 min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-sm tabular-nums"
               />
               <span className="text-xs text-slate-400">—</span>
               <input
@@ -220,22 +220,22 @@ export function AdvancedSearchModal({
                 placeholder="ex: 2026"
                 min={1800}
                 max={2035}
-                className="w-28 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm tabular-nums"
+                className="w-28 px-3 min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-sm tabular-nums"
               />
             </div>
           </div>
 
-          <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3">
+          <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              className="px-4 min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-sm font-semibold cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 min-h-[42px] rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-sm font-semibold cursor-pointer"
             >
               <Search className="w-4 h-4" />
               <span>Pesquisar</span>

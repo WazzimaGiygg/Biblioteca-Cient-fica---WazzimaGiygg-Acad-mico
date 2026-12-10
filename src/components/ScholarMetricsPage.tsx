@@ -111,66 +111,66 @@ export function ScholarMetricsPage({ onNavigate }: ScholarMetricsPageProps) {
   const maxYearCount = Math.max(1, ...repoMetrics.sortedYears.map((y) => y[1]));
 
   return (
-    <main className="max-w-[1400px] mx-auto px-4 sm:px-8 py-8 space-y-8">
+    <main className="max-w-[1400px] mx-auto px-3 sm:px-8 py-5 sm:py-8 space-y-6 sm:space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <button
             type="button"
             onClick={() => onNavigate({ page: 'home' })}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline mb-2 cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[38px] text-xs font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline mb-1 cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Voltar para a busca acadêmica</span>
           </button>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
-            <BarChart3 className="w-7 h-7 text-[#1a5f7a] dark:text-[#61a5c2]" />
+          <h1 className="text-xl sm:text-3xl font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
+            <BarChart3 className="w-6 h-6 sm:w-7 sm:h-7 text-[#1a5f7a] dark:text-[#61a5c2] shrink-0" />
             <span>Métricas e Bibliometria Acadêmica</span>
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
             Indicadores de produção do acervo WazzimaGiygg e ranking global de periódicos científicos por índice h e citações.
           </p>
         </div>
       </div>
 
       {/* Institutional Metrics Summary */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs">
-          <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-xs">
+          <div className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
             Documentos Publicados
           </div>
-          <div className="text-3xl font-bold text-[#1a5f7a] dark:text-[#61a5c2] tabular-nums">
+          <div className="text-2xl sm:text-3xl font-bold text-[#1a5f7a] dark:text-[#61a5c2] tabular-nums">
             {loadingLocal ? '...' : repoMetrics.totalArticles.toLocaleString(locale)}
           </div>
         </div>
-        <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs">
-          <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-xs">
+          <div className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
             Pesquisadores Indexados
           </div>
-          <div className="text-3xl font-bold text-[#1a5f7a] dark:text-[#61a5c2] tabular-nums">
+          <div className="text-2xl sm:text-3xl font-bold text-[#1a5f7a] dark:text-[#61a5c2] tabular-nums">
             {loadingLocal ? '...' : repoMetrics.totalAuthors.toLocaleString(locale)}
           </div>
         </div>
-        <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs">
-          <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-xs">
+          <div className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
             Leituras Totais
           </div>
-          <div className="text-3xl font-bold text-[#1a5f7a] dark:text-[#61a5c2] tabular-nums">
+          <div className="text-2xl sm:text-3xl font-bold text-[#1a5f7a] dark:text-[#61a5c2] tabular-nums">
             {loadingLocal ? '...' : repoMetrics.totalViews.toLocaleString(locale)}
           </div>
         </div>
-        <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs">
-          <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-xs">
+          <div className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
             Índice h de Leituras
           </div>
-          <div className="text-3xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
+          <div className="text-2xl sm:text-3xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
             {loadingLocal ? '...' : repoMetrics.archiveH}
           </div>
         </div>
       </section>
 
       {/* Repository Charts & Rankings */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-xs">
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-xs">
           <h2 className="text-base font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2 mb-4">
             <TrendingUp className="w-4 h-4" />
             <span>Produção do Acervo por Ano</span>
@@ -178,11 +178,11 @@ export function ScholarMetricsPage({ onNavigate }: ScholarMetricsPageProps) {
           {repoMetrics.sortedYears.length === 0 ? (
             <p className="text-sm text-slate-500">Sem dados anuais suficientes.</p>
           ) : (
-            <div className="flex items-end gap-2 h-44 pt-4">
+            <div className="flex items-end gap-2 h-44 pt-4 overflow-x-auto no-scrollbar">
               {repoMetrics.sortedYears.map(([year, count]) => {
                 const heightPct = Math.max(8, Math.round((count / maxYearCount) * 100));
                 return (
-                  <div key={year} className="flex-1 flex flex-col items-center gap-1 min-w-0">
+                  <div key={year} className="flex-1 flex flex-col items-center gap-1 min-w-[28px]">
                     <span className="text-xs font-bold text-slate-700 dark:text-slate-200 tabular-nums">
                       {count}
                     </span>
@@ -231,7 +231,7 @@ export function ScholarMetricsPage({ onNavigate }: ScholarMetricsPageProps) {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-xs">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-xs">
           <h2 className="text-base font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2 mb-4">
             <Users className="w-4 h-4" />
             <span>Pesquisadores com Maior Produção no Acervo</span>
@@ -243,15 +243,15 @@ export function ScholarMetricsPage({ onNavigate }: ScholarMetricsPageProps) {
               {repoMetrics.topAuthors.map((author, idx) => (
                 <div
                   key={author.name}
-                  className="py-2.5 flex items-center justify-between gap-3 text-sm"
+                  className="py-2 flex items-center justify-between gap-3 text-sm"
                 >
                   <button
                     type="button"
                     onClick={() => onNavigate({ page: 'articles', initialQuery: author.name })}
-                    className="text-left font-medium text-[#1a5f7a] dark:text-[#61a5c2] hover:underline truncate cursor-pointer"
+                    className="text-left font-medium text-[#1a5f7a] dark:text-[#61a5c2] hover:underline truncate cursor-pointer min-h-[36px] flex items-center"
                   >
                     <span className="text-slate-400 mr-2 tabular-nums">{idx + 1}.</span>
-                    {author.name}
+                    <span className="truncate">{author.name}</span>
                   </button>
                   <div className="text-xs text-slate-500 dark:text-slate-400 shrink-0 tabular-nums">
                     <span className="font-bold text-slate-800 dark:text-slate-200">
@@ -270,13 +270,13 @@ export function ScholarMetricsPage({ onNavigate }: ScholarMetricsPageProps) {
                 <BookOpen className="w-3.5 h-3.5" />
                 <span>Artigos mais consultados</span>
               </h3>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 {repoMetrics.topArticles.slice(0, 4).map((art) => (
                   <button
                     key={art.id}
                     type="button"
                     onClick={() => onNavigate({ page: 'view-article', uid: art.uid })}
-                    className="flex items-center justify-between gap-2 w-full text-left text-xs hover:text-[#1a5f7a] dark:hover:text-[#61a5c2] cursor-pointer"
+                    className="flex items-center justify-between gap-2 w-full min-h-[36px] text-left text-xs hover:text-[#1a5f7a] dark:hover:text-[#61a5c2] cursor-pointer"
                   >
                     <span className="truncate font-medium">{art.title}</span>
                     <span className="shrink-0 text-slate-500 tabular-nums">
@@ -291,11 +291,11 @@ export function ScholarMetricsPage({ onNavigate }: ScholarMetricsPageProps) {
       </section>
 
       {/* Live Global Journals / Venues Ranking (Google Scholar Metrics equivalent) */}
-      <section className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 mb-4 border-b border-slate-200 dark:border-slate-800">
+      <section className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-xs">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 pb-4 mb-4 border-b border-slate-200 dark:border-slate-800">
           <div>
-            <h2 className="text-lg font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2">
-              <Award className="w-5 h-5" />
+            <h2 className="text-base sm:text-lg font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2">
+              <Award className="w-5 h-5 shrink-0" />
               <span>Principais Publicações Científicas (Ranking de Periódicos)</span>
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -303,12 +303,12 @@ export function ScholarMetricsPage({ onNavigate }: ScholarMetricsPageProps) {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden text-xs font-semibold">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
+            <div className="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden text-xs font-semibold w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => setCountryFilter('BR')}
-                className={`px-3 py-1.5 cursor-pointer ${
+                className={`flex-1 sm:flex-none px-3 min-h-[40px] cursor-pointer whitespace-nowrap ${
                   countryFilter === 'BR'
                     ? 'bg-[#1a5f7a] text-white'
                     : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300'
@@ -319,7 +319,7 @@ export function ScholarMetricsPage({ onNavigate }: ScholarMetricsPageProps) {
               <button
                 type="button"
                 onClick={() => setCountryFilter('all')}
-                className={`px-3 py-1.5 cursor-pointer ${
+                className={`flex-1 sm:flex-none px-3 min-h-[40px] cursor-pointer whitespace-nowrap ${
                   countryFilter === 'all'
                     ? 'bg-[#1a5f7a] text-white'
                     : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300'
@@ -329,14 +329,14 @@ export function ScholarMetricsPage({ onNavigate }: ScholarMetricsPageProps) {
               </button>
             </div>
 
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <div className="relative w-full sm:w-64">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={venueQuery}
                 onChange={(e) => setVenueQuery(e.target.value)}
                 placeholder="Filtrar área ou periódico..."
-                className="pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs focus:outline-none focus:border-[#1a5f7a]"
+                className="w-full pl-9 pr-3 min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-xs focus:outline-none focus:border-[#1a5f7a]"
               />
             </div>
           </div>
@@ -351,7 +351,7 @@ export function ScholarMetricsPage({ onNavigate }: ScholarMetricsPageProps) {
             Nenhum periódico encontrado para os filtros selecionados.
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="-mx-4 sm:mx-0 px-4 sm:px-0 overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500">

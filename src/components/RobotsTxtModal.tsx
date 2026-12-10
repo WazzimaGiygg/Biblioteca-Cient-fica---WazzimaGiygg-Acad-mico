@@ -118,19 +118,19 @@ export function RobotsTxtModal({ open, initialDomain = '', onClose }: RobotsTxtM
   };
 
   return (
-    <div className="fixed inset-0 z-[105] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-4xl w-full shadow-2xl overflow-hidden my-8">
+    <div className="fixed inset-0 z-[105] bg-slate-950/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-2 sm:p-4 overflow-y-auto">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-2xl sm:rounded-2xl max-w-4xl w-full max-h-[92vh] sm:max-h-[88vh] shadow-2xl overflow-hidden my-0 sm:my-8 flex flex-col">
         {/* Header */}
-        <div className="px-6 py-4 bg-gradient-to-r from-[#0d3b4f] to-[#1a5f7a] text-white flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-gradient-to-r from-[#0d3b4f] to-[#1a5f7a] text-white flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
               <Bot className="w-5 h-5" />
             </div>
-            <div>
-              <h2 className="text-base sm:text-lg font-bold leading-tight">
+            <div className="min-w-0">
+              <h2 className="text-base sm:text-lg font-bold leading-tight truncate">
                 Buscador &amp; Inspetor de robots.txt
               </h2>
-              <p className="text-xs text-sky-100">
+              <p className="text-xs text-sky-100 line-clamp-1 sm:line-clamp-none">
                 Consulte diretivas de rastreamento, Sitemaps e permissões de indexação em tempo real
               </p>
             </div>
@@ -139,19 +139,19 @@ export function RobotsTxtModal({ open, initialDomain = '', onClose }: RobotsTxtM
             type="button"
             onClick={onClose}
             aria-label="Fechar buscador robots.txt"
-            className="p-1.5 rounded-lg hover:bg-white/15 transition-colors cursor-pointer"
+            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg hover:bg-white/15 transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-5 sm:p-6 space-y-5 max-h-[78vh] overflow-y-auto">
+        <div className="p-4 sm:p-6 space-y-5 flex-1 overflow-y-auto">
           {/* Presets */}
           <div className="space-y-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
               Domínios Rápidos (Ecossistema &amp; Repositórios):
             </span>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex sm:flex-wrap gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
               {PRESET_DOMAINS.map((preset) => (
                 <button
                   key={preset.value}
@@ -160,7 +160,7 @@ export function RobotsTxtModal({ open, initialDomain = '', onClose }: RobotsTxtM
                     setDomainInput(preset.value);
                     void runSearch(preset.value, testPath, testAgent);
                   }}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`px-3 min-h-[36px] rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     domainInput === preset.value
                       ? 'bg-[#1a5f7a] text-white'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -191,7 +191,7 @@ export function RobotsTxtModal({ open, initialDomain = '', onClose }: RobotsTxtM
                   value={domainInput}
                   onChange={(e) => setDomainInput(e.target.value)}
                   placeholder="ex: cientifico.wazzimagiygg.com ou scielo.org"
-                  className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#1a5f7a]"
+                  className="w-full pl-9 pr-3 min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#1a5f7a]"
                 />
               </div>
             </div>
@@ -205,7 +205,7 @@ export function RobotsTxtModal({ open, initialDomain = '', onClose }: RobotsTxtM
                 value={testPath}
                 onChange={(e) => setTestPath(e.target.value)}
                 placeholder="/ ou /api/"
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#1a5f7a]"
+                className="w-full px-3 min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#1a5f7a]"
               />
             </div>
 
@@ -216,7 +216,7 @@ export function RobotsTxtModal({ open, initialDomain = '', onClose }: RobotsTxtM
               <select
                 value={testAgent}
                 onChange={(e) => setTestAgent(e.target.value)}
-                className="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#1a5f7a]"
+                className="w-full px-2.5 min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#1a5f7a]"
               >
                 <option value="Googlebot-Scholar">Googlebot-Scholar</option>
                 <option value="Googlebot">Googlebot</option>
@@ -237,7 +237,7 @@ export function RobotsTxtModal({ open, initialDomain = '', onClose }: RobotsTxtM
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] disabled:opacity-60 text-white text-xs font-semibold transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-4 min-h-[42px] rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] disabled:opacity-60 text-white text-xs font-semibold transition-colors cursor-pointer"
               >
                 <Search className="w-3.5 h-3.5" />
                 <span>{loading ? 'Buscando...' : 'Buscar'}</span>

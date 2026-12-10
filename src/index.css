@@ -14,11 +14,23 @@
     --border-color: #e0e0e0;
   }
 
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   body {
     font-family: 'Lato', -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: var(--light-bg);
     color: var(--text-dark);
     -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a,
+  select {
+    touch-action: manipulation;
   }
 
   html.dark body {
@@ -57,6 +69,8 @@
   font-family: 'Merriweather', Georgia, serif;
   line-height: 1.85;
   color: #243442;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 html.dark .article-prose {
@@ -143,12 +157,48 @@ html.dark .article-prose pre {
   color: #e2e8f0;
 }
 
+.article-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+}
+
 .article-prose table {
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   width: 100%;
+  max-width: 100%;
   border-collapse: collapse;
   margin: 1.5rem 0;
   font-family: 'Lato', sans-serif;
   font-size: 0.925rem;
+}
+
+/* Mobile swipeable filter / action bars without visible scrollbar clutter */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Mobile Quill editor wrap */
+.ql-toolbar.ql-snow {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 .article-prose th,

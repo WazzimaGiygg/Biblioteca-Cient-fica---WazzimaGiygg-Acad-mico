@@ -33,7 +33,7 @@ export function AppearanceModal({
 
   return (
     <div
-      className="fixed inset-0 z-[105] bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-4 no-print overflow-y-auto"
+      className="fixed inset-0 z-[105] bg-black/70 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-2 sm:p-4 no-print overflow-y-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -41,14 +41,14 @@ export function AppearanceModal({
       aria-modal="true"
       aria-labelledby="appearance-modal-title"
     >
-      <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-6">
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <div>
+      <div className="bg-white dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl max-w-3xl w-full max-h-[92vh] sm:max-h-[88vh] shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-0 sm:my-6 flex flex-col">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+          <div className="min-w-0 pr-2">
             <h3
               id="appearance-modal-title"
               className="text-base font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2"
             >
-              <Palette className="w-5 h-5" />
+              <Palette className="w-5 h-5 shrink-0" />
               <span>Extensão de Aparência &amp; Temas</span>
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -60,14 +60,14 @@ export function AppearanceModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
             aria-label="Fechar"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-5 sm:p-6 space-y-6 max-h-[76vh] overflow-y-auto">
+        <div className="p-4 sm:p-6 space-y-5 sm:space-y-6 flex-1 overflow-y-auto">
           {GROUPS.filter((grp) => grp.id !== 'sistema' || isAdminMode).map((grp) => {
             const items = ALL_THEME_OPTIONS.filter((opt) => opt.group === grp.id);
             return (

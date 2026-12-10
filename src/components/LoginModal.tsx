@@ -66,7 +66,7 @@ export function LoginModal() {
 
   return (
     <div
-      className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-4 no-print"
+      className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-2 sm:p-4 no-print"
       onClick={(e) => {
         if (e.target === e.currentTarget) closeLoginModal();
       }}
@@ -74,28 +74,28 @@ export function LoginModal() {
       aria-modal="true"
       aria-labelledby="login-modal-title"
     >
-      <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700">
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <h3 id="login-modal-title" className="text-lg font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2">
-            {mode === 'login' ? <LogIn className="w-5 h-5" /> : <UserPlus className="w-5 h-5" />}
+      <div className="bg-white dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl max-w-md w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-700">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white dark:bg-slate-900 z-10">
+          <h3 id="login-modal-title" className="text-base sm:text-lg font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2">
+            {mode === 'login' ? <LogIn className="w-5 h-5 shrink-0" /> : <UserPlus className="w-5 h-5 shrink-0" />}
             <span>{mode === 'login' ? t.modals.login.title : t.modals.login.registerTitle}</span>
           </h3>
           <button
             type="button"
             onClick={closeLoginModal}
-            className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer"
+            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer shrink-0"
             aria-label={t.actions.close}
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           <button
             type="button"
             onClick={() => void handleGoogle()}
             disabled={submitting}
-            className="w-full py-3 px-4 rounded-xl bg-[#4285F4] hover:bg-[#3367d6] text-white font-semibold text-sm flex items-center justify-center gap-3 transition-colors cursor-pointer disabled:opacity-60"
+            className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#4285F4] hover:bg-[#3367d6] text-white font-semibold text-sm flex items-center justify-center gap-3 transition-colors cursor-pointer disabled:opacity-60"
           >
             <svg className="w-5 h-5 bg-white rounded-full p-0.5" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -137,7 +137,7 @@ export function LoginModal() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={t.modals.login.email}
-              className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 text-sm focus:outline-none focus:border-[#1a5f7a] focus:ring-2 focus:ring-[#1a5f7a]/15"
+              className="w-full px-4 min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 text-base sm:text-sm focus:outline-none focus:border-[#1a5f7a] focus:ring-2 focus:ring-[#1a5f7a]/15"
             />
             <input
               type="password"
@@ -145,10 +145,10 @@ export function LoginModal() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder={t.modals.login.password}
-              className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 text-sm focus:outline-none focus:border-[#1a5f7a] focus:ring-2 focus:ring-[#1a5f7a]/15"
+              className="w-full px-4 min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 text-base sm:text-sm focus:outline-none focus:border-[#1a5f7a] focus:ring-2 focus:ring-[#1a5f7a]/15"
             />
             {mode === 'register' && (
-              <label className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer pt-1">
+              <label className="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer pt-1">
                 <input
                   type="checkbox"
                   checked={lgpdAccepted}
@@ -164,7 +164,7 @@ export function LoginModal() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white font-semibold text-sm transition-colors cursor-pointer disabled:opacity-60"
+              className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white font-semibold text-sm transition-colors cursor-pointer disabled:opacity-60"
             >
               {mode === 'login' ? t.modals.login.submit : t.modals.login.registerSubmit}
             </button>
@@ -177,7 +177,7 @@ export function LoginModal() {
                 setMode((prev) => (prev === 'login' ? 'register' : 'login'));
                 setErrorMsg(null);
               }}
-              className="text-sm font-medium text-[#1a5f7a] dark:text-[#61a5c2] hover:underline cursor-pointer"
+              className="min-h-[38px] px-2 text-sm font-medium text-[#1a5f7a] dark:text-[#61a5c2] hover:underline cursor-pointer"
             >
               {mode === 'login' ? t.modals.login.register : t.modals.login.backToLogin}
             </button>

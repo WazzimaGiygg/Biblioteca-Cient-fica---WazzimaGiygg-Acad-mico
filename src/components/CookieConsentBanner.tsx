@@ -6,9 +6,10 @@ import { useToast } from './ToastContainer';
 
 interface CookieConsentBannerProps {
   onOpenPrivacy: () => void;
+  forceMobile?: boolean;
 }
 
-export function CookieConsentBanner({ onOpenPrivacy }: CookieConsentBannerProps) {
+export function CookieConsentBanner({ onOpenPrivacy, forceMobile = false }: CookieConsentBannerProps) {
   const { t } = useI18n();
   const { showToast } = useToast();
   const [visible, setVisible] = useState(false);
@@ -45,14 +46,18 @@ export function CookieConsentBanner({ onOpenPrivacy }: CookieConsentBannerProps)
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-[90] bg-slate-950/95 backdrop-blur-md text-white border-t-2 border-[#61a5c2] shadow-2xl px-4 py-5 no-print">
-      <div className="max-w-[1200px] mx-auto flex flex-col gap-4">
+    <div
+      className={`fixed ${
+        forceMobile ? 'bottom-14' : 'bottom-14 md:bottom-0'
+      } left-0 right-0 z-[90] bg-slate-950/95 backdrop-blur-md text-white border-t-2 border-[#61a5c2] shadow-2xl px-3.5 sm:px-4 py-3.5 sm:py-5 no-print`}
+    >
+      <div className="max-w-[1200px] mx-auto flex flex-col gap-3 sm:gap-4">
         <div>
-          <h3 className="text-base font-bold text-white flex items-center gap-2 mb-1.5">
-            <Shield className="w-4 h-4 text-[#61a5c2]" />
+          <h3 className="text-sm sm:text-base font-bold text-white flex items-center gap-2 mb-1">
+            <Shield className="w-4 h-4 text-[#61a5c2] shrink-0" />
             <span>{t.cookie.title}</span>
           </h3>
-          <p className="text-sm text-slate-300 leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
             {t.cookie.message}
             <button
               type="button"
@@ -65,12 +70,12 @@ export function CookieConsentBanner({ onOpenPrivacy }: CookieConsentBannerProps)
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-4 text-xs sm:text-sm text-slate-200">
-          <label className="inline-flex items-center gap-2 opacity-75 cursor-not-allowed">
+        <div className="flex flex-wrap gap-3 sm:gap-4 text-xs sm:text-sm text-slate-200">
+          <label className="inline-flex items-center gap-2 opacity-75 cursor-not-allowed min-h-[32px]">
             <input type="checkbox" checked disabled className="accent-[#61a5c2] w-4 h-4" />
             <span>{t.cookie.essential}</span>
           </label>
-          <label className="inline-flex items-center gap-2 cursor-pointer">
+          <label className="inline-flex items-center gap-2 cursor-pointer min-h-[32px]">
             <input
               type="checkbox"
               checked={analytics}
@@ -79,7 +84,7 @@ export function CookieConsentBanner({ onOpenPrivacy }: CookieConsentBannerProps)
             />
             <span>{t.cookie.analytics}</span>
           </label>
-          <label className="inline-flex items-center gap-2 cursor-pointer">
+          <label className="inline-flex items-center gap-2 cursor-pointer min-h-[32px]">
             <input
               type="checkbox"
               checked={advertising}
@@ -90,11 +95,11 @@ export function CookieConsentBanner({ onOpenPrivacy }: CookieConsentBannerProps)
           </label>
         </div>
 
-        <div className="flex flex-wrap gap-2.5">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0 sm:flex-wrap">
           <button
             type="button"
             onClick={handleAcceptAll}
-            className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 min-h-[40px] rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <Check className="w-4 h-4" />
             {t.cookie.acceptAll}
@@ -102,7 +107,7 @@ export function CookieConsentBanner({ onOpenPrivacy }: CookieConsentBannerProps)
           <button
             type="button"
             onClick={handleRejectAll}
-            className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 min-h-[40px] rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <X className="w-4 h-4" />
             {t.cookie.rejectAll}
@@ -110,7 +115,7 @@ export function CookieConsentBanner({ onOpenPrivacy }: CookieConsentBannerProps)
           <button
             type="button"
             onClick={handleCustomize}
-            className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full border border-slate-600 hover:bg-white/10 text-slate-200 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 min-h-[40px] rounded-full border border-slate-600 hover:bg-white/10 text-slate-200 text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <SlidersHorizontal className="w-4 h-4" />
             {t.cookie.customize}

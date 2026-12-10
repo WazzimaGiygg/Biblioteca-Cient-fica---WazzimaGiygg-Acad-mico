@@ -238,7 +238,7 @@ export function GoogleScholarModal({
 
   return (
     <div
-      className="fixed inset-0 z-[108] bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-4 no-print"
+      className="fixed inset-0 z-[108] bg-black/70 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-2 sm:p-4 no-print"
       onClick={(e) => {
         if (e.target === e.currentTarget && !importing) onClose();
       }}
@@ -246,18 +246,18 @@ export function GoogleScholarModal({
       aria-modal="true"
       aria-labelledby="gs-detector-title"
     >
-      <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900 shrink-0">
-          <div>
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900 shrink-0">
+          <div className="min-w-0 pr-2">
             <h3
               id="gs-detector-title"
               className="text-base sm:text-lg font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2"
             >
-              <GraduationCap className="w-5 h-5" />
+              <GraduationCap className="w-5 h-5 shrink-0" />
               <span>Detectar e Importar Artigos do Google Acadêmico</span>
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2 sm:line-clamp-none">
               Cole um link do Google Acadêmico, URL científica (metadados citation_*), BibTeX, RIS/EndNote, CSV, DOI ou referência para detectar e exibir no site.
             </p>
           </div>
@@ -265,7 +265,7 @@ export function GoogleScholarModal({
             type="button"
             disabled={importing}
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-40"
+            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-40 shrink-0"
             aria-label="Fechar"
           >
             <X className="w-5 h-5" />
@@ -273,7 +273,7 @@ export function GoogleScholarModal({
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-5 overflow-y-auto flex-1">
+        <div className="p-4 sm:p-6 space-y-5 overflow-y-auto flex-1">
           {/* Smart Input Form */}
           <form
             onSubmit={(e) => {
@@ -319,7 +319,7 @@ export function GoogleScholarModal({
                 '• @article{silva2024, title={...}, author={Silva, J.}, journal={...}, year={2024}}\n' +
                 '• 10.1590/S0102-311X2012000400001  ou  título / citação copiada do Google Acadêmico'
               }
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm text-slate-900 dark:text-white font-mono focus:outline-none focus:border-[#1a5f7a]"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-sm text-slate-900 dark:text-white font-mono focus:outline-none focus:border-[#1a5f7a]"
             />
 
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -337,7 +337,7 @@ export function GoogleScholarModal({
               <button
                 type="submit"
                 disabled={detecting || !rawInput.trim()}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 min-h-[42px] rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
               >
                 <Search className="w-3.5 h-3.5" />
                 <span>{detecting ? 'Detectando...' : 'Detectar Artigos'}</span>
@@ -467,16 +467,16 @@ export function GoogleScholarModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex flex-wrap items-center justify-between gap-3 shrink-0">
-          <span className="text-xs text-slate-500 dark:text-slate-400">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 shrink-0">
+          <span className="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">
             Artigos importados aparecem imediatamente na vitrine e no leitor do site.
           </span>
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
             <button
               type="button"
               disabled={importing}
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 cursor-pointer disabled:opacity-40"
+              className="px-4 min-h-[40px] rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 cursor-pointer disabled:opacity-40"
             >
               Fechar
             </button>
@@ -485,7 +485,7 @@ export function GoogleScholarModal({
               type="button"
               disabled={importing || selectedIds.size === 0}
               onClick={handleDisplayOnSite}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-4 min-h-[40px] rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
             >
               <Globe className="w-3.5 h-3.5" />
               <span>Exibir no Site ({selectedIds.size})</span>
@@ -496,7 +496,7 @@ export function GoogleScholarModal({
                 type="button"
                 disabled={importing || selectedIds.size === 0}
                 onClick={() => void handlePublishToFirestore()}
-                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-4 sm:px-5 min-h-[40px] rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
               >
                 <Database className="w-3.5 h-3.5" />
                 <span>

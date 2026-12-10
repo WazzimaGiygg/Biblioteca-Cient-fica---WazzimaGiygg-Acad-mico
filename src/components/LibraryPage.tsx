@@ -39,6 +39,8 @@ import {
   Library,
   Sliders,
   Bot,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useExtensions } from '../context/ExtensionContext';
@@ -232,6 +234,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
   const [relatedTarget, setRelatedTarget] = useState<Article | null>(null);
   const [citedByTarget, setCitedByTarget] = useState<Article | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   // Modals
   const [quickViewArticle, setQuickViewArticle] = useState<Article | null>(null);
@@ -1049,19 +1052,19 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     <main>
       {/* Scientific Banner */}
       {mode === 'home' && (
-        <section className="bg-gradient-to-br from-[#1a5f7a] to-[#2c7da0] text-white py-9 px-6 text-center">
+        <section className="bg-gradient-to-br from-[#1a5f7a] to-[#2c7da0] text-white py-6 sm:py-9 px-4 sm:px-6 text-center">
           <div className="max-w-4xl mx-auto">
             {effectiveTheme === 'wikidiota' && (
               <p className="text-xs font-serif italic text-slate-600 mb-1.5">
                 Wikidiota — Wikiomite Foundation · Edição Sátira &amp; Paródia Livre
               </p>
             )}
-            <h1 className="text-2xl sm:text-4xl font-bold tracking-tight mb-2.5 text-balance">
+            <h1 className="text-xl sm:text-4xl font-bold tracking-tight mb-2 text-balance">
               {effectiveTheme === 'wikidiota'
                 ? 'Wikidiota Acadêmico — A Enciclopédia que Quase Sabe Tudo'
                 : t.banner.title}
             </h1>
-            <p className="text-sm sm:text-base text-sky-100 max-w-2xl mx-auto">
+            <p className="text-xs sm:text-base text-sky-100 max-w-2xl mx-auto">
               {effectiveTheme === 'wikidiota'
                 ? 'Wikiomite Foundation (Paródia) · «Onde até as notas de rodapé carecem de fontes imaginárias.»'
                 : t.banner.subtitle}
@@ -1071,10 +1074,10 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       )}
 
       {/* Institutional + Global Capability Stats Bar */}
-      <section className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-4 shadow-xs transition-colors">
-        <div className="max-w-[1400px] mx-auto px-5 sm:px-8 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-          <div className="flex items-center gap-3">
-            <span className="text-2xl sm:text-3xl font-bold text-[#1a5f7a] dark:text-[#61a5c2] tabular-nums">
+      <section className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-3.5 sm:py-4 shadow-xs transition-colors">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <span className="text-xl sm:text-3xl font-bold text-[#1a5f7a] dark:text-[#61a5c2] tabular-nums">
               {stats.totalArticles.toLocaleString(locale)}
             </span>
             <span className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
@@ -1121,11 +1124,11 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       {/* Admin Toolbar */}
       {isAdmin && (
         <div className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-2.5">
-          <div className="max-w-[1400px] mx-auto px-5 sm:px-8 flex flex-wrap justify-end gap-2.5">
+          <div className="max-w-[1400px] mx-auto px-4 sm:px-8 flex sm:flex-wrap items-center justify-start sm:justify-end gap-2 overflow-x-auto no-scrollbar pb-0.5">
             <button
               type="button"
               onClick={() => onNavigate({ page: 'admin' })}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold transition-all shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 sm:px-5 min-h-[40px] rounded-full bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold transition-all shadow-sm cursor-pointer whitespace-nowrap shrink-0"
             >
               <Sliders className="w-4 h-4" />
               <span>Configurações &amp; Extensões (Admin)</span>
@@ -1133,7 +1136,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
             <button
               type="button"
               onClick={() => setImporterOpen(true)}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-[#1a5f7a] text-[#1a5f7a] dark:text-[#61a5c2] dark:border-[#61a5c2] hover:bg-sky-50 dark:hover:bg-sky-950/40 text-sm font-semibold transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 sm:px-5 min-h-[40px] rounded-full border border-[#1a5f7a] text-[#1a5f7a] dark:text-[#61a5c2] dark:border-[#61a5c2] hover:bg-sky-50 dark:hover:bg-sky-950/40 text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0"
             >
               <DownloadCloud className="w-4 h-4" />
               <span>Importar Acervo Principal (BD)</span>
@@ -1141,7 +1144,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
             <button
               type="button"
               onClick={() => onNavigate({ page: 'add-article' })}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-sm font-semibold transition-all shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 sm:px-5 min-h-[40px] rounded-full bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-xs sm:text-sm font-semibold transition-all shadow-sm cursor-pointer whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4" />
               <span>{t.admin.newArticle}</span>
@@ -1151,11 +1154,11 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       )}
 
       {/* Search Section (Google Scholar Engine + Data Source Mode + Autocomplete) */}
-      <section className="max-w-[1400px] mx-auto px-4 sm:px-8 mt-7">
-        <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200/80 dark:border-slate-800">
+      <section className="max-w-[1400px] mx-auto px-3 sm:px-8 mt-4 sm:mt-7">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-7 shadow-sm border border-slate-200/80 dark:border-slate-800">
           {/* Top Data Source & Scholar Action Row */}
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
-            <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div className="flex sm:flex-wrap items-center gap-1.5 overflow-x-auto pb-1 -mx-1 px-1 no-scrollbar w-full sm:w-auto">
               {(
                 [
                   { id: 'unified', label: 'Pesquisa Unificada', icon: Layers },
@@ -1189,20 +1192,20 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                         setDataSource(src.id);
                         setCurrentPage(1);
                       }}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-3 min-h-[38px] rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                         active
                           ? 'bg-[#1a5f7a] text-white'
                           : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                       }`}
                     >
-                      <Icon className="w-3.5 h-3.5" />
+                      <Icon className="w-3.5 h-3.5 shrink-0" />
                       <span>{src.label}</span>
                     </button>
                   );
                 })}
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 text-xs">
+            <div className="flex sm:flex-wrap items-center gap-3 overflow-x-auto pb-0.5 no-scrollbar w-full sm:w-auto text-xs">
               {isExtensionEnabled('ext_scholar_importer') && (
                 <button
                   type="button"
@@ -1210,7 +1213,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                     setScholarModalInitialInput('');
                     setScholarModalOpen(true);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <GraduationCap className="w-3.5 h-3.5" />
                   <span>Importar / Detectar Google Acadêmico</span>
@@ -1223,7 +1226,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                     setRobotsModalInitialDomain('');
                     setRobotsModalOpen(true);
                   }}
-                  className="inline-flex items-center gap-1.5 font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1.5 min-h-[36px] font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Bot className="w-3.5 h-3.5" />
                   <span>Buscar robots.txt</span>
@@ -1232,7 +1235,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
               <button
                 type="button"
                 onClick={() => setAdvancedOpen(true)}
-                className="inline-flex items-center gap-1.5 font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[36px] font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline cursor-pointer whitespace-nowrap shrink-0"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 <span>Pesquisa avançada</span>
@@ -1240,7 +1243,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
               <button
                 type="button"
                 onClick={() => setAlertsOpen(true)}
-                className="inline-flex items-center gap-1.5 font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline cursor-pointer tabular-nums"
+                className="inline-flex items-center gap-1.5 min-h-[36px] font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline cursor-pointer tabular-nums whitespace-nowrap shrink-0"
               >
                 <BellPlus className="w-3.5 h-3.5" />
                 <span>Alertas ({alerts.length})</span>
@@ -1248,7 +1251,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
               <button
                 type="button"
                 onClick={() => setHistoryPanelOpen((prev) => !prev)}
-                className={`inline-flex items-center gap-1.5 font-semibold hover:underline cursor-pointer tabular-nums ${
+                className={`inline-flex items-center gap-1.5 min-h-[36px] font-semibold hover:underline cursor-pointer tabular-nums whitespace-nowrap shrink-0 ${
                   historyPanelOpen
                     ? 'text-emerald-700 dark:text-emerald-400'
                     : 'text-[#1a5f7a] dark:text-[#61a5c2]'
@@ -1263,7 +1266,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                   setSavedOnly((prev) => !prev);
                   setCurrentPage(1);
                 }}
-                className={`inline-flex items-center gap-1.5 font-semibold hover:underline cursor-pointer tabular-nums ${
+                className={`inline-flex items-center gap-1.5 min-h-[36px] font-semibold hover:underline cursor-pointer tabular-nums whitespace-nowrap shrink-0 ${
                   savedOnly
                     ? 'text-amber-600 dark:text-amber-400'
                     : 'text-[#1a5f7a] dark:text-[#61a5c2]'
@@ -1338,7 +1341,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 setCurrentPage(1);
               }}
               aria-label={t.search.scopeLabel}
-              className="px-3.5 py-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:border-[#1a5f7a] md:w-44 shrink-0"
+              className="px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base sm:text-sm font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:border-[#1a5f7a] md:w-44 shrink-0"
             >
               <option value="all">{t.search.scopes.all}</option>
               <option value="title">{t.search.scopes.title}</option>
@@ -1347,7 +1350,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
             </select>
 
             <div className="flex-1 relative" ref={searchBoxRef}>
-              <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 ref={searchInputRef}
                 type="text"
@@ -1359,8 +1362,8 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                   setSearchInput(e.target.value);
                   setSuggestionsOpen(true);
                 }}
-                placeholder='Pesquisar artigos, DOIs, autores ou operadores ("frase", -termo, author:, intitle:) — Pressione /'
-                className="w-full pl-11 pr-9 py-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#1a5f7a] focus:ring-2 focus:ring-[#1a5f7a]/15 transition-all"
+                placeholder='Pesquisar artigos, DOIs, autores ou operadores ("frase", -termo, author:)'
+                className="w-full pl-10 sm:pl-11 pr-10 py-2.5 min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#1a5f7a] focus:ring-2 focus:ring-[#1a5f7a]/15 transition-all"
               />
               {searchInput && (
                 <button
@@ -1370,7 +1373,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                     setDebouncedSearch('');
                   }}
                   aria-label="Limpar busca"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1414,7 +1417,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
 
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-sm font-semibold transition-colors cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center gap-2 px-6 min-h-[44px] rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-sm font-semibold transition-colors cursor-pointer shrink-0"
             >
               <Search className="w-4 h-4" />
               <span>{t.search.button}</span>
@@ -1538,25 +1541,48 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       </section>
 
       {/* Main Content Layout: Google Scholar Faceted Rail + Results */}
-      <section className="max-w-[1400px] mx-auto px-4 sm:px-8 mt-7 grid grid-cols-1 lg:grid-cols-[290px_1fr] gap-7 items-start">
-        {/* Sidebar Facets */}
-        <aside className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 lg:sticky lg:top-20">
-          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-5">
-            <h2 className="text-base font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2">
+      <section className="max-w-[1400px] mx-auto px-3 sm:px-8 mt-4 sm:mt-7 grid grid-cols-1 lg:grid-cols-[290px_1fr] gap-4 sm:gap-7 items-start">
+        {/* Sidebar Facets (Collapsible on mobile so search results appear immediately) */}
+        <aside className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 lg:sticky lg:top-20">
+          <div className="flex items-center justify-between gap-2 lg:border-b lg:border-slate-200 lg:dark:border-slate-800 lg:pb-3 lg:mb-5">
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen((prev) => !prev)}
+              aria-expanded={mobileFiltersOpen}
+              className="lg:hidden flex-1 flex items-center justify-between gap-2 min-h-[40px] text-left cursor-pointer"
+            >
+              <span className="text-sm font-bold text-[#1a5f7a] dark:text-[#61a5c2] flex items-center gap-2">
+                <Filter className="w-4 h-4" />
+                <span>{t.filters.title}</span>
+                {hasActiveFilters && (
+                  <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                    (Ativos)
+                  </span>
+                )}
+              </span>
+              {mobileFiltersOpen ? (
+                <ChevronUp className="w-4 h-4 text-slate-500" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-slate-500" />
+              )}
+            </button>
+
+            <h2 className="hidden lg:flex text-base font-bold text-[#1a5f7a] dark:text-[#61a5c2] items-center gap-2">
               <Filter className="w-4 h-4" />
               <span>{t.filters.title}</span>
             </h2>
+
             <button
               type="button"
               onClick={handleResetFilters}
               title={t.filters.clear}
-              className="text-xs text-slate-500 dark:text-slate-400 hover:text-[#1a5f7a] dark:hover:text-[#61a5c2] inline-flex items-center gap-1 cursor-pointer"
+              className="min-h-[36px] min-w-[36px] flex items-center justify-center text-xs text-slate-500 dark:text-slate-400 hover:text-[#1a5f7a] dark:hover:text-[#61a5c2] cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="space-y-6">
+          <div className={`${mobileFiltersOpen ? 'block mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 lg:border-t-0 lg:pt-0 lg:mt-0' : 'hidden lg:block'} space-y-6`}>
             {/* Period Presets + Custom Year Range */}
             <div>
               <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">
@@ -1802,7 +1828,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         </aside>
 
         {/* Results Container */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200/80 dark:border-slate-800 min-w-0">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-7 shadow-sm border border-slate-200/80 dark:border-slate-800 min-w-0">
           {/* Active Cited By / Related Graph Banner */}
           {(citedByTarget || relatedTarget) && (
             <div className="mb-4 px-4 py-3 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-900 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -1829,7 +1855,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
           )}
 
           {/* Results Header Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-2 border-b border-slate-200 dark:border-slate-800">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3 pb-4 mb-2 border-b border-slate-200 dark:border-slate-800">
             <div className="flex flex-wrap items-center gap-3">
               <p className="text-sm font-medium text-slate-600 dark:text-slate-300 tabular-nums">
                 {isLoadingList
@@ -1847,13 +1873,13 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
               )}
             </div>
 
-            {/* Bulk Export & Copy Bibliography Controls (.bib, .ris, .csv, ABNT/APA) */}
+            {/* Bulk Export & Copy Bibliography Controls (.bib, .ris, .csv, ABNT/APA/LaTeX) */}
             {!isLoadingList && visibleArticles.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex sm:flex-wrap items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 no-scrollbar max-w-full">
                 <button
                   type="button"
                   onClick={() => void handleBulkCopyBibliography('abnt')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   <span>Copiar Bibliografia (ABNT)</span>
@@ -1861,14 +1887,14 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 <button
                   type="button"
                   onClick={() => void handleBulkCopyBibliography('apa')}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-2.5 min-h-[36px] rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <span>APA</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => void handleBulkCopyBibliography('latex')}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-2.5 min-h-[36px] rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <span>LaTeX</span>
                 </button>
@@ -1881,7 +1907,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                       'application/x-bibtex',
                     )
                   }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Download className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2]" />
                   <span>{t.search.exportBibtex}</span>
@@ -1895,7 +1921,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                       'application/x-tex',
                     )
                   }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Download className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2]" />
                   <span>{t.search.exportLatex}</span>
@@ -1909,7 +1935,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                       'application/x-research-info-systems',
                     )
                   }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Download className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2]" />
                   <span>{t.search.exportRis}</span>
@@ -1923,7 +1949,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                       'text/csv',
                     )
                   }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Download className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2]" />
                   <span>Exportar .csv</span>
@@ -2078,7 +2104,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                           {article.doi && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className="font-mono text-[11px]">DOI: {article.doi}</span>
+                              <span className="font-mono text-[11px] break-all">DOI: {article.doi}</span>
                             </>
                           )}
                           {(article.oaPdfUrl || !article.isExternal) && (
@@ -2100,7 +2126,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                         </div>
 
                         {/* Title */}
-                        <h3 className="text-lg sm:text-xl font-bold text-[#1a5f7a] dark:text-[#61a5c2] leading-snug mb-1.5">
+                        <h3 className="text-base sm:text-xl font-bold text-[#1a5f7a] dark:text-[#61a5c2] leading-snug mb-1.5 break-words">
                           <button
                             type="button"
                             onClick={() => void handleOpenArticle(article)}
@@ -2343,6 +2369,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                           </button>
                         )}
 
+                        {(article.oaPdfUrl || article.originalUrl) && (
+                          <a
+                            href={formatExternalUrl(article.oaPdfUrl || article.originalUrl || '')}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="sm:hidden inline-flex items-center gap-1 font-bold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline"
+                          >
+                            <FileText className="w-3.5 h-3.5" />
+                            <span>{article.oaPdfUrl ? '[PDF]' : '[HTML/DOI]'}</span>
+                          </a>
+                        )}
+
                         {article.originalUrl && (
                           <a
                             href={formatExternalUrl(article.originalUrl)}
@@ -2432,12 +2470,12 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex flex-wrap items-center justify-center gap-2 mt-7 pt-5 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mt-7 pt-5 border-t border-slate-200 dark:border-slate-800">
               <button
                 type="button"
                 disabled={safeCurrentPage === 1}
                 onClick={() => handlePageChange(safeCurrentPage - 1)}
-                className="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-[#1a5f7a] hover:text-white hover:border-[#1a5f7a] disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+                className="min-w-[40px] min-h-[40px] px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-[#1a5f7a] hover:text-white hover:border-[#1a5f7a] disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer flex items-center justify-center"
               >
                 «
               </button>
@@ -2447,7 +2485,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                   <button
                     type="button"
                     onClick={() => handlePageChange(1)}
-                    className="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-[#1a5f7a] hover:text-white transition-colors cursor-pointer tabular-nums"
+                    className="min-w-[40px] min-h-[40px] px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-[#1a5f7a] hover:text-white transition-colors cursor-pointer tabular-nums flex items-center justify-center"
                   >
                     1
                   </button>
@@ -2460,7 +2498,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                   key={p}
                   type="button"
                   onClick={() => handlePageChange(p)}
-                  className={`px-3.5 py-2 rounded-lg border text-sm font-medium transition-colors cursor-pointer tabular-nums ${
+                  className={`min-w-[40px] min-h-[40px] px-3 rounded-lg border text-sm font-medium transition-colors cursor-pointer tabular-nums flex items-center justify-center ${
                     p === safeCurrentPage
                       ? 'bg-[#1a5f7a] text-white border-[#1a5f7a]'
                       : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-[#1a5f7a] hover:text-white hover:border-[#1a5f7a]'
@@ -2478,7 +2516,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                   <button
                     type="button"
                     onClick={() => handlePageChange(totalPages)}
-                    className="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-[#1a5f7a] hover:text-white transition-colors cursor-pointer tabular-nums"
+                    className="min-w-[40px] min-h-[40px] px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-[#1a5f7a] hover:text-white transition-colors cursor-pointer tabular-nums flex items-center justify-center"
                   >
                     {totalPages}
                   </button>
@@ -2489,7 +2527,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 type="button"
                 disabled={safeCurrentPage === totalPages}
                 onClick={() => handlePageChange(safeCurrentPage + 1)}
-                className="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-[#1a5f7a] hover:text-white hover:border-[#1a5f7a] disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+                className="min-w-[40px] min-h-[40px] px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-[#1a5f7a] hover:text-white hover:border-[#1a5f7a] disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer flex items-center justify-center"
               >
                 »
               </button>
