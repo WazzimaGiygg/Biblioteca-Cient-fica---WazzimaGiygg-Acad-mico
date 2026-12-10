@@ -84,6 +84,7 @@ function AppShell() {
   const { showToast } = useToast();
   const {
     bootStatus,
+    allExtensionsVerified,
     effectiveTheme,
     isExtensionEnabled,
     setActiveTheme,
@@ -126,8 +127,8 @@ function AppShell() {
         ? 'text-[112%]'
         : '';
 
-  // Regra WAD.08.GJ.01: O site não pode abrir se as extensões não forem carregadas
-  if (bootStatus !== 'ready') {
+  // Regra WAD.08.GJ.01: O site não pode abrir se as extensões não forem carregadas por completo ou corretamente
+  if (bootStatus !== 'ready' || !allExtensionsVerified) {
     return (
       <>
         <ExtensionGateScreen />

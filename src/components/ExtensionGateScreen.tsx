@@ -1,10 +1,17 @@
 import { ShieldAlert, RefreshCw, Puzzle, CheckCircle2, XCircle, Lock, LogIn } from 'lucide-react';
 import { useExtensions } from '../context/ExtensionContext';
 import { useAuth } from '../context/AuthContext';
-import { APP_UPDATE_CYCLE } from '../types/extensions';
+import { APP_UPDATE_CYCLE, EXTENSION_REGISTRY } from '../types/extensions';
 
 export function ExtensionGateScreen() {
-  const { bootStatus, bootError, diagnostics, reloadExtensions, resetAllSettings } = useExtensions();
+  const {
+    bootStatus,
+    bootError,
+    allExtensionsVerified,
+    diagnostics,
+    reloadExtensions,
+    resetAllSettings,
+  } = useExtensions();
   const { user, isAdmin, openLoginModal } = useAuth();
 
   if (bootStatus === 'loading') {
@@ -26,7 +33,10 @@ export function ExtensionGateScreen() {
     );
   }
 
-  if (bootStatus === 'blocked') {
+  if (bootStatus === 'blocked' || !allExtensionsVerified) {
+    const loadedCount = diagnostics.filter((d) => d.loaded).length;
+    const expectedCount = EXTENSION_REGISTRY.length;
+
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-[#090d14] p-4">
         <div className="max-w-xl w-full bg-white dark:bg-slate-900 rounded-2xl border-2 border-rose-500/70 shadow-2xl p-6 sm:p-8">
@@ -34,19 +44,24 @@ export function ExtensionGateScreen() {
             <div className="w-11 h-11 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
               <ShieldAlert className="w-6 h-6" />
             </div>
-            <div>
-              <span className="inline-block text-[11px] font-mono font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400">
-                Bloqueio de Segurança · Regra WAD.08.GJ.01
-              </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-block text-[11px] font-mono font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400">
+                  Bloqueio de Segurança · Regra WAD.08.GJ.01
+                </span>
+                <span className="text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400">
+                  Carregadas: {loadedCount} / {expectedCount}
+                </span>
+              </div>
               <h1 className="text-xl font-bold text-slate-900 dark:text-white">
-                O site não pode ser aberto sem as extensões carregadas
+                O site não pode ser aberto sem as extensões carregadas corretamente
               </h1>
             </div>
           </div>
 
           <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 text-xs text-rose-800 dark:text-rose-200 mb-5">
             {bootError ||
-              'As extensões obrigatórias do sistema não puderam ser carregadas nesta sessão.'}
+              `Verificação incompleta (${loadedCount}/${expectedCount} módulos carregados). O acesso ao portal foi bloqueado até que todas as extensões sejam inicializadas corretamente.`}
           </div>
 
           {diagnostics.length > 0 && (
@@ -58,12 +73,12 @@ export function ExtensionGateScreen() {
                   </span>
                   <span
                     className={`inline-flex items-center gap-1 shrink-0 font-semibold ${
-                      item.loaded && item.enabled
+                      item.loaded
                         ? 'text-emerald-700 dark:text-emerald-400'
                         : 'text-rose-600 dark:text-rose-400'
                     }`}
                   >
-                    {item.loaded && item.enabled ? (
+                    {item.loaded ? (
                       <CheckCircle2 className="w-3.5 h-3.5" />
                     ) : (
                       <XCircle className="w-3.5 h-3.5" />

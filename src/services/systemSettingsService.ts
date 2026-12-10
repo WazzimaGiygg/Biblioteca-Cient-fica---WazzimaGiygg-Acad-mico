@@ -105,14 +105,45 @@ function parseSettingsFromDocData(data: Record<string, unknown> | undefined): Ad
   return null;
 }
 
-export function readLocalSettings(): AdminSystemSettings {
+export function inspectLocalSettingsIntegrity(): {
+  settings: AdminSystemSettings;
+  integrityError: string | null;
+} {
   try {
     const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
-    if (!raw) return createDefaultAdminSettings();
-    return sanitizeSettings(JSON.parse(raw) as Partial<AdminSystemSettings>);
+    if (!raw) {
+      return { settings: createDefaultAdminSettings(), integrityError: null };
+    }
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return {
+        settings: createDefaultAdminSettings(),
+        integrityError: 'Manifesto local de extensões corrompido (estrutura inválida).',
+      };
+    }
+    const obj = parsed as Partial<AdminSystemSettings>;
+    if (
+      obj.extensionStates !== undefined &&
+      (typeof obj.extensionStates !== 'object' ||
+        obj.extensionStates === null ||
+        Array.isArray(obj.extensionStates))
+    ) {
+      return {
+        settings: createDefaultAdminSettings(),
+        integrityError: 'Mapa local de extensões ausente ou malformado.',
+      };
+    }
+    return { settings: sanitizeSettings(obj), integrityError: null };
   } catch {
-    return createDefaultAdminSettings();
+    return {
+      settings: createDefaultAdminSettings(),
+      integrityError: 'Erro ao ler o manifesto local das extensões (JSON inválido).',
+    };
   }
+}
+
+export function readLocalSettings(): AdminSystemSettings {
+  return inspectLocalSettingsIntegrity().settings;
 }
 
 export function writeLocalSettings(settings: AdminSystemSettings): void {
@@ -132,8 +163,9 @@ function getTimeMs(iso: string | undefined): number {
 export async function loadSettingsFromSystem(): Promise<{
   settings: AdminSystemSettings;
   syncedWithCloud: boolean;
+  integrityError: string | null;
 }> {
-  const local = readLocalSettings();
+  const localInspection = inspectLocalSettingsIntegrity();
   const useBackend = shouldUseBackendSettingsApi();
 
   const [firestoreResult, serverResult] = await Promise.allSettled([
@@ -173,10 +205,14 @@ export async function loadSettingsFromSystem(): Promise<{
     candidates.sort((a, b) => getTimeMs(b.updatedAt) - getTimeMs(a.updatedAt));
     const latestRemote = candidates[0];
     writeLocalSettings(latestRemote);
-    return { settings: latestRemote, syncedWithCloud: synced };
+    return { settings: latestRemote, syncedWithCloud: synced, integrityError: null };
   }
 
-  return { settings: local, syncedWithCloud: false };
+  return {
+    settings: localInspection.settings,
+    syncedWithCloud: false,
+    integrityError: localInspection.integrityError,
+  };
 }
 
 export async function saveSettingsToSystem(

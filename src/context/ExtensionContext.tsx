@@ -18,11 +18,16 @@ import {
 } from '../services/systemSettingsService';
 import { syncLinkGuardRuntime } from '../utils/linkUtils';
 import { syncContentProtectionRuntime } from '../utils/contentProtection';
+import {
+  buildAndVerifyExtensionDiagnostics,
+  isExtensionBootVerified,
+} from '../utils/extensionIntegrity';
 
 interface ExtensionContextValue {
   bootStatus: ExtensionBootStatus;
   bootError: string | null;
   syncedWithCloud: boolean;
+  allExtensionsVerified: boolean;
   diagnostics: ExtensionLoadDiagnostic[];
   settings: AdminSystemSettings;
   isExtensionEnabled: (id: ExtensionId) => boolean;
@@ -63,91 +68,104 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
     setSessionUserTheme(nextTheme);
   }, []);
 
-  const loadAndVerifyExtensions = useCallback(async (overrideBypassSim = false) => {
-    setBootStatus('loading');
-    setBootError(null);
-
-    try {
-      const { settings: loadedSettings, syncedWithCloud: cloudOk } = await loadSettingsFromSystem();
-      setSyncedWithCloud(cloudOk);
-
-      const urlParams = new URLSearchParams(window.location.search);
-      const urlBlockTest = urlParams.get('ext_block_test') === '1';
-
-      if (
-        !overrideBypassSim &&
-        loadedSettings.strictBootGate &&
-        (loadedSettings.simulateBootFailure || urlBlockTest)
-      ) {
-        const failedDiagnostics: ExtensionLoadDiagnostic[] = EXTENSION_REGISTRY.map((ext) => ({
-          id: ext.id,
-          name: ext.name,
-          enabled: loadedSettings.extensionStates[ext.id] !== false,
-          loaded: !ext.required,
-          statusText: ext.required
-            ? 'Falha na verificação obrigatória de integridade'
-            : 'Suspensa pela regra WAD.08.GJ.01',
-        }));
-        setSettings(loadedSettings);
-        setDiagnostics(failedDiagnostics);
-        setBootError(
-          'Regra WAD.08.GJ.01 acionada: as extensões essenciais não puderam ser validadas. O acesso ao site foi bloqueado.',
-        );
-        setBootStatus('blocked');
-        return;
-      }
-
-      if (!Array.isArray(EXTENSION_REGISTRY) || EXTENSION_REGISTRY.length === 0) {
-        throw new Error('Registro de extensões vazio ou corrompido.');
-      }
-
-      const loadedDiagnostics: ExtensionLoadDiagnostic[] = EXTENSION_REGISTRY.map((ext) => {
-        const enabled = ext.required ? true : loadedSettings.extensionStates[ext.id] !== false;
-        return {
-          id: ext.id,
-          name: ext.name,
-          enabled,
-          loaded: true,
-          statusText: enabled ? `Ativa (${ext.version})` : 'Desativada pelo Administrador',
-        };
-      });
-
-      const missingRequired = loadedDiagnostics.find(
-        (d, idx) => EXTENSION_REGISTRY[idx].required && (!d.loaded || !d.enabled),
-      );
-      if (loadedSettings.strictBootGate && missingRequired) {
-        setDiagnostics(loadedDiagnostics);
-        setBootError(
-          `Extensão obrigatória "${missingRequired.name}" não foi carregada. O site não pode abrir.`,
-        );
-        setBootStatus('blocked');
-        return;
-      }
-
-      if (loadedDiagnostics.filter((d) => d.loaded).length === 0) {
-        throw new Error('Nenhuma extensão foi carregada no runtime.');
-      }
-
+  const applyRuntimeAndVerify = useCallback(
+    (
+      nextSettings: AdminSystemSettings,
+      simulateIncompleteIds: Set<ExtensionId> = new Set(),
+    ) => {
       syncLinkGuardRuntime(
-        loadedSettings.extensionStates.ext_link_guard !== false,
-        loadedSettings.externalRedirectPrefix,
+        nextSettings.extensionStates.ext_link_guard !== false,
+        nextSettings.externalRedirectPrefix,
       );
       syncContentProtectionRuntime({
-        archiveAiShieldEnabled: loadedSettings.extensionStates.ext_archive_ai_shield !== false,
-        wikimediaAntiCopyEnabled: loadedSettings.extensionStates.ext_wikimedia_anti_copy !== false,
+        archiveAiShieldEnabled: nextSettings.extensionStates.ext_archive_ai_shield !== false,
+        wikimediaAntiCopyEnabled: nextSettings.extensionStates.ext_wikimedia_anti_copy !== false,
       });
-      setSettings(loadedSettings);
-      setDiagnostics(loadedDiagnostics);
-      setBootStatus('ready');
-    } catch (err) {
-      setBootError(
-        err instanceof Error
-          ? err.message
-          : 'Erro fatal ao carregar as extensões do WazzimaGiygg Acadêmico.',
-      );
-      setBootStatus('blocked');
-    }
-  }, []);
+      return buildAndVerifyExtensionDiagnostics(nextSettings, simulateIncompleteIds);
+    },
+    [],
+  );
+
+  const loadAndVerifyExtensions = useCallback(
+    async (overrideBypassSim = false) => {
+      setBootStatus('loading');
+      setBootError(null);
+
+      try {
+        const {
+          settings: loadedSettings,
+          syncedWithCloud: cloudOk,
+          integrityError,
+        } = await loadSettingsFromSystem();
+        setSyncedWithCloud(cloudOk);
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlBlockTest = urlParams.get('ext_block_test') === '1';
+        const urlPartialTest = urlParams.get('ext_partial_test') === '1';
+
+        if (!overrideBypassSim && (loadedSettings.simulateBootFailure || urlBlockTest)) {
+          const failedDiagnostics: ExtensionLoadDiagnostic[] = EXTENSION_REGISTRY.map((ext) => ({
+            id: ext.id,
+            name: ext.name,
+            enabled: loadedSettings.extensionStates[ext.id] !== false,
+            loaded: !ext.required,
+            statusText: ext.required
+              ? 'Falha na verificação obrigatória de integridade'
+              : 'Suspensa pela regra WAD.08.GJ.01',
+          }));
+          setSettings(loadedSettings);
+          setDiagnostics(failedDiagnostics);
+          setBootError(
+            'Regra WAD.08.GJ.01 acionada: as extensões essenciais não puderam ser validadas. O acesso ao site foi bloqueado.',
+          );
+          setBootStatus('blocked');
+          return;
+        }
+
+        const simulatedFailedIds = new Set<ExtensionId>();
+        if (!overrideBypassSim && urlPartialTest) {
+          simulatedFailedIds.add('ext_citations_abnt');
+          simulatedFailedIds.add('ext_link_guard');
+        }
+
+        const { diagnostics: verifiedDiagnostics, check } = applyRuntimeAndVerify(
+          loadedSettings,
+          simulatedFailedIds,
+        );
+
+        setSettings(loadedSettings);
+        setDiagnostics(verifiedDiagnostics);
+
+        if (integrityError) {
+          setBootError(
+            `${integrityError} O acesso foi impedido até que as extensões sejam restauradas corretamente.`,
+          );
+          setBootStatus('blocked');
+          return;
+        }
+
+        if (!check.complete) {
+          setBootError(
+            check.reason ||
+              `Carregamento incompleto: apenas ${check.verifiedCount} de ${check.expectedCount} extensões foram carregadas corretamente. Acesso impedido.`,
+          );
+          setBootStatus('blocked');
+          return;
+        }
+
+        setBootStatus('ready');
+      } catch (err) {
+        setDiagnostics([]);
+        setBootError(
+          err instanceof Error
+            ? err.message
+            : 'Erro fatal ao carregar as extensões do WazzimaGiygg Acadêmico.',
+        );
+        setBootStatus('blocked');
+      }
+    },
+    [applyRuntimeAndVerify],
+  );
 
   useEffect(() => {
     void loadAndVerifyExtensions(false);
@@ -156,19 +174,25 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
   // Live updates if Firestore system_settings changes
   useEffect(() => {
     const unsubscribe = subscribeRemoteSystemSettings((remote) => {
-      syncLinkGuardRuntime(
-        remote.extensionStates.ext_link_guard !== false,
-        remote.externalRedirectPrefix,
-      );
-      syncContentProtectionRuntime({
-        archiveAiShieldEnabled: remote.extensionStates.ext_archive_ai_shield !== false,
-        wikimediaAntiCopyEnabled: remote.extensionStates.ext_wikimedia_anti_copy !== false,
-      });
+      const { diagnostics: verifiedDiagnostics, check } = applyRuntimeAndVerify(remote);
       setSettings(remote);
+      setDiagnostics(verifiedDiagnostics);
       setSyncedWithCloud(true);
+
+      if (remote.simulateBootFailure || !check.complete) {
+        setBootError(
+          remote.simulateBootFailure
+            ? 'Modo de bloqueio de boot ativado remotamente pelo Administrador.'
+            : check.reason || 'Extensões incompletas ou inválidas após sincronização.',
+        );
+        setBootStatus('blocked');
+      } else {
+        setBootError(null);
+        setBootStatus('ready');
+      }
     });
     return () => unsubscribe();
-  }, []);
+  }, [applyRuntimeAndVerify]);
 
   const updateSettings = useCallback(
     async (patch: Partial<AdminSystemSettings>, adminEmail?: string | null) => {
@@ -178,20 +202,18 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
         updatedAt: new Date().toISOString(),
         updatedByEmail: adminEmail || settings.updatedByEmail,
       };
-      syncLinkGuardRuntime(
-        next.extensionStates.ext_link_guard !== false,
-        next.externalRedirectPrefix,
-      );
-      syncContentProtectionRuntime({
-        archiveAiShieldEnabled: next.extensionStates.ext_archive_ai_shield !== false,
-        wikimediaAntiCopyEnabled: next.extensionStates.ext_wikimedia_anti_copy !== false,
-      });
+      const { diagnostics: verifiedDiagnostics, check } = applyRuntimeAndVerify(next);
       setSettings(next);
+      setDiagnostics(verifiedDiagnostics);
+      if (!check.complete) {
+        setBootError(check.reason || 'Falha de integridade após alteração das configurações.');
+        setBootStatus('blocked');
+      }
       const { syncedWithCloud: cloudOk } = await saveSettingsToSystem(next);
       setSyncedWithCloud(cloudOk);
       return { syncedWithCloud: cloudOk };
     },
-    [settings],
+    [applyRuntimeAndVerify, settings],
   );
 
   const setAdminDefaultTheme = useCallback(
@@ -218,31 +240,18 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
         updatedAt: new Date().toISOString(),
         updatedByEmail: adminEmail || settings.updatedByEmail,
       };
-      syncLinkGuardRuntime(
-        next.extensionStates.ext_link_guard !== false,
-        next.externalRedirectPrefix,
-      );
-      syncContentProtectionRuntime({
-        archiveAiShieldEnabled: next.extensionStates.ext_archive_ai_shield !== false,
-        wikimediaAntiCopyEnabled: next.extensionStates.ext_wikimedia_anti_copy !== false,
-      });
+      const { diagnostics: verifiedDiagnostics, check } = applyRuntimeAndVerify(next);
       setSettings(next);
-      setDiagnostics((prev) =>
-        prev.map((d) =>
-          d.id === id
-            ? {
-                ...d,
-                enabled: safeEnabled,
-                statusText: safeEnabled ? `Ativa (${def?.version || '1.0'})` : 'Desativada pelo Administrador',
-              }
-            : d,
-        ),
-      );
+      setDiagnostics(verifiedDiagnostics);
+      if (!check.complete) {
+        setBootError(check.reason || 'Falha ao validar integridade após alternar extensão.');
+        setBootStatus('blocked');
+      }
       const { syncedWithCloud: cloudOk } = await saveSettingsToSystem(next);
       setSyncedWithCloud(cloudOk);
       return { syncedWithCloud: cloudOk };
     },
-    [settings],
+    [applyRuntimeAndVerify, settings],
   );
 
   const resetAllSettings = useCallback(
@@ -250,21 +259,14 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
       const fresh = createDefaultAdminSettings();
       fresh.updatedByEmail = adminEmail || undefined;
       setSessionUserTheme(null);
-      syncLinkGuardRuntime(
-        fresh.extensionStates.ext_link_guard !== false,
-        fresh.externalRedirectPrefix,
-      );
-      syncContentProtectionRuntime({
-        archiveAiShieldEnabled: fresh.extensionStates.ext_archive_ai_shield !== false,
-        wikimediaAntiCopyEnabled: fresh.extensionStates.ext_wikimedia_anti_copy !== false,
-      });
+      applyRuntimeAndVerify(fresh);
       setSettings(fresh);
       const { syncedWithCloud: cloudOk } = await saveSettingsToSystem(fresh);
       setSyncedWithCloud(cloudOk);
       await loadAndVerifyExtensions(true);
       return { syncedWithCloud: cloudOk };
     },
-    [loadAndVerifyExtensions],
+    [applyRuntimeAndVerify, loadAndVerifyExtensions],
   );
 
   const isExtensionEnabled = useCallback(
@@ -281,6 +283,11 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
     [settings.extensionStates],
   );
 
+  const allExtensionsVerified = useMemo(
+    () => isExtensionBootVerified(bootStatus, diagnostics),
+    [bootStatus, diagnostics],
+  );
+
   const activeTheme: AppearanceTheme = sessionUserTheme ?? settings.defaultTheme ?? 'light';
   const effectiveTheme: AppearanceTheme =
     settings.extensionStates.ext_theme_switcher === false ? 'light' : activeTheme;
@@ -291,6 +298,7 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
         bootStatus,
         bootError,
         syncedWithCloud,
+        allExtensionsVerified,
         diagnostics,
         settings,
         isExtensionEnabled,

@@ -1,0 +1,343 @@
+import {
+  EXTENSION_REGISTRY,
+  type AdminSystemSettings,
+  type ExtensionDefinition,
+  type ExtensionId,
+  type ExtensionLoadDiagnostic,
+} from '../types/extensions';
+import { ALL_THEME_OPTIONS, isValidAppearanceTheme } from '../types/theme';
+import {
+  buildBulkLatex,
+  buildCitations,
+} from './formatters';
+import {
+  formatExternalUrl,
+  getRuntimeLinkGuardConfig,
+  normalizeRedirectPrefix,
+  syncLinkGuardRuntime,
+} from './linkUtils';
+import {
+  getContentProtectionState,
+  isArchiveProxyEnvironment,
+  isWikimediaEnvironment,
+  syncContentProtectionRuntime,
+} from './contentProtection';
+import {
+  buildGoogleScholarExternalSearchUrl,
+  buildScieloExternalSearchUrl,
+  fetchReferencesByDoi,
+  searchAllActiveReposStreaming,
+  searchArxivPapers,
+  searchCrossrefWorks,
+  searchDoajArticles,
+  searchEuropePmc,
+  searchGoogleScholarIntegrated,
+  searchHalArchives,
+  searchPlosArticles,
+  searchScieloArticles,
+  searchZenodoRecords,
+} from '../services/multiRepoService';
+import {
+  fetchGlobalScholarSuggestions,
+  searchGlobalScholarWorks,
+} from '../services/scholarApiService';
+import {
+  runDuplicateBotsOverArticles,
+  scanFirestoreForDuplicates,
+} from '../services/duplicateBotService';
+import {
+  detectGoogleScholarInput,
+  parseBibtexEntries,
+  resolveArticleByDoi,
+} from '../services/googleScholarImportService';
+
+export interface ExtensionCompletenessCheck {
+  complete: boolean;
+  verifiedCount: number;
+  expectedCount: number;
+  failedIds: ExtensionId[];
+  reason: string | null;
+}
+
+function verifySingleExtensionRuntime(
+  ext: ExtensionDefinition,
+  settings: AdminSystemSettings,
+  enabled: boolean,
+): { ok: boolean; errorDetail?: string } {
+  if (!ext.id || !ext.name || !ext.version || !ext.category) {
+    return { ok: false, errorDetail: 'Metadados da extensão incompletos' };
+  }
+
+  switch (ext.id) {
+    case 'ext_search_scholar':
+      return typeof searchGoogleScholarIntegrated === 'function' &&
+        typeof buildGoogleScholarExternalSearchUrl === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Google Acadêmico indisponível' };
+
+    case 'ext_search_scielo':
+      return typeof searchScieloArticles === 'function' &&
+        typeof buildScieloExternalSearchUrl === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo SciELO indisponível' };
+
+    case 'ext_search_openalex':
+      return typeof searchGlobalScholarWorks === 'function' &&
+        typeof fetchGlobalScholarSuggestions === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OpenAlex indisponível' };
+
+    case 'ext_search_epmc':
+      return typeof searchEuropePmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC indisponível' };
+
+    case 'ext_search_doaj':
+      return typeof searchDoajArticles === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DOAJ indisponível' };
+
+    case 'ext_search_crossref':
+      return typeof searchCrossrefWorks === 'function' &&
+        typeof fetchReferencesByDoi === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Crossref indisponível' };
+
+    case 'ext_search_arxiv':
+      return typeof searchArxivPapers === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo arXiv indisponível' };
+
+    case 'ext_search_zenodo':
+      return typeof searchZenodoRecords === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Zenodo indisponível' };
+
+    case 'ext_search_plos':
+      return typeof searchPlosArticles === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo PLOS indisponível' };
+
+    case 'ext_search_hal':
+      return typeof searchHalArchives === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HAL indisponível' };
+
+    case 'ext_realtime_unified':
+      if (typeof searchAllActiveReposStreaming !== 'function') {
+        return { ok: false, errorDetail: 'Motor de busca unificada não carregado' };
+      }
+      if (!enabled || settings.extensionStates.ext_realtime_unified === false) {
+        return { ok: false, errorDetail: 'Extensão obrigatória inativa' };
+      }
+      return { ok: true };
+
+    case 'ext_duplicate_bots':
+      return typeof runDuplicateBotsOverArticles === 'function' &&
+        typeof scanFirestoreForDuplicates === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Robôs anti-duplicatas não carregados' };
+
+    case 'ext_scholar_importer':
+      return typeof detectGoogleScholarInput === 'function' &&
+        typeof parseBibtexEntries === 'function' &&
+        typeof resolveArticleByDoi === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Importador bibliográfico incompleto' };
+
+    case 'ext_citations_abnt':
+      return typeof buildCitations === 'function' && typeof buildBulkLatex === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Gerador de citações (ABNT/LaTeX) indisponível' };
+
+    case 'ext_link_guard': {
+      if (typeof syncLinkGuardRuntime !== 'function' || typeof formatExternalUrl !== 'function') {
+        return { ok: false, errorDetail: 'Módulo de proteção de links não carregado' };
+      }
+      const runtime = getRuntimeLinkGuardConfig();
+      if (runtime.enabled !== enabled) {
+        return { ok: false, errorDetail: 'Estado do Link Guard não sincronizado no runtime' };
+      }
+      if (enabled && !normalizeRedirectPrefix(runtime.prefix)) {
+        return { ok: false, errorDetail: 'Prefixo do Link Guard inválido ou ausente' };
+      }
+      return { ok: true };
+    }
+
+    case 'ext_robots_txt':
+      return typeof window !== 'undefined' && typeof formatExternalUrl === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Verificador robots.txt não inicializado' };
+
+    case 'ext_theme_switcher':
+      return Array.isArray(ALL_THEME_OPTIONS) &&
+        ALL_THEME_OPTIONS.length >= 10 &&
+        isValidAppearanceTheme(settings.defaultTheme)
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Catálogo de temas incompleto ou inválido' };
+
+    case 'ext_archive_ai_shield': {
+      if (
+        typeof syncContentProtectionRuntime !== 'function' ||
+        typeof isArchiveProxyEnvironment !== 'function'
+      ) {
+        return { ok: false, errorDetail: 'Escudo Anti-Wayback não carregado' };
+      }
+      const protectionState = getContentProtectionState();
+      if (protectionState.archiveAiShieldEnabled !== enabled) {
+        return { ok: false, errorDetail: 'Escudo Anti-Wayback dessincronizado' };
+      }
+      return { ok: true };
+    }
+
+    case 'ext_wikimedia_anti_copy': {
+      if (
+        typeof syncContentProtectionRuntime !== 'function' ||
+        typeof isWikimediaEnvironment !== 'function'
+      ) {
+        return { ok: false, errorDetail: 'Escudo Anti-Wikimedia não carregado' };
+      }
+      const protectionState = getContentProtectionState();
+      if (protectionState.wikimediaAntiCopyEnabled !== enabled) {
+        return { ok: false, errorDetail: 'Escudo Anti-Wikimedia dessincronizado' };
+      }
+      return { ok: true };
+    }
+
+    default:
+      return { ok: false, errorDetail: 'Extensão desconhecida no manifesto' };
+  }
+}
+
+export function buildAndVerifyExtensionDiagnostics(
+  settings: AdminSystemSettings,
+  simulateIncompleteIds: Set<ExtensionId> = new Set(),
+): {
+  diagnostics: ExtensionLoadDiagnostic[];
+  check: ExtensionCompletenessCheck;
+} {
+  if (!Array.isArray(EXTENSION_REGISTRY) || EXTENSION_REGISTRY.length === 0) {
+    return {
+      diagnostics: [],
+      check: {
+        complete: false,
+        verifiedCount: 0,
+        expectedCount: 0,
+        failedIds: [],
+        reason: 'Registro central de extensões vazio ou corrompido.',
+      },
+    };
+  }
+
+  // Ensure uniqueness of registered extension IDs
+  const seenIds = new Set<ExtensionId>();
+  const diagnostics: ExtensionLoadDiagnostic[] = [];
+  const failedIds: ExtensionId[] = [];
+  let firstError: string | null = null;
+
+  for (const ext of EXTENSION_REGISTRY) {
+    if (seenIds.has(ext.id)) {
+      return {
+        diagnostics,
+        check: {
+          complete: false,
+          verifiedCount: diagnostics.filter((d) => d.loaded).length,
+          expectedCount: EXTENSION_REGISTRY.length,
+          failedIds: [ext.id],
+          reason: `ID de extensão duplicado no registro (${ext.id}).`,
+        },
+      };
+    }
+    seenIds.add(ext.id);
+
+    const rawState = settings.extensionStates?.[ext.id];
+    const hasValidBooleanState = typeof rawState === 'boolean';
+    const enabled = ext.required ? rawState === true : rawState !== false;
+
+    if (!hasValidBooleanState || simulateIncompleteIds.has(ext.id)) {
+      const errorMsg = simulateIncompleteIds.has(ext.id)
+        ? 'Falha simulada no carregamento completo do módulo'
+        : 'Estado da extensão ausente ou inválido no manifesto';
+      diagnostics.push({
+        id: ext.id,
+        name: ext.name,
+        enabled: false,
+        loaded: false,
+        statusText: errorMsg,
+      });
+      failedIds.push(ext.id);
+      if (!firstError) {
+        firstError = `Extensão "${ext.name}" não foi carregada corretamente: ${errorMsg}.`;
+      }
+      continue;
+    }
+
+    const runtimeCheck = verifySingleExtensionRuntime(ext, settings, enabled);
+    if (!runtimeCheck.ok) {
+      const errorMsg = runtimeCheck.errorDetail || 'Falha na verificação de integridade';
+      diagnostics.push({
+        id: ext.id,
+        name: ext.name,
+        enabled,
+        loaded: false,
+        statusText: errorMsg,
+      });
+      failedIds.push(ext.id);
+      if (!firstError) {
+        firstError = `Extensão "${ext.name}" não foi carregada corretamente: ${errorMsg}.`;
+      }
+      continue;
+    }
+
+    diagnostics.push({
+      id: ext.id,
+      name: ext.name,
+      enabled,
+      loaded: true,
+      statusText: enabled ? `Ativa (${ext.version})` : 'Desativada pelo Administrador',
+    });
+  }
+
+  const verifiedCount = diagnostics.filter((d) => d.loaded).length;
+  const complete =
+    failedIds.length === 0 &&
+    diagnostics.length === EXTENSION_REGISTRY.length &&
+    verifiedCount === EXTENSION_REGISTRY.length;
+
+  return {
+    diagnostics,
+    check: {
+      complete,
+      verifiedCount,
+      expectedCount: EXTENSION_REGISTRY.length,
+      failedIds,
+      reason: complete
+        ? null
+        : firstError ||
+          `Apenas ${verifiedCount} de ${EXTENSION_REGISTRY.length} extensões foram carregadas por completo.`,
+    },
+  };
+}
+
+export function isExtensionBootVerified(
+  bootStatus: string,
+  diagnostics: ExtensionLoadDiagnostic[],
+): boolean {
+  if (bootStatus !== 'ready') return false;
+  if (!Array.isArray(EXTENSION_REGISTRY) || EXTENSION_REGISTRY.length === 0) return false;
+  if (diagnostics.length !== EXTENSION_REGISTRY.length) return false;
+
+  const diagMap = new Map<ExtensionId, ExtensionLoadDiagnostic>();
+  for (const diag of diagnostics) {
+    diagMap.set(diag.id, diag);
+  }
+  if (diagMap.size !== EXTENSION_REGISTRY.length) return false;
+
+  for (const ext of EXTENSION_REGISTRY) {
+    const diag = diagMap.get(ext.id);
+    if (!diag || !diag.loaded) return false;
+    if (ext.required && !diag.enabled) return false;
+  }
+
+  return true;
+}
