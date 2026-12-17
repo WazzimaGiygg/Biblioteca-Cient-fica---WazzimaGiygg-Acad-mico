@@ -22,6 +22,7 @@ import {
   Link2,
   Save,
   Palette,
+  HardDrive,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useExtensions } from '../context/ExtensionContext';
@@ -56,12 +57,13 @@ import {
   normalizeRedirectPrefix,
 } from '../utils/linkUtils';
 import { useToast } from './ToastContainer';
+import { FirebaseFileExplorer } from './FirebaseFileExplorer';
 
 interface AdminPageProps {
   onNavigate: (route: AppRoute) => void;
 }
 
-type AdminTab = 'extensions' | 'bots' | 'settings' | 'changelog';
+type AdminTab = 'extensions' | 'database' | 'bots' | 'settings' | 'changelog';
 
 const CATEGORY_LABELS: Record<ExtensionCategory, string> = {
   'search-engine': 'Buscadores de Repositórios',
@@ -389,6 +391,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
           {(
             [
               { id: 'extensions', label: 'Extensões & Regra de Boot', icon: Puzzle },
+              { id: 'database', label: 'Gerenciador Firebase (Arquivos)', icon: HardDrive },
               {
                 id: 'bots',
                 label: `Robôs Anti-Duplicatas (${botReport?.totalRedundantDocs ?? 0})`,
@@ -707,7 +710,12 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
         </div>
       )}
 
-      {/* TAB 2: DUPLICATE BOTS IN FIRESTORE (WAD.08.HM.01) */}
+      {/* TAB 2: FIREBASE OS FILE EXPLORER */}
+      {activeTab === 'database' && (
+        <FirebaseFileExplorer onDatabaseMutated={loadArticles} />
+      )}
+
+      {/* TAB 3: DUPLICATE BOTS IN FIRESTORE (WAD.08.HM.01) */}
       {activeTab === 'bots' && (
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">

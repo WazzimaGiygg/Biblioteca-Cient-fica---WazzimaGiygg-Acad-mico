@@ -34,8 +34,8 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
 
   const handleExportLgpdData = () => {
     const json = buildLgpdPersonalDataExport(user);
-    downloadCitationFile(json, 'meus-dados-lgpd-wazzimagiygg.json', 'application/json');
-    showToast('Cópia dos seus dados exportada em JSON (LGPD Art. 18, V).', 'success');
+    downloadCitationFile(json, 'meus-dados-lgpd-wazzimagiygg.json', 'text/plain');
+    showToast('Cópia dos seus dados exportada como Arquivo de Texto (JSON · LGPD Art. 18, V).', 'success');
   };
 
   const handleRevokeAndClear = async () => {
@@ -262,7 +262,7 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
               className="inline-flex items-center gap-2 px-5 min-h-[42px] rounded-full border border-[#1a5f7a] text-[#1a5f7a] dark:text-[#61a5c2] dark:border-[#61a5c2] hover:bg-sky-50 dark:hover:bg-slate-800 text-sm font-semibold transition-colors cursor-pointer"
             >
               <Download className="w-4 h-4" />
-              <span>Exportar Meus Dados (JSON)</span>
+              <span>Exportar Meus Dados (Arquivo Texto · JSON)</span>
             </button>
 
             {!confirmRevoke ? (
