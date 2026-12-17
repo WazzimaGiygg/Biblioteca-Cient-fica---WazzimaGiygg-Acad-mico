@@ -1294,6 +1294,15 @@ async function startServer() {
           : 5,
       externalRedirectPrefix: safePrefix,
       extensionStates: nextExtStates,
+      extensionOverrides:
+        body.extensionOverrides &&
+        typeof body.extensionOverrides === 'object' &&
+        !Array.isArray(body.extensionOverrides)
+          ? body.extensionOverrides
+          : {},
+      customExtensionApps: Array.isArray(body.customExtensionApps)
+        ? body.customExtensionApps.slice(0, 40)
+        : [],
       updatedAt: new Date().toISOString(),
       updatedByEmail: typeof body.updatedByEmail === 'string' ? body.updatedByEmail.slice(0, 120) : undefined,
     };

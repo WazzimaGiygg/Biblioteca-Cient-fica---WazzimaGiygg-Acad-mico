@@ -44,6 +44,24 @@ export interface ExtensionDefinition {
   repoMode?: DataSourceMode;
 }
 
+export interface ExtensionAppOverride {
+  name?: string;
+  description?: string;
+  version?: string;
+  customConfig?: Record<string, unknown>;
+}
+
+export interface CustomEditableApp {
+  id: string;
+  name: string;
+  description: string;
+  version: string;
+  category: ExtensionCategory;
+  enabled: boolean;
+  configJson: Record<string, unknown>;
+  updatedAt: string;
+}
+
 export interface AdminSystemSettings {
   version: string;
   strictBootGate: boolean;
@@ -57,6 +75,8 @@ export interface AdminSystemSettings {
   unifiedMaxPerRepo: number;
   externalRedirectPrefix: string;
   extensionStates: Record<ExtensionId, boolean>;
+  extensionOverrides?: Partial<Record<ExtensionId, ExtensionAppOverride>>;
+  customExtensionApps?: CustomEditableApp[];
   updatedAt: string;
   updatedByEmail?: string;
 }
@@ -403,6 +423,8 @@ export function createDefaultAdminSettings(): AdminSystemSettings {
     unifiedMaxPerRepo: 5,
     externalRedirectPrefix: 'https://wazzimagiygg.com/rv/?uid=',
     extensionStates: createDefaultExtensionStates(),
+    extensionOverrides: {},
+    customExtensionApps: [],
     updatedAt: new Date().toISOString(),
   };
 }

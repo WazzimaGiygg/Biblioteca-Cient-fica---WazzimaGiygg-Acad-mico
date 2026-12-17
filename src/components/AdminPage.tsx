@@ -19,9 +19,7 @@ import {
   RotateCcw,
   Sparkles,
   LogIn,
-  Link2,
   Save,
-  Palette,
   HardDrive,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -32,7 +30,6 @@ import {
   WAD08_CHANGELOG,
   type DuplicateBotReport,
   type DuplicateCluster,
-  type ExtensionCategory,
   type ExtensionId,
 } from '../types/extensions';
 import type { AppRoute, Article, DataSourceMode } from '../types/academico';
@@ -65,27 +62,16 @@ interface AdminPageProps {
 
 type AdminTab = 'extensions' | 'database' | 'bots' | 'settings' | 'changelog';
 
-const CATEGORY_LABELS: Record<ExtensionCategory, string> = {
-  'search-engine': 'Buscadores de Repositórios',
-  importer: 'Importação & Tempo Real',
-  verification: 'Robôs de Auditoria',
-  citation: 'Citações & Referências',
-  security: 'Segurança Obrigatória',
-  ui: 'Aparência & Interface',
-};
-
 export function AdminPage({ onNavigate }: AdminPageProps) {
   const { user, isAdmin, openLoginModal } = useAuth();
   const {
     settings,
     syncedWithCloud,
-    diagnostics,
     isExtensionEnabled,
     toggleExtension,
     updateSettings,
     reloadExtensions,
     resetAllSettings,
-    effectiveTheme,
     setAdminDefaultTheme,
   } = useExtensions();
   const { showToast } = useToast();
@@ -285,9 +271,11 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
     }
   };
 
-  const enabledCount = EXTENSION_REGISTRY.filter((e) => isExtensionEnabled(e.id)).length;
-  const searchExtensions = EXTENSION_REGISTRY.filter((e) => e.category === 'search-engine');
-  const systemExtensions = EXTENSION_REGISTRY.filter((e) => e.category !== 'search-engine');
+  const customApps = settings.customExtensionApps || [];
+  const enabledCount =
+    EXTENSION_REGISTRY.filter((e) => isExtensionEnabled(e.id)).length +
+    customApps.filter((a) => a.enabled).length;
+  const totalExtensionsCount = EXTENSION_REGISTRY.length + customApps.length;
 
   return (
     <main className="max-w-[1400px] mx-auto px-3 sm:px-8 py-5 sm:py-8">
@@ -357,7 +345,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
             <span className="text-slate-500 dark:text-slate-400 block">Extensões Ativas</span>
             <span className="text-lg font-bold text-[#1a5f7a] dark:text-[#61a5c2] tabular-nums">
-              {enabledCount} / {EXTENSION_REGISTRY.length}
+              {enabledCount} / {totalExtensionsCount}
             </span>
           </div>
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
@@ -461,258 +449,24 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
             </div>
           </div>
 
-          {/* Search Engine Extensions */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-[#1a5f7a] dark:text-[#61a5c2] mb-4">
-              {CATEGORY_LABELS['search-engine']} ({searchExtensions.length})
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {searchExtensions.map((ext) => {
-                const enabled = isExtensionEnabled(ext.id);
-                return (
-                  <div
-                    key={ext.id}
-                    className={`p-4 rounded-xl border transition-colors flex items-start justify-between gap-3 ${
-                      enabled
-                        ? 'border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/30 dark:bg-emerald-950/15'
-                        : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 opacity-80'
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-bold text-sm text-slate-900 dark:text-white">
-                          {ext.name}
-                        </span>
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
-                          v{ext.version}
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                        {ext.description}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => void handleToggleExt(ext.id, !enabled)}
-                      className={`shrink-0 inline-flex items-center gap-1.5 px-3 min-h-[38px] rounded-lg text-xs font-bold cursor-pointer transition-colors ${
-                        enabled
-                          ? 'bg-emerald-700 hover:bg-emerald-800 text-white'
-                          : 'bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-400'
-                      }`}
-                    >
-                      <Power className="w-3.5 h-3.5" />
-                      <span>{enabled ? 'Ativa' : 'Inativa'}</span>
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Core & Feature Extensions */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-[#1a5f7a] dark:text-[#61a5c2] mb-4">
-              Módulos de Sistema, Tempo Real, Robôs & Segurança ({systemExtensions.length})
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {systemExtensions.map((ext) => {
-                const enabled = isExtensionEnabled(ext.id);
-                const diag = diagnostics.find((d) => d.id === ext.id);
-                const isLinkGuard = ext.id === 'ext_link_guard';
-                const isThemeSwitcher = ext.id === 'ext_theme_switcher';
-                return (
-                  <div
-                    key={ext.id}
-                    className={`p-4 rounded-xl border space-y-3 ${
-                      isLinkGuard || isThemeSwitcher ? 'md:col-span-2' : ''
-                    } ${
-                      enabled
-                        ? 'border-slate-200 dark:border-slate-800'
-                        : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-bold text-sm text-slate-900 dark:text-white">
-                            {ext.name}
-                          </span>
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
-                            {CATEGORY_LABELS[ext.category]}
-                          </span>
-                          {ext.required && (
-                            <span className="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400">
-                              Obrigatória
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                          {ext.description}
-                        </p>
-                        {diag && (
-                          <p className="text-[11px] text-slate-400 mt-1 font-mono break-words">
-                            Status: {diag.statusText}
-                          </p>
-                        )}
-                      </div>
-                      <button
-                        type="button"
-                        disabled={ext.required}
-                        onClick={() => void handleToggleExt(ext.id, !enabled)}
-                        className={`shrink-0 inline-flex items-center gap-1.5 px-3 min-h-[38px] rounded-lg text-xs font-bold transition-colors ${
-                          ext.required
-                            ? 'bg-[#1a5f7a]/15 text-[#1a5f7a] dark:text-[#61a5c2] cursor-not-allowed'
-                            : enabled
-                              ? 'bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer'
-                              : 'bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer'
-                        }`}
-                      >
-                        {ext.required ? <Lock className="w-3.5 h-3.5" /> : <Power className="w-3.5 h-3.5" />}
-                        <span>{ext.required ? 'Protegida' : enabled ? 'Ativa' : 'Inativa'}</span>
-                      </button>
-                    </div>
-
-                    {isLinkGuard && (
-                      <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5 text-xs">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200">
-                            <Link2 className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2]" />
-                            <span>URL de Endereçamento Externo:</span>
-                          </span>
-                          <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                            {enabled
-                              ? 'Ativo: todos os links externos usam o prefixo abaixo.'
-                              : 'Desativado: links externos abrem diretamente sem redirecionamento.'}
-                          </span>
-                        </div>
-                        <div className="flex flex-col sm:flex-row gap-2">
-                          <input
-                            type="url"
-                            value={redirectPrefixInput}
-                            onChange={(e) => setRedirectPrefixInput(e.target.value)}
-                            disabled={!enabled}
-                            placeholder={DEFAULT_EXTERNAL_REDIRECT_PREFIX}
-                            className="flex-1 px-3 min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-xs font-mono text-slate-900 dark:text-white disabled:opacity-50 focus:outline-none focus:border-[#1a5f7a]"
-                          />
-                          <button
-                            type="button"
-                            disabled={!enabled}
-                            onClick={() => void handleSaveRedirectPrefix()}
-                            className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[42px] rounded-lg bg-[#1a5f7a] hover:bg-[#0d3b4f] disabled:opacity-50 text-white font-semibold cursor-pointer shrink-0"
-                          >
-                            <Save className="w-3.5 h-3.5" />
-                            <span>Salvar URL</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void handleResetRedirectPrefix()}
-                            className="inline-flex items-center justify-center gap-1.5 px-3 min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold cursor-pointer shrink-0"
-                          >
-                            <RotateCcw className="w-3.5 h-3.5" />
-                            <span>Restaurar Padrão</span>
-                          </button>
-                        </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono break-all">
-                          Pré-visualização: {formatExternalUrl('https://scielo.org/')}
-                        </div>
-                      </div>
-                    )}
-
-                    {isThemeSwitcher && (
-                      <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5 text-xs">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200">
-                            <Palette className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2]" />
-                            <span>Temas Disponíveis ({ALL_THEME_OPTIONS.length}):</span>
-                          </span>
-                          <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                            {enabled
-                              ? 'O tema escolhido aqui fica salvo globalmente para todos ao entrar no site.'
-                              : 'Extensão desativada: o site permanece no Modo Claro padrão.'}
-                          </span>
-                        </div>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-                          {ALL_THEME_OPTIONS.map((themeOpt) => {
-                            const activeGlobal = settings.defaultTheme || effectiveTheme;
-                            const isSelected = activeGlobal === themeOpt.id;
-                            return (
-                              <button
-                                key={themeOpt.id}
-                                type="button"
-                                disabled={!enabled}
-                                onClick={async () => {
-                                  const res = await setAdminDefaultTheme(themeOpt.id, user.email);
-                                  showToast(
-                                    res.syncedWithCloud
-                                      ? `Tema padrão global alterado para: ${themeOpt.label}`
-                                      : `Tema salvo localmente (${themeOpt.label}); servidor/nuvem indisponível no momento.`,
-                                    res.syncedWithCloud ? 'success' : 'info',
-                                  );
-                                }}
-                                className={`p-2 rounded-lg border text-left transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
-                                  isSelected
-                                    ? 'border-[#1a5f7a] ring-2 ring-[#1a5f7a]/25 bg-sky-50/50 dark:bg-sky-950/30'
-                                    : 'border-slate-200 dark:border-slate-800 hover:border-slate-400'
-                                }`}
-                              >
-                                <div className="flex items-center gap-1.5 mb-1">
-                                  <span
-                                    className="w-3 h-3 rounded-xs border border-black/20 shrink-0"
-                                    style={{ backgroundColor: themeOpt.swatchHeader }}
-                                  />
-                                  <span
-                                    className="w-3 h-3 rounded-xs border border-black/20 shrink-0"
-                                    style={{ backgroundColor: themeOpt.swatchBg }}
-                                  />
-                                  <span
-                                    className="w-3 h-3 rounded-xs border border-black/20 shrink-0"
-                                    style={{ backgroundColor: themeOpt.swatchAccent }}
-                                  />
-                                </div>
-                                <div className="text-[11px] font-bold text-slate-900 dark:text-slate-100 truncate">
-                                  {themeOpt.label}
-                                </div>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-                    {ext.id === 'ext_archive_ai_shield' && (
-                      <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-300">
-                        <span>
-                          {enabled
-                            ? 'Ativo: bloqueia Wayback Machine (ia_archiver/archive.org) e chatbots (GPTBot, ClaudeBot, PerplexityBot, CCBot). Gemini e DeepSeek continuam autorizados.'
-                            : 'Desativado: arquivadores externos e crawlers de IA não estão bloqueados.'}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setRobotsModalOpen(true)}
-                          className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer shrink-0"
-                        >
-                          Verificar robots.txt
-                        </button>
-                      </div>
-                    )}
-
-                    {ext.id === 'ext_wikimedia_anti_copy' && (
-                      <div className="pt-3 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-300">
-                        {enabled
-                          ? 'Ativo: bloqueia Pywikibot/MediaWiki/Citoid/Wikimedia no servidor, ativa TDM-Reservation e impede cópia direta do texto dos artigos para a Wikipédia.'
-                          : 'Desativado: cópia direta de texto e rastreadores Wikimedia estão liberados.'}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          {/* OS-Style File Explorer anchored in /sistema/extensoes/extensoes */}
+          <FirebaseFileExplorer
+            key="ext-explorer"
+            initialSegments={['sistema', 'extensoes', 'extensoes']}
+            titleOverride="Navegador de Arquivos do Sistema — Extensões (Aplicações Editáveis)"
+            onDatabaseMutated={loadArticles}
+            onOpenRobotsModal={() => setRobotsModalOpen(true)}
+          />
         </div>
       )}
 
       {/* TAB 2: FIREBASE OS FILE EXPLORER */}
       {activeTab === 'database' && (
-        <FirebaseFileExplorer onDatabaseMutated={loadArticles} />
+        <FirebaseFileExplorer
+          key="db-explorer"
+          onDatabaseMutated={loadArticles}
+          onOpenRobotsModal={() => setRobotsModalOpen(true)}
+        />
       )}
 
       {/* TAB 3: DUPLICATE BOTS IN FIRESTORE (WAD.08.HM.01) */}

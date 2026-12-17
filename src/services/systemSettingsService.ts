@@ -13,6 +13,9 @@ import {
   createDefaultAdminSettings,
   createDefaultExtensionStates,
   type AdminSystemSettings,
+  type CustomEditableApp,
+  type ExtensionAppOverride,
+  type ExtensionCategory,
   type ExtensionId,
 } from '../types/extensions';
 import { isValidAppearanceTheme } from '../types/theme';
@@ -46,6 +49,67 @@ export function sanitizeSettings(
       if (typeof val === 'boolean') {
         mergedStates[def.id] = def.required ? true : val;
       }
+    }
+  }
+
+  const validCategories = new Set<ExtensionCategory>([
+    'search-engine',
+    'importer',
+    'security',
+    'verification',
+    'citation',
+    'ui',
+  ]);
+  const extensionOverrides: Partial<Record<ExtensionId, ExtensionAppOverride>> = {};
+  if (raw.extensionOverrides && typeof raw.extensionOverrides === 'object' && !Array.isArray(raw.extensionOverrides)) {
+    for (const def of EXTENSION_REGISTRY) {
+      const candidate = (raw.extensionOverrides as Record<string, unknown>)[def.id];
+      if (candidate && typeof candidate === 'object' && !Array.isArray(candidate)) {
+        const obj = candidate as Record<string, unknown>;
+        const cleanOverride: ExtensionAppOverride = {};
+        if (typeof obj.name === 'string' && obj.name.trim()) {
+          cleanOverride.name = obj.name.trim().slice(0, 120);
+        }
+        if (typeof obj.description === 'string' && obj.description.trim()) {
+          cleanOverride.description = obj.description.trim().slice(0, 500);
+        }
+        if (typeof obj.version === 'string' && obj.version.trim()) {
+          cleanOverride.version = obj.version.trim().slice(0, 32);
+        }
+        if (obj.customConfig && typeof obj.customConfig === 'object' && !Array.isArray(obj.customConfig)) {
+          cleanOverride.customConfig = obj.customConfig as Record<string, unknown>;
+        }
+        if (Object.keys(cleanOverride).length > 0) {
+          extensionOverrides[def.id] = cleanOverride;
+        }
+      }
+    }
+  }
+
+  const customExtensionApps: CustomEditableApp[] = [];
+  if (Array.isArray(raw.customExtensionApps)) {
+    for (const entry of raw.customExtensionApps.slice(0, 40)) {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+      const item = entry as unknown as Record<string, unknown>;
+      const id = typeof item.id === 'string' ? item.id.trim().slice(0, 64) : '';
+      const name = typeof item.name === 'string' ? item.name.trim().slice(0, 120) : '';
+      if (!id || !name) continue;
+      customExtensionApps.push({
+        id,
+        name,
+        description: typeof item.description === 'string' ? item.description.slice(0, 500) : '',
+        version: typeof item.version === 'string' && item.version.trim() ? item.version.trim().slice(0, 32) : '1.0.0',
+        category:
+          typeof item.category === 'string' && validCategories.has(item.category as ExtensionCategory)
+            ? (item.category as ExtensionCategory)
+            : 'ui',
+        enabled: typeof item.enabled === 'boolean' ? item.enabled : true,
+        configJson:
+          item.configJson && typeof item.configJson === 'object' && !Array.isArray(item.configJson)
+            ? (item.configJson as Record<string, unknown>)
+            : {},
+        updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : new Date().toISOString(),
+      });
     }
   }
 
@@ -84,6 +148,8 @@ export function sanitizeSettings(
     externalRedirectPrefix:
       normalizeRedirectPrefix(raw.externalRedirectPrefix) || defaults.externalRedirectPrefix,
     extensionStates: mergedStates,
+    extensionOverrides,
+    customExtensionApps,
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : defaults.updatedAt,
     updatedByEmail: typeof raw.updatedByEmail === 'string' ? raw.updatedByEmail : undefined,
   };

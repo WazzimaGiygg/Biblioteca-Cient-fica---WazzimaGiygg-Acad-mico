@@ -14,34 +14,60 @@ import {
   type DocumentData,
 } from 'firebase/firestore';
 import { db, OperationType, buildFirestoreError } from '../firebase/config';
+import {
+  EXTENSION_REGISTRY,
+  type AdminSystemSettings,
+  type CustomEditableApp,
+  type ExtensionCategory,
+  type ExtensionId,
+  type ExtensionLoadDiagnostic,
+} from '../types/extensions';
 import { safeToDate } from '../utils/formatters';
 
-export type ExplorerItemKind = 'folder' | 'text-file';
+export type ExplorerItemKind = 'folder' | 'text-file' | 'editable-app';
 
-export type ExplorerFileClassification = 'Pasta' | 'Arquivo de Texto';
+export type ExplorerFileClassification =
+  | 'Pasta'
+  | 'Arquivo de Texto'
+  | 'Arquivo de Aplicação Editável';
 
 export interface CollectionFolderMeta {
   id: string;
   name: string;
   description: string;
   isSystem: boolean;
+  isVirtualSystem?: boolean;
   itemCount?: number | null;
+}
+
+export interface EditableAppPayload {
+  id: string;
+  name: string;
+  description: string;
+  version: string;
+  category: ExtensionCategory;
+  required: boolean;
+  enabled: boolean;
+  isCustom: boolean;
+  repoMode?: string;
+  statusText?: string;
+  configJson: Record<string, unknown>;
 }
 
 export interface ExplorerEntry {
   id: string;
-  /** Display filename in the OS browser (e.g. "articlesdoc" for folders, "uid.json" for JSON text files) */
+  /** Display filename in the OS browser (e.g. "sistema", "extensoes", "uid.json", "ext_theme_switcher.app") */
   name: string;
-  /** Raw Firestore document ID or collection ID */
+  /** Raw Firestore document ID, collection ID, or extension ID */
   rawId: string;
   kind: ExplorerItemKind;
-  /** Explicit OS classification: "Pasta" for collections, "Arquivo de Texto" for JSON files */
+  /** Explicit OS classification: "Pasta", "Arquivo de Texto", or "Arquivo de Aplicação Editável" */
   typeLabel: ExplorerFileClassification;
-  /** Explicit MIME classification: application/x-directory for folders, text/plain for JSON files */
+  /** Explicit MIME classification */
   mimeType: 'inode/directory' | 'text/plain';
-  /** Full OS-like path (e.g. "/articlesdoc" or "/articlesdoc/abc.json") */
+  /** Full OS-like path (e.g. "/sistema/extensoes/extensoes/ext_theme_switcher.app") */
   path: string;
-  /** Firestore path segments */
+  /** Path segments */
   segments: string[];
   sizeBytes: number;
   modifiedAt: Date | null;
@@ -49,6 +75,8 @@ export interface ExplorerEntry {
   textContent?: string;
   rawData?: Record<string, unknown>;
   isSystemProtected?: boolean;
+  isVirtualSystem?: boolean;
+  editableApp?: EditableAppPayload;
 }
 
 export interface DirectoryListingResult {
@@ -57,12 +85,25 @@ export interface DirectoryListingResult {
   folders: ExplorerEntry[];
   files: ExplorerEntry[];
   totalCount: number;
+  isVirtualSystemArea: boolean;
+}
+
+export interface SystemDirectoryContext {
+  settings: AdminSystemSettings;
+  diagnostics: ExtensionLoadDiagnostic[];
 }
 
 const CUSTOM_ROOT_COLLECTIONS_KEY = 'wazzimagiygg_firestore_custom_collections_v1';
 const CUSTOM_SUBCOLLECTIONS_KEY = 'wazzimagiygg_firestore_custom_subcollections_v1';
 
 export const SYSTEM_ROOT_COLLECTIONS: CollectionFolderMeta[] = [
+  {
+    id: 'sistema',
+    name: 'sistema',
+    description: 'Pasta principal do sistema (contém a pasta de extensões e configurações).',
+    isSystem: true,
+    isVirtualSystem: true,
+  },
   {
     id: 'articlesdoc',
     name: 'articlesdoc',
@@ -89,13 +130,18 @@ export const SYSTEM_ROOT_COLLECTIONS: CollectionFolderMeta[] = [
   },
 ];
 
+export function isVirtualSystemPath(segments: string[]): boolean {
+  return segments.length > 0 && segments[0].toLowerCase() === 'sistema';
+}
+
 /**
- * Classifies any JSON filename, MIME type, or Firestore collection according to OS rules:
- * - Collections -> "Pasta"
+ * Classifies any folder, extension app, or JSON/text file according to OS rules:
+ * - Collections / system directories -> "Pasta"
+ * - Extensions (.app / .app.json) -> "Arquivo de Aplicação Editável"
  * - JSON / TXT files -> "Arquivo de Texto"
  */
 export function classifyAsOsType(
-  kindOrFilename: 'folder' | 'collection' | string,
+  kindOrFilename: 'folder' | 'collection' | 'editable-app' | 'extension' | string,
 ): {
   kind: ExplorerItemKind;
   typeLabel: ExplorerFileClassification;
@@ -110,15 +156,14 @@ export function classifyAsOsType(
     };
   }
   if (
-    normalized.endsWith('.json') ||
-    normalized.endsWith('.txt') ||
-    normalized === 'json' ||
-    normalized === 'text/plain' ||
-    normalized === 'application/json'
+    normalized === 'editable-app' ||
+    normalized === 'extension' ||
+    normalized.endsWith('.app') ||
+    normalized.endsWith('.app.json')
   ) {
     return {
-      kind: 'text-file',
-      typeLabel: 'Arquivo de Texto',
+      kind: 'editable-app',
+      typeLabel: 'Arquivo de Aplicação Editável',
       mimeType: 'text/plain',
     };
   }
@@ -130,12 +175,17 @@ export function classifyAsOsType(
 }
 
 export function stripJsonOrTxtExtension(filename: string): string {
-  return filename.trim().replace(/\.(json|txt)$/i, '');
+  return filename.trim().replace(/\.(app\.json|app|json|txt)$/i, '');
 }
 
 export function ensureJsonTextFilename(docId: string): string {
   const clean = docId.trim();
   return clean.toLowerCase().endsWith('.json') ? clean : `${clean}.json`;
+}
+
+export function ensureEditableAppFilename(extId: string): string {
+  const clean = extId.trim();
+  return clean.toLowerCase().endsWith('.app') ? clean : `${clean}.app`;
 }
 
 export function validateFirestoreDocId(rawId: string): string | null {
@@ -176,7 +226,7 @@ export function getCustomRootCollections(): string[] {
 export function registerCustomRootCollection(folderName: string): string[] {
   const clean = folderName.trim();
   if (!clean) return getCustomRootCollections();
-  const isSystem = SYSTEM_ROOT_COLLECTIONS.some((c) => c.id === clean);
+  const isSystem = SYSTEM_ROOT_COLLECTIONS.some((c) => c.id.toLowerCase() === clean.toLowerCase());
   if (isSystem) return getCustomRootCollections();
   const current = getCustomRootCollections();
   if (!current.includes(clean)) {
@@ -338,7 +388,252 @@ function buildDocPreviewSummary(collectionName: string, id: string, data: Record
   return keys.length > 0 ? `Campos: ${keys.join(', ')}` : 'Documento vazio ({})';
 }
 
-export async function listAllRootFolders(withCounts = true): Promise<ExplorerEntry[]> {
+function buildBuiltInExtensionEntries(systemCtx: SystemDirectoryContext): ExplorerEntry[] {
+  const { settings, diagnostics } = systemCtx;
+  const classifiedApp = classifyAsOsType('editable-app');
+  const modifiedAt = safeToDate(settings.updatedAt) || new Date();
+
+  const builtInEntries: ExplorerEntry[] = EXTENSION_REGISTRY.map((ext) => {
+    const override = settings.extensionOverrides?.[ext.id];
+    const diag = diagnostics.find((d) => d.id === ext.id);
+    const enabled = ext.required ? true : settings.extensionStates[ext.id] !== false;
+    const resolvedName = override?.name || ext.name;
+    const resolvedDescription = override?.description || ext.description;
+    const resolvedVersion = override?.version || ext.version;
+
+    const appConfigJson: Record<string, unknown> = {
+      id: ext.id,
+      name: resolvedName,
+      description: resolvedDescription,
+      version: resolvedVersion,
+      category: ext.category,
+      required: ext.required,
+      enabled,
+      ...(ext.repoMode ? { repoMode: ext.repoMode } : {}),
+      ...(ext.id === 'ext_link_guard'
+        ? { externalRedirectPrefix: settings.externalRedirectPrefix }
+        : {}),
+      ...(ext.id === 'ext_theme_switcher' ? { defaultTheme: settings.defaultTheme } : {}),
+      ...(ext.id === 'ext_realtime_unified'
+        ? {
+            realtimeStreamingUnified: settings.realtimeStreamingUnified,
+            unifiedMaxPerRepo: settings.unifiedMaxPerRepo,
+          }
+        : {}),
+      ...(ext.id === 'ext_duplicate_bots'
+        ? { autoRunDuplicateBotsOnLoad: settings.autoRunDuplicateBotsOnLoad }
+        : {}),
+      ...(override?.customConfig ? { customConfig: override.customConfig } : {}),
+    };
+
+    const textContent = JSON.stringify(appConfigJson, null, 2);
+    const fileName = ensureEditableAppFilename(ext.id);
+
+    return {
+      id: `app:${ext.id}`,
+      name: fileName,
+      rawId: ext.id,
+      kind: classifiedApp.kind,
+      typeLabel: classifiedApp.typeLabel,
+      mimeType: classifiedApp.mimeType,
+      path: `/sistema/extensoes/extensoes/${fileName}`,
+      segments: ['sistema', 'extensoes', 'extensoes', fileName],
+      sizeBytes: getUtf8ByteSize(textContent),
+      modifiedAt,
+      previewSummary: `${resolvedName} · v${resolvedVersion} · ${enabled ? 'Ativa' : 'Inativa'}${
+        ext.required ? ' (Obrigatória)' : ''
+      }`,
+      textContent,
+      rawData: appConfigJson,
+      isSystemProtected: ext.required,
+      isVirtualSystem: true,
+      editableApp: {
+        id: ext.id,
+        name: resolvedName,
+        description: resolvedDescription,
+        version: resolvedVersion,
+        category: ext.category,
+        required: ext.required,
+        enabled,
+        isCustom: false,
+        repoMode: ext.repoMode,
+        statusText: diag?.statusText || (enabled ? `Ativa (${resolvedVersion})` : 'Inativa'),
+        configJson: override?.customConfig || {},
+      },
+    };
+  });
+
+  const customApps: CustomEditableApp[] = settings.customExtensionApps || [];
+  const customEntries: ExplorerEntry[] = customApps.map((app) => {
+    const appManifest: Record<string, unknown> = {
+      id: app.id,
+      name: app.name,
+      description: app.description,
+      version: app.version,
+      category: app.category,
+      required: false,
+      enabled: app.enabled,
+      isCustom: true,
+      customConfig: app.configJson || {},
+    };
+    const textContent = JSON.stringify(appManifest, null, 2);
+    const fileName = ensureEditableAppFilename(app.id);
+    return {
+      id: `app:custom:${app.id}`,
+      name: fileName,
+      rawId: app.id,
+      kind: classifiedApp.kind,
+      typeLabel: classifiedApp.typeLabel,
+      mimeType: classifiedApp.mimeType,
+      path: `/sistema/extensoes/extensoes/${fileName}`,
+      segments: ['sistema', 'extensoes', 'extensoes', fileName],
+      sizeBytes: getUtf8ByteSize(textContent),
+      modifiedAt: safeToDate(app.updatedAt) || modifiedAt,
+      previewSummary: `${app.name} · v${app.version} · ${app.enabled ? 'Ativa' : 'Inativa'} (Personalizada)`,
+      textContent,
+      rawData: appManifest,
+      isSystemProtected: false,
+      isVirtualSystem: true,
+      editableApp: {
+        id: app.id,
+        name: app.name,
+        description: app.description,
+        version: app.version,
+        category: app.category,
+        required: false,
+        enabled: app.enabled,
+        isCustom: true,
+        statusText: app.enabled ? `Ativa (${app.version})` : 'Desativada',
+        configJson: app.configJson || {},
+      },
+    };
+  });
+
+  return [...builtInEntries, ...customEntries];
+}
+
+function listVirtualSystemDirectory(
+  segments: string[],
+  systemCtx: SystemDirectoryContext,
+): DirectoryListingResult {
+  const folderClass = classifyAsOsType('folder');
+  const textClass = classifyAsOsType('.json');
+  const totalExtensions =
+    EXTENSION_REGISTRY.length + (systemCtx.settings.customExtensionApps?.length || 0);
+  const updatedDate = safeToDate(systemCtx.settings.updatedAt) || new Date();
+
+  // /sistema
+  if (segments.length === 1) {
+    const folders: ExplorerEntry[] = [
+      {
+        id: 'folder:sistema/extensoes',
+        name: 'extensoes',
+        rawId: 'extensoes',
+        kind: folderClass.kind,
+        typeLabel: folderClass.typeLabel,
+        mimeType: folderClass.mimeType,
+        path: '/sistema/extensoes',
+        segments: ['sistema', 'extensoes'],
+        sizeBytes: 1,
+        modifiedAt: updatedDate,
+        previewSummary: 'Pasta de extensões (contém a pasta das extensões editáveis)',
+        isSystemProtected: true,
+        isVirtualSystem: true,
+      },
+    ];
+
+    const configText = JSON.stringify(systemCtx.settings, null, 2);
+    const files: ExplorerEntry[] = [
+      {
+        id: 'virtual:sistema/config-sistema.json',
+        name: 'config-sistema.json',
+        rawId: 'config-sistema',
+        kind: textClass.kind,
+        typeLabel: textClass.typeLabel,
+        mimeType: textClass.mimeType,
+        path: '/sistema/config-sistema.json',
+        segments: ['sistema', 'config-sistema.json'],
+        sizeBytes: getUtf8ByteSize(configText),
+        modifiedAt: updatedDate,
+        previewSummary: 'Configurações globais WAD.08 (Arquivo Texto JSON sincronizado)',
+        textContent: configText,
+        rawData: systemCtx.settings as unknown as Record<string, unknown>,
+        isSystemProtected: true,
+        isVirtualSystem: true,
+      },
+    ];
+
+    return {
+      path: '/sistema',
+      segments: ['sistema'],
+      folders,
+      files,
+      totalCount: folders.length + files.length,
+      isVirtualSystemArea: true,
+    };
+  }
+
+  // /sistema/extensoes -> contains inner folder "extensoes" ("pasta das extensões dentro da pasta de extensões")
+  if (segments.length === 2 && segments[1].toLowerCase() === 'extensoes') {
+    const folders: ExplorerEntry[] = [
+      {
+        id: 'folder:sistema/extensoes/extensoes',
+        name: 'extensoes',
+        rawId: 'extensoes',
+        kind: folderClass.kind,
+        typeLabel: folderClass.typeLabel,
+        mimeType: folderClass.mimeType,
+        path: '/sistema/extensoes/extensoes',
+        segments: ['sistema', 'extensoes', 'extensoes'],
+        sizeBytes: totalExtensions,
+        modifiedAt: updatedDate,
+        previewSummary: `Pasta das extensões (${totalExtensions} arquivos de aplicações editáveis)`,
+        isSystemProtected: true,
+        isVirtualSystem: true,
+      },
+    ];
+
+    return {
+      path: '/sistema/extensoes',
+      segments: ['sistema', 'extensoes'],
+      folders,
+      files: [],
+      totalCount: folders.length,
+      isVirtualSystemArea: true,
+    };
+  }
+
+  // /sistema/extensoes/extensoes -> contains all extensions as Editable App Files
+  if (
+    segments.length >= 3 &&
+    segments[1].toLowerCase() === 'extensoes' &&
+    segments[2].toLowerCase() === 'extensoes'
+  ) {
+    const files = buildBuiltInExtensionEntries(systemCtx);
+    return {
+      path: '/sistema/extensoes/extensoes',
+      segments: ['sistema', 'extensoes', 'extensoes'],
+      folders: [],
+      files,
+      totalCount: files.length,
+      isVirtualSystemArea: true,
+    };
+  }
+
+  return {
+    path: `/${segments.join('/')}`,
+    segments,
+    folders: [],
+    files: [],
+    totalCount: 0,
+    isVirtualSystemArea: true,
+  };
+}
+
+export async function listAllRootFolders(
+  withCounts = true,
+  systemCtx?: SystemDirectoryContext,
+): Promise<ExplorerEntry[]> {
   const custom = getCustomRootCollections();
   const seen = new Set<string>();
   const allMeta: CollectionFolderMeta[] = [];
@@ -360,18 +655,25 @@ export async function listAllRootFolders(withCounts = true): Promise<ExplorerEnt
   }
 
   const counts = new Map<string, number>();
+  counts.set('sistema', 2); // 'extensoes' folder + 'config-sistema.json'
+
   if (withCounts) {
     await Promise.all(
-      allMeta.map(async (colMeta) => {
-        try {
-          const snap = await getCountFromServer(collection(db, colMeta.id));
-          counts.set(colMeta.id, snap.data().count);
-        } catch {
-          // Non-fatal if rules restrict count or collection is empty
-        }
-      }),
+      allMeta
+        .filter((m) => !m.isVirtualSystem)
+        .map(async (colMeta) => {
+          try {
+            const snap = await getCountFromServer(collection(db, colMeta.id));
+            counts.set(colMeta.id, snap.data().count);
+          } catch {
+            // Non-fatal if rules restrict count or collection is empty
+          }
+        }),
     );
   }
+
+  const extCount =
+    EXTENSION_REGISTRY.length + (systemCtx?.settings.customExtensionApps?.length || 0);
 
   return allMeta.map((colMeta) => {
     const count = counts.get(colMeta.id);
@@ -386,12 +688,18 @@ export async function listAllRootFolders(withCounts = true): Promise<ExplorerEnt
       path: `/${colMeta.id}`,
       segments: [colMeta.id],
       sizeBytes: typeof count === 'number' ? count : 0,
-      modifiedAt: null,
+      modifiedAt:
+        colMeta.id === 'sistema' && systemCtx?.settings.updatedAt
+          ? safeToDate(systemCtx.settings.updatedAt)
+          : null,
       previewSummary:
-        typeof count === 'number'
-          ? `${colMeta.description} (${count} arquivo(s) texto)`
-          : colMeta.description,
+        colMeta.id === 'sistema'
+          ? `Pasta principal do sistema · extensoes/extensoes (${extCount} aplicações editáveis)`
+          : typeof count === 'number'
+            ? `${colMeta.description} (${count} arquivo(s) texto)`
+            : colMeta.description,
       isSystemProtected: colMeta.isSystem,
+      isVirtualSystem: colMeta.isVirtualSystem,
     };
   });
 }
@@ -412,19 +720,24 @@ function getDocRefFromSegments(collectionSegments: string[], docId: string) {
 export async function listExplorerDirectory(
   segments: string[],
   maxDocs = 300,
+  systemCtx?: SystemDirectoryContext,
 ): Promise<DirectoryListingResult> {
   if (segments.length === 0) {
-    const folders = await listAllRootFolders(true);
+    const folders = await listAllRootFolders(true, systemCtx);
     return {
       path: '/',
       segments: [],
       folders,
       files: [],
       totalCount: folders.length,
+      isVirtualSystemArea: false,
     };
   }
 
-  // Register root collection if custom
+  if (isVirtualSystemPath(segments) && systemCtx) {
+    return listVirtualSystemDirectory(segments, systemCtx);
+  }
+
   if (segments.length === 1) {
     registerCustomRootCollection(segments[0]);
   }
@@ -505,6 +818,7 @@ export async function listExplorerDirectory(
       folders: subFolderEntries,
       files,
       totalCount: subFolderEntries.length + files.length,
+      isVirtualSystemArea: false,
     };
   } catch (error) {
     throw buildFirestoreError(error, OperationType.LIST, colPath);
@@ -656,11 +970,15 @@ export async function deleteTextFilesFromFirestore(
 export function downloadEntryAsTextFile(
   filename: string,
   content: string,
-  format: 'txt' | 'json' = 'txt',
+  format: 'txt' | 'json' | 'app' = 'txt',
 ): void {
   const baseName = stripJsonOrTxtExtension(filename);
-  const targetName = format === 'txt' ? `${baseName}.txt` : `${baseName}.json`;
-  // Both .txt and .json are classified strictly as plain text (text/plain)
+  const targetName =
+    format === 'txt'
+      ? `${baseName}.txt`
+      : format === 'app'
+        ? `${baseName}.app.txt`
+        : `${baseName}.json`;
   const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -676,10 +994,15 @@ export function parseExplorerAddressInput(rawAddress: string): string[] {
   const cleaned = rawAddress
     .trim()
     .replace(/^firebase:\/\/?/i, '')
+    .replace(/^sistema:\/\/?/i, 'sistema/')
     .replace(/^\/+|\/+$/g, '');
   if (!cleaned) return [];
   return cleaned
     .split('/')
     .map((s) => s.trim())
     .filter(Boolean);
+}
+
+export function isBuiltInExtensionId(id: string): id is ExtensionId {
+  return EXTENSION_REGISTRY.some((ext) => ext.id === id);
 }
