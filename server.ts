@@ -1606,6 +1606,916 @@ async function startServer() {
     }
   });
 
+  const stripCdataAndHtml = (raw: string): string =>
+    decodeHtmlEntities(raw.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/gi, '$1'))
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  async function handleDspace7Proxy(
+    req: Request,
+    res: Response,
+    config: { baseUrl: string; fallbackHandleOrigin: string; defaultTerm: string; label: string },
+  ) {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+
+    const cleanTerm = (rawQuery || config.defaultTerm).replace(/[()"]/g, ' ').trim();
+    const targetUrl = new URL(`${config.baseUrl}/server/api/discover/search/objects`);
+    targetUrl.searchParams.set('query', cleanTerm);
+    targetUrl.searchParams.set('page', String(page - 1));
+    targetUrl.searchParams.set('size', String(perPage));
+
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 9000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'WazzimaGiyggAcademico/1.0',
+        },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `${config.label} HTTP ${upstream.status}` });
+        return;
+      }
+
+      const data = (await upstream.json()) as {
+        _embedded?: {
+          searchResult?: {
+            page?: { totalElements?: number };
+            _embedded?: {
+              objects?: Array<{
+                _embedded?: {
+                  indexableObject?: {
+                    id?: string;
+                    name?: string;
+                    handle?: string;
+                    metadata?: Record<string, Array<{ value?: string }>>;
+                  };
+                };
+              }>;
+            };
+          };
+        };
+      };
+
+      const sr = data._embedded?.searchResult;
+      const objs = sr?._embedded?.objects || [];
+      const items = objs
+        .map((entry) => entry._embedded?.indexableObject)
+        .filter((obj): obj is NonNullable<typeof obj> => Boolean(obj && obj.name))
+        .slice(0, perPage)
+        .map((obj) => {
+          const md = obj.metadata || {};
+          const uri = md['dc.identifier.uri']?.[0]?.value;
+          const doiRaw = md['dc.identifier.doi']?.[0]?.value;
+          const doi = doiRaw ? doiRaw.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').trim() : undefined;
+          const authors = (md['dc.contributor.author'] || [])
+            .map((a) => a.value?.trim() || '')
+            .filter(Boolean);
+          const issued = md['dc.date.issued']?.[0]?.value || '';
+          const abs = md['dc.description.abstract']?.[0]?.value || md['dc.description']?.[0]?.value || '';
+          const keywords = (md['dc.subject'] || [])
+            .map((s) => s.value?.trim() || '')
+            .filter(Boolean)
+            .slice(0, 6);
+          const handle = obj.handle || obj.id || '';
+          const landingUrl =
+            uri && /^https?:\/\//i.test(uri)
+              ? uri
+              : handle
+                ? `${config.fallbackHandleOrigin}/handle/${handle}`
+                : config.fallbackHandleOrigin;
+          return {
+            id: handle,
+            doi,
+            title: obj.name?.replace(/<[^>]+>/g, '').trim() || handle,
+            summary: abs.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+            authors,
+            published: issued,
+            landingUrl,
+            keywords,
+            journal: md['dc.publisher']?.[0]?.value?.trim() || config.label,
+          };
+        });
+
+      res.json({
+        totalCount: Number(sr?.page?.totalElements || items.length),
+        items,
+      });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: `Falha ao consultar ${config.label}.` });
+    }
+  }
+
+  async function handleInvenioRdmProxy(
+    req: Request,
+    res: Response,
+    config: { apiBaseUrl: string; defaultTerm: string; label: string; fallbackOrigin: string },
+  ) {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+
+    const cleanTerm = (rawQuery || config.defaultTerm).replace(/[()"]/g, ' ').trim();
+    const targetUrl = new URL(`${config.apiBaseUrl}/records`);
+    targetUrl.searchParams.set('q', cleanTerm);
+    targetUrl.searchParams.set('page', String(page));
+    targetUrl.searchParams.set('size', String(perPage));
+
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 9000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'WazzimaGiyggAcademico/1.0',
+        },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `${config.label} HTTP ${upstream.status}` });
+        return;
+      }
+
+      const data = (await upstream.json()) as {
+        hits?: {
+          total?: number;
+          hits?: Array<{
+            id?: string;
+            created?: string;
+            pids?: { doi?: { identifier?: string } };
+            links?: { self_html?: string; doi?: string };
+            metadata?: {
+              title?: string;
+              description?: string;
+              publication_date?: string;
+              publisher?: string;
+              creators?: Array<{ person_or_org?: { name?: string } }>;
+              subjects?: Array<{ subject?: string }>;
+            };
+          }>;
+        };
+      };
+
+      const hits = data.hits?.hits || [];
+      const items = hits.slice(0, perPage).map((h) => {
+        const md = h.metadata || {};
+        const doi = h.pids?.doi?.identifier?.trim();
+        const authors = (md.creators || [])
+          .map((c) => c.person_or_org?.name?.trim() || '')
+          .filter(Boolean);
+        const keywords = (md.subjects || [])
+          .map((s) => s.subject?.trim() || '')
+          .filter(Boolean)
+          .slice(0, 6);
+        const idStr = String(h.id || '');
+        const landingUrl =
+          h.links?.self_html && /^https?:\/\//i.test(h.links.self_html)
+            ? h.links.self_html
+            : doi
+              ? `https://doi.org/${doi}`
+              : config.fallbackOrigin;
+        return {
+          id: idStr,
+          doi,
+          title: (md.title || `${config.label} #${idStr}`).replace(/<[^>]+>/g, '').trim(),
+          summary: (md.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+          authors,
+          published: md.publication_date || h.created || '',
+          landingUrl,
+          keywords,
+          journal: md.publisher || config.label,
+        };
+      });
+
+      res.json({
+        totalCount: Number(data.hits?.total || items.length),
+        items,
+      });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: `Falha ao consultar ${config.label}.` });
+    }
+  }
+
+  app.post('/api/repos/jstage', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+
+    const cleanTerm = (rawQuery || 'science').replace(/[()"]/g, ' ').trim();
+    const jstageUrl = new URL('https://api.jstage.jst.go.jp/searchapi/do');
+    jstageUrl.searchParams.set('service', '3');
+    jstageUrl.searchParams.set('keyword', cleanTerm);
+    jstageUrl.searchParams.set('count', String(perPage));
+    jstageUrl.searchParams.set('start', String((page - 1) * perPage + 1));
+
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 9000);
+      const upstream = await fetch(jstageUrl.toString(), {
+        headers: {
+          Accept: 'application/atom+xml, application/xml, text/xml',
+          'User-Agent': 'WazzimaGiyggAcademico/1.0',
+        },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `J-STAGE HTTP ${upstream.status}` });
+        return;
+      }
+
+      const xml = await upstream.text();
+      const totalMatch = /<opensearch:totalResults>(\d+)<\/opensearch:totalResults>/i.exec(xml);
+      const totalCount = totalMatch ? Number(totalMatch[1]) : 0;
+
+      const items: Array<{
+        id: string;
+        doi?: string;
+        title: string;
+        summary: string;
+        authors: string[];
+        published: string;
+        landingUrl: string;
+        journal: string;
+        volume?: string;
+        issue?: string;
+        pages?: string;
+      }> = [];
+
+      const entryRegex = /<entry>([\s\S]*?)<\/entry>/gi;
+      let match: RegExpExecArray | null;
+      while ((match = entryRegex.exec(xml)) !== null && items.length < perPage) {
+        const block = match[1];
+        const enTitle = /<article_title>[\s\S]*?<en>([\s\S]*?)<\/en>/i.exec(block)?.[1] || '';
+        const jaTitle = /<article_title>[\s\S]*?<ja>([\s\S]*?)<\/ja>/i.exec(block)?.[1] || '';
+        const fallbackTitle = /<title>([\s\S]*?)<\/title>/i.exec(block)?.[1] || '';
+        const title = stripCdataAndHtml(enTitle || jaTitle || fallbackTitle);
+        if (!title) continue;
+
+        const enLink = /<article_link>[\s\S]*?<en>([\s\S]*?)<\/en>/i.exec(block)?.[1]?.trim() || '';
+        const jaLink = /<article_link>[\s\S]*?<ja>([\s\S]*?)<\/ja>/i.exec(block)?.[1]?.trim() || '';
+        const idLink = /<id>([\s\S]*?)<\/id>/i.exec(block)?.[1]?.trim() || '';
+        const landingUrl = decodeHtmlEntities(enLink || jaLink || idLink || 'https://www.jstage.jst.go.jp/');
+
+        const authorScope =
+          /<author>[\s\S]*?<en>([\s\S]*?)<\/en>/i.exec(block)?.[1] ||
+          /<author>[\s\S]*?<ja>([\s\S]*?)<\/ja>/i.exec(block)?.[1] ||
+          '';
+        const authors: string[] = [];
+        const nameRegex = /<name>([\s\S]*?)<\/name>/gi;
+        let nameMatch: RegExpExecArray | null;
+        while ((nameMatch = nameRegex.exec(authorScope)) !== null) {
+          const cleaned = stripCdataAndHtml(nameMatch[1]);
+          if (cleaned) authors.push(cleaned);
+        }
+
+        const doiRaw = /<prism:doi>([\s\S]*?)<\/prism:doi>/i.exec(block)?.[1]?.trim();
+        const doi = doiRaw ? doiRaw.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '') : undefined;
+        const journalEn = /<material_title>[\s\S]*?<en>([\s\S]*?)<\/en>/i.exec(block)?.[1] || '';
+        const journalJa = /<material_title>[\s\S]*?<ja>([\s\S]*?)<\/ja>/i.exec(block)?.[1] || '';
+        const journal = stripCdataAndHtml(journalEn || journalJa) || 'J-STAGE';
+        const pubYear = /<pubyear>(\d{4})<\/pubyear>/i.exec(block)?.[1] || '';
+        const updated = /<updated>([^<]+)<\/updated>/i.exec(block)?.[1] || '';
+        const volume = /<prism:volume>([^<]+)<\/prism:volume>/i.exec(block)?.[1]?.trim();
+        const issue = /<prism:number>([^<]+)<\/prism:number>/i.exec(block)?.[1]?.trim();
+        const startPage = /<prism:startingPage>([^<]+)<\/prism:startingPage>/i.exec(block)?.[1]?.trim();
+        const endPage = /<prism:endingPage>([^<]+)<\/prism:endingPage>/i.exec(block)?.[1]?.trim();
+        const pages = startPage ? (endPage ? `${startPage}-${endPage}` : startPage) : undefined;
+
+        const idToken = (doi || landingUrl).replace(/[^a-zA-Z0-9]+/g, '-').slice(-48);
+        items.push({
+          id: idToken,
+          doi,
+          title,
+          summary: `${journal}${pubYear ? ` (${pubYear})` : ''}${volume ? `, v. ${volume}` : ''}${issue ? `, n. ${issue}` : ''}${pages ? `, p. ${pages}` : ''}.`,
+          authors,
+          published: pubYear ? `${pubYear}-01-01` : updated,
+          landingUrl,
+          journal,
+          volume,
+          issue,
+          pages,
+        });
+      }
+
+      res.json({
+        totalCount: totalCount || items.length,
+        items,
+      });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar J-STAGE.' });
+    }
+  });
+
+  app.post('/api/repos/cepal', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.cepal.org',
+      fallbackHandleOrigin: 'https://repositorio.cepal.org',
+      defaultTerm: 'desarrollo sostenible',
+      label: 'CEPAL / ONU',
+    });
+  });
+
+  app.post('/api/repos/unesp', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unesp.br',
+      fallbackHandleOrigin: 'https://repositorio.unesp.br',
+      defaultTerm: 'ciencia',
+      label: 'UNESP Repositório',
+    });
+  });
+
+  app.post('/api/repos/nber', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+
+    const cleanTerm = (rawQuery || 'economy').replace(/[()"]/g, ' ').trim();
+    const nberUrl = new URL(
+      'https://www.nber.org/api/v1/working_page_listing/contentType/working_paper/_/_/search',
+    );
+    nberUrl.searchParams.set('q', cleanTerm);
+    nberUrl.searchParams.set('page', String(page));
+    nberUrl.searchParams.set('perPage', String(perPage));
+
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 9000);
+      const upstream = await fetch(nberUrl.toString(), {
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'WazzimaGiyggAcademico/1.0',
+        },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NBER HTTP ${upstream.status}` });
+        return;
+      }
+
+      const data = (await upstream.json()) as {
+        totalResults?: number;
+        results?: Array<{
+          nid?: string;
+          id?: string;
+          title?: string;
+          abstract?: string;
+          authors?: string[];
+          displaydate?: string;
+          url?: string;
+        }>;
+      };
+
+      const items = (data.results || [])
+        .filter((r) => r && r.title)
+        .slice(0, perPage)
+        .map((r) => {
+          const relUrl = r.url && r.url.startsWith('/') ? r.url : '';
+          const paperNum = /\/papers\/(w\d+)/i.exec(relUrl)?.[1];
+          const doi = paperNum ? `10.3386/${paperNum.toLowerCase()}` : undefined;
+          const landingUrl = relUrl ? `https://www.nber.org${relUrl}` : 'https://www.nber.org/papers';
+          const authors = (r.authors || [])
+            .map((a) => decodeHtmlEntities(String(a)).replace(/<[^>]+>/g, '').trim())
+            .filter(Boolean);
+          const yearMatch = /\b(19|20)\d{2}\b/.exec(r.displaydate || '');
+          return {
+            id: paperNum || String(r.nid || r.id || ''),
+            doi,
+            title: decodeHtmlEntities(String(r.title)).replace(/<[^>]+>/g, '').trim(),
+            summary: decodeHtmlEntities(String(r.abstract || ''))
+              .replace(/<[^>]+>/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim(),
+            authors,
+            published: yearMatch ? `${yearMatch[0]}-01-01` : '',
+            landingUrl,
+            journal: 'NBER Working Papers',
+          };
+        });
+
+      res.json({
+        totalCount: Number(data.totalResults || items.length),
+        items,
+      });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NBER Working Papers.' });
+    }
+  });
+
+  app.post('/api/repos/caltechdata', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://data.caltech.edu/api',
+      defaultTerm: 'physics',
+      label: 'CaltechDATA',
+      fallbackOrigin: 'https://data.caltech.edu',
+    });
+  });
+
+  app.post('/api/repos/b2share', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://b2share.eudat.eu/api',
+      defaultTerm: 'climate',
+      label: 'EUDAT B2SHARE',
+      fallbackOrigin: 'https://b2share.eudat.eu',
+    });
+  });
+
+  async function handleDataverseProxy(
+    req: Request,
+    res: Response,
+    config: { apiOrigin: string; defaultTerm: string; label: string },
+  ) {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+
+    const cleanTerm = (rawQuery || config.defaultTerm).replace(/[()"]/g, ' ').trim();
+    const dvUrl = new URL(`${config.apiOrigin}/api/search`);
+    dvUrl.searchParams.set('q', cleanTerm);
+    dvUrl.searchParams.set('type', 'dataset');
+    dvUrl.searchParams.set('start', String((page - 1) * perPage));
+    dvUrl.searchParams.set('per_page', String(perPage));
+
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 9000);
+      const upstream = await fetch(dvUrl.toString(), {
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'WazzimaGiyggAcademico/1.0',
+        },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `${config.label} HTTP ${upstream.status}` });
+        return;
+      }
+
+      const data = (await upstream.json()) as {
+        data?: {
+          total_count?: number;
+          items?: Array<{
+            name?: string;
+            global_id?: string;
+            url?: string;
+            description?: string;
+            published_at?: string;
+            publisher?: string;
+            name_of_dataverse?: string;
+            authors?: string[];
+            keywords?: string[];
+            subjects?: string[];
+          }>;
+        };
+      };
+
+      const rows = data.data?.items || [];
+      const items = rows
+        .filter((r) => r && r.name)
+        .slice(0, perPage)
+        .map((r) => {
+          const rawGlobalId = r.global_id || '';
+          const doi = rawGlobalId.startsWith('doi:') ? rawGlobalId.slice(4).trim() : undefined;
+          const landingUrl =
+            r.url && /^https?:\/\//i.test(r.url)
+              ? r.url
+              : doi
+                ? `https://doi.org/${doi}`
+                : config.apiOrigin;
+          const keywords = [...(r.keywords || []), ...(r.subjects || [])]
+            .map((k) => String(k).trim())
+            .filter(Boolean)
+            .slice(0, 6);
+          return {
+            id: (doi || r.name || '').replace(/[^a-zA-Z0-9]+/g, '-').slice(-48),
+            doi,
+            title: String(r.name).replace(/<[^>]+>/g, '').trim(),
+            summary: String(r.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+            authors: (r.authors || []).map((a) => String(a).trim()).filter(Boolean),
+            published: r.published_at || '',
+            landingUrl,
+            keywords,
+            journal: r.publisher || r.name_of_dataverse || config.label,
+          };
+        });
+
+      res.json({
+        totalCount: Number(data.data?.total_count || items.length),
+        items,
+      });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: `Falha ao consultar ${config.label}.` });
+    }
+  }
+
+  app.post('/api/repos/ufmg', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ufmg.br',
+      fallbackHandleOrigin: 'https://repositorio.ufmg.br',
+      defaultTerm: 'ciencia',
+      label: 'UFMG Repositório',
+    });
+  });
+
+  app.post('/api/repos/ufba', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ufba.br',
+      fallbackHandleOrigin: 'https://repositorio.ufba.br',
+      defaultTerm: 'ciencia',
+      label: 'UFBA Repositório',
+    });
+  });
+
+  app.post('/api/repos/ipea', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ipea.gov.br',
+      fallbackHandleOrigin: 'https://repositorio.ipea.gov.br',
+      defaultTerm: 'economia',
+      label: 'IPEA Repositório',
+    });
+  });
+
+  app.post('/api/repos/conicet', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://ri.conicet.gov.ar',
+      fallbackHandleOrigin: 'https://ri.conicet.gov.ar',
+      defaultTerm: 'energia',
+      label: 'CONICET Digital',
+    });
+  });
+
+  app.post('/api/repos/borealis', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://borealisdata.ca',
+      defaultTerm: 'climate',
+      label: 'Borealis',
+    });
+  });
+
+  app.post('/api/repos/dataversenl', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataverse.nl',
+      defaultTerm: 'climate',
+      label: 'DataverseNL',
+    });
+  });
+
+  app.post('/api/repos/heidata', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://heidata.uni-heidelberg.de',
+      defaultTerm: 'quantum',
+      label: 'heiDATA',
+    });
+  });
+
+  app.post('/api/repos/tuwien', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://researchdata.tuwien.ac.at/api',
+      defaultTerm: 'quantum',
+      label: 'TU Wien Research Data',
+      fallbackOrigin: 'https://researchdata.tuwien.ac.at',
+    });
+  });
+
+  app.post('/api/repos/uporto', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio-aberto.up.pt',
+      fallbackHandleOrigin: 'https://repositorio-aberto.up.pt',
+      defaultTerm: 'ciencia',
+      label: 'UPorto Repositório Aberto',
+    });
+  });
+
+  app.post('/api/repos/cernopendata', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+
+    const cleanTerm = (rawQuery || 'higgs').replace(/[()"]/g, ' ').trim();
+    const cernUrl = new URL('https://opendata.cern.ch/api/records');
+    cernUrl.searchParams.set('q', cleanTerm);
+    cernUrl.searchParams.set('page', String(page));
+    cernUrl.searchParams.set('size', String(perPage));
+
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 9000);
+      const upstream = await fetch(cernUrl.toString(), {
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'WazzimaGiyggAcademico/1.0',
+        },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `CERN Open Data HTTP ${upstream.status}` });
+        return;
+      }
+
+      const data = (await upstream.json()) as {
+        hits?: {
+          total?: number;
+          hits?: Array<{
+            id?: string | number;
+            created?: string;
+            metadata?: {
+              recid?: string | number;
+              title?: string;
+              doi?: string;
+              publisher?: string;
+              date_published?: string;
+              date_created?: string[];
+              abstract?: { description?: string } | string;
+              authors?: Array<{ name?: string }>;
+              keywords?: string[];
+              experiment?: string[];
+            };
+          }>;
+        };
+      };
+
+      const hits = data.hits?.hits || [];
+      const items = hits.slice(0, perPage).map((h) => {
+        const md = h.metadata || {};
+        const recid = String(md.recid || h.id || '');
+        const absRaw = typeof md.abstract === 'string' ? md.abstract : md.abstract?.description || '';
+        const authors = (md.authors || []).map((a) => a.name?.trim() || '').filter(Boolean);
+        const keywords = [...(md.keywords || []), ...(md.experiment || [])]
+          .map((k) => String(k).trim())
+          .filter(Boolean)
+          .slice(0, 6);
+        const dateStr = md.date_published || md.date_created?.[0] || h.created || '';
+        const doi = md.doi ? md.doi.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').trim() : undefined;
+        return {
+          id: recid,
+          doi,
+          title: (md.title || `CERN Open Data #${recid}`).replace(/<[^>]+>/g, '').trim(),
+          summary: absRaw.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+          authors,
+          published: dateStr,
+          landingUrl: recid ? `https://opendata.cern.ch/record/${encodeURIComponent(recid)}` : 'https://opendata.cern.ch/',
+          keywords,
+          journal: md.publisher || 'CERN Open Data',
+        };
+      });
+
+      res.json({
+        totalCount: Number(data.hits?.total || items.length),
+        items,
+      });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar CERN Open Data.' });
+    }
+  });
+
+  app.post('/api/repos/ufrj', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://pantheon.ufrj.br',
+      fallbackHandleOrigin: 'https://pantheon.ufrj.br',
+      defaultTerm: 'ciencia',
+      label: 'UFRJ Pantheon',
+    });
+  });
+
+  app.post('/api/repos/ufu', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ufu.br',
+      fallbackHandleOrigin: 'https://repositorio.ufu.br',
+      defaultTerm: 'ciencia',
+      label: 'UFU Repositório',
+    });
+  });
+
+  app.post('/api/repos/ufla', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ufla.br',
+      fallbackHandleOrigin: 'https://repositorio.ufla.br',
+      defaultTerm: 'agricultura',
+      label: 'UFLA Repositório',
+    });
+  });
+
+  app.post('/api/repos/ufes', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ufes.br',
+      fallbackHandleOrigin: 'https://repositorio.ufes.br',
+      defaultTerm: 'ciencia',
+      label: 'UFES Repositório',
+    });
+  });
+
+  app.post('/api/repos/uniandes', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.uniandes.edu.co',
+      fallbackHandleOrigin: 'https://repositorio.uniandes.edu.co',
+      defaultTerm: 'economia',
+      label: 'Uniandes Séneca',
+    });
+  });
+
+  app.post('/api/repos/pucp', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.pucp.edu.pe',
+      fallbackHandleOrigin: 'https://repositorio.pucp.edu.pe',
+      defaultTerm: 'economia',
+      label: 'PUCP Repositório',
+    });
+  });
+
+  app.post('/api/repos/northwestern', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://prism.northwestern.edu/api',
+      defaultTerm: 'cancer',
+      label: 'Northwestern Prism',
+      fallbackOrigin: 'https://prism.northwestern.edu',
+    });
+  });
+
+  app.post('/api/repos/nyu', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://ultraviolet.library.nyu.edu/api',
+      defaultTerm: 'data',
+      label: 'NYU UltraViolet',
+      fallbackOrigin: 'https://ultraviolet.library.nyu.edu',
+    });
+  });
+
+  app.post('/api/repos/ulisboa', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ulisboa.pt',
+      fallbackHandleOrigin: 'https://repositorio.ulisboa.pt',
+      defaultTerm: 'ciencia',
+      label: 'ULisboa Repositório',
+    });
+  });
+
+  app.post('/api/repos/upv', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://riunet.upv.es',
+      fallbackHandleOrigin: 'https://riunet.upv.es',
+      defaultTerm: 'energia',
+      label: 'UPV RiuNet',
+    });
+  });
+
+  app.post('/api/repos/iscte', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.iscte-iul.pt',
+      fallbackHandleOrigin: 'https://repositorio.iscte-iul.pt',
+      defaultTerm: 'economia',
+      label: 'ISCTE-IUL Repositório',
+    });
+  });
+
+  app.post('/api/repos/ufscar', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ufscar.br',
+      fallbackHandleOrigin: 'https://repositorio.ufscar.br',
+      defaultTerm: 'ciencia',
+      label: 'UFSCar Repositório',
+    });
+  });
+
+  app.post('/api/repos/ufjf', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ufjf.br',
+      fallbackHandleOrigin: 'https://repositorio.ufjf.br',
+      defaultTerm: 'ciencia',
+      label: 'UFJF Repositório',
+    });
+  });
+
+  app.post('/api/repos/udelar', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://www.colibri.udelar.edu.uy',
+      fallbackHandleOrigin: 'https://www.colibri.udelar.edu.uy',
+      defaultTerm: 'educacion',
+      label: 'UdelaR Colibrí',
+    });
+  });
+
+  app.post('/api/repos/csuc', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataverse.csuc.cat',
+      defaultTerm: 'climate',
+      label: 'CORA / CSUC',
+    });
+  });
+
+  app.post('/api/repos/qdr', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://data.qdr.syr.edu',
+      defaultTerm: 'policy',
+      label: 'QDR Syracuse',
+    });
+  });
+
+  app.post('/api/repos/tugraz', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://repository.tugraz.at/api',
+      defaultTerm: 'energy',
+      label: 'TU Graz Repository',
+      fallbackOrigin: 'https://repository.tugraz.at',
+    });
+  });
+
+  app.post('/api/repos/fau', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://open.fau.de',
+      fallbackHandleOrigin: 'https://open.fau.de',
+      defaultTerm: 'physics',
+      label: 'FAU OPEN',
+    });
+  });
+
+  app.post('/api/repos/ufam', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://tede.ufam.edu.br',
+      fallbackHandleOrigin: 'https://tede.ufam.edu.br',
+      defaultTerm: 'amazonia',
+      label: 'UFAM TEDE',
+    });
+  });
+
+  app.post('/api/repos/ufms', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ufms.br',
+      fallbackHandleOrigin: 'https://repositorio.ufms.br',
+      defaultTerm: 'ciencia',
+      label: 'UFMS Repositório',
+    });
+  });
+
+  app.post('/api/repos/ufpa', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ufpa.br',
+      fallbackHandleOrigin: 'https://repositorio.ufpa.br',
+      defaultTerm: 'amazonia',
+      label: 'UFPA Repositório',
+    });
+  });
+
+  app.post('/api/repos/furg', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.furg.br',
+      fallbackHandleOrigin: 'https://repositorio.furg.br',
+      defaultTerm: 'oceano',
+      label: 'FURG Repositório',
+    });
+  });
+
+  app.post('/api/repos/darus', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://darus.uni-stuttgart.de',
+      defaultTerm: 'simulation',
+      label: 'DaRUS',
+    });
+  });
+
+  app.post('/api/repos/dataverseno', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataverse.no',
+      defaultTerm: 'climate',
+      label: 'DataverseNO',
+    });
+  });
+
+  app.post('/api/repos/unimi', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataverse.unimi.it',
+      defaultTerm: 'climate',
+      label: 'UniMi Dataverse',
+    });
+  });
+
   interface RobotsGroup {
     userAgents: string[];
     allow: string[];

@@ -3478,6 +3478,1135 @@ export async function searchCrossrefBooks(params: RepoSearchParams): Promise<Rep
   };
 }
 
+/**
+ * Search INSPIRE-HEP (High-Energy Physics: CERN, DESY, Fermilab, SLAC)
+ */
+export async function searchInspireHep(params: RepoSearchParams): Promise<RepoSearchResult> {
+  const { queryText, scope = 'all', sortBy = 'relevance', page = 1, perPage = 10 } = params;
+  const q = buildEffectiveQuery(queryText, scope);
+  const url = new URL('https://inspirehep.net/api/literature');
+  url.searchParams.set('q', q);
+  url.searchParams.set('size', String(perPage));
+  url.searchParams.set('page', String(page));
+  if (sortBy === 'recent') {
+    url.searchParams.set('sort', 'mostrecent');
+  } else if (sortBy === 'citations') {
+    url.searchParams.set('sort', 'mostcited');
+  }
+
+  const res = await fetch(url.toString());
+  if (!res.ok) throw new Error(`INSPIRE-HEP error (${res.status})`);
+  const data = (await res.json()) as {
+    hits?: {
+      total?: number;
+      hits?: Array<{
+        id?: string | number;
+        created?: string;
+        metadata?: {
+          titles?: Array<{ title?: string }>;
+          abstracts?: Array<{ value?: string }>;
+          authors?: Array<{ full_name?: string }>;
+          dois?: Array<{ value?: string }>;
+          arxiv_eprints?: Array<{ value?: string }>;
+          preprint_date?: string;
+          publication_info?: Array<{ year?: number; journal_title?: string; journal_volume?: string }>;
+          keywords?: Array<{ value?: string }>;
+          citation_count?: number;
+        };
+      }>;
+    };
+  };
+
+  const rows = data.hits?.hits || [];
+  const items: Article[] = rows.map((hit, idx) => {
+    const md = hit.metadata || {};
+    const idStr = String(hit.id || `${page}-${idx}`);
+    const rawTitle = md.titles?.[0]?.title || `INSPIRE-HEP #${idStr}`;
+    const rawAbs = md.abstracts?.[0]?.value || '';
+    const desc = stripHtml(rawAbs) || 'Registro de física de altas energias indexado no INSPIRE-HEP.';
+    const cleanDoi = md.dois?.[0]?.value?.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').trim();
+    const arxivId = md.arxiv_eprints?.[0]?.value?.trim();
+    const pubInfo = md.publication_info?.[0];
+    const dateStr = md.preprint_date || (pubInfo?.year ? `${pubInfo.year}-01-01` : hit.created || '');
+    const parsedDate = dateStr ? new Date(dateStr) : null;
+    const pubDate = parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate : null;
+    const authors = (md.authors || [])
+      .map((a) => a.full_name?.trim() || '')
+      .filter(Boolean)
+      .slice(0, 10);
+    const keywords = (md.keywords || [])
+      .map((k) => k.value?.trim() || '')
+      .filter(Boolean)
+      .slice(0, 6);
+    const originalUrl = `https://inspirehep.net/literature/${encodeURIComponent(idStr)}`;
+    const oaPdfUrl = arxivId ? `https://arxiv.org/pdf/${encodeURIComponent(arxivId)}` : undefined;
+
+    return {
+      id: `inspirehep:${idStr}`,
+      uid: `inspirehep:${idStr}`,
+      title: stripHtml(rawTitle),
+      description: desc,
+      content: `<p>${desc}</p>`,
+      formattedContent: `<p>${desc}</p>`,
+      originalUrl,
+      oaPdfUrl,
+      authors,
+      students: [],
+      type: 'cientifico',
+      language: 'en-US',
+      status: 'published',
+      views: 0,
+      shares: 0,
+      citation: '',
+      createdAt: pubDate,
+      lastModified: pubDate,
+      timestamp: pubDate,
+      sources: [],
+      keywords,
+      doi: cleanDoi,
+      journal: pubInfo?.journal_title || 'INSPIRE-HEP',
+      volume: pubInfo?.journal_volume,
+      citedByCount: md.citation_count || undefined,
+      isExternal: true,
+      sourceRepo: 'INSPIRE-HEP',
+    };
+  });
+
+  return {
+    items,
+    totalCount: data.hits?.total || items.length,
+    externalPortalUrl: `https://inspirehep.net/literature?q=${encodeURIComponent(q)}`,
+  };
+}
+
+/**
+ * Search CiNii Research (National Institute of Informatics, Japan)
+ */
+export async function searchCiniiWorks(params: RepoSearchParams): Promise<RepoSearchResult> {
+  const { queryText, scope = 'all', sortBy = 'relevance', page = 1, perPage = 10 } = params;
+  const q = buildEffectiveQuery(queryText, scope);
+  const start = Math.max(1, (page - 1) * perPage + 1);
+
+  const url = new URL('https://cir.nii.ac.jp/opensearch/all');
+  url.searchParams.set('q', q);
+  url.searchParams.set('format', 'json');
+  url.searchParams.set('count', String(perPage));
+  url.searchParams.set('start', String(start));
+  if (sortBy === 'recent') {
+    url.searchParams.set('sortorder', '0');
+  }
+
+  const res = await fetch(url.toString());
+  if (!res.ok) throw new Error(`CiNii error (${res.status})`);
+  const data = (await res.json()) as {
+    'opensearch:totalResults'?: number | string;
+    items?: Array<{
+      '@id'?: string;
+      title?: string;
+      link?: { '@id'?: string };
+      'dc:creator'?: string[] | string;
+      'dc:publisher'?: string[] | string;
+      'dc:date'?: string;
+      'prism:publicationName'?: string;
+      'prism:volume'?: string;
+      'prism:number'?: string;
+      'prism:startingPage'?: string;
+      'prism:endingPage'?: string;
+      'prism:doi'?: string;
+      description?: string;
+    }>;
+  };
+
+  const rows = data.items || [];
+  const items: Article[] = rows.map((entry, idx) => {
+    const rawLink = entry.link?.['@id'] || entry['@id'] || '';
+    const idStr = rawLink.split('/').filter(Boolean).pop() || `cinii-${page}-${idx}`;
+    const creators = Array.isArray(entry['dc:creator'])
+      ? entry['dc:creator']
+      : entry['dc:creator']
+        ? [entry['dc:creator']]
+        : [];
+    const pubName =
+      entry['prism:publicationName'] ||
+      (Array.isArray(entry['dc:publisher']) ? entry['dc:publisher'][0] : entry['dc:publisher']) ||
+      'CiNii Research';
+    const dateVal = entry['dc:date'] || '';
+    const parsedDate = dateVal ? new Date(dateVal) : null;
+    const pubDate = parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate : null;
+    const desc =
+      stripHtml(entry.description || '') || `Publicação acadêmica indexada no CiNii Research (${pubName}).`;
+    const pages = entry['prism:startingPage']
+      ? entry['prism:endingPage']
+        ? `${entry['prism:startingPage']}-${entry['prism:endingPage']}`
+        : entry['prism:startingPage']
+      : undefined;
+    const doi = entry['prism:doi']?.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').trim();
+
+    return {
+      id: `cinii:${idStr}`,
+      uid: `cinii:${idStr}`,
+      title: stripHtml(entry.title || `CiNii #${idStr}`),
+      description: desc,
+      content: `<p>${desc}</p>`,
+      formattedContent: `<p>${desc}</p>`,
+      originalUrl: rawLink || 'https://cir.nii.ac.jp/',
+      authors: creators.map((a) => stripHtml(a)).filter(Boolean),
+      students: [],
+      type: 'cientifico',
+      language: 'en-US',
+      status: 'published',
+      views: 0,
+      shares: 0,
+      citation: '',
+      createdAt: pubDate,
+      lastModified: pubDate,
+      timestamp: pubDate,
+      sources: [],
+      doi,
+      journal: pubName,
+      volume: entry['prism:volume'],
+      issue: entry['prism:number'],
+      pages,
+      isExternal: true,
+      sourceRepo: 'CiNii Research',
+    };
+  });
+
+  return {
+    items,
+    totalCount: Number(data['opensearch:totalResults'] || items.length),
+    externalPortalUrl: `https://cir.nii.ac.jp/all?q=${encodeURIComponent(q)}`,
+  };
+}
+
+/**
+ * Search J-STAGE (Japan Science and Technology Agency) via Express XML proxy
+ */
+export async function searchJstageArticles(params: RepoSearchParams): Promise<RepoSearchResult> {
+  const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
+  const q = buildEffectiveQuery(queryText, scope);
+  const resp = await fetch('/api/repos/jstage', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ queryText: q, page, perPage }),
+  });
+  if (!resp.ok) throw new Error(`J-STAGE proxy error (${resp.status})`);
+  const data = (await resp.json()) as {
+    totalCount?: number;
+    items?: Array<{
+      id: string;
+      doi?: string;
+      title: string;
+      summary: string;
+      authors: string[];
+      published: string;
+      landingUrl: string;
+      journal: string;
+      volume?: string;
+      issue?: string;
+      pages?: string;
+    }>;
+  };
+
+  const items: Article[] = (data.items || []).map((entry) => {
+    const desc = stripHtml(entry.summary || '');
+    const parsed = entry.published ? new Date(entry.published) : null;
+    const pubDate = parsed && !Number.isNaN(parsed.getTime()) ? parsed : null;
+    return {
+      id: `jstage:${entry.id}`,
+      uid: `jstage:${entry.id}`,
+      title: stripHtml(entry.title),
+      description: desc,
+      content: desc ? `<p>${desc}</p>` : '',
+      formattedContent: desc ? `<p>${desc}</p>` : '',
+      originalUrl: entry.landingUrl,
+      authors: entry.authors || [],
+      students: [],
+      type: 'cientifico',
+      language: 'en-US',
+      status: 'published',
+      views: 0,
+      shares: 0,
+      citation: '',
+      createdAt: pubDate,
+      lastModified: pubDate,
+      timestamp: pubDate,
+      sources: [],
+      doi: entry.doi,
+      journal: entry.journal || 'J-STAGE',
+      volume: entry.volume,
+      issue: entry.issue,
+      pages: entry.pages,
+      isExternal: true,
+      sourceRepo: 'J-STAGE',
+    };
+  });
+
+  return {
+    items,
+    totalCount: data.totalCount || items.length,
+    externalPortalUrl: `https://www.jstage.jst.go.jp/result/global/-char/en?globalSearchKey=${encodeURIComponent(q)}`,
+  };
+}
+
+/**
+ * Search CEPAL / ECLAC Digital Repository (UN Latin America & Caribbean) via Express proxy
+ */
+export async function searchCepalWorks(params: RepoSearchParams): Promise<RepoSearchResult> {
+  const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
+  const q = buildEffectiveQuery(queryText, scope);
+  const resp = await fetch('/api/repos/cepal', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ queryText: q, page, perPage }),
+  });
+  if (!resp.ok) throw new Error(`CEPAL proxy error (${resp.status})`);
+  const data = (await resp.json()) as {
+    totalCount?: number;
+    items?: Array<{
+      id: string;
+      doi?: string;
+      title: string;
+      summary: string;
+      authors: string[];
+      published: string;
+      landingUrl: string;
+      keywords?: string[];
+      journal?: string;
+    }>;
+  };
+
+  const items: Article[] = (data.items || []).map((entry) => {
+    const desc = stripHtml(entry.summary || '') || 'Publicação oficial da CEPAL / ONU.';
+    const parsed = entry.published ? new Date(entry.published) : null;
+    const pubDate = parsed && !Number.isNaN(parsed.getTime()) ? parsed : null;
+    return {
+      id: `cepal:${entry.id}`,
+      uid: `cepal:${entry.id}`,
+      title: stripHtml(entry.title),
+      description: desc,
+      content: `<p>${desc}</p>`,
+      formattedContent: `<p>${desc}</p>`,
+      originalUrl: entry.landingUrl,
+      authors: entry.authors || [],
+      students: [],
+      type: 'cientifico',
+      language: 'es-ES',
+      status: 'published',
+      views: 0,
+      shares: 0,
+      citation: '',
+      createdAt: pubDate,
+      lastModified: pubDate,
+      timestamp: pubDate,
+      sources: [],
+      keywords: entry.keywords,
+      doi: entry.doi,
+      journal: entry.journal || 'CEPAL / ONU',
+      isExternal: true,
+      sourceRepo: 'CEPAL / ONU',
+    };
+  });
+
+  return {
+    items,
+    totalCount: data.totalCount || items.length,
+    externalPortalUrl: `https://repositorio.cepal.org/search?query=${encodeURIComponent(q)}`,
+  };
+}
+
+/**
+ * Search UNESP Institutional Repository (Brazil) via Express proxy
+ */
+export async function searchUnespRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
+  const q = buildEffectiveQuery(queryText, scope);
+  const resp = await fetch('/api/repos/unesp', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ queryText: q, page, perPage }),
+  });
+  if (!resp.ok) throw new Error(`UNESP proxy error (${resp.status})`);
+  const data = (await resp.json()) as {
+    totalCount?: number;
+    items?: Array<{
+      id: string;
+      doi?: string;
+      title: string;
+      summary: string;
+      authors: string[];
+      published: string;
+      landingUrl: string;
+      keywords?: string[];
+      journal?: string;
+    }>;
+  };
+
+  const items: Article[] = (data.items || []).map((entry) => {
+    const desc = stripHtml(entry.summary || '') || 'Trabalho acadêmico do Repositório Institucional UNESP.';
+    const parsed = entry.published ? new Date(entry.published) : null;
+    const pubDate = parsed && !Number.isNaN(parsed.getTime()) ? parsed : null;
+    return {
+      id: `unesp:${entry.id}`,
+      uid: `unesp:${entry.id}`,
+      title: stripHtml(entry.title),
+      description: desc,
+      content: `<p>${desc}</p>`,
+      formattedContent: `<p>${desc}</p>`,
+      originalUrl: entry.landingUrl,
+      authors: entry.authors || [],
+      students: [],
+      type: 'tese',
+      language: 'pt-BR',
+      status: 'published',
+      views: 0,
+      shares: 0,
+      citation: '',
+      createdAt: pubDate,
+      lastModified: pubDate,
+      timestamp: pubDate,
+      sources: [],
+      keywords: entry.keywords,
+      doi: entry.doi,
+      journal: entry.journal || 'UNESP Repositório',
+      isExternal: true,
+      sourceRepo: 'UNESP Repositório',
+    };
+  });
+
+  return {
+    items,
+    totalCount: data.totalCount || items.length,
+    externalPortalUrl: `https://repositorio.unesp.br/search?query=${encodeURIComponent(q)}`,
+  };
+}
+
+/**
+ * Search NBER Working Papers (National Bureau of Economic Research) via Express proxy
+ */
+export async function searchNberPapers(params: RepoSearchParams): Promise<RepoSearchResult> {
+  const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
+  const q = buildEffectiveQuery(queryText, scope);
+  const resp = await fetch('/api/repos/nber', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ queryText: q, page, perPage }),
+  });
+  if (!resp.ok) throw new Error(`NBER proxy error (${resp.status})`);
+  const data = (await resp.json()) as {
+    totalCount?: number;
+    items?: Array<{
+      id: string;
+      doi?: string;
+      title: string;
+      summary: string;
+      authors: string[];
+      published: string;
+      landingUrl: string;
+      journal?: string;
+    }>;
+  };
+
+  const items: Article[] = (data.items || []).map((entry) => {
+    const desc = stripHtml(entry.summary || '') || 'Working paper de economia do National Bureau of Economic Research.';
+    const parsed = entry.published ? new Date(entry.published) : null;
+    const pubDate = parsed && !Number.isNaN(parsed.getTime()) ? parsed : null;
+    return {
+      id: `nber:${entry.id}`,
+      uid: `nber:${entry.id}`,
+      title: stripHtml(entry.title),
+      description: desc,
+      content: `<p>${desc}</p>`,
+      formattedContent: `<p>${desc}</p>`,
+      originalUrl: entry.landingUrl,
+      authors: entry.authors || [],
+      students: [],
+      type: 'cientifico',
+      language: 'en-US',
+      status: 'published',
+      views: 0,
+      shares: 0,
+      citation: '',
+      createdAt: pubDate,
+      lastModified: pubDate,
+      timestamp: pubDate,
+      sources: [],
+      doi: entry.doi,
+      journal: entry.journal || 'NBER Working Papers',
+      isExternal: true,
+      sourceRepo: 'NBER',
+    };
+  });
+
+  return {
+    items,
+    totalCount: data.totalCount || items.length,
+    externalPortalUrl: `https://www.nber.org/papers?q=${encodeURIComponent(q)}`,
+  };
+}
+
+/**
+ * Search CaltechDATA (California Institute of Technology) via Express proxy
+ */
+export async function searchCaltechData(params: RepoSearchParams): Promise<RepoSearchResult> {
+  const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
+  const q = buildEffectiveQuery(queryText, scope);
+  const resp = await fetch('/api/repos/caltechdata', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ queryText: q, page, perPage }),
+  });
+  if (!resp.ok) throw new Error(`CaltechDATA proxy error (${resp.status})`);
+  const data = (await resp.json()) as {
+    totalCount?: number;
+    items?: Array<{
+      id: string;
+      doi?: string;
+      title: string;
+      summary: string;
+      authors: string[];
+      published: string;
+      landingUrl: string;
+      keywords?: string[];
+      journal?: string;
+    }>;
+  };
+
+  const items: Article[] = (data.items || []).map((entry) => {
+    const desc = stripHtml(entry.summary || '') || 'Registro científico e conjunto de dados do CaltechDATA.';
+    const parsed = entry.published ? new Date(entry.published) : null;
+    const pubDate = parsed && !Number.isNaN(parsed.getTime()) ? parsed : null;
+    return {
+      id: `caltechdata:${entry.id}`,
+      uid: `caltechdata:${entry.id}`,
+      title: stripHtml(entry.title),
+      description: desc,
+      content: `<p>${desc}</p>`,
+      formattedContent: `<p>${desc}</p>`,
+      originalUrl: entry.landingUrl,
+      authors: entry.authors || [],
+      students: [],
+      type: 'cientifico',
+      language: 'en-US',
+      status: 'published',
+      views: 0,
+      shares: 0,
+      citation: '',
+      createdAt: pubDate,
+      lastModified: pubDate,
+      timestamp: pubDate,
+      sources: [],
+      keywords: entry.keywords,
+      doi: entry.doi,
+      journal: entry.journal || 'CaltechDATA',
+      isExternal: true,
+      sourceRepo: 'CaltechDATA',
+    };
+  });
+
+  return {
+    items,
+    totalCount: data.totalCount || items.length,
+    externalPortalUrl: `https://data.caltech.edu/search?q=${encodeURIComponent(q)}`,
+  };
+}
+
+/**
+ * Search EUDAT B2SHARE (European Open Research Data) via Express proxy
+ */
+export async function searchB2ShareRecords(params: RepoSearchParams): Promise<RepoSearchResult> {
+  const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
+  const q = buildEffectiveQuery(queryText, scope);
+  const resp = await fetch('/api/repos/b2share', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ queryText: q, page, perPage }),
+  });
+  if (!resp.ok) throw new Error(`B2SHARE proxy error (${resp.status})`);
+  const data = (await resp.json()) as {
+    totalCount?: number;
+    items?: Array<{
+      id: string;
+      doi?: string;
+      title: string;
+      summary: string;
+      authors: string[];
+      published: string;
+      landingUrl: string;
+      keywords?: string[];
+      journal?: string;
+    }>;
+  };
+
+  const items: Article[] = (data.items || []).map((entry) => {
+    const desc = stripHtml(entry.summary || '') || 'Conjunto de dados científicos compartilhado no EUDAT B2SHARE.';
+    const parsed = entry.published ? new Date(entry.published) : null;
+    const pubDate = parsed && !Number.isNaN(parsed.getTime()) ? parsed : null;
+    return {
+      id: `b2share:${entry.id}`,
+      uid: `b2share:${entry.id}`,
+      title: stripHtml(entry.title),
+      description: desc,
+      content: `<p>${desc}</p>`,
+      formattedContent: `<p>${desc}</p>`,
+      originalUrl: entry.landingUrl,
+      authors: entry.authors || [],
+      students: [],
+      type: 'cientifico',
+      language: 'en-US',
+      status: 'published',
+      views: 0,
+      shares: 0,
+      citation: '',
+      createdAt: pubDate,
+      lastModified: pubDate,
+      timestamp: pubDate,
+      sources: [],
+      keywords: entry.keywords,
+      doi: entry.doi,
+      journal: entry.journal || 'EUDAT B2SHARE',
+      isExternal: true,
+      sourceRepo: 'EUDAT B2SHARE',
+    };
+  });
+
+  return {
+    items,
+    totalCount: data.totalCount || items.length,
+    externalPortalUrl: `https://b2share.eudat.eu/search?q=${encodeURIComponent(q)}`,
+  };
+}
+
+async function searchGenericProxyRepo(
+  params: RepoSearchParams,
+  config: {
+    endpoint: string;
+    idPrefix: string;
+    sourceRepo: string;
+    defaultJournal: string;
+    defaultDesc: string;
+    defaultLanguage: Article['language'];
+    defaultType: Article['type'];
+    portalUrlBuilder: (q: string) => string;
+  },
+): Promise<RepoSearchResult> {
+  const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
+  const q = buildEffectiveQuery(queryText, scope);
+  const resp = await fetch(config.endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ queryText: q, page, perPage }),
+  });
+  if (!resp.ok) throw new Error(`${config.sourceRepo} proxy error (${resp.status})`);
+  const data = (await resp.json()) as {
+    totalCount?: number;
+    items?: Array<{
+      id: string;
+      doi?: string;
+      title: string;
+      summary: string;
+      authors: string[];
+      published: string;
+      landingUrl: string;
+      keywords?: string[];
+      journal?: string;
+    }>;
+  };
+
+  const items: Article[] = (data.items || []).map((entry) => {
+    const desc = stripHtml(entry.summary || '') || config.defaultDesc;
+    const parsed = entry.published ? new Date(entry.published) : null;
+    const pubDate = parsed && !Number.isNaN(parsed.getTime()) ? parsed : null;
+    return {
+      id: `${config.idPrefix}:${entry.id}`,
+      uid: `${config.idPrefix}:${entry.id}`,
+      title: stripHtml(entry.title),
+      description: desc,
+      content: `<p>${desc}</p>`,
+      formattedContent: `<p>${desc}</p>`,
+      originalUrl: entry.landingUrl,
+      authors: entry.authors || [],
+      students: [],
+      type: config.defaultType,
+      language: config.defaultLanguage,
+      status: 'published',
+      views: 0,
+      shares: 0,
+      citation: '',
+      createdAt: pubDate,
+      lastModified: pubDate,
+      timestamp: pubDate,
+      sources: [],
+      keywords: entry.keywords,
+      doi: entry.doi,
+      journal: entry.journal || config.defaultJournal,
+      isExternal: true,
+      sourceRepo: config.sourceRepo,
+    };
+  });
+
+  return {
+    items,
+    totalCount: data.totalCount || items.length,
+    externalPortalUrl: config.portalUrlBuilder(q),
+  };
+}
+
+export async function searchUfmgRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ufmg',
+    idPrefix: 'ufmg',
+    sourceRepo: 'UFMG Repositório',
+    defaultJournal: 'UFMG Repositório',
+    defaultDesc: 'Trabalho acadêmico do Repositório Institucional da UFMG.',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'tese',
+    portalUrlBuilder: (q) => `https://repositorio.ufmg.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUfbaRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ufba',
+    idPrefix: 'ufba',
+    sourceRepo: 'UFBA Repositório',
+    defaultJournal: 'UFBA Repositório',
+    defaultDesc: 'Produção acadêmica do Repositório Institucional da UFBA.',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'tese',
+    portalUrlBuilder: (q) => `https://repositorio.ufba.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchIpeaRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ipea',
+    idPrefix: 'ipea',
+    sourceRepo: 'IPEA',
+    defaultJournal: 'IPEA Repositório',
+    defaultDesc: 'Estudo técnico e econômico do Instituto de Pesquisa Econômica Aplicada.',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repositorio.ipea.gov.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchConicetDigital(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/conicet',
+    idPrefix: 'conicet',
+    sourceRepo: 'CONICET Digital',
+    defaultJournal: 'CONICET Digital',
+    defaultDesc: 'Publicação científica do Repositório Institucional CONICET (Argentina).',
+    defaultLanguage: 'es-ES',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://ri.conicet.gov.ar/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchBorealisDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/borealis',
+    idPrefix: 'borealis',
+    sourceRepo: 'Borealis (Canadá)',
+    defaultJournal: 'Borealis Dataverse',
+    defaultDesc: 'Conjunto de dados acadêmicos do repositório canadense Borealis.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://borealisdata.ca/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchDataverseNl(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/dataversenl',
+    idPrefix: 'dataversenl',
+    sourceRepo: 'DataverseNL',
+    defaultJournal: 'DataverseNL',
+    defaultDesc: 'Dados científicos de universidades dos Países Baixos via DataverseNL.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://dataverse.nl/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchHeiData(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/heidata',
+    idPrefix: 'heidata',
+    sourceRepo: 'heiDATA',
+    defaultJournal: 'heiDATA / Heidelberg',
+    defaultDesc: 'Registro de pesquisa e dados abertos da Universidade de Heidelberg.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://heidata.uni-heidelberg.de/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchTuWienData(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/tuwien',
+    idPrefix: 'tuwien',
+    sourceRepo: 'TU Wien Data',
+    defaultJournal: 'TU Wien Research Data',
+    defaultDesc: 'Publicação e conjunto de dados da Technische Universität Wien.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://researchdata.tuwien.ac.at/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUportoRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uporto',
+    idPrefix: 'uporto',
+    sourceRepo: 'UPorto',
+    defaultJournal: 'UPorto Repositório Aberto',
+    defaultDesc: 'Artigo ou tese do Repositório Aberto da Universidade do Porto.',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repositorio-aberto.up.pt/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchCernOpenData(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/cernopendata',
+    idPrefix: 'cernopendata',
+    sourceRepo: 'CERN Open Data',
+    defaultJournal: 'CERN Open Data Portal',
+    defaultDesc: 'Registro científico aberto dos experimentos do CERN.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://opendata.cern.ch/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUfrjPantheon(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ufrj',
+    idPrefix: 'ufrj',
+    sourceRepo: 'UFRJ Pantheon',
+    defaultJournal: 'UFRJ Pantheon',
+    defaultDesc: 'Trabalho acadêmico do Repositório Institucional Pantheon (UFRJ).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'tese',
+    portalUrlBuilder: (q) => `https://pantheon.ufrj.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUfuRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ufu',
+    idPrefix: 'ufu',
+    sourceRepo: 'UFU Repositório',
+    defaultJournal: 'UFU Repositório',
+    defaultDesc: 'Trabalho acadêmico do Repositório Institucional da UFU.',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'tese',
+    portalUrlBuilder: (q) => `https://repositorio.ufu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUflaRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ufla',
+    idPrefix: 'ufla',
+    sourceRepo: 'UFLA Repositório',
+    defaultJournal: 'UFLA Repositório',
+    defaultDesc: 'Trabalho acadêmico do Repositório Institucional da UFLA.',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'tese',
+    portalUrlBuilder: (q) => `https://repositorio.ufla.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUfesRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ufes',
+    idPrefix: 'ufes',
+    sourceRepo: 'UFES Repositório',
+    defaultJournal: 'UFES Repositório',
+    defaultDesc: 'Trabalho acadêmico do Repositório Institucional da UFES.',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'tese',
+    portalUrlBuilder: (q) => `https://repositorio.ufes.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUniandesRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uniandes',
+    idPrefix: 'uniandes',
+    sourceRepo: 'Uniandes Séneca',
+    defaultJournal: 'Universidad de los Andes',
+    defaultDesc: 'Publicação acadêmica do Repositório Séneca (Uniandes).',
+    defaultLanguage: 'es-ES',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repositorio.uniandes.edu.co/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchPucpRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/pucp',
+    idPrefix: 'pucp',
+    sourceRepo: 'PUCP Repositório',
+    defaultJournal: 'PUCP Repositório',
+    defaultDesc: 'Publicação acadêmica da Pontificia Universidad Católica del Perú.',
+    defaultLanguage: 'es-ES',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repositorio.pucp.edu.pe/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchNorthwesternPrism(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/northwestern',
+    idPrefix: 'northwestern',
+    sourceRepo: 'Northwestern Prism',
+    defaultJournal: 'Northwestern University Prism',
+    defaultDesc: 'Registro científico aberto da Northwestern University.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://prism.northwestern.edu/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchNyuUltraViolet(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nyu',
+    idPrefix: 'nyu',
+    sourceRepo: 'NYU UltraViolet',
+    defaultJournal: 'NYU UltraViolet',
+    defaultDesc: 'Registro acadêmico aberto da New York University.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://ultraviolet.library.nyu.edu/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUlisboaRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ulisboa',
+    idPrefix: 'ulisboa',
+    sourceRepo: 'ULisboa',
+    defaultJournal: 'ULisboa Repositório',
+    defaultDesc: 'Artigo ou tese do Repositório da Universidade de Lisboa.',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repositorio.ulisboa.pt/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUpvRiuNet(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/upv',
+    idPrefix: 'upv',
+    sourceRepo: 'UPV RiuNet',
+    defaultJournal: 'UPV RiuNet',
+    defaultDesc: 'Publicação acadêmica da Universitat Politècnica de València.',
+    defaultLanguage: 'es-ES',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://riunet.upv.es/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchIscteRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/iscte',
+    idPrefix: 'iscte',
+    sourceRepo: 'ISCTE-IUL',
+    defaultJournal: 'ISCTE-IUL Repositório',
+    defaultDesc: 'Publicação científica do Instituto Universitário de Lisboa.',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repositorio.iscte-iul.pt/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUfscarRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ufscar',
+    idPrefix: 'ufscar',
+    sourceRepo: 'UFSCar Repositório',
+    defaultJournal: 'UFSCar Repositório',
+    defaultDesc: 'Trabalho acadêmico do Repositório Institucional da UFSCar.',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'tese',
+    portalUrlBuilder: (q) => `https://repositorio.ufscar.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUfjfRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ufjf',
+    idPrefix: 'ufjf',
+    sourceRepo: 'UFJF Repositório',
+    defaultJournal: 'UFJF Repositório',
+    defaultDesc: 'Trabalho acadêmico do Repositório Institucional da UFJF.',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'tese',
+    portalUrlBuilder: (q) => `https://repositorio.ufjf.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUdelarColibri(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/udelar',
+    idPrefix: 'udelar',
+    sourceRepo: 'UdelaR Colibrí',
+    defaultJournal: 'Universidad de la República',
+    defaultDesc: 'Publicação acadêmica do Repositório Colibrí (UdelaR, Uruguai).',
+    defaultLanguage: 'es-ES',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://www.colibri.udelar.edu.uy/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchCsucDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/csuc',
+    idPrefix: 'csuc',
+    sourceRepo: 'CORA / CSUC',
+    defaultJournal: 'CORA / CSUC Catalunya',
+    defaultDesc: 'Conjunto de dados científicos das universidades da Catalunha.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://dataverse.csuc.cat/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchQdrSyracuse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/qdr',
+    idPrefix: 'qdr',
+    sourceRepo: 'QDR Syracuse',
+    defaultJournal: 'Qualitative Data Repository',
+    defaultDesc: 'Dados qualitativos de pesquisa da Syracuse University.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://data.qdr.syr.edu/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchTuGrazRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/tugraz',
+    idPrefix: 'tugraz',
+    sourceRepo: 'TU Graz',
+    defaultJournal: 'TU Graz Repository',
+    defaultDesc: 'Publicação e conjunto de dados da Graz University of Technology.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repository.tugraz.at/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchFauOpenRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fau',
+    idPrefix: 'fau',
+    sourceRepo: 'FAU OPEN',
+    defaultJournal: 'FAU OPEN (Erlangen-Nürnberg)',
+    defaultDesc: 'Artigo ou tese do repositório aberto da Friedrich-Alexander-Universität.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://open.fau.de/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUfamRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ufam',
+    idPrefix: 'ufam',
+    sourceRepo: 'UFAM TEDE',
+    defaultJournal: 'UFAM TEDE',
+    defaultDesc: 'Dissertação ou tese da Universidade Federal do Amazonas (UFAM).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'tese',
+    portalUrlBuilder: (q) => `https://tede.ufam.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUfmsRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ufms',
+    idPrefix: 'ufms',
+    sourceRepo: 'UFMS Repositório',
+    defaultJournal: 'UFMS Repositório',
+    defaultDesc: 'Trabalho acadêmico do Repositório Institucional da UFMS.',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'tese',
+    portalUrlBuilder: (q) => `https://repositorio.ufms.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUfpaRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ufpa',
+    idPrefix: 'ufpa',
+    sourceRepo: 'UFPA Repositório',
+    defaultJournal: 'UFPA Repositório',
+    defaultDesc: 'Trabalho acadêmico do Repositório Institucional da UFPA.',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'tese',
+    portalUrlBuilder: (q) => `https://repositorio.ufpa.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchFurgRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/furg',
+    idPrefix: 'furg',
+    sourceRepo: 'FURG Repositório',
+    defaultJournal: 'FURG Repositório',
+    defaultDesc: 'Produção acadêmica da Universidade Federal do Rio Grande (FURG).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'tese',
+    portalUrlBuilder: (q) => `https://repositorio.furg.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchDarusStuttgart(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/darus',
+    idPrefix: 'darus',
+    sourceRepo: 'DaRUS',
+    defaultJournal: 'DaRUS / Univ. Stuttgart',
+    defaultDesc: 'Dados científicos abertos da Universidade de Stuttgart (Alemanha).',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://darus.uni-stuttgart.de/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchDataverseNo(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/dataverseno',
+    idPrefix: 'dataverseno',
+    sourceRepo: 'DataverseNO',
+    defaultJournal: 'DataverseNO',
+    defaultDesc: 'Conjunto de dados científicos abertos da infraestrutura DataverseNO (Noruega).',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://dataverse.no/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnimiDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unimi',
+    idPrefix: 'unimi',
+    sourceRepo: 'UniMi Dataverse',
+    defaultJournal: 'UniMi / Milão',
+    defaultDesc: 'Dados de pesquisa científica da Università degli Studi di Milano (Itália).',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://dataverse.unimi.it/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -3639,6 +4768,178 @@ export async function searchAllActiveReposStreaming(
     crossrefbooks: {
       label: 'Crossref Livros',
       fn: () => searchCrossrefBooks({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    inspirehep: {
+      label: 'INSPIRE-HEP',
+      fn: () => searchInspireHep({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    cinii: {
+      label: 'CiNii Research',
+      fn: () => searchCiniiWorks({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    jstage: {
+      label: 'J-STAGE',
+      fn: () => searchJstageArticles({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    cepal: {
+      label: 'CEPAL / ONU',
+      fn: () => searchCepalWorks({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp: {
+      label: 'UNESP Repositório',
+      fn: () => searchUnespRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nber: {
+      label: 'NBER',
+      fn: () => searchNberPapers({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    caltechdata: {
+      label: 'CaltechDATA',
+      fn: () => searchCaltechData({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    b2share: {
+      label: 'EUDAT B2SHARE',
+      fn: () => searchB2ShareRecords({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ufmg: {
+      label: 'UFMG Repositório',
+      fn: () => searchUfmgRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ufba: {
+      label: 'UFBA Repositório',
+      fn: () => searchUfbaRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ipea: {
+      label: 'IPEA',
+      fn: () => searchIpeaRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    conicet: {
+      label: 'CONICET Digital',
+      fn: () => searchConicetDigital({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    borealis: {
+      label: 'Borealis',
+      fn: () => searchBorealisDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    dataversenl: {
+      label: 'DataverseNL',
+      fn: () => searchDataverseNl({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    heidata: {
+      label: 'heiDATA',
+      fn: () => searchHeiData({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    tuwien: {
+      label: 'TU Wien Data',
+      fn: () => searchTuWienData({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uporto: {
+      label: 'UPorto',
+      fn: () => searchUportoRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    cernopendata: {
+      label: 'CERN Open Data',
+      fn: () => searchCernOpenData({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ufrj: {
+      label: 'UFRJ Pantheon',
+      fn: () => searchUfrjPantheon({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ufu: {
+      label: 'UFU Repositório',
+      fn: () => searchUfuRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ufla: {
+      label: 'UFLA Repositório',
+      fn: () => searchUflaRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ufes: {
+      label: 'UFES Repositório',
+      fn: () => searchUfesRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uniandes: {
+      label: 'Uniandes Séneca',
+      fn: () => searchUniandesRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    pucp: {
+      label: 'PUCP Repositório',
+      fn: () => searchPucpRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    northwestern: {
+      label: 'Northwestern Prism',
+      fn: () => searchNorthwesternPrism({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nyu: {
+      label: 'NYU UltraViolet',
+      fn: () => searchNyuUltraViolet({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ulisboa: {
+      label: 'ULisboa',
+      fn: () => searchUlisboaRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    upv: {
+      label: 'UPV RiuNet',
+      fn: () => searchUpvRiuNet({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    iscte: {
+      label: 'ISCTE-IUL',
+      fn: () => searchIscteRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ufscar: {
+      label: 'UFSCar Repositório',
+      fn: () => searchUfscarRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ufjf: {
+      label: 'UFJF Repositório',
+      fn: () => searchUfjfRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    udelar: {
+      label: 'UdelaR Colibrí',
+      fn: () => searchUdelarColibri({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    csuc: {
+      label: 'CORA / CSUC',
+      fn: () => searchCsucDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    qdr: {
+      label: 'QDR Syracuse',
+      fn: () => searchQdrSyracuse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    tugraz: {
+      label: 'TU Graz',
+      fn: () => searchTuGrazRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fau: {
+      label: 'FAU OPEN',
+      fn: () => searchFauOpenRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ufam: {
+      label: 'UFAM TEDE',
+      fn: () => searchUfamRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ufms: {
+      label: 'UFMS Repositório',
+      fn: () => searchUfmsRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ufpa: {
+      label: 'UFPA Repositório',
+      fn: () => searchUfpaRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    furg: {
+      label: 'FURG Repositório',
+      fn: () => searchFurgRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    darus: {
+      label: 'DaRUS',
+      fn: () => searchDarusStuttgart({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    dataverseno: {
+      label: 'DataverseNO',
+      fn: () => searchDataverseNo({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unimi: {
+      label: 'UniMi Dataverse',
+      fn: () => searchUnimiDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 
