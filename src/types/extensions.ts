@@ -23,6 +23,25 @@ export type ExtensionId =
   | 'ext_search_zenodo'
   | 'ext_search_plos'
   | 'ext_search_hal'
+  | 'ext_search_pubmed'
+  | 'ext_search_bdtd'
+  | 'ext_search_openaire'
+  | 'ext_search_eric'
+  | 'ext_search_datacite'
+  | 'ext_search_osf'
+  | 'ext_search_lareferencia'
+  | 'ext_search_biorxiv'
+  | 'ext_search_elife'
+  | 'ext_search_clinicaltrials'
+  | 'ext_search_nasa'
+  | 'ext_search_worldbank'
+  | 'ext_search_dryad'
+  | 'ext_search_pmc'
+  | 'ext_search_ncbibooks'
+  | 'ext_search_harvard'
+  | 'ext_search_gbif'
+  | 'ext_search_chembl'
+  | 'ext_search_undl'
   | 'ext_realtime_unified'
   | 'ext_duplicate_bots'
   | 'ext_scholar_importer'
@@ -313,6 +332,196 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
     required: false,
     defaultEnabled: true,
     repoMode: 'hal',
+  },
+  {
+    id: 'ext_search_pubmed',
+    name: 'Buscador PubMed / NCBI',
+    description: 'Base oficial MEDLINE e biomédica do NCBI (37M+ artigos) com PMIDs, DOIs e periódicos revisados.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'pubmed',
+  },
+  {
+    id: 'ext_search_bdtd',
+    name: 'Buscador BDTD Brasil (Teses & Dissertações)',
+    description: 'Biblioteca Digital Brasileira de Teses e Dissertações (IBICT) reunindo mestrados e doutorados do Brasil.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'bdtd',
+  },
+  {
+    id: 'ext_search_openaire',
+    name: 'Buscador OpenAIRE (Ciência Aberta EU)',
+    description: 'Grafo europeu de ciência aberta (150M+ publicações) integrando repositórios universitários e acesso aberto.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'openaire',
+  },
+  {
+    id: 'ext_search_eric',
+    name: 'Buscador ERIC (Educação & Pedagogia)',
+    description: 'Repositório do Dept. de Educação dos EUA com artigos revisados por pares e PDFs integrais gratuitos.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'eric',
+  },
+  {
+    id: 'ext_search_datacite',
+    name: 'Buscador DataCite Commons (DOI Global)',
+    description: 'Registro internacional de DOIs para artigos científicos, relatórios técnicos, teses e dados de pesquisa.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'datacite',
+  },
+  {
+    id: 'ext_search_osf',
+    name: 'Buscador OSF Preprints (PsyArXiv / SocArXiv)',
+    description: 'Rede de pre-prints multidisciplinar (Psicologia, Ciências Sociais, Educação, Direito e Ciência Aberta).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'osf',
+  },
+  {
+    id: 'ext_search_lareferencia',
+    name: 'Buscador LA Referencia (América Latina)',
+    description: 'Rede latino-americana de repositórios abertos (Brasil, Argentina, Chile, Colômbia, México, Peru e mais).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'lareferencia',
+  },
+  {
+    id: 'ext_search_biorxiv',
+    name: 'Buscador bioRxiv / medRxiv Pre-prints',
+    description: 'Pre-prints recentes de biologia, genética, neurociências, saúde pública e medicina clínica.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'biorxiv',
+  },
+  {
+    id: 'ext_search_elife',
+    name: 'Buscador eLife Sciences',
+    description: 'Periódico científico aberto de alto impacto em biologia, neurociências e ciências biomédicas com PDFs diretos.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'elife',
+  },
+  {
+    id: 'ext_search_clinicaltrials',
+    name: 'Buscador ClinicalTrials.gov (NIH)',
+    description: 'Registro oficial do NIH com ensaios clínicos, protocolos médicos e pesquisas em saúde no mundo todo.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'clinicaltrials',
+  },
+  {
+    id: 'ext_search_nasa',
+    name: 'Buscador NASA NTRS (Aeroespacial)',
+    description: 'Repositório técnico da NASA com artigos, relatórios de engenharia, física, climatologia e exploração espacial.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'nasa',
+  },
+  {
+    id: 'ext_search_worldbank',
+    name: 'Buscador Banco Mundial (Economia)',
+    description: 'Working papers, relatórios econômicos, educação, saúde e políticas públicas do Banco Mundial.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'worldbank',
+  },
+  {
+    id: 'ext_search_dryad',
+    name: 'Buscador Dryad (Dados Científicos)',
+    description: 'Repositório aberto de conjuntos de dados revisados por pares associados a artigos científicos internacionais.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'dryad',
+  },
+  {
+    id: 'ext_search_pmc',
+    name: 'Buscador PubMed Central (Texto Integral OA)',
+    description: 'Mais de 4 milhões de artigos biomédicos em acesso aberto completo com PDF direto e DOI/PMID.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'pmc',
+  },
+  {
+    id: 'ext_search_ncbibooks',
+    name: 'Buscador NCBI Bookshelf (Livros & Manuais)',
+    description: 'Livros acadêmicos, capítulos científicos, monografias e diretrizes clínicas revisadas em acesso aberto.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ncbibooks',
+  },
+  {
+    id: 'ext_search_harvard',
+    name: 'Buscador Harvard Dataverse',
+    description: 'Repositório internacional de dados e pesquisas acadêmicas de Harvard e universidades parceiras com DOI.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'harvard',
+  },
+  {
+    id: 'ext_search_gbif',
+    name: 'Buscador GBIF Literature (Biodiversidade)',
+    description: 'Artigos revisados por pares em biodiversidade, ecologia, conservação, botânica e zoologia com DOI.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'gbif',
+  },
+  {
+    id: 'ext_search_chembl',
+    name: 'Buscador ChEMBL / EMBL-EBI (Química)',
+    description: 'Literatura de química medicinal, farmacologia, bioquímica e descoberta de fármacos do EMBL-EBI.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'chembl',
+  },
+  {
+    id: 'ext_search_undl',
+    name: 'Buscador Biblioteca Digital da ONU',
+    description: 'Documentos oficiais, relatórios de pesquisa, resoluções climáticas, direitos humanos e ODS da ONU.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'undl',
   },
   {
     id: 'ext_realtime_unified',

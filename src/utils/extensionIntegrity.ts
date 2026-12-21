@@ -28,13 +28,32 @@ import {
   fetchReferencesByDoi,
   searchAllActiveReposStreaming,
   searchArxivPapers,
+  searchBdtdTheses,
+  searchBiorxivPreprints,
+  searchChemblDocuments,
+  searchClinicalTrialsStudies,
   searchCrossrefWorks,
+  searchDataciteWorks,
   searchDoajArticles,
+  searchDryadDatasets,
+  searchElifeArticles,
+  searchEricArticles,
   searchEuropePmc,
+  searchGbifLiterature,
   searchGoogleScholarIntegrated,
   searchHalArchives,
+  searchHarvardDataverse,
+  searchLaReferenciaWorks,
+  searchNasaNtrsWorks,
+  searchNcbiBookshelf,
+  searchOpenAirePublications,
+  searchOsfPreprints,
   searchPlosArticles,
+  searchPmcFullText,
+  searchPubMedArticles,
   searchScieloArticles,
+  searchUnDigitalLibrary,
+  searchWorldBankPapers,
   searchZenodoRecords,
 } from '../services/multiRepoService';
 import {
@@ -122,6 +141,101 @@ function verifySingleExtensionRuntime(
       return typeof searchHalArchives === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo HAL indisponível' };
+
+    case 'ext_search_pubmed':
+      return typeof searchPubMedArticles === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo PubMed indisponível' };
+
+    case 'ext_search_bdtd':
+      return typeof searchBdtdTheses === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo BDTD Brasil indisponível' };
+
+    case 'ext_search_openaire':
+      return typeof searchOpenAirePublications === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OpenAIRE indisponível' };
+
+    case 'ext_search_eric':
+      return typeof searchEricArticles === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ERIC indisponível' };
+
+    case 'ext_search_datacite':
+      return typeof searchDataciteWorks === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DataCite indisponível' };
+
+    case 'ext_search_osf':
+      return typeof searchOsfPreprints === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OSF Preprints indisponível' };
+
+    case 'ext_search_lareferencia':
+      return typeof searchLaReferenciaWorks === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo LA Referencia indisponível' };
+
+    case 'ext_search_biorxiv':
+      return typeof searchBiorxivPreprints === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo bioRxiv / medRxiv indisponível' };
+
+    case 'ext_search_elife':
+      return typeof searchElifeArticles === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo eLife Sciences indisponível' };
+
+    case 'ext_search_clinicaltrials':
+      return typeof searchClinicalTrialsStudies === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ClinicalTrials.gov indisponível' };
+
+    case 'ext_search_nasa':
+      return typeof searchNasaNtrsWorks === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NASA NTRS indisponível' };
+
+    case 'ext_search_worldbank':
+      return typeof searchWorldBankPapers === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Banco Mundial indisponível' };
+
+    case 'ext_search_dryad':
+      return typeof searchDryadDatasets === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Dryad indisponível' };
+
+    case 'ext_search_pmc':
+      return typeof searchPmcFullText === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo PubMed Central indisponível' };
+
+    case 'ext_search_ncbibooks':
+      return typeof searchNcbiBookshelf === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NCBI Bookshelf indisponível' };
+
+    case 'ext_search_harvard':
+      return typeof searchHarvardDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Harvard Dataverse indisponível' };
+
+    case 'ext_search_gbif':
+      return typeof searchGbifLiterature === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo GBIF Literature indisponível' };
+
+    case 'ext_search_chembl':
+      return typeof searchChemblDocuments === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ChEMBL indisponível' };
+
+    case 'ext_search_undl':
+      return typeof searchUnDigitalLibrary === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Biblioteca Digital da ONU indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

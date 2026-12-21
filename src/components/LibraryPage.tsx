@@ -41,6 +41,24 @@ import {
   Bot,
   ChevronDown,
   ChevronUp,
+  Stethoscope,
+  ScrollText,
+  Compass,
+  School,
+  Link2,
+  Microscope,
+  MapPin,
+  Dna,
+  HeartPulse,
+  Rocket,
+  Landmark,
+  HardDrive,
+  FileCheck2,
+  BookText,
+  University,
+  Leaf,
+  Beaker,
+  Scale,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useExtensions } from '../context/ExtensionContext';
@@ -60,13 +78,32 @@ import {
   buildScieloExternalSearchUrl,
   searchAllActiveReposStreaming,
   searchArxivPapers,
+  searchBdtdTheses,
+  searchBiorxivPreprints,
+  searchChemblDocuments,
+  searchClinicalTrialsStudies,
   searchCrossrefWorks,
+  searchDataciteWorks,
   searchDoajArticles,
+  searchDryadDatasets,
+  searchElifeArticles,
+  searchEricArticles,
   searchEuropePmc,
+  searchGbifLiterature,
   searchGoogleScholarIntegrated,
   searchHalArchives,
+  searchHarvardDataverse,
+  searchLaReferenciaWorks,
+  searchNasaNtrsWorks,
+  searchNcbiBookshelf,
+  searchOpenAirePublications,
+  searchOsfPreprints,
   searchPlosArticles,
+  searchPmcFullText,
+  searchPubMedArticles,
   searchScieloArticles,
+  searchUnDigitalLibrary,
+  searchWorldBankPapers,
   searchZenodoRecords,
 } from '../services/multiRepoService';
 import type {
@@ -356,7 +393,26 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'arxiv' ||
     dataSource === 'zenodo' ||
     dataSource === 'plos' ||
-    dataSource === 'hal';
+    dataSource === 'hal' ||
+    dataSource === 'pubmed' ||
+    dataSource === 'bdtd' ||
+    dataSource === 'openaire' ||
+    dataSource === 'eric' ||
+    dataSource === 'datacite' ||
+    dataSource === 'osf' ||
+    dataSource === 'lareferencia' ||
+    dataSource === 'biorxiv' ||
+    dataSource === 'elife' ||
+    dataSource === 'clinicaltrials' ||
+    dataSource === 'nasa' ||
+    dataSource === 'worldbank' ||
+    dataSource === 'dryad' ||
+    dataSource === 'pmc' ||
+    dataSource === 'ncbibooks' ||
+    dataSource === 'harvard' ||
+    dataSource === 'gbif' ||
+    dataSource === 'chembl' ||
+    dataSource === 'undl';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -575,6 +631,190 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
           queryText: debouncedSearch,
           scope: searchField,
           sortBy,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'pubmed') {
+        return searchPubMedArticles({
+          queryText: debouncedSearch,
+          scope: searchField,
+          yearStart,
+          yearEnd,
+          sortBy,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'bdtd') {
+        return searchBdtdTheses({
+          queryText: debouncedSearch,
+          scope: searchField,
+          sortBy,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openaire') {
+        return searchOpenAirePublications({
+          queryText: debouncedSearch,
+          scope: searchField,
+          sortBy,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'eric') {
+        return searchEricArticles({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'datacite') {
+        return searchDataciteWorks({
+          queryText: debouncedSearch,
+          scope: searchField,
+          sortBy,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'osf') {
+        return searchOsfPreprints({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'lareferencia') {
+        return searchLaReferenciaWorks({
+          queryText: debouncedSearch,
+          scope: searchField,
+          sortBy,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'biorxiv') {
+        return searchBiorxivPreprints({
+          queryText: debouncedSearch,
+          scope: searchField,
+          sortBy,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'elife') {
+        return searchElifeArticles({
+          queryText: debouncedSearch,
+          scope: searchField,
+          sortBy,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'clinicaltrials') {
+        return searchClinicalTrialsStudies({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nasa') {
+        return searchNasaNtrsWorks({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'worldbank') {
+        return searchWorldBankPapers({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'dryad') {
+        return searchDryadDatasets({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'pmc') {
+        return searchPmcFullText({
+          queryText: debouncedSearch,
+          scope: searchField,
+          yearStart,
+          yearEnd,
+          sortBy,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ncbibooks') {
+        return searchNcbiBookshelf({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'harvard') {
+        return searchHarvardDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          sortBy,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'gbif') {
+        return searchGbifLiterature({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'chembl') {
+        return searchChemblDocuments({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'undl') {
+        return searchUnDigitalLibrary({
+          queryText: debouncedSearch,
+          scope: searchField,
           page: targetPage,
           perPage: ITEMS_PER_PAGE,
         });
@@ -835,7 +1075,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     sortBy,
   ]);
 
-  // Displayed list logic across Local / All 10 External Repositories / Unified
+  // Displayed list logic across Local / All 29 External Repositories / Unified
   const isRemotePagedMode =
     !savedOnly &&
     (dataSource === 'scholar' ||
@@ -848,6 +1088,25 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'zenodo' ||
       dataSource === 'plos' ||
       dataSource === 'hal' ||
+      dataSource === 'pubmed' ||
+      dataSource === 'bdtd' ||
+      dataSource === 'openaire' ||
+      dataSource === 'eric' ||
+      dataSource === 'datacite' ||
+      dataSource === 'osf' ||
+      dataSource === 'lareferencia' ||
+      dataSource === 'biorxiv' ||
+      dataSource === 'elife' ||
+      dataSource === 'clinicaltrials' ||
+      dataSource === 'nasa' ||
+      dataSource === 'worldbank' ||
+      dataSource === 'dryad' ||
+      dataSource === 'pmc' ||
+      dataSource === 'ncbibooks' ||
+      dataSource === 'harvard' ||
+      dataSource === 'gbif' ||
+      dataSource === 'chembl' ||
+      dataSource === 'undl' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -1173,6 +1432,25 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                   { id: 'zenodo', label: 'Zenodo / CERN', icon: Archive },
                   { id: 'plos', label: 'PLOS Open Science', icon: FlaskConical },
                   { id: 'hal', label: 'HAL Science Ouverte', icon: Library },
+                  { id: 'pubmed', label: 'PubMed / NCBI', icon: Stethoscope },
+                  { id: 'bdtd', label: 'BDTD Brasil (Teses)', icon: ScrollText },
+                  { id: 'openaire', label: 'OpenAIRE (EU)', icon: Compass },
+                  { id: 'eric', label: 'ERIC (Educação)', icon: School },
+                  { id: 'datacite', label: 'DataCite Commons', icon: Link2 },
+                  { id: 'osf', label: 'OSF Preprints', icon: Microscope },
+                  { id: 'lareferencia', label: 'LA Referencia (LATAM)', icon: MapPin },
+                  { id: 'biorxiv', label: 'bioRxiv / medRxiv', icon: Dna },
+                  { id: 'elife', label: 'eLife Sciences', icon: FlaskConical },
+                  { id: 'clinicaltrials', label: 'ClinicalTrials.gov', icon: HeartPulse },
+                  { id: 'nasa', label: 'NASA NTRS', icon: Rocket },
+                  { id: 'worldbank', label: 'Banco Mundial', icon: Landmark },
+                  { id: 'dryad', label: 'Dryad Data', icon: HardDrive },
+                  { id: 'pmc', label: 'PubMed Central (OA)', icon: FileCheck2 },
+                  { id: 'ncbibooks', label: 'NCBI Bookshelf', icon: BookText },
+                  { id: 'harvard', label: 'Harvard Dataverse', icon: University },
+                  { id: 'gbif', label: 'GBIF Biodiversidade', icon: Leaf },
+                  { id: 'chembl', label: 'ChEMBL Química', icon: Beaker },
+                  { id: 'undl', label: 'Biblioteca ONU', icon: Scale },
                 ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
               )
                 .filter(

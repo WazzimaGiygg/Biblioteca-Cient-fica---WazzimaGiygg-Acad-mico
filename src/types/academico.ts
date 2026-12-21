@@ -32,7 +32,26 @@ export type DataSourceMode =
   | 'arxiv'
   | 'zenodo'
   | 'plos'
-  | 'hal';
+  | 'hal'
+  | 'pubmed'
+  | 'bdtd'
+  | 'openaire'
+  | 'eric'
+  | 'datacite'
+  | 'osf'
+  | 'lareferencia'
+  | 'biorxiv'
+  | 'elife'
+  | 'clinicaltrials'
+  | 'nasa'
+  | 'worldbank'
+  | 'dryad'
+  | 'pmc'
+  | 'ncbibooks'
+  | 'harvard'
+  | 'gbif'
+  | 'chembl'
+  | 'undl';
 
 export type AppRoute =
   | { page: 'home'; initialQuery?: string }

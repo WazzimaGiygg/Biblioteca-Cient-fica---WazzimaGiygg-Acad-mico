@@ -768,10 +768,32 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="scholar">Google Acadêmico</option>
                 <option value="scielo">SciELO</option>
                 <option value="global">OpenAlex (250M+)</option>
+                <option value="epmc">Europe PMC / PubMed Central</option>
+                <option value="pubmed">PubMed / NCBI</option>
+                <option value="doaj">DOAJ Open Access</option>
+                <option value="crossref">Crossref DOI</option>
                 <option value="arxiv">arXiv Pre-prints</option>
                 <option value="zenodo">Zenodo / CERN</option>
                 <option value="plos">PLOS Open Science</option>
                 <option value="hal">HAL Science Ouverte</option>
+                <option value="bdtd">BDTD Brasil (Teses & Dissertações)</option>
+                <option value="openaire">OpenAIRE (EU)</option>
+                <option value="eric">ERIC (Educação)</option>
+                <option value="datacite">DataCite Commons</option>
+                <option value="osf">OSF Preprints</option>
+                <option value="lareferencia">LA Referencia (América Latina)</option>
+                <option value="biorxiv">bioRxiv / medRxiv Pre-prints</option>
+                <option value="elife">eLife Sciences</option>
+                <option value="clinicaltrials">ClinicalTrials.gov (NIH)</option>
+                <option value="nasa">NASA NTRS (Aeroespacial)</option>
+                <option value="worldbank">Banco Mundial (Economia)</option>
+                <option value="dryad">Dryad (Dados Científicos)</option>
+                <option value="pmc">PubMed Central (Texto Integral OA)</option>
+                <option value="ncbibooks">NCBI Bookshelf (Livros & Manuais)</option>
+                <option value="harvard">Harvard Dataverse</option>
+                <option value="gbif">GBIF Literature (Biodiversidade)</option>
+                <option value="chembl">ChEMBL / EMBL-EBI (Química)</option>
+                <option value="undl">Biblioteca Digital da ONU</option>
               </select>
             </div>
 

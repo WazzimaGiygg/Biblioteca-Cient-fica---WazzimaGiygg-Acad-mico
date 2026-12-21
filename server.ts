@@ -879,6 +879,427 @@ async function startServer() {
     }
   });
 
+  app.post('/api/repos/osf', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const scope =
+      req.body?.scope === 'title' || req.body?.scope === 'author' || req.body?.scope === 'abstract'
+        ? (req.body.scope as 'title' | 'author' | 'abstract')
+        : 'all';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+
+    const cleanTerm = (rawQuery || 'science').replace(/[()"]/g, ' ').trim();
+    const osfUrl = new URL('https://api.osf.io/v2/preprints/');
+    if (scope === 'abstract') {
+      osfUrl.searchParams.set('filter[description]', cleanTerm);
+    } else {
+      osfUrl.searchParams.set('filter[title]', cleanTerm);
+    }
+    osfUrl.searchParams.set('page', String(page));
+    osfUrl.searchParams.set('page[size]', String(perPage));
+    osfUrl.searchParams.append('embed', 'contributors');
+    osfUrl.searchParams.append('embed', 'provider');
+
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 9000);
+      const upstream = await fetch(osfUrl.toString(), {
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'WazzimaGiyggAcademico/1.0',
+        },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `OSF HTTP ${upstream.status}` });
+        return;
+      }
+
+      const data = (await upstream.json()) as {
+        links?: { meta?: { total?: number } };
+        data?: Array<{
+          id: string;
+          attributes?: {
+            title?: string;
+            description?: string;
+            date_published?: string;
+            date_created?: string;
+            doi?: string | null;
+            tags?: string[];
+            subjects?: Array<Array<{ text?: string }>>;
+          };
+          links?: {
+            html?: string;
+            preprint_doi?: string;
+          };
+          embeds?: {
+            provider?: { data?: { attributes?: { name?: string } } };
+            contributors?: {
+              data?: Array<{
+                embeds?: { users?: { data?: { attributes?: { full_name?: string } } } };
+              }>;
+            };
+          };
+        }>;
+      };
+
+      const totalCount = data.links?.meta?.total || data.data?.length || 0;
+      const items = (data.data || []).map((entry) => {
+        const attrs = entry.attributes || {};
+        const doiFromLink = entry.links?.preprint_doi
+          ? entry.links.preprint_doi.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '')
+          : undefined;
+        const cleanDoi = attrs.doi
+          ? attrs.doi.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '')
+          : doiFromLink;
+        const authors = (entry.embeds?.contributors?.data || [])
+          .map((c) => c.embeds?.users?.data?.attributes?.full_name?.trim() || '')
+          .filter(Boolean);
+        const subjectNames = (attrs.subjects || [])
+          .flat()
+          .map((s) => s.text?.trim() || '')
+          .filter(Boolean);
+        const keywords = Array.from(new Set([...(attrs.tags || []), ...subjectNames])).slice(0, 6);
+        const providerName = entry.embeds?.provider?.data?.attributes?.name || 'OSF Preprints';
+        return {
+          id: entry.id,
+          title: attrs.title?.trim() || `OSF Preprint #${entry.id}`,
+          summary: attrs.description?.trim() || '',
+          authors,
+          published: attrs.date_published || attrs.date_created || '',
+          landingUrl: entry.links?.html || `https://osf.io/${entry.id}/`,
+          doi: cleanDoi,
+          provider: providerName,
+          keywords,
+        };
+      });
+
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar OSF Preprints.' });
+    }
+  });
+
+  app.post('/api/repos/nasa', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+
+    const cleanTerm = (rawQuery || 'space science').replace(/[()"]/g, ' ').trim();
+    const nasaUrl = new URL('https://ntrs.nasa.gov/api/citations/search');
+    nasaUrl.searchParams.set('q', cleanTerm);
+    nasaUrl.searchParams.set('page[size]', String(perPage));
+    nasaUrl.searchParams.set('page[from]', String((page - 1) * perPage));
+
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 9000);
+      const upstream = await fetch(nasaUrl.toString(), {
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'WazzimaGiyggAcademico/1.0',
+        },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NASA NTRS HTTP ${upstream.status}` });
+        return;
+      }
+
+      const data = (await upstream.json()) as {
+        stats?: { total?: number };
+        results?: Array<{
+          id?: number | string;
+          title?: string;
+          abstract?: string;
+          distributionDate?: string;
+          keywords?: string[];
+          subjectCategories?: string[];
+          stiType?: string;
+          center?: { name?: string };
+          authorAffiliations?: Array<{
+            meta?: { author?: { name?: string } };
+          }>;
+          downloads?: Array<{
+            links?: { pdf?: string };
+          }>;
+        }>;
+      };
+
+      const items = (data.results || []).map((entry) => {
+        const idStr = String(entry.id || '');
+        const rawPdf = entry.downloads?.find((d) => d.links?.pdf)?.links?.pdf;
+        const pdfUrl = rawPdf
+          ? rawPdf.startsWith('http')
+            ? rawPdf
+            : `https://ntrs.nasa.gov${rawPdf}`
+          : undefined;
+        const authors = (entry.authorAffiliations || [])
+          .map((a) => a.meta?.author?.name?.trim() || '')
+          .filter(Boolean);
+        const keywords = Array.from(
+          new Set([...(entry.keywords || []), ...(entry.subjectCategories || [])]),
+        ).slice(0, 6);
+        return {
+          id: idStr,
+          title: entry.title?.trim() || `NASA NTRS #${idStr}`,
+          summary: entry.abstract?.trim() || '',
+          authors,
+          published: entry.distributionDate || '',
+          landingUrl: idStr ? `https://ntrs.nasa.gov/citations/${encodeURIComponent(idStr)}` : 'https://ntrs.nasa.gov/',
+          pdfUrl,
+          center: entry.center?.name || 'NASA Technical Reports Server',
+          keywords,
+        };
+      });
+
+      res.json({
+        totalCount: data.stats?.total || items.length,
+        items,
+      });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NASA NTRS.' });
+    }
+  });
+
+  app.post('/api/repos/worldbank', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+
+    const cleanTerm = (rawQuery || 'economic development').replace(/[()"]/g, ' ').trim();
+    const wbUrl = new URL('https://search.worldbank.org/api/v2/wds');
+    wbUrl.searchParams.set('format', 'json');
+    wbUrl.searchParams.set('qterm', cleanTerm);
+    wbUrl.searchParams.set('rows', String(perPage));
+    wbUrl.searchParams.set('os', String((page - 1) * perPage));
+    wbUrl.searchParams.set('fl', 'id,display_title,authors,abstracts,docdt,url,pdfurl,docty,lang');
+
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 9000);
+      const upstream = await fetch(wbUrl.toString(), {
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'WazzimaGiyggAcademico/1.0',
+        },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `World Bank HTTP ${upstream.status}` });
+        return;
+      }
+
+      const data = (await upstream.json()) as {
+        total?: number;
+        documents?: Record<string, Record<string, unknown>>;
+      };
+
+      const rawDocs = Object.values(data.documents || {}).filter(
+        (d): d is Record<string, unknown> => Boolean(d && typeof d === 'object' && typeof d.id === 'string'),
+      );
+
+      const items = rawDocs.map((d) => {
+        const idStr = String(d.id || '');
+        const authorsObj = d.authors as Record<string, { author?: string }> | undefined;
+        const authors = authorsObj
+          ? Object.values(authorsObj)
+              .map((a) => (typeof a?.author === 'string' ? a.author.trim() : ''))
+              .filter(Boolean)
+          : [];
+        const absObj = d.abstracts as { 'cdata!'?: string } | string | undefined;
+        const rawAbstract =
+          typeof absObj === 'string'
+            ? absObj
+            : typeof absObj?.['cdata!'] === 'string'
+              ? absObj['cdata!']
+              : '';
+        const rawUrl = typeof d.url === 'string' ? d.url.replace(/^http:\/\//i, 'https://') : '';
+        const rawPdf = typeof d.pdfurl === 'string' ? d.pdfurl.replace(/^http:\/\//i, 'https://') : '';
+        return {
+          id: idStr,
+          title: String(d.display_title || `World Bank #${idStr}`).replace(/\s+/g, ' ').trim(),
+          summary: rawAbstract.replace(/\s+/g, ' ').trim(),
+          authors,
+          published: typeof d.docdt === 'string' ? d.docdt : '',
+          landingUrl: rawUrl || `https://documents.worldbank.org/en/publication/documents-reports/documentdetail/${encodeURIComponent(idStr)}`,
+          pdfUrl: rawPdf || undefined,
+          docType: typeof d.docty === 'string' ? d.docty : 'World Bank Research',
+          lang: typeof d.lang === 'string' ? d.lang : 'English',
+        };
+      });
+
+      res.json({
+        totalCount: Number(data.total || items.length),
+        items,
+      });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Banco Mundial.' });
+    }
+  });
+
+  app.post('/api/repos/dryad', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+
+    const cleanTerm = (rawQuery || 'science').replace(/[()"]/g, ' ').trim();
+    const dryadUrl = new URL('https://datadryad.org/api/v2/search');
+    dryadUrl.searchParams.set('q', cleanTerm);
+    dryadUrl.searchParams.set('page', String(page));
+    dryadUrl.searchParams.set('per_page', String(perPage));
+
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 9000);
+      const upstream = await fetch(dryadUrl.toString(), {
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'WazzimaGiyggAcademico/1.0',
+        },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `Dryad HTTP ${upstream.status}` });
+        return;
+      }
+
+      const data = (await upstream.json()) as {
+        total?: number;
+        _embedded?: {
+          'stash:datasets'?: Array<{
+            id?: number;
+            identifier?: string;
+            title?: string;
+            abstract?: string;
+            publicationDate?: string;
+            keywords?: string[];
+            sharingLink?: string;
+            license?: string;
+            authors?: Array<{ firstName?: string; lastName?: string; affiliation?: string }>;
+          }>;
+        };
+      };
+
+      const rows = data._embedded?.['stash:datasets'] || [];
+      const items = rows.map((entry) => {
+        const cleanDoi = (entry.identifier || '').replace(/^doi:/i, '').replace(/^https?:\/\/(dx\.)?doi\.org\//i, '');
+        const authors = (entry.authors || [])
+          .map((a) => [a.firstName, a.lastName].filter(Boolean).join(' ').trim())
+          .filter(Boolean);
+        const landingUrl = (entry.sharingLink || (cleanDoi ? `https://doi.org/${cleanDoi}` : 'https://datadryad.org/')).replace(
+          /^http:\/\//i,
+          'https://',
+        );
+        return {
+          id: String(entry.id || cleanDoi),
+          doi: cleanDoi || undefined,
+          title: entry.title?.trim() || `Dryad #${entry.id}`,
+          summary: (entry.abstract || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+          authors,
+          published: entry.publicationDate || '',
+          landingUrl,
+          keywords: (entry.keywords || []).slice(0, 6),
+          license: entry.license || undefined,
+        };
+      });
+
+      res.json({
+        totalCount: Number(data.total || items.length),
+        items,
+      });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Dryad.' });
+    }
+  });
+
+  app.post('/api/repos/undl', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+
+    const cleanTerm = (rawQuery || 'sustainable development').replace(/[()"]/g, ' ').trim();
+    const undlUrl = new URL('https://digitallibrary.un.org/search');
+    undlUrl.searchParams.set('p', cleanTerm);
+    undlUrl.searchParams.set('of', 'recjson');
+    undlUrl.searchParams.set('rg', String(perPage));
+    undlUrl.searchParams.set('jrec', String((page - 1) * perPage + 1));
+
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 9000);
+      const upstream = await fetch(undlUrl.toString(), {
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'WazzimaGiyggAcademico/1.0',
+        },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `UN Digital Library HTTP ${upstream.status}` });
+        return;
+      }
+
+      const rawList = (await upstream.json()) as Array<{
+        recid?: number | string;
+        title?: { title?: string; subtitle?: string } | string;
+        abstract_french?: { summary?: string };
+        language?: string | string[];
+        collection?: { primary?: string };
+        files?: Array<{ url?: string; format?: string }>;
+      }>;
+
+      const records = Array.isArray(rawList) ? rawList : [];
+      const items = records.map((rec) => {
+        const idStr = String(rec.recid || '');
+        const titleObj = rec.title;
+        const rawTitle =
+          typeof titleObj === 'string'
+            ? titleObj
+            : [titleObj?.title, titleObj?.subtitle].filter(Boolean).join(' ');
+        const title = rawTitle.replace(/\s*[:/]\s*$/, '').replace(/\s+/g, ' ').trim() || `UN Record #${idStr}`;
+        const langVal = Array.isArray(rec.language) ? rec.language[0] : rec.language;
+        const pdfUrl = rec.files?.find((f) => typeof f.url === 'string' && /\.pdf/i.test(f.url))?.url;
+        return {
+          id: idStr,
+          title,
+          summary: `Documento oficial catalogado na Biblioteca Digital da ONU (Registro #${idStr})${rec.collection?.primary ? ` — Coleção: ${rec.collection.primary}` : ''}.`,
+          landingUrl: idStr ? `https://digitallibrary.un.org/record/${encodeURIComponent(idStr)}` : 'https://digitallibrary.un.org/',
+          pdfUrl: pdfUrl ? pdfUrl.replace(/^http:\/\//i, 'https://') : undefined,
+          lang: typeof langVal === 'string' ? langVal : 'eng',
+          collection: rec.collection?.primary || 'United Nations',
+        };
+      });
+
+      res.json({
+        totalCount: items.length >= perPage ? page * perPage + perPage * 5 : (page - 1) * perPage + items.length,
+        items,
+      });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Biblioteca Digital da ONU.' });
+    }
+  });
+
   interface RobotsGroup {
     userAgents: string[];
     allow: string[];
