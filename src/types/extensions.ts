@@ -42,6 +42,12 @@ export type ExtensionId =
   | 'ext_search_gbif'
   | 'ext_search_chembl'
   | 'ext_search_undl'
+  | 'ext_search_mitdspace'
+  | 'ext_search_osti'
+  | 'ext_search_usgs'
+  | 'ext_search_biostudies'
+  | 'ext_search_medlineplus'
+  | 'ext_search_crossrefbooks'
   | 'ext_realtime_unified'
   | 'ext_duplicate_bots'
   | 'ext_scholar_importer'
@@ -522,6 +528,66 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
     required: false,
     defaultEnabled: true,
     repoMode: 'undl',
+  },
+  {
+    id: 'ext_search_mitdspace',
+    name: 'Buscador MIT DSpace (Artigos & Teses)',
+    description: 'Repositório institucional aberto do Massachusetts Institute of Technology com artigos, teses e dissertações.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'mitdspace',
+  },
+  {
+    id: 'ext_search_osti',
+    name: 'Buscador OSTI.gov (Energia, Física & Eng.)',
+    description: 'Base científica do Dept. de Energia dos EUA com artigos de física nuclear, energia renovável, computação e química.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'osti',
+  },
+  {
+    id: 'ext_search_usgs',
+    name: 'Buscador USGS (Geociências & Terra)',
+    description: 'Publications Warehouse do Serviço Geológico dos EUA (187K+ artigos de geologia, hidrologia, vulcanologia e clima).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'usgs',
+  },
+  {
+    id: 'ext_search_biostudies',
+    name: 'Buscador BioStudies / EMBL-EBI',
+    description: 'Arquivo europeu de estudos experimentais, genômica, biologia celular e ciência da vida do EMBL-EBI.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'biostudies',
+  },
+  {
+    id: 'ext_search_medlineplus',
+    name: 'Buscador MedlinePlus / NLM (Saúde)',
+    description: 'Enciclopédia e resumos clínicos revisados da National Library of Medicine dos EUA para pesquisa médica.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'medlineplus',
+  },
+  {
+    id: 'ext_search_crossrefbooks',
+    name: 'Buscador Crossref Livros & Monografias',
+    description: 'Livros acadêmicos, monografias revisadas e volumes científicos internacionais indexados com DOI oficial.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'crossrefbooks',
   },
   {
     id: 'ext_realtime_unified',

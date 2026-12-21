@@ -3065,6 +3065,419 @@ export async function searchUnDigitalLibrary(params: RepoSearchParams): Promise<
   };
 }
 
+/**
+ * Search MIT DSpace (Massachusetts Institute of Technology papers & theses) via proxy
+ */
+export async function searchMitDspace(params: RepoSearchParams): Promise<RepoSearchResult> {
+  const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
+  const q = buildEffectiveQuery(queryText, scope);
+
+  const resp = await fetch('/api/repos/mitdspace', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ queryText: q, page, perPage }),
+  });
+  if (!resp.ok) throw new Error(`MIT DSpace error (${resp.status})`);
+
+  const data = (await resp.json()) as {
+    totalCount?: number;
+    items?: Array<{
+      id: string;
+      title: string;
+      summary: string;
+      authors: string[];
+      published: string;
+      landingUrl: string;
+      keywords?: string[];
+    }>;
+  };
+
+  const items: Article[] = (data.items || []).map((entry) => {
+    const parsedDate = entry.published ? new Date(entry.published) : new Date();
+    const pubDate = Number.isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
+    const desc = stripHtml(entry.summary || '');
+    return {
+      id: `mitdspace:${entry.id}`,
+      uid: `mitdspace:${entry.id}`,
+      title: stripHtml(entry.title),
+      description: desc,
+      content: desc ? `<p>${desc}</p>` : '',
+      formattedContent: desc ? `<p>${desc}</p>` : '',
+      originalUrl: entry.landingUrl,
+      authors: entry.authors || ['MIT'],
+      students: [],
+      type: 'tese',
+      language: 'en-US',
+      status: 'published',
+      views: 0,
+      shares: 0,
+      citation: '',
+      createdAt: pubDate,
+      lastModified: pubDate,
+      timestamp: pubDate,
+      sources: [],
+      keywords: entry.keywords && entry.keywords.length > 0 ? entry.keywords : undefined,
+      journal: 'MIT DSpace Repository',
+      isExternal: true,
+      sourceRepo: 'MIT DSpace',
+    };
+  });
+
+  return {
+    items,
+    totalCount: data.totalCount || items.length,
+    externalPortalUrl: `https://dspace.mit.edu/discover?query=${encodeURIComponent(q)}`,
+  };
+}
+
+/**
+ * Search OSTI.gov (U.S. Dept. of Energy scientific & technical reports) via proxy
+ */
+export async function searchOstiRecords(params: RepoSearchParams): Promise<RepoSearchResult> {
+  const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
+  const q = buildEffectiveQuery(queryText, scope);
+
+  const resp = await fetch('/api/repos/osti', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ queryText: q, page, perPage }),
+  });
+  if (!resp.ok) throw new Error(`OSTI.gov error (${resp.status})`);
+
+  const data = (await resp.json()) as {
+    totalCount?: number;
+    items?: Array<{
+      id: string;
+      doi?: string;
+      title: string;
+      summary: string;
+      authors: string[];
+      published: string;
+      landingUrl: string;
+      journal?: string;
+      keywords?: string[];
+    }>;
+  };
+
+  const items: Article[] = (data.items || []).map((entry) => {
+    const parsedDate = entry.published ? new Date(entry.published) : new Date();
+    const pubDate = Number.isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
+    const desc = stripHtml(entry.summary || '');
+    return {
+      id: `osti:${entry.id}`,
+      uid: `osti:${entry.id}`,
+      title: stripHtml(entry.title),
+      description: desc,
+      content: desc ? `<p>${desc}</p>` : '',
+      formattedContent: desc ? `<p>${desc}</p>` : '',
+      originalUrl: entry.landingUrl,
+      authors: entry.authors || [],
+      students: [],
+      type: 'cientifico',
+      language: 'en-US',
+      status: 'published',
+      views: 0,
+      shares: 0,
+      citation: '',
+      createdAt: pubDate,
+      lastModified: pubDate,
+      timestamp: pubDate,
+      sources: [],
+      keywords: entry.keywords && entry.keywords.length > 0 ? entry.keywords : undefined,
+      doi: entry.doi || undefined,
+      journal: entry.journal || 'OSTI.gov (DOE)',
+      isExternal: true,
+      sourceRepo: 'OSTI.gov (DOE)',
+    };
+  });
+
+  return {
+    items,
+    totalCount: data.totalCount || items.length,
+    externalPortalUrl: `https://www.osti.gov/search/semantic:${encodeURIComponent(q)}`,
+  };
+}
+
+/**
+ * Search USGS Publications Warehouse (Geology, hydrology, volcanology & Earth sciences) via proxy
+ */
+export async function searchUsgsPublications(params: RepoSearchParams): Promise<RepoSearchResult> {
+  const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
+  const q = buildEffectiveQuery(queryText, scope);
+
+  const resp = await fetch('/api/repos/usgs', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ queryText: q, page, perPage }),
+  });
+  if (!resp.ok) throw new Error(`USGS error (${resp.status})`);
+
+  const data = (await resp.json()) as {
+    totalCount?: number;
+    items?: Array<{
+      id: string;
+      doi?: string;
+      title: string;
+      summary: string;
+      authors: string[];
+      published: string;
+      landingUrl: string;
+      pdfUrl?: string;
+      journal?: string;
+    }>;
+  };
+
+  const items: Article[] = (data.items || []).map((entry) => {
+    const parsedDate = entry.published ? new Date(entry.published) : new Date();
+    const pubDate = Number.isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
+    const desc = stripHtml(entry.summary || '');
+    return {
+      id: `usgs:${entry.id}`,
+      uid: `usgs:${entry.id}`,
+      title: stripHtml(entry.title),
+      description: desc,
+      content: desc ? `<p>${desc}</p>` : '',
+      formattedContent: desc ? `<p>${desc}</p>` : '',
+      originalUrl: entry.landingUrl,
+      oaPdfUrl: entry.pdfUrl,
+      authors: entry.authors || ['USGS'],
+      students: [],
+      type: 'cientifico',
+      language: 'en-US',
+      status: 'published',
+      views: 0,
+      shares: 0,
+      citation: '',
+      createdAt: pubDate,
+      lastModified: pubDate,
+      timestamp: pubDate,
+      sources: [],
+      doi: entry.doi || undefined,
+      journal: entry.journal || 'USGS Publications Warehouse',
+      isExternal: true,
+      sourceRepo: 'USGS Geociências',
+    };
+  });
+
+  return {
+    items,
+    totalCount: data.totalCount || items.length,
+    externalPortalUrl: `https://pubs.usgs.gov/search?q=${encodeURIComponent(q)}`,
+  };
+}
+
+/**
+ * Search EMBL-EBI BioStudies (Biological & genomic experimental studies)
+ */
+export async function searchBioStudies(params: RepoSearchParams): Promise<RepoSearchResult> {
+  const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
+  const q = buildEffectiveQuery(queryText, scope);
+
+  const url = new URL('https://www.ebi.ac.uk/biostudies/api/v1/search');
+  url.searchParams.set('query', q);
+  url.searchParams.set('page', String(page));
+  url.searchParams.set('pageSize', String(perPage));
+
+  const res = await fetch(url.toString());
+  if (!res.ok) throw new Error(`BioStudies API error (${res.status})`);
+  const data = (await res.json()) as {
+    totalHits?: number;
+    hits?: Array<{
+      accession?: string;
+      title?: string;
+      author?: string;
+      content?: string;
+      release_date?: string;
+      type?: string;
+    }>;
+  };
+
+  const rows = data.hits || [];
+  const items: Article[] = rows.map((h, idx) => {
+    const acc = h.accession || `bs-${page}-${idx}`;
+    const parsedDate = h.release_date ? new Date(h.release_date) : new Date();
+    const pubDate = Number.isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
+    const desc = stripHtml(h.content || '').slice(0, 600);
+    const authors = h.author ? [h.author.trim()] : ['EMBL-EBI BioStudies'];
+    return {
+      id: `biostudies:${acc}`,
+      uid: `biostudies:${acc}`,
+      title: stripHtml(h.title || acc),
+      description: desc,
+      content: desc ? `<p>${desc}</p>` : '',
+      formattedContent: desc ? `<p>${desc}</p>` : '',
+      originalUrl: `https://www.ebi.ac.uk/biostudies/studies/${encodeURIComponent(acc)}`,
+      authors,
+      students: [],
+      type: 'cientifico',
+      language: 'en-US',
+      status: 'published',
+      views: 0,
+      shares: 0,
+      citation: '',
+      createdAt: pubDate,
+      lastModified: pubDate,
+      timestamp: pubDate,
+      sources: [],
+      journal: 'EMBL-EBI BioStudies',
+      isExternal: true,
+      sourceRepo: 'BioStudies (EMBL-EBI)',
+    };
+  });
+
+  return {
+    items,
+    totalCount: data.totalHits || items.length,
+    externalPortalUrl: `https://www.ebi.ac.uk/biostudies/studies?query=${encodeURIComponent(q)}`,
+  };
+}
+
+/**
+ * Search MedlinePlus / NLM (Official U.S. National Library of Medicine health topics) via proxy
+ */
+export async function searchMedlinePlusTopics(
+  params: RepoSearchParams,
+): Promise<RepoSearchResult> {
+  const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
+  const q = buildEffectiveQuery(queryText, scope);
+
+  const resp = await fetch('/api/repos/medlineplus', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ queryText: q, page, perPage }),
+  });
+  if (!resp.ok) throw new Error(`MedlinePlus error (${resp.status})`);
+
+  const data = (await resp.json()) as {
+    totalCount?: number;
+    items?: Array<{
+      id: string;
+      title: string;
+      summary: string;
+      landingUrl: string;
+      organization: string;
+    }>;
+  };
+
+  const items: Article[] = (data.items || []).map((entry) => {
+    const desc = stripHtml(entry.summary || '');
+    return {
+      id: `medlineplus:${entry.id}`,
+      uid: `medlineplus:${entry.id}`,
+      title: stripHtml(entry.title),
+      description: desc,
+      content: desc ? `<p>${desc}</p>` : '',
+      formattedContent: desc ? `<p>${desc}</p>` : '',
+      originalUrl: entry.landingUrl,
+      authors: [entry.organization || 'National Library of Medicine'],
+      students: [],
+      type: 'revisao',
+      language: 'en-US',
+      status: 'published',
+      views: 0,
+      shares: 0,
+      citation: '',
+      createdAt: new Date(),
+      lastModified: new Date(),
+      timestamp: new Date(),
+      sources: [],
+      journal: 'MedlinePlus / NLM',
+      isExternal: true,
+      sourceRepo: 'MedlinePlus (NLM)',
+    };
+  });
+
+  return {
+    items,
+    totalCount: data.totalCount || items.length,
+    externalPortalUrl: `https://medlineplus.gov/search/?query=${encodeURIComponent(q)}`,
+  };
+}
+
+/**
+ * Search Crossref Academic Books & Monographs (Peer-reviewed books with DOIs)
+ */
+export async function searchCrossrefBooks(params: RepoSearchParams): Promise<RepoSearchResult> {
+  const { queryText, scope = 'all', sortBy = 'relevance', page = 1, perPage = 10 } = params;
+  const q = buildEffectiveQuery(queryText, scope);
+  const offset = Math.max(0, (page - 1) * perPage);
+
+  const url = new URL('https://api.crossref.org/works');
+  url.searchParams.set('query', q);
+  url.searchParams.set('filter', 'type:monograph,type:book');
+  url.searchParams.set('rows', String(perPage));
+  url.searchParams.set('offset', String(offset));
+  if (sortBy === 'recent') {
+    url.searchParams.set('sort', 'published');
+    url.searchParams.set('order', 'desc');
+  } else if (sortBy === 'citations') {
+    url.searchParams.set('sort', 'is-referenced-by-count');
+    url.searchParams.set('order', 'desc');
+  }
+
+  const res = await fetch(url.toString());
+  if (!res.ok) throw new Error(`Crossref Books error (${res.status})`);
+  const data = (await res.json()) as {
+    message?: {
+      'total-results'?: number;
+      items?: Array<{
+        DOI?: string;
+        title?: string[];
+        abstract?: string;
+        publisher?: string;
+        author?: Array<{ given?: string; family?: string }>;
+        issued?: { 'date-parts'?: number[][] };
+        'is-referenced-by-count'?: number;
+        URL?: string;
+      }>;
+    };
+  };
+
+  const rows = data.message?.items || [];
+  const items: Article[] = rows.map((entry, idx) => {
+    const cleanDoi = entry.DOI ? entry.DOI.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '') : undefined;
+    const yr = entry.issued?.['date-parts']?.[0]?.[0] || new Date().getFullYear();
+    const pubDate = new Date(`${yr}-01-01`);
+    const desc = stripHtml(entry.abstract || '') || `Livro/monografia acadêmica publicada por ${entry.publisher || 'Crossref'}.`;
+    const authors = (entry.author || [])
+      .map((a) => [a.given, a.family].filter(Boolean).join(' ').trim())
+      .filter(Boolean);
+    const idKey = cleanDoi || `crbook-${page}-${idx}`;
+    return {
+      id: `crossrefbooks:${idKey}`,
+      uid: `crossrefbooks:${idKey}`,
+      title: stripHtml(entry.title?.[0] || idKey),
+      description: desc,
+      content: `<p>${desc}</p>`,
+      formattedContent: `<p>${desc}</p>`,
+      originalUrl: entry.URL || (cleanDoi ? `https://doi.org/${cleanDoi}` : 'https://search.crossref.org/'),
+      authors,
+      students: [],
+      type: 'monografia',
+      language: 'en-US',
+      status: 'published',
+      views: 0,
+      shares: 0,
+      citation: '',
+      createdAt: pubDate,
+      lastModified: pubDate,
+      timestamp: pubDate,
+      sources: [],
+      doi: cleanDoi,
+      journal: entry.publisher || 'Crossref Books',
+      citedByCount: entry['is-referenced-by-count'] || undefined,
+      isExternal: true,
+      sourceRepo: 'Crossref Livros',
+    };
+  });
+
+  return {
+    items,
+    totalCount: data.message?.['total-results'] || items.length,
+    externalPortalUrl: `https://search.crossref.org/search/works?q=${encodeURIComponent(q)}&from_ui=yes&type=Book`,
+  };
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -3202,6 +3615,30 @@ export async function searchAllActiveReposStreaming(
     undl: {
       label: 'ONU',
       fn: () => searchUnDigitalLibrary({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    mitdspace: {
+      label: 'MIT DSpace',
+      fn: () => searchMitDspace({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    osti: {
+      label: 'OSTI.gov',
+      fn: () => searchOstiRecords({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    usgs: {
+      label: 'USGS',
+      fn: () => searchUsgsPublications({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    biostudies: {
+      label: 'BioStudies',
+      fn: () => searchBioStudies({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    medlineplus: {
+      label: 'MedlinePlus',
+      fn: () => searchMedlinePlusTopics({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    crossrefbooks: {
+      label: 'Crossref Livros',
+      fn: () => searchCrossrefBooks({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 

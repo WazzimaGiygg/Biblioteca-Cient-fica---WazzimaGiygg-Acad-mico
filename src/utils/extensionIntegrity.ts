@@ -30,8 +30,10 @@ import {
   searchArxivPapers,
   searchBdtdTheses,
   searchBiorxivPreprints,
+  searchBioStudies,
   searchChemblDocuments,
   searchClinicalTrialsStudies,
+  searchCrossrefBooks,
   searchCrossrefWorks,
   searchDataciteWorks,
   searchDoajArticles,
@@ -44,15 +46,19 @@ import {
   searchHalArchives,
   searchHarvardDataverse,
   searchLaReferenciaWorks,
+  searchMedlinePlusTopics,
+  searchMitDspace,
   searchNasaNtrsWorks,
   searchNcbiBookshelf,
   searchOpenAirePublications,
   searchOsfPreprints,
+  searchOstiRecords,
   searchPlosArticles,
   searchPmcFullText,
   searchPubMedArticles,
   searchScieloArticles,
   searchUnDigitalLibrary,
+  searchUsgsPublications,
   searchWorldBankPapers,
   searchZenodoRecords,
 } from '../services/multiRepoService';
@@ -236,6 +242,36 @@ function verifySingleExtensionRuntime(
       return typeof searchUnDigitalLibrary === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo Biblioteca Digital da ONU indisponível' };
+
+    case 'ext_search_mitdspace':
+      return typeof searchMitDspace === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo MIT DSpace indisponível' };
+
+    case 'ext_search_osti':
+      return typeof searchOstiRecords === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OSTI.gov indisponível' };
+
+    case 'ext_search_usgs':
+      return typeof searchUsgsPublications === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo USGS indisponível' };
+
+    case 'ext_search_biostudies':
+      return typeof searchBioStudies === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo BioStudies indisponível' };
+
+    case 'ext_search_medlineplus':
+      return typeof searchMedlinePlusTopics === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo MedlinePlus indisponível' };
+
+    case 'ext_search_crossrefbooks':
+      return typeof searchCrossrefBooks === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Crossref Livros indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

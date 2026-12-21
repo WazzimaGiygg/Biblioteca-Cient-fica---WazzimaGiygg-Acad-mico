@@ -794,6 +794,12 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="gbif">GBIF Literature (Biodiversidade)</option>
                 <option value="chembl">ChEMBL / EMBL-EBI (Química)</option>
                 <option value="undl">Biblioteca Digital da ONU</option>
+                <option value="mitdspace">MIT DSpace (Artigos & Teses)</option>
+                <option value="osti">OSTI.gov (Energia, Física & Eng.)</option>
+                <option value="usgs">USGS (Geociências & Terra)</option>
+                <option value="biostudies">BioStudies / EMBL-EBI</option>
+                <option value="medlineplus">MedlinePlus / NLM (Saúde)</option>
+                <option value="crossrefbooks">Crossref Livros & Monografias</option>
               </select>
             </div>
 

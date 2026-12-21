@@ -51,7 +51,13 @@ export type DataSourceMode =
   | 'harvard'
   | 'gbif'
   | 'chembl'
-  | 'undl';
+  | 'undl'
+  | 'mitdspace'
+  | 'osti'
+  | 'usgs'
+  | 'biostudies'
+  | 'medlineplus'
+  | 'crossrefbooks';
 
 export type AppRoute =
   | { page: 'home'; initialQuery?: string }

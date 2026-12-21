@@ -1300,6 +1300,312 @@ async function startServer() {
     }
   });
 
+  app.post('/api/repos/mitdspace', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+
+    const cleanTerm = (rawQuery || 'science').replace(/[()"]/g, ' ').trim();
+    const mitUrl = new URL('https://dspace.mit.edu/server/api/discover/search/objects');
+    mitUrl.searchParams.set('query', cleanTerm);
+    mitUrl.searchParams.set('page', String(page - 1));
+    mitUrl.searchParams.set('size', String(perPage));
+
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 9000);
+      const upstream = await fetch(mitUrl.toString(), {
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'WazzimaGiyggAcademico/1.0',
+        },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `MIT DSpace HTTP ${upstream.status}` });
+        return;
+      }
+
+      const data = (await upstream.json()) as {
+        _embedded?: {
+          searchResult?: {
+            page?: { totalElements?: number };
+            _embedded?: {
+              objects?: Array<{
+                _embedded?: {
+                  indexableObject?: {
+                    id?: string;
+                    name?: string;
+                    handle?: string;
+                    metadata?: Record<string, Array<{ value?: string }>>;
+                  };
+                };
+              }>;
+            };
+          };
+        };
+      };
+
+      const sr = data._embedded?.searchResult;
+      const objs = sr?._embedded?.objects || [];
+      const items = objs
+        .map((entry) => entry._embedded?.indexableObject)
+        .filter((obj): obj is NonNullable<typeof obj> => Boolean(obj && obj.name))
+        .map((obj) => {
+          const md = obj.metadata || {};
+          const uri = md['dc.identifier.uri']?.[0]?.value;
+          const authors = (md['dc.contributor.author'] || []).map((a) => a.value?.trim() || '').filter(Boolean);
+          const issued = md['dc.date.issued']?.[0]?.value || '';
+          const abs = md['dc.description.abstract']?.[0]?.value || '';
+          const keywords = (md['dc.subject'] || []).map((s) => s.value?.trim() || '').filter(Boolean).slice(0, 6);
+          const handle = obj.handle || obj.id || '';
+          return {
+            id: handle,
+            title: obj.name?.trim() || handle,
+            summary: abs.trim(),
+            authors,
+            published: issued,
+            landingUrl: uri || (handle ? `https://dspace.mit.edu/handle/${handle}` : 'https://dspace.mit.edu/'),
+            keywords,
+          };
+        });
+
+      res.json({
+        totalCount: sr?.page?.totalElements || items.length,
+        items,
+      });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar MIT DSpace.' });
+    }
+  });
+
+  app.post('/api/repos/osti', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+
+    const cleanTerm = (rawQuery || 'renewable energy').replace(/[()"]/g, ' ').trim();
+    const ostiUrl = new URL('https://www.osti.gov/api/v1/records');
+    ostiUrl.searchParams.set('q', cleanTerm);
+    ostiUrl.searchParams.set('rows', String(perPage));
+    ostiUrl.searchParams.set('page', String(page));
+
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 9000);
+      const upstream = await fetch(ostiUrl.toString(), {
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'WazzimaGiyggAcademico/1.0',
+        },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `OSTI HTTP ${upstream.status}` });
+        return;
+      }
+
+      const rawTotal = Number(upstream.headers.get('x-total-count') || 0);
+      const rows = (await upstream.json()) as Array<{
+        osti_id?: string | number;
+        title?: string;
+        description?: string;
+        doi?: string;
+        authors?: string[];
+        publication_date?: string;
+        entry_date?: string;
+        journal_name?: string;
+        subjects?: string[];
+      }>;
+
+      const list = Array.isArray(rows) ? rows : [];
+      const items = list.map((r) => {
+        const idStr = String(r.osti_id || '');
+        const cleanDoi = r.doi ? r.doi.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '') : undefined;
+        const authors = (r.authors || [])
+          .map((a) => a.replace(/\s*\[.*$/, '').trim())
+          .filter(Boolean);
+        return {
+          id: idStr,
+          doi: cleanDoi,
+          title: r.title?.trim() || `OSTI #${idStr}`,
+          summary: r.description?.trim() || '',
+          authors,
+          published: r.publication_date || r.entry_date || '',
+          landingUrl: cleanDoi ? `https://doi.org/${cleanDoi}` : `https://www.osti.gov/biblio/${encodeURIComponent(idStr)}`,
+          journal: r.journal_name || 'OSTI.gov (U.S. Dept. of Energy)',
+          keywords: (r.subjects || []).slice(0, 6),
+        };
+      });
+
+      res.json({
+        totalCount: rawTotal > 0 ? rawTotal : items.length >= perPage ? page * perPage + perPage * 5 : items.length,
+        items,
+      });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar OSTI.gov.' });
+    }
+  });
+
+  app.post('/api/repos/usgs', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+
+    const cleanTerm = (rawQuery || 'geology').replace(/[()"]/g, ' ').trim();
+    const usgsUrl = new URL('https://pubs.er.usgs.gov/pubs-services/publication/');
+    usgsUrl.searchParams.set('q', cleanTerm);
+    usgsUrl.searchParams.set('page_number', String(page));
+    usgsUrl.searchParams.set('page_size', String(perPage));
+
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 9000);
+      const upstream = await fetch(usgsUrl.toString(), {
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'WazzimaGiyggAcademico/1.0',
+        },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `USGS HTTP ${upstream.status}` });
+        return;
+      }
+
+      const data = (await upstream.json()) as {
+        recordCount?: number;
+        records?: Array<{
+          id?: number | string;
+          indexId?: string;
+          title?: string;
+          docAbstract?: string;
+          doi?: string;
+          publicationYear?: string;
+          seriesTitle?: { text?: string };
+          contributors?: {
+            authors?: Array<{ text?: string }>;
+          };
+          links?: Array<{ url?: string; type?: { text?: string } }>;
+        }>;
+      };
+
+      const items = (data.records || []).map((r) => {
+        const idStr = String(r.indexId || r.id || '');
+        const cleanDoi = r.doi ? r.doi.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '') : undefined;
+        const pdfLink = (r.links || []).find(
+          (l) => l.url && /\.pdf/i.test(l.url),
+        )?.url;
+        const authors = (r.contributors?.authors || [])
+          .map((a) => a.text?.trim() || '')
+          .filter(Boolean);
+        return {
+          id: idStr,
+          doi: cleanDoi,
+          title: (r.title || `USGS #${idStr}`).replace(/<[^>]+>/g, '').trim(),
+          summary: (r.docAbstract || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+          authors,
+          published: r.publicationYear ? `${r.publicationYear}-01-01` : '',
+          landingUrl: cleanDoi
+            ? `https://doi.org/${cleanDoi}`
+            : `https://pubs.usgs.gov/publication/${encodeURIComponent(idStr)}`,
+          pdfUrl: pdfLink ? pdfLink.replace(/^http:\/\//i, 'https://') : undefined,
+          journal: r.seriesTitle?.text || 'USGS Publications Warehouse',
+        };
+      });
+
+      res.json({
+        totalCount: Number(data.recordCount || items.length),
+        items,
+      });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar USGS Publications.' });
+    }
+  });
+
+  app.post('/api/repos/medlineplus', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+
+    const cleanTerm = (rawQuery || 'medicine').replace(/[()"]/g, ' ').trim();
+    const mpUrl = new URL('https://wsearch.nlm.nih.gov/ws/query');
+    mpUrl.searchParams.set('db', 'healthTopics');
+    mpUrl.searchParams.set('term', cleanTerm);
+    mpUrl.searchParams.set('retstart', String((page - 1) * perPage));
+    mpUrl.searchParams.set('retmax', String(perPage));
+
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 9000);
+      const upstream = await fetch(mpUrl.toString(), {
+        headers: {
+          'User-Agent': 'WazzimaGiyggAcademico/1.0',
+        },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `MedlinePlus HTTP ${upstream.status}` });
+        return;
+      }
+
+      const xml = await upstream.text();
+      const countMatch = /<count>(\d+)<\/count>/i.exec(xml);
+      const totalCount = countMatch ? Number(countMatch[1]) : 0;
+
+      const items: Array<{
+        id: string;
+        title: string;
+        summary: string;
+        landingUrl: string;
+        organization: string;
+      }> = [];
+
+      const docRegex = /<document[^>]*url="([^"]+)"[^>]*>([\s\S]*?)<\/document>/gi;
+      let match: RegExpExecArray | null;
+      while ((match = docRegex.exec(xml)) !== null && items.length < perPage) {
+        const docUrl = match[1];
+        const block = match[2];
+        const titleMatch = /<content name="title">([\s\S]*?)<\/content>/i.exec(block)?.[1] || '';
+        const sumMatch = /<content name="FullSummary">([\s\S]*?)<\/content>/i.exec(block)?.[1] || '';
+        const orgMatch = /<content name="organizationName">([\s\S]*?)<\/content>/i.exec(block)?.[1] || 'National Library of Medicine';
+        const title = decodeHtmlEntities(decodeHtmlEntities(titleMatch)).replace(/<[^>]+>/g, '').trim();
+        const summary = decodeHtmlEntities(decodeHtmlEntities(sumMatch)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!title) continue;
+        items.push({
+          id: docUrl.replace(/[^a-zA-Z0-9]+/g, '-').slice(-40),
+          title,
+          summary,
+          landingUrl: docUrl,
+          organization: decodeHtmlEntities(orgMatch).replace(/<[^>]+>/g, '').trim() || 'National Library of Medicine',
+        });
+      }
+
+      res.json({
+        totalCount: totalCount || items.length,
+        items,
+      });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar MedlinePlus.' });
+    }
+  });
+
   interface RobotsGroup {
     userAgents: string[];
     allow: string[];

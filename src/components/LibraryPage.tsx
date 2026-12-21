@@ -59,6 +59,12 @@ import {
   Leaf,
   Beaker,
   Scale,
+  GraduationCap as CapIcon,
+  Zap,
+  Mountain,
+  Activity,
+  BriefcaseMedical,
+  BookMarked as BookRefIcon,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useExtensions } from '../context/ExtensionContext';
@@ -80,8 +86,10 @@ import {
   searchArxivPapers,
   searchBdtdTheses,
   searchBiorxivPreprints,
+  searchBioStudies,
   searchChemblDocuments,
   searchClinicalTrialsStudies,
+  searchCrossrefBooks,
   searchCrossrefWorks,
   searchDataciteWorks,
   searchDoajArticles,
@@ -94,15 +102,19 @@ import {
   searchHalArchives,
   searchHarvardDataverse,
   searchLaReferenciaWorks,
+  searchMedlinePlusTopics,
+  searchMitDspace,
   searchNasaNtrsWorks,
   searchNcbiBookshelf,
   searchOpenAirePublications,
   searchOsfPreprints,
+  searchOstiRecords,
   searchPlosArticles,
   searchPmcFullText,
   searchPubMedArticles,
   searchScieloArticles,
   searchUnDigitalLibrary,
+  searchUsgsPublications,
   searchWorldBankPapers,
   searchZenodoRecords,
 } from '../services/multiRepoService';
@@ -412,7 +424,13 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'harvard' ||
     dataSource === 'gbif' ||
     dataSource === 'chembl' ||
-    dataSource === 'undl';
+    dataSource === 'undl' ||
+    dataSource === 'mitdspace' ||
+    dataSource === 'osti' ||
+    dataSource === 'usgs' ||
+    dataSource === 'biostudies' ||
+    dataSource === 'medlineplus' ||
+    dataSource === 'crossrefbooks';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -820,6 +838,61 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'mitdspace') {
+        return searchMitDspace({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'osti') {
+        return searchOstiRecords({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'usgs') {
+        return searchUsgsPublications({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'biostudies') {
+        return searchBioStudies({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'medlineplus') {
+        return searchMedlinePlusTopics({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'crossrefbooks') {
+        return searchCrossrefBooks({
+          queryText: debouncedSearch,
+          scope: searchField,
+          sortBy,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -1075,7 +1148,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     sortBy,
   ]);
 
-  // Displayed list logic across Local / All 29 External Repositories / Unified
+  // Displayed list logic across Local / All 35 External Repositories / Unified
   const isRemotePagedMode =
     !savedOnly &&
     (dataSource === 'scholar' ||
@@ -1107,6 +1180,12 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'gbif' ||
       dataSource === 'chembl' ||
       dataSource === 'undl' ||
+      dataSource === 'mitdspace' ||
+      dataSource === 'osti' ||
+      dataSource === 'usgs' ||
+      dataSource === 'biostudies' ||
+      dataSource === 'medlineplus' ||
+      dataSource === 'crossrefbooks' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -1451,6 +1530,12 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                   { id: 'gbif', label: 'GBIF Biodiversidade', icon: Leaf },
                   { id: 'chembl', label: 'ChEMBL Química', icon: Beaker },
                   { id: 'undl', label: 'Biblioteca ONU', icon: Scale },
+                  { id: 'mitdspace', label: 'MIT DSpace', icon: CapIcon },
+                  { id: 'osti', label: 'OSTI.gov (DOE)', icon: Zap },
+                  { id: 'usgs', label: 'USGS Geociências', icon: Mountain },
+                  { id: 'biostudies', label: 'BioStudies (EBI)', icon: Activity },
+                  { id: 'medlineplus', label: 'MedlinePlus (NLM)', icon: BriefcaseMedical },
+                  { id: 'crossrefbooks', label: 'Crossref Livros', icon: BookRefIcon },
                 ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
               )
                 .filter(
