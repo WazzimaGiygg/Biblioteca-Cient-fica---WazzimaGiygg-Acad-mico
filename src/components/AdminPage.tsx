@@ -965,6 +965,42 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="upch">UPCH Cayetano Heredia (Peru)</option>
                 <option value="strathke">SU+ Strathmore (Quênia)</option>
                 <option value="ifrr">IFRR Repositório (Roraima / Brasil)</option>
+                <option value="ntu_dr">DR-NTU (Singapura)</option>
+                <option value="kyoto">Kyoto KURENAI (Japão)</option>
+                <option value="ankara">Ankara Open Access (Turquia)</option>
+                <option value="espe">ESPE Repositório (Equador)</option>
+                <option value="sun_za">SUNScholar (África do Sul)</option>
+                <option value="unne">UNNE Repositório (Argentina)</option>
+                <option value="uu_nl">Utrecht Theses (Países Baixos)</option>
+                <option value="ua_es">RUA Alicante (Espanha)</option>
+                <option value="uib_es">UIB Repositório (Espanha)</option>
+                <option value="uva_es">UVaDOC Valladolid (Espanha)</option>
+                <option value="amu_pl">AMUR Poznań (Polônia)</option>
+                <option value="uni_pe">UNI Repositório (Peru)</option>
+                <option value="ntu_tw">NTU Scholars (Taiwan)</option>
+                <option value="mcmaster">MacSphere (McMaster / Canadá)</option>
+                <option value="uw_edu">UW ResearchWorks (Washington / EUA)</option>
+                <option value="lincoln_nz">Lincoln Archive (Nova Zelândia)</option>
+                <option value="istanbul_tr">Istanbul Open Access (Turquia)</option>
+                <option value="marmara_tr">Marmara Open Access (Turquia)</option>
+                <option value="ul_ie">UL Limerick (Irlanda)</option>
+                <option value="selcuk_tr">Selçuk Open Access (Turquia)</option>
+                <option value="nuig_ie">Galway Repository (Irlanda)</option>
+                <option value="ucc_gh">UCCSpace (Gana)</option>
+                <option value="tut_za">TUT Vital (África do Sul)</option>
+                <option value="cut_za">CUT Repository (África do Sul)</option>
+                <option value="uam_mx">Zaloamati UAM (México)</option>
+                <option value="uvic_ca">UVicSpace (Victoria / Canadá)</option>
+                <option value="uis_co">Noesis UIS (Colômbia)</option>
+                <option value="udistrital">RIUD Distrital (Colômbia)</option>
+                <option value="utn_ar">RIA UTN (Argentina)</option>
+                <option value="pucp_tesis">PUCP Tesis (Peru)</option>
+                <option value="usm_cl">USM Repositório (Chile)</option>
+                <option value="buap_mx">BUAP Repositório (México)</option>
+                <option value="reunir">Re-UNIR (Espanha)</option>
+                <option value="tec_cr">TEC Repositório (Costa Rica)</option>
+                <option value="puce_ec">PUCE Repositório (Equador)</option>
+                <option value="utp_co">UTP Pereira (Colômbia)</option>
               </select>
             </div>
 
