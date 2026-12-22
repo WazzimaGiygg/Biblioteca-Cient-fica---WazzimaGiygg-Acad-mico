@@ -103,10 +103,12 @@ import {
   buildGoogleScholarExternalSearchUrl,
   buildScieloExternalSearchUrl,
   searchAllActiveReposStreaming,
+  searchAdelaideLibrary,
   searchArxivPapers,
   searchAsuDataverse,
   searchAucklandResearch,
   searchAussdaArchive,
+  searchAutTuwhera,
   searchB2ShareRecords,
   searchBdtdTheses,
   searchBiorxivPreprints,
@@ -115,15 +117,23 @@ import {
   searchCaltechData,
   searchCepalWorks,
   searchCernOpenData,
+  searchCgiarMelData,
   searchChemblDocuments,
   searchCiniiWorks,
   searchClinicalTrialsStudies,
+  searchComillasRepository,
   searchConicetDigital,
   searchCrossdaArchive,
   searchCrossrefBooks,
   searchCrossrefWorks,
   searchCsucDataverse,
+  searchDalhousieDalspace,
+  searchDansArchaeology,
+  searchDansLifeSciences,
+  searchDansPhysicalTech,
+  searchDansSsh,
   searchDarusStuttgart,
+  searchDartmouthDataverse,
   searchDataciteWorks,
   searchDataverseNl,
   searchDataverseNo,
@@ -134,24 +144,43 @@ import {
   searchEricArticles,
   searchEuropePmc,
   searchFauOpenRepository,
+  searchFiocruzArcaDados,
   searchFiuDataverse,
   searchFurgRepository,
   searchFzJuelichData,
   searchGbifLiterature,
+  searchGiessenJlupub,
+  searchGmuDataverse,
   searchGoogleScholarIntegrated,
+  searchGupeaGothenburg,
   searchHalArchives,
   searchHarvardDataverse,
   searchHeiData,
+  searchIfapRepository,
+  searchIfbRepository,
   searchIfbaRepository,
+  searchIfceRepository,
   searchIfmgRepository,
+  searchIfmsRepository,
+  searchIfpeRepository,
+  searchIfroRepository,
+  searchIfscRepository,
   searchInspireHep,
   searchIpbRepository,
+  searchIpbejaRepository,
+  searchIpcbRepository,
   searchIpeaRepository,
   searchIplRepository,
+  searchIpvRepository,
   searchIscteRepository,
   searchIsmtRepository,
+  searchIuIndyScholarWorks,
+  searchJaverianaRepository,
   searchJstageArticles,
   searchLaReferenciaWorks,
+  searchMainzOpenScience,
+  searchMakIr,
+  searchManitobaMspace,
   searchMedlinePlusTopics,
   searchMitDspace,
   searchNasaNtrsWorks,
@@ -170,19 +199,37 @@ import {
   searchPlosArticles,
   searchPmcFullText,
   searchPubMedArticles,
+  searchPucpDatos,
   searchPucpRepository,
   searchQdrSyracuse,
   searchRcaapComum,
+  searchReduUnicamp,
+  searchRepodIcm,
   searchScieloArticles,
+  searchTempleScholarShare,
+  searchTuDortmundEldorado,
   searchTuGrazRepository,
   searchTuWienData,
   searchUacRepository,
+  searchUalgSapientia,
+  searchUalRepository,
   searchUbDiposit,
+  searchUbuRiubu,
+  searchUcalgaryPrism,
+  searchUccCora,
+  searchUcdRepository,
+  searchUclaDataverse,
+  searchUcpRepository,
+  searchUdeaRepository,
   searchUdelDataverse,
+  searchUdlRepository,
+  searchUdSpaceRepository,
+  searchUepgRepository,
   searchUfamRepository,
   searchUdelarColibri,
   searchUfbaRepository,
   searchUfcaRepository,
+  searchUfersaRepository,
   searchUfesRepository,
   searchUfjfRepository,
   searchUflaRepository,
@@ -194,21 +241,40 @@ import {
   searchUfuRepository,
   searchUfvLocus,
   searchUiIbadan,
+  searchUjaenRuja,
   searchUlisboaRepository,
+  searchUmaDigituma,
+  searchUmassScholarWorks,
+  searchUmnConservancy,
+  searchUnbCaDataverse,
   searchUnDigitalLibrary,
   searchUnespRepository,
   searchUniandesRepository,
+  searchUnibasEdoc,
+  searchUnilaRepository,
   searchUnimiDataverse,
+  searchUnipampaRepository,
+  searchUoregonBank,
   searchUottawaResearch,
+  searchUpcCommons,
+  searchUpfRepository,
+  searchUpnaAcademica,
   searchUportoRepository,
   searchUpPretoria,
   searchUpvRiuNet,
   searchUsgsPublications,
   searchUsIdus,
+  searchUsilRepository,
   searchUtadRepository,
+  searchUtpPanama,
   searchUvaLibraData,
+  searchUvRoderic,
+  searchUwcEtd,
   searchVTechWorks,
+  searchWisconsinMinds,
+  searchWitsWiredspace,
   searchWorldBankPapers,
+  searchYaleDataverse,
   searchZenodoRecords,
 } from '../services/multiRepoService';
 import type {
@@ -598,7 +664,73 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'uibadan' ||
     dataSource === 'ifba' ||
     dataSource === 'ufca' ||
-    dataSource === 'ismt';
+    dataSource === 'ismt' ||
+    dataSource === 'yale' ||
+    dataSource === 'dartmouth' ||
+    dataSource === 'uoregon' ||
+    dataSource === 'unbca' ||
+    dataSource === 'gupea' ||
+    dataSource === 'ucp' ||
+    dataSource === 'ualg' ||
+    dataSource === 'utppa' ||
+    dataSource === 'unipampa' ||
+    dataSource === 'unila' ||
+    dataSource === 'adelaide' ||
+    dataSource === 'umass' ||
+    dataSource === 'wisc' ||
+    dataSource === 'ucd' ||
+    dataSource === 'ucc' ||
+    dataSource === 'manitoba' ||
+    dataSource === 'uwc' ||
+    dataSource === 'uma' ||
+    dataSource === 'ipcb' ||
+    dataSource === 'ifb' ||
+    dataSource === 'umn' ||
+    dataSource === 'iuindy' ||
+    dataSource === 'comillas' ||
+    dataSource === 'udspace' ||
+    dataSource === 'temple' ||
+    dataSource === 'tudortmund' ||
+    dataSource === 'gmu' ||
+    dataSource === 'ipbeja' ||
+    dataSource === 'ufersa' ||
+    dataSource === 'uepg' ||
+    dataSource === 'ifsc' ||
+    dataSource === 'ifce' ||
+    dataSource === 'dansarch' ||
+    dataSource === 'dansssh' ||
+    dataSource === 'danslife' ||
+    dataSource === 'dansphys' ||
+    dataSource === 'mainz' ||
+    dataSource === 'giessen' ||
+    dataSource === 'ipv' ||
+    dataSource === 'pucpdatos' ||
+    dataSource === 'ifap' ||
+    dataSource === 'ifms' ||
+    dataSource === 'unibas' ||
+    dataSource === 'upc' ||
+    dataSource === 'ucalgary' ||
+    dataSource === 'wits' ||
+    dataSource === 'dalhousie' ||
+    dataSource === 'javeriana' ||
+    dataSource === 'upf' ||
+    dataSource === 'uv' ||
+    dataSource === 'aut' ||
+    dataSource === 'mak' ||
+    dataSource === 'repod' ||
+    dataSource === 'fiocruz' ||
+    dataSource === 'udea' ||
+    dataSource === 'usil' ||
+    dataSource === 'udl' ||
+    dataSource === 'upna' ||
+    dataSource === 'ual' ||
+    dataSource === 'ujaen' ||
+    dataSource === 'ifro' ||
+    dataSource === 'ubu' ||
+    dataSource === 'ifpe' ||
+    dataSource === 'ucla' ||
+    dataSource === 'redu' ||
+    dataSource === 'icarda';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -1720,6 +1852,600 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'yale') {
+        return searchYaleDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'dartmouth') {
+        return searchDartmouthDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uoregon') {
+        return searchUoregonBank({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unbca') {
+        return searchUnbCaDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'gupea') {
+        return searchGupeaGothenburg({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ucp') {
+        return searchUcpRepository({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ualg') {
+        return searchUalgSapientia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'utppa') {
+        return searchUtpPanama({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unipampa') {
+        return searchUnipampaRepository({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unila') {
+        return searchUnilaRepository({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'adelaide') {
+        return searchAdelaideLibrary({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'umass') {
+        return searchUmassScholarWorks({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'wisc') {
+        return searchWisconsinMinds({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ucd') {
+        return searchUcdRepository({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ucc') {
+        return searchUccCora({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'manitoba') {
+        return searchManitobaMspace({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uwc') {
+        return searchUwcEtd({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uma') {
+        return searchUmaDigituma({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ipcb') {
+        return searchIpcbRepository({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ifb') {
+        return searchIfbRepository({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'umn') {
+        return searchUmnConservancy({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'iuindy') {
+        return searchIuIndyScholarWorks({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'comillas') {
+        return searchComillasRepository({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'udspace') {
+        return searchUdSpaceRepository({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'temple') {
+        return searchTempleScholarShare({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'tudortmund') {
+        return searchTuDortmundEldorado({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'gmu') {
+        return searchGmuDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ipbeja') {
+        return searchIpbejaRepository({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ufersa') {
+        return searchUfersaRepository({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uepg') {
+        return searchUepgRepository({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ifsc') {
+        return searchIfscRepository({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ifce') {
+        return searchIfceRepository({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'dansarch') {
+        return searchDansArchaeology({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'dansssh') {
+        return searchDansSsh({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'danslife') {
+        return searchDansLifeSciences({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'dansphys') {
+        return searchDansPhysicalTech({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'mainz') {
+        return searchMainzOpenScience({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'giessen') {
+        return searchGiessenJlupub({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ipv') {
+        return searchIpvRepository({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'pucpdatos') {
+        return searchPucpDatos({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ifap') {
+        return searchIfapRepository({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ifms') {
+        return searchIfmsRepository({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unibas') {
+        return searchUnibasEdoc({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'upc') {
+        return searchUpcCommons({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ucalgary') {
+        return searchUcalgaryPrism({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'wits') {
+        return searchWitsWiredspace({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'dalhousie') {
+        return searchDalhousieDalspace({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'javeriana') {
+        return searchJaverianaRepository({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'upf') {
+        return searchUpfRepository({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uv') {
+        return searchUvRoderic({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'aut') {
+        return searchAutTuwhera({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'mak') {
+        return searchMakIr({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'repod') {
+        return searchRepodIcm({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'fiocruz') {
+        return searchFiocruzArcaDados({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'udea') {
+        return searchUdeaRepository({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'usil') {
+        return searchUsilRepository({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'udl') {
+        return searchUdlRepository({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'upna') {
+        return searchUpnaAcademica({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ual') {
+        return searchUalRepository({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ujaen') {
+        return searchUjaenRuja({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ifro') {
+        return searchIfroRepository({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ubu') {
+        return searchUbuRiubu({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ifpe') {
+        return searchIfpeRepository({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ucla') {
+        return searchUclaDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'redu') {
+        return searchReduUnicamp({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'icarda') {
+        return searchCgiarMelData({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -2086,6 +2812,72 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'ifba' ||
       dataSource === 'ufca' ||
       dataSource === 'ismt' ||
+      dataSource === 'yale' ||
+      dataSource === 'dartmouth' ||
+      dataSource === 'uoregon' ||
+      dataSource === 'unbca' ||
+      dataSource === 'gupea' ||
+      dataSource === 'ucp' ||
+      dataSource === 'ualg' ||
+      dataSource === 'utppa' ||
+      dataSource === 'unipampa' ||
+      dataSource === 'unila' ||
+      dataSource === 'adelaide' ||
+      dataSource === 'umass' ||
+      dataSource === 'wisc' ||
+      dataSource === 'ucd' ||
+      dataSource === 'ucc' ||
+      dataSource === 'manitoba' ||
+      dataSource === 'uwc' ||
+      dataSource === 'uma' ||
+      dataSource === 'ipcb' ||
+      dataSource === 'ifb' ||
+      dataSource === 'umn' ||
+      dataSource === 'iuindy' ||
+      dataSource === 'comillas' ||
+      dataSource === 'udspace' ||
+      dataSource === 'temple' ||
+      dataSource === 'tudortmund' ||
+      dataSource === 'gmu' ||
+      dataSource === 'ipbeja' ||
+      dataSource === 'ufersa' ||
+      dataSource === 'uepg' ||
+      dataSource === 'ifsc' ||
+      dataSource === 'ifce' ||
+      dataSource === 'dansarch' ||
+      dataSource === 'dansssh' ||
+      dataSource === 'danslife' ||
+      dataSource === 'dansphys' ||
+      dataSource === 'mainz' ||
+      dataSource === 'giessen' ||
+      dataSource === 'ipv' ||
+      dataSource === 'pucpdatos' ||
+      dataSource === 'ifap' ||
+      dataSource === 'ifms' ||
+      dataSource === 'unibas' ||
+      dataSource === 'upc' ||
+      dataSource === 'ucalgary' ||
+      dataSource === 'wits' ||
+      dataSource === 'dalhousie' ||
+      dataSource === 'javeriana' ||
+      dataSource === 'upf' ||
+      dataSource === 'uv' ||
+      dataSource === 'aut' ||
+      dataSource === 'mak' ||
+      dataSource === 'repod' ||
+      dataSource === 'fiocruz' ||
+      dataSource === 'udea' ||
+      dataSource === 'usil' ||
+      dataSource === 'udl' ||
+      dataSource === 'upna' ||
+      dataSource === 'ual' ||
+      dataSource === 'ujaen' ||
+      dataSource === 'ifro' ||
+      dataSource === 'ubu' ||
+      dataSource === 'ifpe' ||
+      dataSource === 'ucla' ||
+      dataSource === 'redu' ||
+      dataSource === 'icarda' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -2508,6 +3300,72 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'ifba', label: 'IFBA (Brasil)', icon: School },
                 { id: 'ufca', label: 'UFCA (Brasil)', icon: Sprout },
                 { id: 'ismt', label: 'ISMT (Coimbra)', icon: BookMarked },
+                { id: 'yale', label: 'Yale Dataverse (EUA)', icon: Landmark },
+                { id: 'dartmouth', label: 'Dartmouth (EUA)', icon: GraduationCap },
+                { id: 'uoregon', label: 'Oregon (EUA)', icon: BookOpen },
+                { id: 'unbca', label: 'UNB (Canadá)', icon: Snowflake },
+                { id: 'gupea', label: 'GUPEA (Suécia)', icon: HeartPulse },
+                { id: 'ucp', label: 'UCP (Portugal)', icon: University },
+                { id: 'ualg', label: 'UAlg (Algarve)', icon: Waves },
+                { id: 'utppa', label: 'UTP (Panamá)', icon: Cog },
+                { id: 'unipampa', label: 'UNIPAMPA (Brasil)', icon: MapPin },
+                { id: 'unila', label: 'UNILA (Brasil)', icon: Globe },
+                { id: 'adelaide', label: 'Adelaide (Austrália)', icon: Compass },
+                { id: 'umass', label: 'UMass (EUA)', icon: GraduationCap },
+                { id: 'wisc', label: 'Wisconsin (EUA)', icon: Landmark },
+                { id: 'ucd', label: 'UCD Dublin (Irlanda)', icon: BookOpen },
+                { id: 'ucc', label: 'CORA Cork (Irlanda)', icon: Leaf },
+                { id: 'manitoba', label: 'Manitoba (Canadá)', icon: Snowflake },
+                { id: 'uwc', label: 'UWC (África do Sul)', icon: Stethoscope },
+                { id: 'uma', label: 'DigitUMa (Madeira)', icon: Waves },
+                { id: 'ipcb', label: 'IPCB (Portugal)', icon: Sprout },
+                { id: 'ifb', label: 'IFB (Brasília)', icon: School },
+                { id: 'umn', label: 'Minnesota (EUA)', icon: Landmark },
+                { id: 'iuindy', label: 'IU Indianapolis (EUA)', icon: HeartPulse },
+                { id: 'comillas', label: 'Comillas (Madri)', icon: University },
+                { id: 'udspace', label: 'UDSpace (Delaware)', icon: BookOpen },
+                { id: 'temple', label: 'Temple (EUA)', icon: GraduationCap },
+                { id: 'tudortmund', label: 'TU Dortmund (Alemanha)', icon: Cog },
+                { id: 'gmu', label: 'Mason Dataverse (EUA)', icon: Database },
+                { id: 'ipbeja', label: 'IPBeja (Portugal)', icon: Leaf },
+                { id: 'ufersa', label: 'UFERSA (Brasil)', icon: Sprout },
+                { id: 'uepg', label: 'UEPG (Paraná)', icon: BookMarked },
+                { id: 'ifsc', label: 'IFSC (Santa Catarina)', icon: School },
+                { id: 'ifce', label: 'IFCE (Ceará)', icon: MapPin },
+                { id: 'dansarch', label: 'DANS Archaeology (NL)', icon: Landmark },
+                { id: 'dansssh', label: 'DANS Social Sci. (NL)', icon: LineChart },
+                { id: 'danslife', label: 'DANS Life Sci. (NL)', icon: Dna },
+                { id: 'dansphys', label: 'DANS Phys & Tech (NL)', icon: Atom },
+                { id: 'mainz', label: 'Mainz (Alemanha)', icon: BookOpen },
+                { id: 'giessen', label: 'Giessen (Alemanha)', icon: FlaskConical },
+                { id: 'ipv', label: 'IPV (Viseu)', icon: BookMarked },
+                { id: 'pucpdatos', label: 'PUCP Datos (Peru)', icon: Database },
+                { id: 'ifap', label: 'IFAP (Amapá)', icon: Leaf },
+                { id: 'ifms', label: 'IFMS (MS)', icon: School },
+                { id: 'unibas', label: 'Basel edoc (Suíça)', icon: Landmark },
+                { id: 'upc', label: 'UPC (Barcelona)', icon: Cog },
+                { id: 'ucalgary', label: 'UCalgary (Canadá)', icon: BookOpen },
+                { id: 'wits', label: 'Wits (África do Sul)', icon: BookMarked },
+                { id: 'dalhousie', label: 'Dalhousie (Canadá)', icon: School },
+                { id: 'javeriana', label: 'Javeriana (Colômbia)', icon: Landmark },
+                { id: 'upf', label: 'UPF (Barcelona)', icon: BookOpen },
+                { id: 'uv', label: 'Valencia (Espanha)', icon: BookMarked },
+                { id: 'aut', label: 'AUT (Nova Zelândia)', icon: MapPin },
+                { id: 'mak', label: 'Makerere (Uganda)', icon: Leaf },
+                { id: 'repod', label: 'RepOD ICM (Polônia)', icon: Database },
+                { id: 'fiocruz', label: 'Fiocruz Dados (Brasil)', icon: Dna },
+                { id: 'udea', label: 'UdeA (Colômbia)', icon: Landmark },
+                { id: 'usil', label: 'USIL (Peru)', icon: BookOpen },
+                { id: 'udl', label: 'UdL (Lleida)', icon: BookMarked },
+                { id: 'upna', label: 'UPNA (Navarra)', icon: School },
+                { id: 'ual', label: 'UAL (Almería)', icon: MapPin },
+                { id: 'ujaen', label: 'Jaén (Espanha)', icon: BookOpen },
+                { id: 'ifro', label: 'IFRO (Rondônia)', icon: Leaf },
+                { id: 'ubu', label: 'Burgos (Espanha)', icon: BookMarked },
+                { id: 'ifpe', label: 'IFPE (Pernambuco)', icon: School },
+                { id: 'ucla', label: 'UCLA Dataverse (EUA)', icon: Database },
+                { id: 'redu', label: 'REDU Unicamp (Brasil)', icon: Database },
+                { id: 'icarda', label: 'CGIAR MEL (Global)', icon: Sprout },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>

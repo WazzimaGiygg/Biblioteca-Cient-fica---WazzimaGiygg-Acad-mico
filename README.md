@@ -7,10 +7,12 @@ Portal científico de acesso livre e gratuito do ecossistema **WazzimaGiygg** ([
 ## Principais Funcionalidades
  
 ### 1. Busca Unificada em Tempo Real (`WAD.08.1AY.01`)
-Pesquise no acervo local (Firestore) e em fontes científicas externas em uma única consulta, com os resultados exibidos conforme cada fonte responde. Há **108 extensões de busca**, que o administrador pode ativar ou desativar. As fontes incluem artigos, preprints, teses, livros, conjuntos de dados e ensaios clínicos, e pode haver sobreposição entre elas. Parte das consultas depende do servidor (`server.ts`).
+Pesquise no acervo local (Firestore) e em fontes científicas externas em uma única consulta, com os resultados exibidos conforme cada fonte responde. Há **174 extensões de busca** (**176 modos de busca** no total, somando *Pesquisa Unificada* e *Acervo local*), que o administrador pode ativar ou desativar individualmente. As fontes reúnem APIs científicas abertas, repositórios **DSpace 7** e portais **Dataverse** da América Latina, América do Norte, Europa, Ásia, África e Oceania — cobrindo artigos, preprints, teses, livros, conjuntos de dados e ensaios clínicos (pode haver sobreposição entre bases). Parte das consultas depende do servidor (`server.ts`).
+
+- **Seletor recolhível de fontes**: inicia recolhido exibindo apenas a fonte ativa e o botão de alternância com a contagem de fontes disponíveis; ao expandir, oferece **filtro rápido por nome**, lista rolável compacta e recolhimento automático após a escolha para manter a página organizada.
  
 <details>
-<summary>Lista das 108 fontes</summary>
+<summary>Lista das 174 fontes</summary>
  
 | Fonte | Extensão |
 | --- | --- |
@@ -122,6 +124,72 @@ Pesquise no acervo local (Firestore) e em fontes científicas externas em uma ú
 | IFBA Repositório (Brasil) | `ext_search_ifba` |
 | UFCA Repositório (Brasil) | `ext_search_ufca` |
 | ISMT Repositório (Coimbra / Portugal) | `ext_search_ismt` |
+| Yale Dataverse (EUA) | `ext_search_yale` |
+| Dartmouth Dataverse (EUA) | `ext_search_dartmouth` |
+| Scholars' Bank (Oregon / EUA) | `ext_search_uoregon` |
+| UNB Dataverse (Canadá) | `ext_search_unbca` |
+| GUPEA (Gotemburgo / Suécia) | `ext_search_gupea` |
+| UCP Repositório (Portugal) | `ext_search_ucp` |
+| Sapientia UAlg (Algarve / Portugal) | `ext_search_ualg` |
+| RIDDA2 UTP (Panamá) | `ext_search_utppa` |
+| UNIPAMPA Repositório (Brasil) | `ext_search_unipampa` |
+| UNILA DSpace (Brasil / LATAM) | `ext_search_unila` |
+| Adelaide Digital Library (Austrália) | `ext_search_adelaide` |
+| ScholarWorks@UMass (EUA) | `ext_search_umass` |
+| MINDS@UW (Wisconsin / EUA) | `ext_search_wisc` |
+| UCD Research Repository (Dublin / Irlanda) | `ext_search_ucd` |
+| CORA Cork (Irlanda) | `ext_search_ucc` |
+| MSpace Manitoba (Canadá) | `ext_search_manitoba` |
+| UWC ETD (África do Sul) | `ext_search_uwc` |
+| DigitUMa (Madeira / Portugal) | `ext_search_uma` |
+| IPCB Repositório (Portugal) | `ext_search_ipcb` |
+| IFB Repositório (Brasília / Brasil) | `ext_search_ifb` |
+| Digital Conservancy (Minnesota / EUA) | `ext_search_umn` |
+| IU Indianapolis ScholarWorks (EUA) | `ext_search_iuindy` |
+| Comillas Repositório (Madri / Espanha) | `ext_search_comillas` |
+| UDSpace (Delaware / EUA) | `ext_search_udspace` |
+| Temple ScholarShare (EUA) | `ext_search_temple` |
+| Eldorado TU Dortmund (Alemanha) | `ext_search_tudortmund` |
+| Mason Dataverse (George Mason / EUA) | `ext_search_gmu` |
+| IPBeja Repositório (Portugal) | `ext_search_ipbeja` |
+| UFERSA Repositório (Brasil) | `ext_search_ufersa` |
+| RI UEPG (Paraná / Brasil) | `ext_search_uepg` |
+| IFSC Repositório (Brasil) | `ext_search_ifsc` |
+| IFCE Repositório (Ceará / Brasil) | `ext_search_ifce` |
+| DANS Archaeology (Holanda) | `ext_search_dansarch` |
+| DANS Social Sciences (Holanda) | `ext_search_dansssh` |
+| DANS Life Sciences (Holanda) | `ext_search_danslife` |
+| DANS Physical & Tech (Holanda) | `ext_search_dansphys` |
+| Gutenberg Open Science (Mainz / Alemanha) | `ext_search_mainz` |
+| JLUpub Giessen (Alemanha) | `ext_search_giessen` |
+| IPV Repositório (Viseu / Portugal) | `ext_search_ipv` |
+| PUCP Datos (Lima / Peru) | `ext_search_pucpdatos` |
+| IFAP Repositório (Amapá / Brasil) | `ext_search_ifap` |
+| IFMS Repositório (MS / Brasil) | `ext_search_ifms` |
+| edoc.unibas.ch (Basel / Suíça) | `ext_search_unibas` |
+| UPCommons UPC (Barcelona / Espanha) | `ext_search_upc` |
+| PRISM UCalgary (Canadá) | `ext_search_ucalgary` |
+| WIReDSpace Wits (África do Sul) | `ext_search_wits` |
+| DalSpace Dalhousie (Canadá) | `ext_search_dalhousie` |
+| Javeriana Repositório (Colômbia) | `ext_search_javeriana` |
+| e-Repositori UPF (Barcelona / Espanha) | `ext_search_upf` |
+| RODERIC Valencia (Espanha) | `ext_search_uv` |
+| Tuwhera AUT (Nova Zelândia) | `ext_search_aut` |
+| MakIR Makerere (Uganda) | `ext_search_mak` |
+| RepOD ICM (Polônia) | `ext_search_repod` |
+| Arca Dados Fiocruz (Brasil) | `ext_search_fiocruz` |
+| Biblioteca Digital UdeA (Colômbia) | `ext_search_udea` |
+| Repositorio USIL (Peru) | `ext_search_usil` |
+| Repositori UdL (Lleida / Espanha) | `ext_search_udl` |
+| Academica-e UPNA (Navarra / Espanha) | `ext_search_upna` |
+| Repositorio UAL (Almería / Espanha) | `ext_search_ual` |
+| RUJA Jaén (Espanha) | `ext_search_ujaen` |
+| IFRO Repositório (Rondônia / Brasil) | `ext_search_ifro` |
+| RIUBU Burgos (Espanha) | `ext_search_ubu` |
+| IFPE Repositório (Pernambuco / Brasil) | `ext_search_ifpe` |
+| UCLA Dataverse (EUA) | `ext_search_ucla` |
+| REDU Unicamp (Brasil) | `ext_search_redu` |
+| CGIAR MEL Data (Global) | `ext_search_icarda` |
  
 </details>
  
@@ -137,24 +205,35 @@ Geração instantânea com cópia em 1 clique e download de arquivos para:
 - **BibTeX (`.bib`)**, **RIS (`.ris`)** e **CSV (`.csv`)**
  
 ### 4. Sistema Modular de Extensões & Regra de Boot (`WAD.08.PY.01` / `WAD.08.GJ.01`)
-- Registro modular de extensões ativáveis e desativáveis pelo administrador.
+- Registro modular com **183 extensões** (174 de busca + 9 funcionais e de proteção), ativáveis e desativáveis pelo administrador.
 - **Gate de Inicialização Estrita**: quando ativo, o portal valida o carregamento das extensões essenciais antes de liberar a interface.
 - **Buscador `robots.txt` (`ext_robots_txt`)**: consulta regras de rastreamento, *sitemaps* e políticas de indexação de domínios acadêmicos e do próprio portal (`/robots.txt` e `/sitemap.xml`).
 - **Proteção de Links Externos (`ext_link_guard`)**: prefixa links externos com URL de saída configurável (padrão `https://wazzimagiygg.com/rv/?uid=`) ou permite desativar o redirecionamento no painel admin.
+- **Escudos de Conteúdo (`ext_archive_ai_shield` / `ext_wikimedia_anti_copy`)**: proteção ativa contra proxies/arquivos de terceiros e ambientes não autorizados, mantendo o acervo livre dessas fontes.
  
 ### 5. Aparência & Temas Globais (`ext_theme_switcher`)
 Temas completos aplicáveis na hora — e salvos globalmente na nuvem pelo administrador para todos os visitantes ao entrar no site:
 - **Modos padrão**: Modo Claro, Modo Escuro e Modo Sépia Editorial
 - **Sistemas retrô**: Windows 95, Windows XP e Windows ME
 - **Temáticos**: Google, Wikidiota — Wikiomite Foundation (tema sátira/paródia) e Stardew Valley
+- **Operacional**: Modo Manutenção
  
 ### 6. Painel do Administrador Centralizado (`WAD.08.H0.01`)
 Centraliza no mesmo painel:
 - Controle de todas as extensões e diagnóstico de boot
 - Execução dos robôs anti-duplicatas e saneamento do banco de dados
+- **Explorador de Arquivos do Firestore** para inspeção direta das coleções e documentos
 - Importadores do Google Acadêmico e repositórios externos
 - Configuração global de tema padrão, fonte inicial de busca, URL de saída e limites por repositório
-- Histórico de atualizações do ciclo `WAD.08`
+- Histórico de atualizações do ciclo `WAD.08` (`WAD.08.6S.01` / `WAD.08.6S.02`)
+
+### 7. Experiência de Pesquisa, Privacidade & Outros Recursos
+- **Busca Avançada e Visualização Rápida**: filtros por campo, ano/escopo e pré-visualização instantânea dos metadados antes de abrir o leitor completo.
+- **Métricas Acadêmicas e Alertas de Pesquisa**: painel de indicadores do acervo e cadastro de alertas personalizados por tema.
+- **Privacidade e LGPD (`WAD.08.R9.02`)**: página dedicada de privacidade, banner de consentimento de cookies e escudos de conteúdo (`WAD.08.B9.02` / `WAD.08.NM.02`).
+- **Modo Manutenção (`WAD.08.T2.02`)**: tela dedicada exibida quando o administrador ativa o modo de manutenção global.
+- **Navegação Responsiva**: barra inferior dedicada para dispositivos móveis e suporte ao fluxo de apoio à leitura.
+- **Expansão Recente de Fontes**: inclusão recente de portais de dados e repositórios institucionais como DANS (Arqueologia, Ciências Sociais, Ciências da Vida e Física/Tech), Gutenberg Open Science (Mainz), JLUpub (Giessen), IPV (Viseu), PUCP Datos, IFAP, IFMS, edoc.unibas.ch (Basel), UPCommons (UPC), PRISM (UCalgary), WIReDSpace (Wits), DalSpace (Dalhousie), Javeriana, e-Repositori (UPF), RODERIC (Valencia), Tuwhera (AUT), MakIR (Makerere), RepOD (ICM Polônia), Arca Dados (Fiocruz), Biblioteca Digital UdeA, USIL, UdL, UPNA, UAL, RUJA (Jaén), IFRO, RIUBU (Burgos), IFPE, UCLA Dataverse, REDU (Unicamp) e CGIAR MEL Data.
  
 ---
  
@@ -223,7 +302,7 @@ npm run dev
 | `POST` | `/api/scholar/detect-url` | Extrai metadados acadêmicos (`citation_*`) a partir de uma URL científica |
 | `POST` | `/api/scholar/search` | Consulta resultados do Google Acadêmico com proteção contra bloqueios |
 | `POST` | `/api/repos/arxiv` | Consulta pre-prints no feed Atom do arXiv |
-| `POST` | `/api/repos/{fonte}` | Proxies para outros repositórios (50 rotas além do arXiv) |
+| `POST` | `/api/repos/{fonte}` | Proxies para outros repositórios (**146 rotas além do arXiv**, totalizando 147 rotas `/api/repos/*`) |
 | `GET` | `/robots.txt` | Regras de indexação do portal |
 | `GET` | `/sitemap.xml` | Mapa de URLs públicas do portal |
 | `POST` | `/api/robots/search` | Consulta e analisa arquivos `robots.txt` e *sitemaps* de sites científicos |

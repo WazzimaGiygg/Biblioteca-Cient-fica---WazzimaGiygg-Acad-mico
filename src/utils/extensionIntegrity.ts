@@ -27,10 +27,12 @@ import {
   buildScieloExternalSearchUrl,
   fetchReferencesByDoi,
   searchAllActiveReposStreaming,
+  searchAdelaideLibrary,
   searchArxivPapers,
   searchAsuDataverse,
   searchAucklandResearch,
   searchAussdaArchive,
+  searchAutTuwhera,
   searchB2ShareRecords,
   searchBdtdTheses,
   searchBiorxivPreprints,
@@ -39,15 +41,23 @@ import {
   searchCaltechData,
   searchCepalWorks,
   searchCernOpenData,
+  searchCgiarMelData,
   searchChemblDocuments,
   searchCiniiWorks,
   searchClinicalTrialsStudies,
+  searchComillasRepository,
   searchConicetDigital,
   searchCrossdaArchive,
   searchCrossrefBooks,
   searchCrossrefWorks,
   searchCsucDataverse,
+  searchDalhousieDalspace,
+  searchDansArchaeology,
+  searchDansLifeSciences,
+  searchDansPhysicalTech,
+  searchDansSsh,
   searchDarusStuttgart,
+  searchDartmouthDataverse,
   searchDataciteWorks,
   searchDataverseNl,
   searchDataverseNo,
@@ -58,24 +68,43 @@ import {
   searchEricArticles,
   searchEuropePmc,
   searchFauOpenRepository,
+  searchFiocruzArcaDados,
   searchFiuDataverse,
   searchFurgRepository,
   searchFzJuelichData,
   searchGbifLiterature,
+  searchGiessenJlupub,
+  searchGmuDataverse,
   searchGoogleScholarIntegrated,
+  searchGupeaGothenburg,
   searchHalArchives,
   searchHarvardDataverse,
   searchHeiData,
+  searchIfapRepository,
+  searchIfbRepository,
   searchIfbaRepository,
+  searchIfceRepository,
   searchIfmgRepository,
+  searchIfmsRepository,
+  searchIfpeRepository,
+  searchIfroRepository,
+  searchIfscRepository,
   searchInspireHep,
   searchIpbRepository,
+  searchIpbejaRepository,
+  searchIpcbRepository,
   searchIpeaRepository,
   searchIplRepository,
+  searchIpvRepository,
   searchIscteRepository,
   searchIsmtRepository,
+  searchIuIndyScholarWorks,
+  searchJaverianaRepository,
   searchJstageArticles,
   searchLaReferenciaWorks,
+  searchMainzOpenScience,
+  searchMakIr,
+  searchManitobaMspace,
   searchMedlinePlusTopics,
   searchMitDspace,
   searchNasaNtrsWorks,
@@ -94,19 +123,37 @@ import {
   searchPlosArticles,
   searchPmcFullText,
   searchPubMedArticles,
+  searchPucpDatos,
   searchPucpRepository,
   searchQdrSyracuse,
   searchRcaapComum,
+  searchReduUnicamp,
+  searchRepodIcm,
   searchScieloArticles,
+  searchTempleScholarShare,
+  searchTuDortmundEldorado,
   searchTuGrazRepository,
   searchTuWienData,
   searchUacRepository,
+  searchUalgSapientia,
+  searchUalRepository,
   searchUbDiposit,
+  searchUbuRiubu,
+  searchUcalgaryPrism,
+  searchUccCora,
+  searchUcdRepository,
+  searchUclaDataverse,
+  searchUcpRepository,
+  searchUdeaRepository,
   searchUdelDataverse,
+  searchUdlRepository,
+  searchUdSpaceRepository,
+  searchUepgRepository,
   searchUfamRepository,
   searchUdelarColibri,
   searchUfbaRepository,
   searchUfcaRepository,
+  searchUfersaRepository,
   searchUfesRepository,
   searchUfjfRepository,
   searchUflaRepository,
@@ -118,21 +165,40 @@ import {
   searchUfuRepository,
   searchUfvLocus,
   searchUiIbadan,
+  searchUjaenRuja,
   searchUlisboaRepository,
+  searchUmaDigituma,
+  searchUmassScholarWorks,
+  searchUmnConservancy,
+  searchUnbCaDataverse,
   searchUnDigitalLibrary,
   searchUnespRepository,
   searchUniandesRepository,
+  searchUnibasEdoc,
+  searchUnilaRepository,
   searchUnimiDataverse,
+  searchUnipampaRepository,
+  searchUoregonBank,
   searchUottawaResearch,
+  searchUpcCommons,
+  searchUpfRepository,
+  searchUpnaAcademica,
   searchUportoRepository,
   searchUpPretoria,
   searchUpvRiuNet,
   searchUsgsPublications,
   searchUsIdus,
+  searchUsilRepository,
   searchUtadRepository,
+  searchUtpPanama,
   searchUvaLibraData,
+  searchUvRoderic,
+  searchUwcEtd,
   searchVTechWorks,
+  searchWisconsinMinds,
+  searchWitsWiredspace,
   searchWorldBankPapers,
+  searchYaleDataverse,
   searchZenodoRecords,
 } from '../services/multiRepoService';
 import {
@@ -710,6 +776,336 @@ function verifySingleExtensionRuntime(
       return typeof searchIsmtRepository === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo ISMT Repositório indisponível' };
+
+    case 'ext_search_yale':
+      return typeof searchYaleDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Yale Dataverse indisponível' };
+
+    case 'ext_search_dartmouth':
+      return typeof searchDartmouthDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Dartmouth Dataverse indisponível' };
+
+    case 'ext_search_uoregon':
+      return typeof searchUoregonBank === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Scholars\' Bank Oregon indisponível' };
+
+    case 'ext_search_unbca':
+      return typeof searchUnbCaDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNB Dataverse indisponível' };
+
+    case 'ext_search_gupea':
+      return typeof searchGupeaGothenburg === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo GUPEA Gothenburg indisponível' };
+
+    case 'ext_search_ucp':
+      return typeof searchUcpRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UCP Repositório indisponível' };
+
+    case 'ext_search_ualg':
+      return typeof searchUalgSapientia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Sapientia UAlg indisponível' };
+
+    case 'ext_search_utppa':
+      return typeof searchUtpPanama === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RIDDA2 UTP indisponível' };
+
+    case 'ext_search_unipampa':
+      return typeof searchUnipampaRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIPAMPA Repositório indisponível' };
+
+    case 'ext_search_unila':
+      return typeof searchUnilaRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNILA DSpace indisponível' };
+
+    case 'ext_search_adelaide':
+      return typeof searchAdelaideLibrary === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Adelaide Digital Library indisponível' };
+
+    case 'ext_search_umass':
+      return typeof searchUmassScholarWorks === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ScholarWorks@UMass indisponível' };
+
+    case 'ext_search_wisc':
+      return typeof searchWisconsinMinds === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo MINDS@UW indisponível' };
+
+    case 'ext_search_ucd':
+      return typeof searchUcdRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UCD Research Repository indisponível' };
+
+    case 'ext_search_ucc':
+      return typeof searchUccCora === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo CORA Cork indisponível' };
+
+    case 'ext_search_manitoba':
+      return typeof searchManitobaMspace === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo MSpace Manitoba indisponível' };
+
+    case 'ext_search_uwc':
+      return typeof searchUwcEtd === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UWC ETD indisponível' };
+
+    case 'ext_search_uma':
+      return typeof searchUmaDigituma === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DigitUMa Madeira indisponível' };
+
+    case 'ext_search_ipcb':
+      return typeof searchIpcbRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IPCB Repositório indisponível' };
+
+    case 'ext_search_ifb':
+      return typeof searchIfbRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IFB Repositório indisponível' };
+
+    case 'ext_search_umn':
+      return typeof searchUmnConservancy === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Digital Conservancy Minnesota indisponível' };
+
+    case 'ext_search_iuindy':
+      return typeof searchIuIndyScholarWorks === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IU Indianapolis ScholarWorks indisponível' };
+
+    case 'ext_search_comillas':
+      return typeof searchComillasRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Comillas Repositório indisponível' };
+
+    case 'ext_search_udspace':
+      return typeof searchUdSpaceRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UDSpace Delaware indisponível' };
+
+    case 'ext_search_temple':
+      return typeof searchTempleScholarShare === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Temple ScholarShare indisponível' };
+
+    case 'ext_search_tudortmund':
+      return typeof searchTuDortmundEldorado === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Eldorado TU Dortmund indisponível' };
+
+    case 'ext_search_gmu':
+      return typeof searchGmuDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Mason Dataverse indisponível' };
+
+    case 'ext_search_ipbeja':
+      return typeof searchIpbejaRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IPBeja Repositório indisponível' };
+
+    case 'ext_search_ufersa':
+      return typeof searchUfersaRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UFERSA Repositório indisponível' };
+
+    case 'ext_search_uepg':
+      return typeof searchUepgRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UEPG indisponível' };
+
+    case 'ext_search_ifsc':
+      return typeof searchIfscRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IFSC Repositório indisponível' };
+
+    case 'ext_search_ifce':
+      return typeof searchIfceRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IFCE Repositório indisponível' };
+
+    case 'ext_search_dansarch':
+      return typeof searchDansArchaeology === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DANS Archaeology indisponível' };
+
+    case 'ext_search_dansssh':
+      return typeof searchDansSsh === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DANS Social Sciences indisponível' };
+
+    case 'ext_search_danslife':
+      return typeof searchDansLifeSciences === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DANS Life Sciences indisponível' };
+
+    case 'ext_search_dansphys':
+      return typeof searchDansPhysicalTech === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DANS Physical & Tech indisponível' };
+
+    case 'ext_search_mainz':
+      return typeof searchMainzOpenScience === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Gutenberg Open Science indisponível' };
+
+    case 'ext_search_giessen':
+      return typeof searchGiessenJlupub === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo JLUpub Giessen indisponível' };
+
+    case 'ext_search_ipv':
+      return typeof searchIpvRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IPV Repositório indisponível' };
+
+    case 'ext_search_pucpdatos':
+      return typeof searchPucpDatos === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo PUCP Datos indisponível' };
+
+    case 'ext_search_ifap':
+      return typeof searchIfapRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IFAP Repositório indisponível' };
+
+    case 'ext_search_ifms':
+      return typeof searchIfmsRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IFMS Repositório indisponível' };
+
+    case 'ext_search_unibas':
+      return typeof searchUnibasEdoc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo edoc.unibas.ch indisponível' };
+
+    case 'ext_search_upc':
+      return typeof searchUpcCommons === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UPCommons UPC indisponível' };
+
+    case 'ext_search_ucalgary':
+      return typeof searchUcalgaryPrism === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo PRISM UCalgary indisponível' };
+
+    case 'ext_search_wits':
+      return typeof searchWitsWiredspace === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo WIReDSpace Wits indisponível' };
+
+    case 'ext_search_dalhousie':
+      return typeof searchDalhousieDalspace === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DalSpace Dalhousie indisponível' };
+
+    case 'ext_search_javeriana':
+      return typeof searchJaverianaRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Javeriana Repositório indisponível' };
+
+    case 'ext_search_upf':
+      return typeof searchUpfRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo e-Repositori UPF indisponível' };
+
+    case 'ext_search_uv':
+      return typeof searchUvRoderic === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RODERIC Valencia indisponível' };
+
+    case 'ext_search_aut':
+      return typeof searchAutTuwhera === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Tuwhera AUT indisponível' };
+
+    case 'ext_search_mak':
+      return typeof searchMakIr === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo MakIR Makerere indisponível' };
+
+    case 'ext_search_repod':
+      return typeof searchRepodIcm === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RepOD ICM indisponível' };
+
+    case 'ext_search_fiocruz':
+      return typeof searchFiocruzArcaDados === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Arca Dados Fiocruz indisponível' };
+
+    case 'ext_search_udea':
+      return typeof searchUdeaRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Biblioteca Digital UdeA indisponível' };
+
+    case 'ext_search_usil':
+      return typeof searchUsilRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Repositorio USIL indisponível' };
+
+    case 'ext_search_udl':
+      return typeof searchUdlRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Repositori UdL indisponível' };
+
+    case 'ext_search_upna':
+      return typeof searchUpnaAcademica === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Academica-e UPNA indisponível' };
+
+    case 'ext_search_ual':
+      return typeof searchUalRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Repositorio UAL indisponível' };
+
+    case 'ext_search_ujaen':
+      return typeof searchUjaenRuja === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RUJA Jaén indisponível' };
+
+    case 'ext_search_ifro':
+      return typeof searchIfroRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IFRO Repositório indisponível' };
+
+    case 'ext_search_ubu':
+      return typeof searchUbuRiubu === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RIUBU Burgos indisponível' };
+
+    case 'ext_search_ifpe':
+      return typeof searchIfpeRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IFPE Repositório indisponível' };
+
+    case 'ext_search_ucla':
+      return typeof searchUclaDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UCLA Dataverse indisponível' };
+
+    case 'ext_search_redu':
+      return typeof searchReduUnicamp === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo REDU Unicamp indisponível' };
+
+    case 'ext_search_icarda':
+      return typeof searchCgiarMelData === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo CGIAR MEL Data indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {
