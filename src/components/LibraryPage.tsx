@@ -347,6 +347,8 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
   const [citedByTarget, setCitedByTarget] = useState<Article | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [sourcesExpanded, setSourcesExpanded] = useState(false);
+  const [sourceFilterQuery, setSourceFilterQuery] = useState('');
 
   // Modals
   const [quickViewArticle, setQuickViewArticle] = useState<Article | null>(null);
@@ -2033,123 +2035,145 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       <section className="max-w-[1400px] mx-auto px-3 sm:px-8 mt-4 sm:mt-7">
         <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-7 shadow-sm border border-slate-200/80 dark:border-slate-800">
           {/* Top Data Source & Scholar Action Row */}
-          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
-            <div className="flex sm:flex-wrap items-center gap-1.5 overflow-x-auto pb-1 -mx-1 px-1 no-scrollbar w-full sm:w-auto">
-              {(
-                [
-                  { id: 'unified', label: 'Pesquisa Unificada', icon: Layers },
-                  { id: 'local', label: 'Acervo WazzimaGiygg', icon: Database },
-                  { id: 'scholar', label: 'Google Acadêmico', icon: GraduationCap },
-                  { id: 'scielo', label: 'SciELO', icon: BookOpen },
-                  { id: 'global', label: 'OpenAlex (250M+)', icon: Globe },
-                  { id: 'epmc', label: 'Europe PMC / PubMed', icon: BookMarked },
-                  { id: 'doaj', label: 'DOAJ Open Access', icon: FileText },
-                  { id: 'crossref', label: 'Crossref DOI', icon: ShieldCheck },
-                  { id: 'arxiv', label: 'arXiv Pre-prints', icon: Atom },
-                  { id: 'zenodo', label: 'Zenodo / CERN', icon: Archive },
-                  { id: 'plos', label: 'PLOS Open Science', icon: FlaskConical },
-                  { id: 'hal', label: 'HAL Science Ouverte', icon: Library },
-                  { id: 'pubmed', label: 'PubMed / NCBI', icon: Stethoscope },
-                  { id: 'bdtd', label: 'BDTD Brasil (Teses)', icon: ScrollText },
-                  { id: 'openaire', label: 'OpenAIRE (EU)', icon: Compass },
-                  { id: 'eric', label: 'ERIC (Educação)', icon: School },
-                  { id: 'datacite', label: 'DataCite Commons', icon: Link2 },
-                  { id: 'osf', label: 'OSF Preprints', icon: Microscope },
-                  { id: 'lareferencia', label: 'LA Referencia (LATAM)', icon: MapPin },
-                  { id: 'biorxiv', label: 'bioRxiv / medRxiv', icon: Dna },
-                  { id: 'elife', label: 'eLife Sciences', icon: FlaskConical },
-                  { id: 'clinicaltrials', label: 'ClinicalTrials.gov', icon: HeartPulse },
-                  { id: 'nasa', label: 'NASA NTRS', icon: Rocket },
-                  { id: 'worldbank', label: 'Banco Mundial', icon: Landmark },
-                  { id: 'dryad', label: 'Dryad Data', icon: HardDrive },
-                  { id: 'pmc', label: 'PubMed Central (OA)', icon: FileCheck2 },
-                  { id: 'ncbibooks', label: 'NCBI Bookshelf', icon: BookText },
-                  { id: 'harvard', label: 'Harvard Dataverse', icon: University },
-                  { id: 'gbif', label: 'GBIF Biodiversidade', icon: Leaf },
-                  { id: 'chembl', label: 'ChEMBL Química', icon: Beaker },
-                  { id: 'undl', label: 'Biblioteca ONU', icon: Scale },
-                  { id: 'mitdspace', label: 'MIT DSpace', icon: CapIcon },
-                  { id: 'osti', label: 'OSTI.gov (DOE)', icon: Zap },
-                  { id: 'usgs', label: 'USGS Geociências', icon: Mountain },
-                  { id: 'biostudies', label: 'BioStudies (EBI)', icon: Activity },
-                  { id: 'medlineplus', label: 'MedlinePlus (NLM)', icon: BriefcaseMedical },
-                  { id: 'crossrefbooks', label: 'Crossref Livros', icon: BookRefIcon },
-                  { id: 'inspirehep', label: 'INSPIRE-HEP (CERN)', icon: Orbit },
-                  { id: 'cinii', label: 'CiNii (Japão)', icon: Languages },
-                  { id: 'jstage', label: 'J-STAGE (Japão)', icon: Newspaper },
-                  { id: 'cepal', label: 'CEPAL / ONU', icon: Building2 },
-                  { id: 'unesp', label: 'UNESP Repositório', icon: BookOpenCheck },
-                  { id: 'nber', label: 'NBER (Economia)', icon: TrendingUp },
-                  { id: 'caltechdata', label: 'CaltechDATA', icon: Cpu },
-                  { id: 'b2share', label: 'EUDAT B2SHARE', icon: Server },
-                  { id: 'ufmg', label: 'UFMG Repositório', icon: GraduationCap },
-                  { id: 'ufba', label: 'UFBA Repositório', icon: BookOpen },
-                  { id: 'ipea', label: 'IPEA (Brasil)', icon: LineChart },
-                  { id: 'conicet', label: 'CONICET (Argentina)', icon: FlaskRound },
-                  { id: 'borealis', label: 'Borealis (Canadá)', icon: Snowflake },
-                  { id: 'dataversenl', label: 'DataverseNL', icon: FolderKanban },
-                  { id: 'heidata', label: 'heiDATA (Heidelberg)', icon: Binary },
-                  { id: 'tuwien', label: 'TU Wien (Áustria)', icon: Cog },
-                  { id: 'uporto', label: 'UPorto (Portugal)', icon: BookMarked },
-                  { id: 'cernopendata', label: 'CERN Open Data', icon: Atom },
-                  { id: 'ufrj', label: 'UFRJ Pantheon', icon: Landmark },
-                  { id: 'ufu', label: 'UFU Repositório', icon: School },
-                  { id: 'ufla', label: 'UFLA (Agronomia)', icon: Sprout },
-                  { id: 'ufes', label: 'UFES Repositório', icon: Waves },
-                  { id: 'uniandes', label: 'Uniandes (Colômbia)', icon: MountainSnow },
-                  { id: 'pucp', label: 'PUCP (Peru)', icon: LibraryBig },
-                  { id: 'northwestern', label: 'Northwestern Prism', icon: Hexagon },
-                  { id: 'nyu', label: 'NYU UltraViolet', icon: Building },
-                  { id: 'ulisboa', label: 'ULisboa (Portugal)', icon: University },
-                  { id: 'upv', label: 'UPV RiuNet (Espanha)', icon: Zap },
-                  { id: 'iscte', label: 'ISCTE-IUL (Portugal)', icon: Landmark },
-                  { id: 'ufscar', label: 'UFSCar Repositório', icon: GraduationCap },
-                  { id: 'ufjf', label: 'UFJF Repositório', icon: BookOpenCheck },
-                  { id: 'udelar', label: 'UdelaR (Uruguai)', icon: MapPin },
-                  { id: 'csuc', label: 'CORA / CSUC', icon: Database },
-                  { id: 'qdr', label: 'QDR Syracuse', icon: FileText },
-                  { id: 'tugraz', label: 'TU Graz (Áustria)', icon: Cog },
-                  { id: 'fau', label: 'FAU OPEN (Alemanha)', icon: BookOpen },
-                  { id: 'ufam', label: 'UFAM (Amazonas)', icon: Compass },
-                  { id: 'ufms', label: 'UFMS Repositório', icon: School },
-                  { id: 'ufpa', label: 'UFPA (Amazônia)', icon: Leaf },
-                  { id: 'furg', label: 'FURG (Oceanografia)', icon: Waves },
-                  { id: 'darus', label: 'DaRUS (Stuttgart)', icon: Cpu },
-                  { id: 'dataverseno', label: 'DataverseNO (Noruega)', icon: Snowflake },
-                  { id: 'unimi', label: 'UniMi (Milão)', icon: LibraryBig },
-                ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
-              )
-                .filter(
-                  (src) =>
-                    src.id === 'unified' ||
-                    src.id === 'local' ||
-                    enabledRepoModes.includes(src.id),
-                )
-                .map((src) => {
-                  const Icon = src.icon;
-                  const active = dataSource === src.id;
-                  return (
-                    <button
-                      key={src.id}
-                      type="button"
-                      onClick={() => {
-                        setDataSource(src.id);
-                        setCurrentPage(1);
-                      }}
-                      className={`inline-flex items-center gap-1.5 px-3 min-h-[38px] rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                        active
-                          ? 'bg-[#1a5f7a] text-white'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-                      }`}
-                    >
-                      <Icon className="w-3.5 h-3.5 shrink-0" />
-                      <span>{src.label}</span>
-                    </button>
-                  );
-                })}
-            </div>
+          {(() => {
+            const availableSources = (
+              [
+                { id: 'unified', label: 'Pesquisa Unificada', icon: Layers },
+                { id: 'local', label: 'Acervo WazzimaGiygg', icon: Database },
+                { id: 'scholar', label: 'Google Acadêmico', icon: GraduationCap },
+                { id: 'scielo', label: 'SciELO', icon: BookOpen },
+                { id: 'global', label: 'OpenAlex (250M+)', icon: Globe },
+                { id: 'epmc', label: 'Europe PMC / PubMed', icon: BookMarked },
+                { id: 'doaj', label: 'DOAJ Open Access', icon: FileText },
+                { id: 'crossref', label: 'Crossref DOI', icon: ShieldCheck },
+                { id: 'arxiv', label: 'arXiv Pre-prints', icon: Atom },
+                { id: 'zenodo', label: 'Zenodo / CERN', icon: Archive },
+                { id: 'plos', label: 'PLOS Open Science', icon: FlaskConical },
+                { id: 'hal', label: 'HAL Science Ouverte', icon: Library },
+                { id: 'pubmed', label: 'PubMed / NCBI', icon: Stethoscope },
+                { id: 'bdtd', label: 'BDTD Brasil (Teses)', icon: ScrollText },
+                { id: 'openaire', label: 'OpenAIRE (EU)', icon: Compass },
+                { id: 'eric', label: 'ERIC (Educação)', icon: School },
+                { id: 'datacite', label: 'DataCite Commons', icon: Link2 },
+                { id: 'osf', label: 'OSF Preprints', icon: Microscope },
+                { id: 'lareferencia', label: 'LA Referencia (LATAM)', icon: MapPin },
+                { id: 'biorxiv', label: 'bioRxiv / medRxiv', icon: Dna },
+                { id: 'elife', label: 'eLife Sciences', icon: FlaskConical },
+                { id: 'clinicaltrials', label: 'ClinicalTrials.gov', icon: HeartPulse },
+                { id: 'nasa', label: 'NASA NTRS', icon: Rocket },
+                { id: 'worldbank', label: 'Banco Mundial', icon: Landmark },
+                { id: 'dryad', label: 'Dryad Data', icon: HardDrive },
+                { id: 'pmc', label: 'PubMed Central (OA)', icon: FileCheck2 },
+                { id: 'ncbibooks', label: 'NCBI Bookshelf', icon: BookText },
+                { id: 'harvard', label: 'Harvard Dataverse', icon: University },
+                { id: 'gbif', label: 'GBIF Biodiversidade', icon: Leaf },
+                { id: 'chembl', label: 'ChEMBL Química', icon: Beaker },
+                { id: 'undl', label: 'Biblioteca ONU', icon: Scale },
+                { id: 'mitdspace', label: 'MIT DSpace', icon: CapIcon },
+                { id: 'osti', label: 'OSTI.gov (DOE)', icon: Zap },
+                { id: 'usgs', label: 'USGS Geociências', icon: Mountain },
+                { id: 'biostudies', label: 'BioStudies (EBI)', icon: Activity },
+                { id: 'medlineplus', label: 'MedlinePlus (NLM)', icon: BriefcaseMedical },
+                { id: 'crossrefbooks', label: 'Crossref Livros', icon: BookRefIcon },
+                { id: 'inspirehep', label: 'INSPIRE-HEP (CERN)', icon: Orbit },
+                { id: 'cinii', label: 'CiNii (Japão)', icon: Languages },
+                { id: 'jstage', label: 'J-STAGE (Japão)', icon: Newspaper },
+                { id: 'cepal', label: 'CEPAL / ONU', icon: Building2 },
+                { id: 'unesp', label: 'UNESP Repositório', icon: BookOpenCheck },
+                { id: 'nber', label: 'NBER (Economia)', icon: TrendingUp },
+                { id: 'caltechdata', label: 'CaltechDATA', icon: Cpu },
+                { id: 'b2share', label: 'EUDAT B2SHARE', icon: Server },
+                { id: 'ufmg', label: 'UFMG Repositório', icon: GraduationCap },
+                { id: 'ufba', label: 'UFBA Repositório', icon: BookOpen },
+                { id: 'ipea', label: 'IPEA (Brasil)', icon: LineChart },
+                { id: 'conicet', label: 'CONICET (Argentina)', icon: FlaskRound },
+                { id: 'borealis', label: 'Borealis (Canadá)', icon: Snowflake },
+                { id: 'dataversenl', label: 'DataverseNL', icon: FolderKanban },
+                { id: 'heidata', label: 'heiDATA (Heidelberg)', icon: Binary },
+                { id: 'tuwien', label: 'TU Wien (Áustria)', icon: Cog },
+                { id: 'uporto', label: 'UPorto (Portugal)', icon: BookMarked },
+                { id: 'cernopendata', label: 'CERN Open Data', icon: Atom },
+                { id: 'ufrj', label: 'UFRJ Pantheon', icon: Landmark },
+                { id: 'ufu', label: 'UFU Repositório', icon: School },
+                { id: 'ufla', label: 'UFLA (Agronomia)', icon: Sprout },
+                { id: 'ufes', label: 'UFES Repositório', icon: Waves },
+                { id: 'uniandes', label: 'Uniandes (Colômbia)', icon: MountainSnow },
+                { id: 'pucp', label: 'PUCP (Peru)', icon: LibraryBig },
+                { id: 'northwestern', label: 'Northwestern Prism', icon: Hexagon },
+                { id: 'nyu', label: 'NYU UltraViolet', icon: Building },
+                { id: 'ulisboa', label: 'ULisboa (Portugal)', icon: University },
+                { id: 'upv', label: 'UPV RiuNet (Espanha)', icon: Zap },
+                { id: 'iscte', label: 'ISCTE-IUL (Portugal)', icon: Landmark },
+                { id: 'ufscar', label: 'UFSCar Repositório', icon: GraduationCap },
+                { id: 'ufjf', label: 'UFJF Repositório', icon: BookOpenCheck },
+                { id: 'udelar', label: 'UdelaR (Uruguai)', icon: MapPin },
+                { id: 'csuc', label: 'CORA / CSUC', icon: Database },
+                { id: 'qdr', label: 'QDR Syracuse', icon: FileText },
+                { id: 'tugraz', label: 'TU Graz (Áustria)', icon: Cog },
+                { id: 'fau', label: 'FAU OPEN (Alemanha)', icon: BookOpen },
+                { id: 'ufam', label: 'UFAM (Amazonas)', icon: Compass },
+                { id: 'ufms', label: 'UFMS Repositório', icon: School },
+                { id: 'ufpa', label: 'UFPA (Amazônia)', icon: Leaf },
+                { id: 'furg', label: 'FURG (Oceanografia)', icon: Waves },
+                { id: 'darus', label: 'DaRUS (Stuttgart)', icon: Cpu },
+                { id: 'dataverseno', label: 'DataverseNO (Noruega)', icon: Snowflake },
+                { id: 'unimi', label: 'UniMi (Milão)', icon: LibraryBig },
+              ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
+            ).filter(
+              (src) =>
+                src.id === 'unified' ||
+                src.id === 'local' ||
+                enabledRepoModes.includes(src.id),
+            );
 
-            <div className="flex sm:flex-wrap items-center gap-3 overflow-x-auto pb-0.5 no-scrollbar w-full sm:w-auto text-xs">
+            const activeSource =
+              availableSources.find((src) => src.id === dataSource) || availableSources[0];
+            const ActiveIcon = activeSource?.icon || Layers;
+            const normalizedFilter = sourceFilterQuery.trim().toLowerCase();
+            const filteredSources = normalizedFilter
+              ? availableSources.filter(
+                  (src) =>
+                    src.label.toLowerCase().includes(normalizedFilter) ||
+                    src.id.toLowerCase().includes(normalizedFilter),
+                )
+              : availableSources;
+
+            return (
+              <div className="mb-4 pb-3 border-b border-slate-100 dark:border-slate-800 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => setSourcesExpanded((prev) => !prev)}
+                      aria-expanded={sourcesExpanded}
+                      className="inline-flex items-center gap-2 px-3 min-h-[38px] rounded-lg bg-[#1a5f7a] hover:bg-[#144c63] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      <ActiveIcon className="w-3.5 h-3.5 shrink-0" />
+                      <span>{activeSource?.label || 'Pesquisa Unificada'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setSourcesExpanded((prev) => !prev)}
+                      aria-expanded={sourcesExpanded}
+                      aria-controls="library-source-selector-panel"
+                      className="inline-flex items-center gap-1.5 px-3 min-h-[38px] rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums"
+                    >
+                      {sourcesExpanded ? (
+                        <>
+                          <ChevronUp className="w-3.5 h-3.5 shrink-0" />
+                          <span>Recolher fontes</span>
+                        </>
+                      ) : (
+                        <>
+                          <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+                          <span>Fontes ({availableSources.length})</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  <div className="flex sm:flex-wrap items-center gap-3 overflow-x-auto pb-0.5 no-scrollbar w-full sm:w-auto text-xs">
               {isExtensionEnabled('ext_scholar_importer') && (
                 <button
                   type="button"
@@ -2219,8 +2243,79 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 <Star className={`w-3.5 h-3.5 ${savedOnly ? 'fill-current' : ''}`} />
                 <span>Minha Biblioteca ({savedIds.length})</span>
               </button>
-            </div>
-          </div>
+                  </div>
+                </div>
+
+                {sourcesExpanded && (
+                  <div
+                    id="library-source-selector-panel"
+                    className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2.5"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div className="relative flex-1 max-w-sm">
+                        <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="text"
+                          value={sourceFilterQuery}
+                          onChange={(e) => setSourceFilterQuery(e.target.value)}
+                          placeholder="Filtrar fonte ou repositório..."
+                          aria-label="Filtrar fonte ou repositório"
+                          className="w-full pl-8 pr-8 py-1.5 min-h-[36px] text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1a5f7a]/30 focus:border-[#1a5f7a]"
+                        />
+                        {sourceFilterQuery && (
+                          <button
+                            type="button"
+                            onClick={() => setSourceFilterQuery('')}
+                            aria-label="Limpar filtro de fontes"
+                            className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                      <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
+                        {filteredSources.length} de {availableSources.length} fontes
+                      </span>
+                    </div>
+
+                    {filteredSources.length === 0 ? (
+                      <p className="text-xs text-slate-500 dark:text-slate-400 py-2">
+                        Nenhuma fonte encontrada para &ldquo;{sourceFilterQuery}&rdquo;.
+                      </p>
+                    ) : (
+                      <div className="flex flex-wrap gap-1.5 max-h-[240px] overflow-y-auto pr-1">
+                        {filteredSources.map((src) => {
+                          const Icon = src.icon;
+                          const active = dataSource === src.id;
+                          return (
+                            <button
+                              key={src.id}
+                              type="button"
+                              onClick={() => {
+                                setDataSource(src.id);
+                                setCurrentPage(1);
+                                setSourceFilterQuery('');
+                                setSourcesExpanded(false);
+                              }}
+                              aria-pressed={active}
+                              className={`inline-flex items-center gap-1.5 px-3 min-h-[38px] rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 border ${
+                                active
+                                  ? 'bg-[#1a5f7a] text-white border-[#1a5f7a]'
+                                  : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+                              }`}
+                            >
+                              <Icon className="w-3.5 h-3.5 shrink-0" />
+                              <span>{src.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           {/* Collapsible Reading History Bar */}
           {historyPanelOpen && (
