@@ -28,16 +28,20 @@ import {
   fetchReferencesByDoi,
   searchAllActiveReposStreaming,
   searchAdelaideLibrary,
+  searchArizonaRepository,
   searchArxivPapers,
   searchAsuDataverse,
+  searchAubScholarWorks,
   searchAucklandResearch,
   searchAussdaArchive,
   searchAutTuwhera,
   searchB2ShareRecords,
   searchBdtdTheses,
+  searchBilkentRepository,
   searchBiorxivPreprints,
   searchBioStudies,
   searchBorealisDataverse,
+  searchBostonOpenBu,
   searchCaltechData,
   searchCepalWorks,
   searchCernOpenData,
@@ -65,7 +69,9 @@ import {
   searchDryadDatasets,
   searchDutOpenScholar,
   searchElifeArticles,
+  searchElteEdit,
   searchEricArticles,
+  searchEspolRepository,
   searchEuropePmc,
   searchFauOpenRepository,
   searchFiocruzArcaDados,
@@ -77,9 +83,12 @@ import {
   searchGmuDataverse,
   searchGoogleScholarIntegrated,
   searchGupeaGothenburg,
+  searchHacettepeOpenAccess,
   searchHalArchives,
+  searchHannoverRepo,
   searchHarvardDataverse,
   searchHeiData,
+  searchHuBerlinEdoc,
   searchIfapRepository,
   searchIfbRepository,
   searchIfbaRepository,
@@ -88,6 +97,7 @@ import {
   searchIfmsRepository,
   searchIfpeRepository,
   searchIfroRepository,
+  searchIfrrRepository,
   searchIfscRepository,
   searchInspireHep,
   searchIpbRepository,
@@ -98,9 +108,14 @@ import {
   searchIpvRepository,
   searchIscteRepository,
   searchIsmtRepository,
+  searchItuPolen,
   searchIuIndyScholarWorks,
+  searchJagiellonianRuj,
   searchJaverianaRepository,
   searchJstageArticles,
+  searchKnustSpace,
+  searchKonstanzKops,
+  searchKuScholarWorks,
   searchLaReferenciaWorks,
   searchMainzOpenScience,
   searchMakIr,
@@ -125,11 +140,13 @@ import {
   searchPubMedArticles,
   searchPucpDatos,
   searchPucpRepository,
+  searchQatarQspace,
   searchQdrSyracuse,
   searchRcaapComum,
   searchReduUnicamp,
   searchRepodIcm,
   searchScieloArticles,
+  searchStrathmoreKenya,
   searchTempleScholarShare,
   searchTuDortmundEldorado,
   searchTuGrazRepository,
@@ -142,8 +159,10 @@ import {
   searchUcalgaryPrism,
   searchUccCora,
   searchUcdRepository,
+  searchUceEcuador,
   searchUclaDataverse,
   searchUcpRepository,
+  searchUcuencaRepository,
   searchUdeaRepository,
   searchUdelDataverse,
   searchUdlRepository,
@@ -166,11 +185,13 @@ import {
   searchUfvLocus,
   searchUiIbadan,
   searchUjaenRuja,
+  searchUkznResearchSpace,
   searchUlisboaRepository,
   searchUmaDigituma,
   searchUmassScholarWorks,
   searchUmnConservancy,
   searchUnbCaDataverse,
+  searchUncCordobaRdu,
   searchUnDigitalLibrary,
   searchUnespRepository,
   searchUniandesRepository,
@@ -178,9 +199,14 @@ import {
   searchUnilaRepository,
   searchUnimiDataverse,
   searchUnipampaRepository,
+  searchUnrRephip,
+  searchUnsaacRepository,
   searchUoregonBank,
   searchUottawaResearch,
+  searchUpatrasNemertes,
   searchUpcCommons,
+  searchUpchRepository,
+  searchUpcPeruRepository,
   searchUpfRepository,
   searchUpnaAcademica,
   searchUportoRepository,
@@ -1106,6 +1132,136 @@ function verifySingleExtensionRuntime(
       return typeof searchCgiarMelData === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo CGIAR MEL Data indisponível' };
+
+    case 'ext_search_jagiellonian':
+      return typeof searchJagiellonianRuj === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RUJ Jagiellonian indisponível' };
+
+    case 'ext_search_uce':
+      return typeof searchUceEcuador === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UCE DSpace indisponível' };
+
+    case 'ext_search_bu':
+      return typeof searchBostonOpenBu === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OpenBU Boston Univ. indisponível' };
+
+    case 'ext_search_ucuenca':
+      return typeof searchUcuencaRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UCuenca DSpace indisponível' };
+
+    case 'ext_search_espol':
+      return typeof searchEspolRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ESPOL DSpace indisponível' };
+
+    case 'ext_search_bilkent':
+      return typeof searchBilkentRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Bilkent Repository indisponível' };
+
+    case 'ext_search_konstanz':
+      return typeof searchKonstanzKops === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo KOPS Konstanz indisponível' };
+
+    case 'ext_search_quqa':
+      return typeof searchQatarQspace === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo QSpace Qatar Univ. indisponível' };
+
+    case 'ext_search_huberlin':
+      return typeof searchHuBerlinEdoc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo edoc HU-Berlin indisponível' };
+
+    case 'ext_search_elte':
+      return typeof searchElteEdit === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ELTE EDIT indisponível' };
+
+    case 'ext_search_hannover':
+      return typeof searchHannoverRepo === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Hannover Repo indisponível' };
+
+    case 'ext_search_upatras':
+      return typeof searchUpatrasNemertes === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Nemertes Patras indisponível' };
+
+    case 'ext_search_arizona':
+      return typeof searchArizonaRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UA Repository indisponível' };
+
+    case 'ext_search_upc_pe':
+      return typeof searchUpcPeruRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UPC Repositório indisponível' };
+
+    case 'ext_search_itu':
+      return typeof searchItuPolen === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo POLEN ITU indisponível' };
+
+    case 'ext_search_unc_ar':
+      return typeof searchUncCordobaRdu === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RDU UNC indisponível' };
+
+    case 'ext_search_ku_us':
+      return typeof searchKuScholarWorks === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo KU ScholarWorks indisponível' };
+
+    case 'ext_search_aub':
+      return typeof searchAubScholarWorks === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ScholarWorks AUB indisponível' };
+
+    case 'ext_search_unr_ar':
+      return typeof searchUnrRephip === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RepHip UNR indisponível' };
+
+    case 'ext_search_ukzn':
+      return typeof searchUkznResearchSpace === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ResearchSpace UKZN indisponível' };
+
+    case 'ext_search_hacettepe':
+      return typeof searchHacettepeOpenAccess === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Hacettepe Open Access indisponível' };
+
+    case 'ext_search_knust':
+      return typeof searchKnustSpace === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo KNUSTSpace indisponível' };
+
+    case 'ext_search_unsaac':
+      return typeof searchUnsaacRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNSAAC Repositório indisponível' };
+
+    case 'ext_search_upch':
+      return typeof searchUpchRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UPCH Cayetano Heredia indisponível' };
+
+    case 'ext_search_strathke':
+      return typeof searchStrathmoreKenya === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo SU+ Strathmore indisponível' };
+
+    case 'ext_search_ifrr':
+      return typeof searchIfrrRepository === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IFRR Repositório indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

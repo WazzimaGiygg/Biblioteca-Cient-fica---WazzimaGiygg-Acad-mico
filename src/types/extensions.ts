@@ -187,6 +187,32 @@ export type ExtensionId =
   | 'ext_search_ucla'
   | 'ext_search_redu'
   | 'ext_search_icarda'
+  | 'ext_search_jagiellonian'
+  | 'ext_search_uce'
+  | 'ext_search_bu'
+  | 'ext_search_ucuenca'
+  | 'ext_search_espol'
+  | 'ext_search_bilkent'
+  | 'ext_search_konstanz'
+  | 'ext_search_quqa'
+  | 'ext_search_huberlin'
+  | 'ext_search_elte'
+  | 'ext_search_hannover'
+  | 'ext_search_upatras'
+  | 'ext_search_arizona'
+  | 'ext_search_upc_pe'
+  | 'ext_search_itu'
+  | 'ext_search_unc_ar'
+  | 'ext_search_ku_us'
+  | 'ext_search_aub'
+  | 'ext_search_unr_ar'
+  | 'ext_search_ukzn'
+  | 'ext_search_hacettepe'
+  | 'ext_search_knust'
+  | 'ext_search_unsaac'
+  | 'ext_search_upch'
+  | 'ext_search_strathke'
+  | 'ext_search_ifrr'
   | 'ext_realtime_unified'
   | 'ext_duplicate_bots'
   | 'ext_scholar_importer'
@@ -2117,6 +2143,266 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
     required: false,
     defaultEnabled: true,
     repoMode: 'icarda',
+  },
+  {
+    id: 'ext_search_jagiellonian',
+    name: 'Buscador RUJ Jagiellonian (Cracóvia / Polônia)',
+    description: 'Repositório institucional da Universidade Jaguelônica com artigos, livros e teses em acesso aberto.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'jagiellonian',
+  },
+  {
+    id: 'ext_search_uce',
+    name: 'Buscador UCE DSpace (Quito / Equador)',
+    description: 'Repositório institucional da Universidad Central del Ecuador com teses e pesquisas científicas.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'uce',
+  },
+  {
+    id: 'ext_search_bu',
+    name: 'Buscador OpenBU Boston Univ. (EUA)',
+    description: 'Repositório aberto da Boston University reunindo dissertações, artigos e relatórios científicos.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'bu',
+  },
+  {
+    id: 'ext_search_ucuenca',
+    name: 'Buscador UCuenca DSpace (Equador)',
+    description: 'Repositório institucional da Universidad de Cuenca com produção científica e acadêmica em acesso aberto.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ucuenca',
+  },
+  {
+    id: 'ext_search_espol',
+    name: 'Buscador ESPOL DSpace (Guayaquil / Equador)',
+    description: 'Repositório da Escuela Superior Politécnica del Litoral com foco em engenharia, ciências e tecnologia.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'espol',
+  },
+  {
+    id: 'ext_search_bilkent',
+    name: 'Buscador Bilkent Repository (Ancara / Turquia)',
+    description: 'Repositório institucional da Bilkent University com teses, artigos e publicações acadêmicas.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'bilkent',
+  },
+  {
+    id: 'ext_search_konstanz',
+    name: 'Buscador KOPS Konstanz (Alemanha)',
+    description: 'Plataforma institucional de publicações científicas da Universität Konstanz em acesso aberto.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'konstanz',
+  },
+  {
+    id: 'ext_search_quqa',
+    name: 'Buscador QSpace Qatar Univ. (Catar)',
+    description: 'Repositório institucional da Qatar University com artigos, teses e pesquisas multidisciplinares.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'quqa',
+  },
+  {
+    id: 'ext_search_huberlin',
+    name: 'Buscador edoc HU-Berlin (Alemanha)',
+    description: 'Servidor institucional de publicações e dissertações da Humboldt-Universität zu Berlin.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'huberlin',
+  },
+  {
+    id: 'ext_search_elte',
+    name: 'Buscador ELTE EDIT (Budapeste / Hungria)',
+    description: 'Repositório digital da Eötvös Loránd University com teses, livros e artigos em acesso aberto.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'elte',
+  },
+  {
+    id: 'ext_search_hannover',
+    name: 'Buscador Hannover Repo (Alemanha)',
+    description: 'Repositório institucional da Leibniz Universität Hannover com teses e publicações científicas.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'hannover',
+  },
+  {
+    id: 'ext_search_upatras',
+    name: 'Buscador Nemertes Patras (Grécia)',
+    description: 'Repositório institucional Nemertes da University of Patras com teses e artigos acadêmicos.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'upatras',
+  },
+  {
+    id: 'ext_search_arizona',
+    name: 'Buscador UA Repository (Arizona / EUA)',
+    description: 'Repositório institucional da University of Arizona com teses, artigos e coleções científicas.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'arizona',
+  },
+  {
+    id: 'ext_search_upc_pe',
+    name: 'Buscador UPC Repositório (Peru)',
+    description: 'Repositório acadêmico da Universidad Peruana de Ciencias Aplicadas com teses e pesquisas.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'upc_pe',
+  },
+  {
+    id: 'ext_search_itu',
+    name: 'Buscador POLEN ITU (Istambul / Turquia)',
+    description: 'Repositório institucional da Istanbul Technical University com foco em engenharia, arquitetura e ciências.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'itu',
+  },
+  {
+    id: 'ext_search_unc_ar',
+    name: 'Buscador RDU UNC (Córdoba / Argentina)',
+    description: 'Repositório digital da Universidad Nacional de Córdoba com artigos, teses e livros abertos.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unc_ar',
+  },
+  {
+    id: 'ext_search_ku_us',
+    name: 'Buscador KU ScholarWorks (Kansas / EUA)',
+    description: 'Repositório aberto da University of Kansas com pesquisas multidisciplinares e teses.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ku_us',
+  },
+  {
+    id: 'ext_search_aub',
+    name: 'Buscador ScholarWorks AUB (Beirute / Líbano)',
+    description: 'Repositório institucional da American University of Beirut com teses e publicações científicas.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'aub',
+  },
+  {
+    id: 'ext_search_unr_ar',
+    name: 'Buscador RepHip UNR (Rosário / Argentina)',
+    description: 'Repositório hipermedial da Universidad Nacional de Rosario com produção acadêmica e científica.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unr_ar',
+  },
+  {
+    id: 'ext_search_ukzn',
+    name: 'Buscador ResearchSpace UKZN (África do Sul)',
+    description: 'Repositório institucional da University of KwaZulu-Natal com teses e pesquisas africanas.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ukzn',
+  },
+  {
+    id: 'ext_search_hacettepe',
+    name: 'Buscador Hacettepe Open Access (Turquia)',
+    description: 'Repositório aberto da Hacettepe University com destaque em saúde, medicina e ciências básicas.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'hacettepe',
+  },
+  {
+    id: 'ext_search_knust',
+    name: 'Buscador KNUSTSpace (Gana)',
+    description: 'Repositório institucional da Kwame Nkrumah University of Science and Technology em acesso aberto.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'knust',
+  },
+  {
+    id: 'ext_search_unsaac',
+    name: 'Buscador UNSAAC Repositório (Cusco / Peru)',
+    description: 'Repositório da Universidad Nacional de San Antonio Abad del Cusco com teses e estudos andinos.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unsaac',
+  },
+  {
+    id: 'ext_search_upch',
+    name: 'Buscador UPCH Cayetano Heredia (Peru)',
+    description: 'Repositório da Universidad Peruana Cayetano Heredia com foco em ciências biomédicas e saúde pública.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'upch',
+  },
+  {
+    id: 'ext_search_strathke',
+    name: 'Buscador SU+ Strathmore (Quênia)',
+    description: 'Repositório aberto da Strathmore University com pesquisas em tecnologia, negócios e direito.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'strathke',
+  },
+  {
+    id: 'ext_search_ifrr',
+    name: 'Buscador IFRR Repositório (Roraima / Brasil)',
+    description: 'Repositório institucional do Instituto Federal de Roraima com produção acadêmica e técnica.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ifrr',
   },
   {
     id: 'ext_realtime_unified',

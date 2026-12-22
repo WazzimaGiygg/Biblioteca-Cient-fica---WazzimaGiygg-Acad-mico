@@ -939,6 +939,32 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="ucla">UCLA Dataverse (EUA)</option>
                 <option value="redu">REDU Unicamp (Brasil)</option>
                 <option value="icarda">CGIAR MEL Data (Global)</option>
+                <option value="jagiellonian">RUJ Jagiellonian (Cracóvia / Polônia)</option>
+                <option value="uce">UCE DSpace (Quito / Equador)</option>
+                <option value="bu">OpenBU Boston Univ. (EUA)</option>
+                <option value="ucuenca">UCuenca DSpace (Equador)</option>
+                <option value="espol">ESPOL DSpace (Guayaquil / Equador)</option>
+                <option value="bilkent">Bilkent Repository (Ancara / Turquia)</option>
+                <option value="konstanz">KOPS Konstanz (Alemanha)</option>
+                <option value="quqa">QSpace Qatar Univ. (Catar)</option>
+                <option value="huberlin">edoc HU-Berlin (Alemanha)</option>
+                <option value="elte">ELTE EDIT (Budapeste / Hungria)</option>
+                <option value="hannover">Hannover Repo (Alemanha)</option>
+                <option value="upatras">Nemertes Patras (Grécia)</option>
+                <option value="arizona">UA Repository (Arizona / EUA)</option>
+                <option value="upc_pe">UPC Repositório (Peru)</option>
+                <option value="itu">POLEN ITU (Istambul / Turquia)</option>
+                <option value="unc_ar">RDU UNC (Córdoba / Argentina)</option>
+                <option value="ku_us">KU ScholarWorks (Kansas / EUA)</option>
+                <option value="aub">ScholarWorks AUB (Beirute / Líbano)</option>
+                <option value="unr_ar">RepHip UNR (Rosário / Argentina)</option>
+                <option value="ukzn">ResearchSpace UKZN (África do Sul)</option>
+                <option value="hacettepe">Hacettepe Open Access (Turquia)</option>
+                <option value="knust">KNUSTSpace (Gana)</option>
+                <option value="unsaac">UNSAAC Repositório (Cusco / Peru)</option>
+                <option value="upch">UPCH Cayetano Heredia (Peru)</option>
+                <option value="strathke">SU+ Strathmore (Quênia)</option>
+                <option value="ifrr">IFRR Repositório (Roraima / Brasil)</option>
               </select>
             </div>
 

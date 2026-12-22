@@ -5855,6 +5855,344 @@ export async function searchCgiarMelData(params: RepoSearchParams): Promise<Repo
   });
 }
 
+export async function searchJagiellonianRuj(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/jagiellonian',
+    idPrefix: 'jagiellonian',
+    sourceRepo: 'RUJ Jagiellonian',
+    defaultJournal: 'Jagiellonian University in Kraków',
+    defaultDesc: 'Repositório institucional da Universidade Jaguelônica (Cracóvia / Polônia).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://ruj.uj.edu.pl/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUceEcuador(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uce',
+    idPrefix: 'uce',
+    sourceRepo: 'UCE DSpace',
+    defaultJournal: 'Universidad Central del Ecuador',
+    defaultDesc: 'Repositório institucional da Universidad Central del Ecuador (Quito / Equador).',
+    defaultLanguage: 'es',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://www.dspace.uce.edu.ec/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchBostonOpenBu(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/bu',
+    idPrefix: 'bu',
+    sourceRepo: 'OpenBU Boston Univ.',
+    defaultJournal: 'Boston University',
+    defaultDesc: 'Repositório institucional aberto da Boston University (Estados Unidos).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://open.bu.edu/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUcuencaRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ucuenca',
+    idPrefix: 'ucuenca',
+    sourceRepo: 'UCuenca DSpace',
+    defaultJournal: 'Universidad de Cuenca',
+    defaultDesc: 'Repositório institucional da Universidad de Cuenca (Equador).',
+    defaultLanguage: 'es',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://dspace.ucuenca.edu.ec/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEspolRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/espol',
+    idPrefix: 'espol',
+    sourceRepo: 'ESPOL DSpace',
+    defaultJournal: 'ESPOL',
+    defaultDesc: 'Repositório da Escuela Superior Politécnica del Litoral (Guayaquil / Equador).',
+    defaultLanguage: 'es',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://www.dspace.espol.edu.ec/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchBilkentRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/bilkent',
+    idPrefix: 'bilkent',
+    sourceRepo: 'Bilkent Repository',
+    defaultJournal: 'Bilkent University',
+    defaultDesc: 'Repositório institucional da Bilkent University (Ancara / Turquia).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repository.bilkent.edu.tr/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchKonstanzKops(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/konstanz',
+    idPrefix: 'konstanz',
+    sourceRepo: 'KOPS Konstanz',
+    defaultJournal: 'Universität Konstanz',
+    defaultDesc: 'Repositório institucional KOPS da Universität Konstanz (Alemanha).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://kops.uni-konstanz.de/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchQatarQspace(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/quqa',
+    idPrefix: 'quqa',
+    sourceRepo: 'QSpace Qatar Univ.',
+    defaultJournal: 'Qatar University',
+    defaultDesc: 'Repositório institucional QSpace da Qatar University (Catar).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://qspace.qu.edu.qa/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchHuBerlinEdoc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/huberlin',
+    idPrefix: 'huberlin',
+    sourceRepo: 'edoc HU-Berlin',
+    defaultJournal: 'Humboldt-Universität zu Berlin',
+    defaultDesc: 'Servidor institucional de publicações da Humboldt-Universität zu Berlin (Alemanha).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://edoc.hu-berlin.de/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchElteEdit(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/elte',
+    idPrefix: 'elte',
+    sourceRepo: 'ELTE EDIT',
+    defaultJournal: 'Eötvös Loránd University',
+    defaultDesc: 'Repositório digital EDIT da Eötvös Loránd University (Budapeste / Hungria).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://edit.elte.hu/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchHannoverRepo(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hannover',
+    idPrefix: 'hannover',
+    sourceRepo: 'Hannover Repo',
+    defaultJournal: 'Leibniz Universität Hannover',
+    defaultDesc: 'Repositório institucional da Leibniz Universität Hannover (Alemanha).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repo.uni-hannover.de/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUpatrasNemertes(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/upatras',
+    idPrefix: 'upatras',
+    sourceRepo: 'Nemertes Patras',
+    defaultJournal: 'University of Patras',
+    defaultDesc: 'Repositório institucional Nemertes da University of Patras (Grécia).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://nemertes.library.upatras.gr/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchArizonaRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/arizona',
+    idPrefix: 'arizona',
+    sourceRepo: 'UA Repository',
+    defaultJournal: 'University of Arizona',
+    defaultDesc: 'Repositório institucional da University of Arizona (Estados Unidos).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repository.arizona.edu/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUpcPeruRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/upc_pe',
+    idPrefix: 'upc_pe',
+    sourceRepo: 'UPC Repositório',
+    defaultJournal: 'Universidad Peruana de Ciencias Aplicadas',
+    defaultDesc: 'Repositório acadêmico da Universidad Peruana de Ciencias Aplicadas (Peru).',
+    defaultLanguage: 'es',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repositorioacademico.upc.edu.pe/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchItuPolen(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/itu',
+    idPrefix: 'itu',
+    sourceRepo: 'POLEN ITU',
+    defaultJournal: 'Istanbul Technical University',
+    defaultDesc: 'Repositório institucional POLEN da Istanbul Technical University (Turquia).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://polen.itu.edu.tr/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUncCordobaRdu(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unc_ar',
+    idPrefix: 'unc_ar',
+    sourceRepo: 'RDU UNC',
+    defaultJournal: 'Universidad Nacional de Córdoba',
+    defaultDesc: 'Repositório digital RDU da Universidad Nacional de Córdoba (Argentina).',
+    defaultLanguage: 'es',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://rdu.unc.edu.ar/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchKuScholarWorks(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ku_us',
+    idPrefix: 'ku_us',
+    sourceRepo: 'KU ScholarWorks',
+    defaultJournal: 'University of Kansas',
+    defaultDesc: 'Repositório institucional KU ScholarWorks da University of Kansas (EUA).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://kuscholarworks.ku.edu/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchAubScholarWorks(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/aub',
+    idPrefix: 'aub',
+    sourceRepo: 'ScholarWorks AUB',
+    defaultJournal: 'American University of Beirut',
+    defaultDesc: 'Repositório institucional da American University of Beirut (Líbano).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://scholarworks.aub.edu.lb/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnrRephip(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unr_ar',
+    idPrefix: 'unr_ar',
+    sourceRepo: 'RepHip UNR',
+    defaultJournal: 'Universidad Nacional de Rosario',
+    defaultDesc: 'Repositório hipermedial da Universidad Nacional de Rosario (Argentina).',
+    defaultLanguage: 'es',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://rephip.unr.edu.ar/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUkznResearchSpace(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ukzn',
+    idPrefix: 'ukzn',
+    sourceRepo: 'ResearchSpace UKZN',
+    defaultJournal: 'University of KwaZulu-Natal',
+    defaultDesc: 'Repositório institucional da University of KwaZulu-Natal (África do Sul).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://researchspace.ukzn.ac.za/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchHacettepeOpenAccess(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hacettepe',
+    idPrefix: 'hacettepe',
+    sourceRepo: 'Hacettepe Open Access',
+    defaultJournal: 'Hacettepe University',
+    defaultDesc: 'Repositório em acesso aberto da Hacettepe University (Turquia).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://openaccess.hacettepe.edu.tr/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchKnustSpace(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/knust',
+    idPrefix: 'knust',
+    sourceRepo: 'KNUSTSpace',
+    defaultJournal: 'KNUST',
+    defaultDesc: 'Repositório institucional da Kwame Nkrumah University of Science and Technology (Gana).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://ir.knust.edu.gh/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnsaacRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unsaac',
+    idPrefix: 'unsaac',
+    sourceRepo: 'UNSAAC Repositório',
+    defaultJournal: 'UNSAAC',
+    defaultDesc: 'Repositório da Universidad Nacional de San Antonio Abad del Cusco (Peru).',
+    defaultLanguage: 'es',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repositorio.unsaac.edu.pe/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUpchRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/upch',
+    idPrefix: 'upch',
+    sourceRepo: 'UPCH Cayetano Heredia',
+    defaultJournal: 'Universidad Peruana Cayetano Heredia',
+    defaultDesc: 'Repositório da Universidad Peruana Cayetano Heredia (Peru).',
+    defaultLanguage: 'es',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repositorio.upch.edu.pe/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchStrathmoreKenya(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/strathke',
+    idPrefix: 'strathke',
+    sourceRepo: 'SU+ Strathmore',
+    defaultJournal: 'Strathmore University',
+    defaultDesc: 'Repositório aberto SU+ da Strathmore University (Quênia).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://su-plus.strathmore.edu/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchIfrrRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ifrr',
+    idPrefix: 'ifrr',
+    sourceRepo: 'IFRR Repositório',
+    defaultJournal: 'Instituto Federal de Roraima',
+    defaultDesc: 'Produção acadêmica e científica do Instituto Federal de Roraima (Brasil).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repositorio.ifrr.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -6572,6 +6910,110 @@ export async function searchAllActiveReposStreaming(
     icarda: {
       label: 'CGIAR MEL Data',
       fn: () => searchCgiarMelData({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    jagiellonian: {
+      label: 'RUJ Jagiellonian',
+      fn: () => searchJagiellonianRuj({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uce: {
+      label: 'UCE DSpace',
+      fn: () => searchUceEcuador({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    bu: {
+      label: 'OpenBU Boston Univ.',
+      fn: () => searchBostonOpenBu({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ucuenca: {
+      label: 'UCuenca DSpace',
+      fn: () => searchUcuencaRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    espol: {
+      label: 'ESPOL DSpace',
+      fn: () => searchEspolRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    bilkent: {
+      label: 'Bilkent Repository',
+      fn: () => searchBilkentRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    konstanz: {
+      label: 'KOPS Konstanz',
+      fn: () => searchKonstanzKops({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    quqa: {
+      label: 'QSpace Qatar Univ.',
+      fn: () => searchQatarQspace({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    huberlin: {
+      label: 'edoc HU-Berlin',
+      fn: () => searchHuBerlinEdoc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    elte: {
+      label: 'ELTE EDIT',
+      fn: () => searchElteEdit({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hannover: {
+      label: 'Hannover Repo',
+      fn: () => searchHannoverRepo({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    upatras: {
+      label: 'Nemertes Patras',
+      fn: () => searchUpatrasNemertes({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    arizona: {
+      label: 'UA Repository',
+      fn: () => searchArizonaRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    upc_pe: {
+      label: 'UPC Repositório',
+      fn: () => searchUpcPeruRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    itu: {
+      label: 'POLEN ITU',
+      fn: () => searchItuPolen({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unc_ar: {
+      label: 'RDU UNC',
+      fn: () => searchUncCordobaRdu({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ku_us: {
+      label: 'KU ScholarWorks',
+      fn: () => searchKuScholarWorks({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    aub: {
+      label: 'ScholarWorks AUB',
+      fn: () => searchAubScholarWorks({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unr_ar: {
+      label: 'RepHip UNR',
+      fn: () => searchUnrRephip({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ukzn: {
+      label: 'ResearchSpace UKZN',
+      fn: () => searchUkznResearchSpace({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hacettepe: {
+      label: 'Hacettepe Open Access',
+      fn: () => searchHacettepeOpenAccess({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    knust: {
+      label: 'KNUSTSpace',
+      fn: () => searchKnustSpace({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unsaac: {
+      label: 'UNSAAC Repositório',
+      fn: () => searchUnsaacRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    upch: {
+      label: 'UPCH Cayetano Heredia',
+      fn: () => searchUpchRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    strathke: {
+      label: 'SU+ Strathmore',
+      fn: () => searchStrathmoreKenya({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ifrr: {
+      label: 'IFRR Repositório',
+      fn: () => searchIfrrRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 
