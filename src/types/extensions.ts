@@ -91,6 +91,36 @@ export type ExtensionId =
   | 'ext_search_darus'
   | 'ext_search_dataverseno'
   | 'ext_search_unimi'
+  | 'ext_search_ufv'
+  | 'ext_search_rcaap'
+  | 'ext_search_uac'
+  | 'ext_search_utad'
+  | 'ext_search_osu'
+  | 'ext_search_uva'
+  | 'ext_search_aussda'
+  | 'ext_search_fzjuelich'
+  | 'ext_search_crossda'
+  | 'ext_search_pku'
+  | 'ext_search_ifmg'
+  | 'ext_search_ipl'
+  | 'ext_search_ipb'
+  | 'ext_search_okr'
+  | 'ext_search_uottawa'
+  | 'ext_search_auckland'
+  | 'ext_search_ub'
+  | 'ext_search_us'
+  | 'ext_search_asu'
+  | 'ext_search_fiu'
+  | 'ext_search_penn'
+  | 'ext_search_vt'
+  | 'ext_search_udel'
+  | 'ext_search_nus'
+  | 'ext_search_upza'
+  | 'ext_search_dut'
+  | 'ext_search_uibadan'
+  | 'ext_search_ifba'
+  | 'ext_search_ufca'
+  | 'ext_search_ismt'
   | 'ext_realtime_unified'
   | 'ext_duplicate_bots'
   | 'ext_scholar_importer'
@@ -1061,6 +1091,306 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
     required: false,
     defaultEnabled: true,
     repoMode: 'unimi',
+  },
+  {
+    id: 'ext_search_ufv',
+    name: 'Buscador UFV Locus (Brasil)',
+    description: 'Repositório institucional Locus da Universidade Federal de Viçosa com teses, dissertações e artigos científicos.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ufv',
+  },
+  {
+    id: 'ext_search_rcaap',
+    name: 'Buscador RCAAP Comum (Portugal)',
+    description: 'Repositório Comum do portal RCAAP reunindo produção científica de acesso aberto de instituições portuguesas.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'rcaap',
+  },
+  {
+    id: 'ext_search_uac',
+    name: 'Buscador UAc Repositório (Açores / Portugal)',
+    description: 'Repositório institucional da Universidade dos Açores com foco em ciências marinhas, vulcanologia e estudos atlânticos.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'uac',
+  },
+  {
+    id: 'ext_search_utad',
+    name: 'Buscador UTAD Repositório (Portugal)',
+    description: 'Repositório científico da Universidade de Trás-os-Montes e Alto Douro com pesquisas em agronomia, veterinária e engenharia.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'utad',
+  },
+  {
+    id: 'ext_search_osu',
+    name: 'Buscador Ohio State Knowledge Bank (EUA)',
+    description: 'Repositório institucional da Ohio State University com artigos, periódicos, dissertações e coleções digitais abertas.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'osu',
+  },
+  {
+    id: 'ext_search_uva',
+    name: 'Buscador UVA LibraData (EUA)',
+    description: 'Repositório Dataverse da University of Virginia com conjuntos de dados científicos revisados e DOIs persistentes.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'uva',
+  },
+  {
+    id: 'ext_search_aussda',
+    name: 'Buscador AUSSDA (Áustria)',
+    description: 'Arquivo austríaco de dados em ciências sociais (Austrian Social Science Data Archive) com acesso aberto e DOIs.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'aussda',
+  },
+  {
+    id: 'ext_search_fzjuelich',
+    name: 'Buscador Jülich DATA (Alemanha)',
+    description: 'Repositório de dados de pesquisa do Forschungszentrum Jülich cobrindo energia, física, computação e meio ambiente.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'fzjuelich',
+  },
+  {
+    id: 'ext_search_crossda',
+    name: 'Buscador CROSSDA (Croácia)',
+    description: 'Serviço nacional croata de dados em ciências sociais (Croatian Social Science Data Archive) em acesso aberto.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'crossda',
+  },
+  {
+    id: 'ext_search_pku',
+    name: 'Buscador PKU Open Data (Pequim / China)',
+    description: 'Plataforma aberta de dados de pesquisa da Universidade de Pequim (Peking University Open Research Data).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'pku',
+  },
+  {
+    id: 'ext_search_ifmg',
+    name: 'Buscador IFMG Repositório (Brasil)',
+    description: 'Repositório institucional do Instituto Federal de Minas Gerais com artigos, TCCs, dissertações e projetos aplicados.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ifmg',
+  },
+  {
+    id: 'ext_search_ipl',
+    name: 'Buscador IPL Repositório (Lisboa / Portugal)',
+    description: 'Repositório científico do Instituto Politécnico de Lisboa reunindo publicações de engenharia, saúde, artes e educação.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ipl',
+  },
+  {
+    id: 'ext_search_ipb',
+    name: 'Buscador IPB Biblioteca Digital (Portugal)',
+    description: 'Biblioteca digital do Instituto Politécnico de Bragança com produção científica em agronomia, tecnologia e saúde.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ipb',
+  },
+  {
+    id: 'ext_search_okr',
+    name: 'Buscador Open Knowledge Repository (Banco Mundial)',
+    description: 'Repositório aberto DSpace 7 do Banco Mundial com livros, artigos revisados por pares e relatórios de desenvolvimento global.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'okr',
+  },
+  {
+    id: 'ext_search_uottawa',
+    name: 'Buscador uO Research (Ottawa / Canadá)',
+    description: 'Repositório institucional aberto da University of Ottawa com teses, artigos e relatórios científicos bilíngues.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'uottawa',
+  },
+  {
+    id: 'ext_search_auckland',
+    name: 'Buscador ResearchSpace Auckland (Nova Zelândia)',
+    description: 'Repositório aberto da University of Auckland cobrindo ciências, saúde, engenharia e humanidades.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'auckland',
+  },
+  {
+    id: 'ext_search_ub',
+    name: 'Buscador Dipòsit UB (Barcelona / Espanha)',
+    description: 'Repositório digital aberto da Universitat de Barcelona com artigos, teses doutorais e coleções científicas.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ub',
+  },
+  {
+    id: 'ext_search_us',
+    name: 'Buscador idUS Sevilla (Espanha)',
+    description: 'Depósito de investigação da Universidad de Sevilla com milhares de artigos, teses e livros em acesso aberto.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'us',
+  },
+  {
+    id: 'ext_search_asu',
+    name: 'Buscador ASU Dataverse (Arizona / EUA)',
+    description: 'Repositório de dados científicos da Arizona State University com metadados revisados e DOIs persistentes.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'asu',
+  },
+  {
+    id: 'ext_search_fiu',
+    name: 'Buscador FIU Dataverse (Florida / EUA)',
+    description: 'Portal de dados de pesquisa da Florida International University com foco em clima, oceanografia e saúde.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'fiu',
+  },
+  {
+    id: 'ext_search_penn',
+    name: 'Buscador Penn ScholarlyCommons (EUA)',
+    description: 'Repositório aberto da University of Pennsylvania reunindo artigos revisados, working papers e teses em todas as áreas.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'penn',
+  },
+  {
+    id: 'ext_search_vt',
+    name: 'Buscador VTechWorks (Virginia Tech / EUA)',
+    description: 'Repositório institucional da Virginia Tech com dissertações, pesquisas em engenharia, computação e ciências aplicadas.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'vt',
+  },
+  {
+    id: 'ext_search_udel',
+    name: 'Buscador UD Dataverse (Delaware / EUA)',
+    description: 'Repositório de dados científicos da University of Delaware com metadados revisados e identificadores DOI.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'udel',
+  },
+  {
+    id: 'ext_search_nus',
+    name: 'Buscador ScholarBank@NUS (Singapura)',
+    description: 'Repositório aberto da National University of Singapore com artigos, teses e publicações científicas da Ásia-Pacífico.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'nus',
+  },
+  {
+    id: 'ext_search_upza',
+    name: 'Buscador UPSpace (Pretória / África do Sul)',
+    description: 'Repositório institucional da University of Pretoria com pesquisas em saúde, agricultura, ecologia e engenharia.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'upza',
+  },
+  {
+    id: 'ext_search_dut',
+    name: 'Buscador OpenScholar DUT (África do Sul)',
+    description: 'Repositório científico da Durban University of Technology em acesso aberto com teses, artigos e relatórios técnicos.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'dut',
+  },
+  {
+    id: 'ext_search_uibadan',
+    name: 'Buscador UI Repository (Ibadan / Nigéria)',
+    description: 'Repositório institucional da University of Ibadan com produção científica em medicina, agricultura e ciências sociais.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'uibadan',
+  },
+  {
+    id: 'ext_search_ifba',
+    name: 'Buscador IFBA Repositório (Brasil)',
+    description: 'Repositório institucional do Instituto Federal da Bahia reunindo artigos, dissertações e projetos científicos.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ifba',
+  },
+  {
+    id: 'ext_search_ufca',
+    name: 'Buscador UFCA Repositório (Brasil)',
+    description: 'Repositório científico da Universidade Federal do Cariri com pesquisas interdisciplinares e produção regional.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ufca',
+  },
+  {
+    id: 'ext_search_ismt',
+    name: 'Buscador ISMT Repositório (Coimbra / Portugal)',
+    description: 'Repositório institucional do Instituto Superior Miguel Torga com dissertações em psicologia, saúde e comunicação.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ismt',
   },
   {
     id: 'ext_realtime_unified',

@@ -7,10 +7,10 @@ Portal científico de acesso livre e gratuito do ecossistema **WazzimaGiygg** ([
 ## Principais Funcionalidades
  
 ### 1. Busca Unificada em Tempo Real (`WAD.08.1AY.01`)
-Pesquise no acervo local (Firestore) e em fontes científicas externas em uma única consulta, com os resultados exibidos conforme cada fonte responde. Há **78 extensões de busca**, que o administrador pode ativar ou desativar. As fontes incluem artigos, preprints, teses, livros, conjuntos de dados e ensaios clínicos, e pode haver sobreposição entre elas. Parte das consultas depende do servidor (`server.ts`).
+Pesquise no acervo local (Firestore) e em fontes científicas externas em uma única consulta, com os resultados exibidos conforme cada fonte responde. Há **108 extensões de busca**, que o administrador pode ativar ou desativar. As fontes incluem artigos, preprints, teses, livros, conjuntos de dados e ensaios clínicos, e pode haver sobreposição entre elas. Parte das consultas depende do servidor (`server.ts`).
  
 <details>
-<summary>Lista das 78 fontes</summary>
+<summary>Lista das 108 fontes</summary>
  
 | Fonte | Extensão |
 | --- | --- |
@@ -92,6 +92,36 @@ Pesquise no acervo local (Firestore) e em fontes científicas externas em uma ú
 | DaRUS (Stuttgart / Alemanha) | `ext_search_darus` |
 | DataverseNO (Noruega) | `ext_search_dataverseno` |
 | UniMi Dataverse (Milão / Itália) | `ext_search_unimi` |
+| UFV Locus (Brasil) | `ext_search_ufv` |
+| RCAAP Comum (Portugal) | `ext_search_rcaap` |
+| UAc Repositório (Açores / Portugal) | `ext_search_uac` |
+| UTAD Repositório (Portugal) | `ext_search_utad` |
+| Ohio State Knowledge Bank (EUA) | `ext_search_osu` |
+| UVA LibraData (EUA) | `ext_search_uva` |
+| AUSSDA (Áustria) | `ext_search_aussda` |
+| Jülich DATA (Alemanha) | `ext_search_fzjuelich` |
+| CROSSDA (Croácia) | `ext_search_crossda` |
+| PKU Open Data (Pequim / China) | `ext_search_pku` |
+| IFMG Repositório (Brasil) | `ext_search_ifmg` |
+| IPL Repositório (Lisboa / Portugal) | `ext_search_ipl` |
+| IPB Biblioteca Digital (Portugal) | `ext_search_ipb` |
+| Open Knowledge Repository (Banco Mundial) | `ext_search_okr` |
+| uO Research (Ottawa / Canadá) | `ext_search_uottawa` |
+| ResearchSpace Auckland (Nova Zelândia) | `ext_search_auckland` |
+| Dipòsit UB (Barcelona / Espanha) | `ext_search_ub` |
+| idUS Sevilla (Espanha) | `ext_search_us` |
+| ASU Dataverse (Arizona / EUA) | `ext_search_asu` |
+| FIU Dataverse (Florida / EUA) | `ext_search_fiu` |
+| Penn ScholarlyCommons (EUA) | `ext_search_penn` |
+| VTechWorks (Virginia Tech / EUA) | `ext_search_vt` |
+| UD Dataverse (Delaware / EUA) | `ext_search_udel` |
+| ScholarBank@NUS (Singapura) | `ext_search_nus` |
+| UPSpace (Pretória / África do Sul) | `ext_search_upza` |
+| OpenScholar DUT (África do Sul) | `ext_search_dut` |
+| UI Repository (Ibadan / Nigéria) | `ext_search_uibadan` |
+| IFBA Repositório (Brasil) | `ext_search_ifba` |
+| UFCA Repositório (Brasil) | `ext_search_ufca` |
+| ISMT Repositório (Coimbra / Portugal) | `ext_search_ismt` |
  
 </details>
  

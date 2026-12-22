@@ -843,6 +843,36 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="darus">DaRUS (Stuttgart / Alemanha)</option>
                 <option value="dataverseno">DataverseNO (Noruega)</option>
                 <option value="unimi">UniMi Dataverse (Milão / Itália)</option>
+                <option value="ufv">UFV Locus (Brasil)</option>
+                <option value="rcaap">RCAAP Comum (Portugal)</option>
+                <option value="uac">UAc Repositório (Açores / Portugal)</option>
+                <option value="utad">UTAD Repositório (Portugal)</option>
+                <option value="osu">Ohio State Knowledge Bank (EUA)</option>
+                <option value="uva">UVA LibraData (EUA)</option>
+                <option value="aussda">AUSSDA (Áustria)</option>
+                <option value="fzjuelich">Jülich DATA (Alemanha)</option>
+                <option value="crossda">CROSSDA (Croácia)</option>
+                <option value="pku">PKU Open Data (Pequim / China)</option>
+                <option value="ifmg">IFMG Repositório (Brasil)</option>
+                <option value="ipl">IPL Repositório (Lisboa / Portugal)</option>
+                <option value="ipb">IPB Biblioteca Digital (Portugal)</option>
+                <option value="okr">Open Knowledge Repository (Banco Mundial)</option>
+                <option value="uottawa">uO Research (Ottawa / Canadá)</option>
+                <option value="auckland">ResearchSpace Auckland (Nova Zelândia)</option>
+                <option value="ub">Dipòsit UB (Barcelona / Espanha)</option>
+                <option value="us">idUS Sevilla (Espanha)</option>
+                <option value="asu">ASU Dataverse (Arizona / EUA)</option>
+                <option value="fiu">FIU Dataverse (Florida / EUA)</option>
+                <option value="penn">Penn ScholarlyCommons (EUA)</option>
+                <option value="vt">VTechWorks (Virginia Tech / EUA)</option>
+                <option value="udel">UD Dataverse (Delaware / EUA)</option>
+                <option value="nus">ScholarBank@NUS (Singapura)</option>
+                <option value="upza">UPSpace (Pretória / África do Sul)</option>
+                <option value="dut">OpenScholar DUT (África do Sul)</option>
+                <option value="uibadan">UI Repository (Ibadan / Nigéria)</option>
+                <option value="ifba">IFBA Repositório (Brasil)</option>
+                <option value="ufca">UFCA Repositório (Brasil)</option>
+                <option value="ismt">ISMT Repositório (Coimbra / Portugal)</option>
               </select>
             </div>
 

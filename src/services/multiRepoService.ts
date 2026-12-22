@@ -4607,6 +4607,396 @@ export async function searchUnimiDataverse(params: RepoSearchParams): Promise<Re
   });
 }
 
+export async function searchUfvLocus(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ufv',
+    idPrefix: 'ufv',
+    sourceRepo: 'UFV Locus',
+    defaultJournal: 'Locus / Univ. Federal de Viçosa',
+    defaultDesc: 'Produção científica, teses e dissertações da Universidade Federal de Viçosa (Brasil).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://locus.ufv.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchRcaapComum(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/rcaap',
+    idPrefix: 'rcaap',
+    sourceRepo: 'RCAAP Comum',
+    defaultJournal: 'RCAAP / Repositório Comum',
+    defaultDesc: 'Produção científica em acesso aberto das instituições integradas ao RCAAP (Portugal).',
+    defaultLanguage: 'pt-PT',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://comum.rcaap.pt/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUacRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uac',
+    idPrefix: 'uac',
+    sourceRepo: 'UAc Repositório',
+    defaultJournal: 'Repositório Univ. dos Açores',
+    defaultDesc: 'Publicações científicas e teses da Universidade dos Açores (Portugal).',
+    defaultLanguage: 'pt-PT',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repositorio.uac.pt/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUtadRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/utad',
+    idPrefix: 'utad',
+    sourceRepo: 'UTAD Repositório',
+    defaultJournal: 'Repositório UTAD',
+    defaultDesc: 'Produção acadêmica e científica da Univ. de Trás-os-Montes e Alto Douro (Portugal).',
+    defaultLanguage: 'pt-PT',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repositorio.utad.pt/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchOsuKnowledgeBank(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/osu',
+    idPrefix: 'osu',
+    sourceRepo: 'Ohio State Knowledge Bank',
+    defaultJournal: 'The Ohio State University',
+    defaultDesc: 'Artigos, periódicos e coleções digitais abertas da Ohio State University (EUA).',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://kb.osu.edu/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUvaLibraData(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uva',
+    idPrefix: 'uva',
+    sourceRepo: 'UVA LibraData',
+    defaultJournal: 'LibraData / Univ. of Virginia',
+    defaultDesc: 'Conjuntos de dados científicos da University of Virginia (EUA).',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://dataverse.lib.virginia.edu/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchAussdaArchive(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/aussda',
+    idPrefix: 'aussda',
+    sourceRepo: 'AUSSDA',
+    defaultJournal: 'AUSSDA / Áustria',
+    defaultDesc: 'Dados abertos de pesquisa em ciências sociais do arquivo austríaco AUSSDA.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://data.aussda.at/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchFzJuelichData(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fzjuelich',
+    idPrefix: 'fzjuelich',
+    sourceRepo: 'Jülich DATA',
+    defaultJournal: 'Forschungszentrum Jülich',
+    defaultDesc: 'Dados científicos de energia, física e computação do Forschungszentrum Jülich (Alemanha).',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://data.fz-juelich.de/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchCrossdaArchive(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/crossda',
+    idPrefix: 'crossda',
+    sourceRepo: 'CROSSDA',
+    defaultJournal: 'CROSSDA / Croácia',
+    defaultDesc: 'Arquivo nacional croata de dados em ciências sociais em acesso aberto.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://data.crossda.hr/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchPkuOpenData(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/pku',
+    idPrefix: 'pku',
+    sourceRepo: 'PKU Open Data',
+    defaultJournal: 'Peking University Open Data',
+    defaultDesc: 'Dados científicos abertos da Universidade de Pequim (China).',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://opendata.pku.edu.cn/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchIfmgRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ifmg',
+    idPrefix: 'ifmg',
+    sourceRepo: 'IFMG Repositório',
+    defaultJournal: 'Repositório IFMG',
+    defaultDesc: 'Produção acadêmica e científica do Instituto Federal de Minas Gerais (Brasil).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repositorio.ifmg.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchIplRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ipl',
+    idPrefix: 'ipl',
+    sourceRepo: 'IPL Repositório',
+    defaultJournal: 'Repositório Politécnico de Lisboa',
+    defaultDesc: 'Publicações científicas do Instituto Politécnico de Lisboa (Portugal).',
+    defaultLanguage: 'pt-PT',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repositorio.ipl.pt/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchIpbRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ipb',
+    idPrefix: 'ipb',
+    sourceRepo: 'IPB Biblioteca Digital',
+    defaultJournal: 'Biblioteca Digital IPB',
+    defaultDesc: 'Acervo científico do Instituto Politécnico de Bragança (Portugal).',
+    defaultLanguage: 'pt-PT',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://bibliotecadigital.ipb.pt/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchOkrRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/okr',
+    idPrefix: 'okr',
+    sourceRepo: 'Open Knowledge Repository',
+    defaultJournal: 'World Bank Open Knowledge',
+    defaultDesc: 'Livros, artigos e relatórios científicos em acesso aberto do Open Knowledge Repository (Banco Mundial).',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://openknowledge.worldbank.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUottawaResearch(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uottawa',
+    idPrefix: 'uottawa',
+    sourceRepo: 'uO Research',
+    defaultJournal: 'University of Ottawa',
+    defaultDesc: 'Pesquisas científicas, teses e artigos da University of Ottawa (Canadá).',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://ruor.uottawa.ca/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchAucklandResearch(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/auckland',
+    idPrefix: 'auckland',
+    sourceRepo: 'ResearchSpace Auckland',
+    defaultJournal: 'University of Auckland',
+    defaultDesc: 'Acervo aberto de pesquisas e teses da University of Auckland (Nova Zelândia).',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://researchspace.auckland.ac.nz/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUbDiposit(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ub',
+    idPrefix: 'ub',
+    sourceRepo: 'Dipòsit UB',
+    defaultJournal: 'Universitat de Barcelona',
+    defaultDesc: 'Artigos e teses em acesso aberto da Universitat de Barcelona (Espanha).',
+    defaultLanguage: 'es-ES',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://diposit.ub.edu/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUsIdus(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/us',
+    idPrefix: 'us',
+    sourceRepo: 'idUS Sevilla',
+    defaultJournal: 'Universidad de Sevilla',
+    defaultDesc: 'Depósito de investigação científica da Universidad de Sevilla (Espanha).',
+    defaultLanguage: 'es-ES',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://idus.us.es/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchAsuDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/asu',
+    idPrefix: 'asu',
+    sourceRepo: 'ASU Dataverse',
+    defaultJournal: 'Arizona State University',
+    defaultDesc: 'Conjuntos de dados científicos da Arizona State University (EUA).',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://dataverse.asu.edu/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchFiuDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fiu',
+    idPrefix: 'fiu',
+    sourceRepo: 'FIU Dataverse',
+    defaultJournal: 'Florida International University',
+    defaultDesc: 'Dados científicos abertos da Florida International University (EUA).',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://dataverse.fiu.edu/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchPennCommons(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/penn',
+    idPrefix: 'penn',
+    sourceRepo: 'Penn ScholarlyCommons',
+    defaultJournal: 'University of Pennsylvania',
+    defaultDesc: 'Artigos, working papers e teses em acesso aberto da University of Pennsylvania (EUA).',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repository.upenn.edu/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchVTechWorks(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/vt',
+    idPrefix: 'vt',
+    sourceRepo: 'VTechWorks',
+    defaultJournal: 'Virginia Tech',
+    defaultDesc: 'Pesquisas em engenharia, computação e ciências da Virginia Tech (EUA).',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://vtechworks.lib.vt.edu/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUdelDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/udel',
+    idPrefix: 'udel',
+    sourceRepo: 'UD Dataverse',
+    defaultJournal: 'University of Delaware',
+    defaultDesc: 'Conjuntos de dados científicos da University of Delaware (EUA).',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://dataverse.udel.edu/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchNusScholarBank(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nus',
+    idPrefix: 'nus',
+    sourceRepo: 'ScholarBank@NUS',
+    defaultJournal: 'National University of Singapore',
+    defaultDesc: 'Artigos e teses abertas da National University of Singapore (Singapura).',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://scholarbank.nus.edu.sg/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUpPretoria(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/upza',
+    idPrefix: 'upza',
+    sourceRepo: 'UPSpace Pretoria',
+    defaultJournal: 'University of Pretoria',
+    defaultDesc: 'Publicações científicas da University of Pretoria (África do Sul).',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repository.up.ac.za/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchDutOpenScholar(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/dut',
+    idPrefix: 'dut',
+    sourceRepo: 'OpenScholar DUT',
+    defaultJournal: 'Durban University of Technology',
+    defaultDesc: 'Artigos e teses abertas da Durban University of Technology (África do Sul).',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://openscholar.dut.ac.za/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUiIbadan(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uibadan',
+    idPrefix: 'uibadan',
+    sourceRepo: 'UI Repository',
+    defaultJournal: 'University of Ibadan',
+    defaultDesc: 'Produção acadêmica e científica da University of Ibadan (Nigéria).',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repository.ui.edu.ng/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchIfbaRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ifba',
+    idPrefix: 'ifba',
+    sourceRepo: 'IFBA Repositório',
+    defaultJournal: 'Repositório IFBA',
+    defaultDesc: 'Produção acadêmica e científica do Instituto Federal da Bahia (Brasil).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repositorio.ifba.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUfcaRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ufca',
+    idPrefix: 'ufca',
+    sourceRepo: 'UFCA Repositório',
+    defaultJournal: 'Repositório UFCA',
+    defaultDesc: 'Produção acadêmica e científica da Universidade Federal do Cariri (Brasil).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repositorio.ufca.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchIsmtRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ismt',
+    idPrefix: 'ismt',
+    sourceRepo: 'ISMT Repositório',
+    defaultJournal: 'Instituto Superior Miguel Torga',
+    defaultDesc: 'Dissertações e artigos do Instituto Superior Miguel Torga (Coimbra, Portugal).',
+    defaultLanguage: 'pt-PT',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repositorio.ismt.pt/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -4940,6 +5330,126 @@ export async function searchAllActiveReposStreaming(
     unimi: {
       label: 'UniMi Dataverse',
       fn: () => searchUnimiDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ufv: {
+      label: 'UFV Locus',
+      fn: () => searchUfvLocus({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    rcaap: {
+      label: 'RCAAP Comum',
+      fn: () => searchRcaapComum({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uac: {
+      label: 'UAc Repositório',
+      fn: () => searchUacRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    utad: {
+      label: 'UTAD Repositório',
+      fn: () => searchUtadRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    osu: {
+      label: 'Ohio State Knowledge Bank',
+      fn: () => searchOsuKnowledgeBank({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uva: {
+      label: 'UVA LibraData',
+      fn: () => searchUvaLibraData({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    aussda: {
+      label: 'AUSSDA',
+      fn: () => searchAussdaArchive({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fzjuelich: {
+      label: 'Jülich DATA',
+      fn: () => searchFzJuelichData({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    crossda: {
+      label: 'CROSSDA',
+      fn: () => searchCrossdaArchive({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    pku: {
+      label: 'PKU Open Data',
+      fn: () => searchPkuOpenData({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ifmg: {
+      label: 'IFMG Repositório',
+      fn: () => searchIfmgRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ipl: {
+      label: 'IPL Repositório',
+      fn: () => searchIplRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ipb: {
+      label: 'IPB Biblioteca Digital',
+      fn: () => searchIpbRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    okr: {
+      label: 'Open Knowledge Repository',
+      fn: () => searchOkrRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uottawa: {
+      label: 'uO Research',
+      fn: () => searchUottawaResearch({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    auckland: {
+      label: 'ResearchSpace Auckland',
+      fn: () => searchAucklandResearch({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ub: {
+      label: 'Dipòsit UB',
+      fn: () => searchUbDiposit({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    us: {
+      label: 'idUS Sevilla',
+      fn: () => searchUsIdus({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    asu: {
+      label: 'ASU Dataverse',
+      fn: () => searchAsuDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fiu: {
+      label: 'FIU Dataverse',
+      fn: () => searchFiuDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    penn: {
+      label: 'Penn ScholarlyCommons',
+      fn: () => searchPennCommons({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    vt: {
+      label: 'VTechWorks',
+      fn: () => searchVTechWorks({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    udel: {
+      label: 'UD Dataverse',
+      fn: () => searchUdelDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nus: {
+      label: 'ScholarBank@NUS',
+      fn: () => searchNusScholarBank({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    upza: {
+      label: 'UPSpace Pretoria',
+      fn: () => searchUpPretoria({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    dut: {
+      label: 'OpenScholar DUT',
+      fn: () => searchDutOpenScholar({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uibadan: {
+      label: 'UI Repository',
+      fn: () => searchUiIbadan({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ifba: {
+      label: 'IFBA Repositório',
+      fn: () => searchIfbaRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ufca: {
+      label: 'UFCA Repositório',
+      fn: () => searchUfcaRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ismt: {
+      label: 'ISMT Repositório',
+      fn: () => searchIsmtRepository({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 
