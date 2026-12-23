@@ -140,6 +140,78 @@ import {
   searchCrossrefWorks,
   searchCsucDataverse,
   searchCuhkResearchData,
+  searchCipDataverse,
+  searchIfalBrazil,
+  searchUfcspaBrazil,
+  searchCiforData,
+  searchUmkPoland,
+  searchBrinDataverse,
+  searchEnapBrazil,
+  searchNycuDataverse,
+  searchLidaLithuania,
+  searchUlpgcAcceda,
+  searchUwWarsawPoland,
+  searchOdisseiNetherlands,
+  searchVsbOstrava,
+  searchUpcePardubice,
+  searchTulLiberec,
+  searchIyteIzmir,
+  searchUludagBursa,
+  searchMackenzieBrazil,
+  searchBauIstanbul,
+  searchBalikesirTurkey,
+  searchUrRzeszowPoland,
+  searchKulLublinPoland,
+  searchLodzTechPoland,
+  searchNieSingapore,
+  searchUnescBrazil,
+  searchIppPorto,
+  searchBeykozTurkey,
+  searchKuLeuvenBelgium,
+  searchUtrechtRepoNetherlands,
+  searchGtuGebzeTurkey,
+  searchDicleTurkey,
+  searchOmuSamsunTurkey,
+  searchComuCanakkaleTurkey,
+  searchPauPamukkaleTurkey,
+  searchIzuIstanbulTurkey,
+  searchIhuIbnHaldunTurkey,
+  searchIpSantaremPortugal,
+  searchKtisisCutCyprus,
+  searchUnluLujanArgentina,
+  searchBtuBursaTurkey,
+  searchBartinTurkey,
+  searchUskudarTurkey,
+  searchUsakTurkey,
+  searchSinopTurkey,
+  searchErzurumTechTurkey,
+  searchOhuNigdeTurkey,
+  searchAdnanMenderesTurkey,
+  searchCankiriKaratekinTurkey,
+  searchUtkTraceUsa,
+  searchUnimelbMinervaAustralia,
+  searchUcsBrazil,
+  searchIbictRidiBrazil,
+  searchIfrjBrazil,
+  searchUniubeBrazil,
+  searchAdattarDebrecenHungary,
+  searchEmuEstonia,
+  searchAnNajahPalestine,
+  searchBracUnivBangladesh,
+  searchNorthSouthBangladesh,
+  searchUnivenSouthAfrica,
+  searchNasaJplDataverse,
+  searchMblwhoiDataverse,
+  searchCsdaCzechDataverse,
+  searchAdpSloveniaDataverse,
+  searchDataverseLatvia,
+  searchCidacsBrazilDataverse,
+  searchOpenForestDataPoland,
+  searchIssdaIrelandDataverse,
+  searchDataDoiEstonia,
+  searchDataverseUkraine,
+  searchHkustDataSpace,
+  searchIitItalyDataverse,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -926,7 +998,79 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'eciencia_dv' ||
     dataSource === 'esan' ||
     dataSource === 'sciencespo' ||
-    dataSource === 'cuhk_dv';
+    dataSource === 'cuhk_dv' ||
+    dataSource === 'cip_dv' ||
+    dataSource === 'ifal_br' ||
+    dataSource === 'ufcspa_br' ||
+    dataSource === 'cifor_dv' ||
+    dataSource === 'umk_pl' ||
+    dataSource === 'brin_dv' ||
+    dataSource === 'enap_br' ||
+    dataSource === 'nycu_dv' ||
+    dataSource === 'lida_dv' ||
+    dataSource === 'ulpgc_es' ||
+    dataSource === 'uw_warsaw' ||
+    dataSource === 'odissei_dv' ||
+    dataSource === 'vsb_cz' ||
+    dataSource === 'up_cz' ||
+    dataSource === 'tul_cz' ||
+    dataSource === 'iyte_tr' ||
+    dataSource === 'uludag_tr' ||
+    dataSource === 'mackenzie_br' ||
+    dataSource === 'bau_tr' ||
+    dataSource === 'balikesir_tr' ||
+    dataSource === 'ur_pl' ||
+    dataSource === 'kul_pl' ||
+    dataSource === 'p_lodz' ||
+    dataSource === 'nie_dv' ||
+    dataSource === 'unesc_br' ||
+    dataSource === 'ipp_pt' ||
+    dataSource === 'beykoz_tr' ||
+    dataSource === 'kuleuven_be' ||
+    dataSource === 'uu_repo_nl' ||
+    dataSource === 'gtu_tr' ||
+    dataSource === 'dicle_tr' ||
+    dataSource === 'omu_tr' ||
+    dataSource === 'comu_tr' ||
+    dataSource === 'pau_tr' ||
+    dataSource === 'izu_tr' ||
+    dataSource === 'ihu_tr' ||
+    dataSource === 'ipsantarem_pt' ||
+    dataSource === 'cut_cy' ||
+    dataSource === 'unlu_ar' ||
+    dataSource === 'btu_tr' ||
+    dataSource === 'bartin_tr' ||
+    dataSource === 'uskudar_tr' ||
+    dataSource === 'usak_tr' ||
+    dataSource === 'sinop_tr' ||
+    dataSource === 'erzurum_tr' ||
+    dataSource === 'ohu_tr' ||
+    dataSource === 'adnan_tr' ||
+    dataSource === 'cankiri_tr' ||
+    dataSource === 'utk_us' ||
+    dataSource === 'unimelb_au' ||
+    dataSource === 'ucs_br' ||
+    dataSource === 'ibict_br' ||
+    dataSource === 'ifrj_br' ||
+    dataSource === 'uniube_br' ||
+    dataSource === 'adattar_hu' ||
+    dataSource === 'emu_ee' ||
+    dataSource === 'najah_ps' ||
+    dataSource === 'bracu_bd' ||
+    dataSource === 'nsu_bd' ||
+    dataSource === 'univen_za' ||
+    dataSource === 'jpl_dv' ||
+    dataSource === 'whoi_dv' ||
+    dataSource === 'csda_dv' ||
+    dataSource === 'adp_dv' ||
+    dataSource === 'lv_dv' ||
+    dataSource === 'cidacs_dv' ||
+    dataSource === 'ofd_dv' ||
+    dataSource === 'issda_dv' ||
+    dataSource === 'datadoi_dv' ||
+    dataSource === 'ua_dv' ||
+    dataSource === 'hkust_dv' ||
+    dataSource === 'iit_dv';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -3524,6 +3668,654 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'cip_dv') {
+        return searchCipDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ifal_br') {
+        return searchIfalBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ufcspa_br') {
+        return searchUfcspaBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'cifor_dv') {
+        return searchCiforData({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'umk_pl') {
+        return searchUmkPoland({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'brin_dv') {
+        return searchBrinDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'enap_br') {
+        return searchEnapBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nycu_dv') {
+        return searchNycuDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'lida_dv') {
+        return searchLidaLithuania({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ulpgc_es') {
+        return searchUlpgcAcceda({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uw_warsaw') {
+        return searchUwWarsawPoland({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'odissei_dv') {
+        return searchOdisseiNetherlands({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'vsb_cz') {
+        return searchVsbOstrava({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'up_cz') {
+        return searchUpcePardubice({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'tul_cz') {
+        return searchTulLiberec({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'iyte_tr') {
+        return searchIyteIzmir({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uludag_tr') {
+        return searchUludagBursa({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'mackenzie_br') {
+        return searchMackenzieBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'bau_tr') {
+        return searchBauIstanbul({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'balikesir_tr') {
+        return searchBalikesirTurkey({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ur_pl') {
+        return searchUrRzeszowPoland({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'kul_pl') {
+        return searchKulLublinPoland({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'p_lodz') {
+        return searchLodzTechPoland({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nie_dv') {
+        return searchNieSingapore({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unesc_br') {
+        return searchUnescBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ipp_pt') {
+        return searchIppPorto({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'beykoz_tr') {
+        return searchBeykozTurkey({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'kuleuven_be') {
+        return searchKuLeuvenBelgium({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uu_repo_nl') {
+        return searchUtrechtRepoNetherlands({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'gtu_tr') {
+        return searchGtuGebzeTurkey({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'dicle_tr') {
+        return searchDicleTurkey({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'omu_tr') {
+        return searchOmuSamsunTurkey({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'comu_tr') {
+        return searchComuCanakkaleTurkey({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'pau_tr') {
+        return searchPauPamukkaleTurkey({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'izu_tr') {
+        return searchIzuIstanbulTurkey({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ihu_tr') {
+        return searchIhuIbnHaldunTurkey({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ipsantarem_pt') {
+        return searchIpSantaremPortugal({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'cut_cy') {
+        return searchKtisisCutCyprus({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unlu_ar') {
+        return searchUnluLujanArgentina({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'btu_tr') {
+        return searchBtuBursaTurkey({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'bartin_tr') {
+        return searchBartinTurkey({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uskudar_tr') {
+        return searchUskudarTurkey({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'usak_tr') {
+        return searchUsakTurkey({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'sinop_tr') {
+        return searchSinopTurkey({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'erzurum_tr') {
+        return searchErzurumTechTurkey({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ohu_tr') {
+        return searchOhuNigdeTurkey({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'adnan_tr') {
+        return searchAdnanMenderesTurkey({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'cankiri_tr') {
+        return searchCankiriKaratekinTurkey({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'utk_us') {
+        return searchUtkTraceUsa({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unimelb_au') {
+        return searchUnimelbMinervaAustralia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ucs_br') {
+        return searchUcsBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ibict_br') {
+        return searchIbictRidiBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ifrj_br') {
+        return searchIfrjBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uniube_br') {
+        return searchUniubeBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'adattar_hu') {
+        return searchAdattarDebrecenHungary({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'emu_ee') {
+        return searchEmuEstonia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'najah_ps') {
+        return searchAnNajahPalestine({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'bracu_bd') {
+        return searchBracUnivBangladesh({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nsu_bd') {
+        return searchNorthSouthBangladesh({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'univen_za') {
+        return searchUnivenSouthAfrica({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'jpl_dv') {
+        return searchNasaJplDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'whoi_dv') {
+        return searchMblwhoiDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'csda_dv') {
+        return searchCsdaCzechDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'adp_dv') {
+        return searchAdpSloveniaDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'lv_dv') {
+        return searchDataverseLatvia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'cidacs_dv') {
+        return searchCidacsBrazilDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ofd_dv') {
+        return searchOpenForestDataPoland({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'issda_dv') {
+        return searchIssdaIrelandDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'datadoi_dv') {
+        return searchDataDoiEstonia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ua_dv') {
+        return searchDataverseUkraine({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'hkust_dv') {
+        return searchHkustDataSpace({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'iit_dv') {
+        return searchIitItalyDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -4054,6 +4846,78 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'esan' ||
       dataSource === 'sciencespo' ||
       dataSource === 'cuhk_dv' ||
+      dataSource === 'cip_dv' ||
+      dataSource === 'ifal_br' ||
+      dataSource === 'ufcspa_br' ||
+      dataSource === 'cifor_dv' ||
+      dataSource === 'umk_pl' ||
+      dataSource === 'brin_dv' ||
+      dataSource === 'enap_br' ||
+      dataSource === 'nycu_dv' ||
+      dataSource === 'lida_dv' ||
+      dataSource === 'ulpgc_es' ||
+      dataSource === 'uw_warsaw' ||
+      dataSource === 'odissei_dv' ||
+      dataSource === 'vsb_cz' ||
+      dataSource === 'up_cz' ||
+      dataSource === 'tul_cz' ||
+      dataSource === 'iyte_tr' ||
+      dataSource === 'uludag_tr' ||
+      dataSource === 'mackenzie_br' ||
+      dataSource === 'bau_tr' ||
+      dataSource === 'balikesir_tr' ||
+      dataSource === 'ur_pl' ||
+      dataSource === 'kul_pl' ||
+      dataSource === 'p_lodz' ||
+      dataSource === 'nie_dv' ||
+      dataSource === 'unesc_br' ||
+      dataSource === 'ipp_pt' ||
+      dataSource === 'beykoz_tr' ||
+      dataSource === 'kuleuven_be' ||
+      dataSource === 'uu_repo_nl' ||
+      dataSource === 'gtu_tr' ||
+      dataSource === 'dicle_tr' ||
+      dataSource === 'omu_tr' ||
+      dataSource === 'comu_tr' ||
+      dataSource === 'pau_tr' ||
+      dataSource === 'izu_tr' ||
+      dataSource === 'ihu_tr' ||
+      dataSource === 'ipsantarem_pt' ||
+      dataSource === 'cut_cy' ||
+      dataSource === 'unlu_ar' ||
+      dataSource === 'btu_tr' ||
+      dataSource === 'bartin_tr' ||
+      dataSource === 'uskudar_tr' ||
+      dataSource === 'usak_tr' ||
+      dataSource === 'sinop_tr' ||
+      dataSource === 'erzurum_tr' ||
+      dataSource === 'ohu_tr' ||
+      dataSource === 'adnan_tr' ||
+      dataSource === 'cankiri_tr' ||
+      dataSource === 'utk_us' ||
+      dataSource === 'unimelb_au' ||
+      dataSource === 'ucs_br' ||
+      dataSource === 'ibict_br' ||
+      dataSource === 'ifrj_br' ||
+      dataSource === 'uniube_br' ||
+      dataSource === 'adattar_hu' ||
+      dataSource === 'emu_ee' ||
+      dataSource === 'najah_ps' ||
+      dataSource === 'bracu_bd' ||
+      dataSource === 'nsu_bd' ||
+      dataSource === 'univen_za' ||
+      dataSource === 'jpl_dv' ||
+      dataSource === 'whoi_dv' ||
+      dataSource === 'csda_dv' ||
+      dataSource === 'adp_dv' ||
+      dataSource === 'lv_dv' ||
+      dataSource === 'cidacs_dv' ||
+      dataSource === 'ofd_dv' ||
+      dataSource === 'issda_dv' ||
+      dataSource === 'datadoi_dv' ||
+      dataSource === 'ua_dv' ||
+      dataSource === 'hkust_dv' ||
+      dataSource === 'iit_dv' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -4640,6 +5504,78 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'esan', label: 'ESAN (Peru)', icon: LineChart },
                 { id: 'sciencespo', label: 'Sciences Po (França)', icon: Database },
                 { id: 'cuhk_dv', label: 'CUHK Data (Hong Kong)', icon: Database },
+                { id: 'cip_dv', label: 'CIP Dataverse (Peru / CGIAR)', icon: Leaf },
+                { id: 'ifal_br', label: 'IFAL (Brasil)', icon: School },
+                { id: 'ufcspa_br', label: 'UFCSPA (Brasil)', icon: HeartPulse },
+                { id: 'cifor_dv', label: 'CIFOR Data (Indonésia)', icon: Leaf },
+                { id: 'umk_pl', label: 'UMK (Polônia)', icon: Landmark },
+                { id: 'brin_dv', label: 'BRIN Data (Indonésia)', icon: Database },
+                { id: 'enap_br', label: 'ENAP (Brasil)', icon: Landmark },
+                { id: 'nycu_dv', label: 'NYCU Data (Taiwan)', icon: Database },
+                { id: 'lida_dv', label: 'LiDA Data (Lituânia)', icon: Database },
+                { id: 'ulpgc_es', label: 'AccedaCRIS ULPGC (Espanha)', icon: GraduationCap },
+                { id: 'uw_warsaw', label: 'UW Varsóvia (Polônia)', icon: BookOpen },
+                { id: 'odissei_dv', label: 'ODISSEI (Holanda)', icon: Globe },
+                { id: 'vsb_cz', label: 'VSB-TUO Ostrava (Rep. Tcheca)', icon: Landmark },
+                { id: 'up_cz', label: 'UPCE Pardubice (Rep. Tcheca)', icon: GraduationCap },
+                { id: 'tul_cz', label: 'TUL Liberec (Rep. Tcheca)', icon: School },
+                { id: 'iyte_tr', label: 'IYTE Izmir Tech (Turquia)', icon: Landmark },
+                { id: 'uludag_tr', label: 'Bursa Uludağ (Turquia)', icon: School },
+                { id: 'mackenzie_br', label: 'Mackenzie Adelpha (Brasil)', icon: GraduationCap },
+                { id: 'bau_tr', label: 'Bahçeşehir Univ. (Turquia)', icon: School },
+                { id: 'balikesir_tr', label: 'Balıkesir Univ. (Turquia)', icon: Landmark },
+                { id: 'ur_pl', label: 'UR Rzeszów (Polônia)', icon: BookOpen },
+                { id: 'kul_pl', label: 'KUL Lublin (Polônia)', icon: BookOpen },
+                { id: 'p_lodz', label: 'Łódź Tech (Polônia)', icon: Landmark },
+                { id: 'nie_dv', label: 'NIE Data (Singapura)', icon: Database },
+                { id: 'unesc_br', label: 'UNESC (Brasil)', icon: GraduationCap },
+                { id: 'ipp_pt', label: 'RECIPP Porto (Portugal)', icon: School },
+                { id: 'beykoz_tr', label: 'Beykoz Univ. (Turquia)', icon: BookOpen },
+                { id: 'kuleuven_be', label: 'Lirias KU Leuven (Bélgica)', icon: Landmark },
+                { id: 'uu_repo_nl', label: 'Utrecht Univ. (Países Baixos)', icon: Globe },
+                { id: 'gtu_tr', label: 'GTU Gebze Tech (Turquia)', icon: Landmark },
+                { id: 'dicle_tr', label: 'Dicle Univ. (Turquia)', icon: School },
+                { id: 'omu_tr', label: 'OMU Samsun (Turquia)', icon: GraduationCap },
+                { id: 'comu_tr', label: 'COMU Çanakkale (Turquia)', icon: School },
+                { id: 'pau_tr', label: 'PAU Pamukkale (Turquia)', icon: BookOpen },
+                { id: 'izu_tr', label: 'IZU Istanbul (Turquia)', icon: GraduationCap },
+                { id: 'ihu_tr', label: 'IHU Ibn Haldun (Turquia)', icon: BookOpen },
+                { id: 'ipsantarem_pt', label: 'IPSantarém (Portugal)', icon: School },
+                { id: 'cut_cy', label: 'Ktisis CUT (Chipre)', icon: Globe },
+                { id: 'unlu_ar', label: 'RI UNLu Luján (Argentina)', icon: GraduationCap },
+                { id: 'btu_tr', label: 'Bursa Tech (Turquia)', icon: Landmark },
+                { id: 'bartin_tr', label: 'Bartın Univ. (Turquia)', icon: School },
+                { id: 'uskudar_tr', label: 'Üsküdar Univ. (Turquia)', icon: HeartPulse },
+                { id: 'usak_tr', label: 'Uşak Univ. (Turquia)', icon: BookOpen },
+                { id: 'sinop_tr', label: 'Sinop Univ. (Turquia)', icon: Leaf },
+                { id: 'erzurum_tr', label: 'Erzurum Tech (Turquia)', icon: Landmark },
+                { id: 'ohu_tr', label: 'Ömer Halisdemir (Turquia)', icon: GraduationCap },
+                { id: 'adnan_tr', label: 'Adnan Menderes (Turquia)', icon: School },
+                { id: 'cankiri_tr', label: 'Çankırı Karatekin (Turquia)', icon: BookOpen },
+                { id: 'utk_us', label: 'TRACE Tennessee (EUA)', icon: Landmark },
+                { id: 'unimelb_au', label: 'Minerva Melbourne (Austrália)', icon: Globe },
+                { id: 'ucs_br', label: 'UCS (Brasil)', icon: GraduationCap },
+                { id: 'ibict_br', label: 'RIDI IBICT (Brasil)', icon: Database },
+                { id: 'ifrj_br', label: 'IFRJ (Brasil)', icon: School },
+                { id: 'uniube_br', label: 'Uniube (Brasil)', icon: GraduationCap },
+                { id: 'adattar_hu', label: 'Adattár Debrecen (Hungria)', icon: Database },
+                { id: 'emu_ee', label: 'EMU DSpace (Estônia)', icon: Leaf },
+                { id: 'najah_ps', label: 'An-Najah (Palestina)', icon: Landmark },
+                { id: 'bracu_bd', label: 'BRAC Univ. (Bangladesh)', icon: School },
+                { id: 'nsu_bd', label: 'North South (Bangladesh)', icon: GraduationCap },
+                { id: 'univen_za', label: 'UniVen (África do Sul)', icon: Leaf },
+                { id: 'jpl_dv', label: 'NASA JPL (EUA)', icon: Globe },
+                { id: 'whoi_dv', label: 'MBLWHOI (EUA)', icon: Database },
+                { id: 'csda_dv', label: 'CSDA (Rep. Tcheca)', icon: Database },
+                { id: 'adp_dv', label: 'ADP (Eslovênia)', icon: Database },
+                { id: 'lv_dv', label: 'DataverseLV (Letônia)', icon: Database },
+                { id: 'cidacs_dv', label: 'CIDACS (Brasil)', icon: HeartPulse },
+                { id: 'ofd_dv', label: 'Open Forest Data (Polônia)', icon: Leaf },
+                { id: 'issda_dv', label: 'ISSDA (Irlanda)', icon: Database },
+                { id: 'datadoi_dv', label: 'DATADOI (Estônia)', icon: Database },
+                { id: 'ua_dv', label: 'DataverseUA (Ucrânia)', icon: Database },
+                { id: 'hkust_dv', label: 'DataSpace@HKUST (Hong Kong)', icon: Database },
+                { id: 'iit_dv', label: 'IIT Dataverse (Itália)', icon: Database },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>

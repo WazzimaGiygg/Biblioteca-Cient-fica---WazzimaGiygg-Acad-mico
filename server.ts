@@ -4242,6 +4242,634 @@ async function startServer() {
     });
   });
 
+  app.post('/api/repos/cip_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://data.cipotato.org',
+      defaultTerm: 'data',
+      label: 'CIP Dataverse',
+    });
+  });
+
+  app.post('/api/repos/ifal_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ifal.edu.br',
+      fallbackHandleOrigin: 'https://repositorio.ifal.edu.br',
+      defaultTerm: 'energia',
+      label: 'IFAL Repositório',
+    });
+  });
+
+  app.post('/api/repos/ufcspa_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ufcspa.edu.br',
+      fallbackHandleOrigin: 'https://repositorio.ufcspa.edu.br',
+      defaultTerm: 'energia',
+      label: 'UFCSPA Repositório',
+    });
+  });
+
+  app.post('/api/repos/cifor_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://data.cifor.org',
+      defaultTerm: 'forest',
+      label: 'CIFOR Data',
+    });
+  });
+
+  app.post('/api/repos/umk_pl', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repozytorium.umk.pl',
+      fallbackHandleOrigin: 'https://repozytorium.umk.pl',
+      defaultTerm: 'energy',
+      label: 'UMK Repozytorium',
+    });
+  });
+
+  app.post('/api/repos/brin_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://data.brin.go.id',
+      defaultTerm: 'energy',
+      label: 'BRIN Dataverse',
+    });
+  });
+
+  app.post('/api/repos/enap_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.enap.gov.br',
+      fallbackHandleOrigin: 'https://repositorio.enap.gov.br',
+      defaultTerm: 'energia',
+      label: 'ENAP Repositório',
+    });
+  });
+
+  app.post('/api/repos/nycu_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataverse.lib.nycu.edu.tw',
+      defaultTerm: 'energy',
+      label: 'NYCU Dataverse',
+    });
+  });
+
+  app.post('/api/repos/lida_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://lida.dataverse.lt',
+      defaultTerm: 'energy',
+      label: 'LiDA Dataverse',
+    });
+  });
+
+  app.post('/api/repos/ulpgc_es', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://accedacris.ulpgc.es',
+      fallbackHandleOrigin: 'https://accedacris.ulpgc.es',
+      defaultTerm: 'energia',
+      label: 'AccedaCRIS ULPGC',
+    });
+  });
+
+  app.post('/api/repos/uw_warsaw', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repozytorium.uw.edu.pl',
+      fallbackHandleOrigin: 'https://repozytorium.uw.edu.pl',
+      defaultTerm: 'energy',
+      label: 'UW Repozytorium',
+    });
+  });
+
+  app.post('/api/repos/odissei_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://portal.odissei.nl',
+      defaultTerm: 'energy',
+      label: 'ODISSEI Portal',
+    });
+  });
+
+  app.post('/api/repos/vsb_cz', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://dspace.vsb.cz',
+      fallbackHandleOrigin: 'https://dspace.vsb.cz',
+      defaultTerm: 'energy',
+      label: 'VSB-TUO Ostrava',
+    });
+  });
+
+  app.post('/api/repos/up_cz', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://dk.upce.cz',
+      fallbackHandleOrigin: 'https://dk.upce.cz',
+      defaultTerm: 'energy',
+      label: 'UPCE Pardubice',
+    });
+  });
+
+  app.post('/api/repos/tul_cz', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://dspace.tul.cz',
+      fallbackHandleOrigin: 'https://dspace.tul.cz',
+      defaultTerm: 'energy',
+      label: 'TUL Liberec',
+    });
+  });
+
+  app.post('/api/repos/iyte_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://openaccess.iyte.edu.tr',
+      fallbackHandleOrigin: 'https://openaccess.iyte.edu.tr',
+      defaultTerm: 'energy',
+      label: 'IYTE Izmir',
+    });
+  });
+
+  app.post('/api/repos/uludag_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://acikerisim.uludag.edu.tr',
+      fallbackHandleOrigin: 'https://acikerisim.uludag.edu.tr',
+      defaultTerm: 'energy',
+      label: 'Bursa Uludağ',
+    });
+  });
+
+  app.post('/api/repos/mackenzie_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://adelpha-api.mackenzie.br',
+      fallbackHandleOrigin: 'https://dspace.mackenzie.br',
+      defaultTerm: 'energia',
+      label: 'Mackenzie Adelpha',
+    });
+  });
+
+  app.post('/api/repos/bau_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://acikerisim.bahcesehir.edu.tr',
+      fallbackHandleOrigin: 'https://acikerisim.bahcesehir.edu.tr',
+      defaultTerm: 'energy',
+      label: 'Bahçeşehir Univ.',
+    });
+  });
+
+  app.post('/api/repos/balikesir_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://acikerisim.balikesir.edu.tr',
+      fallbackHandleOrigin: 'https://acikerisim.balikesir.edu.tr',
+      defaultTerm: 'energy',
+      label: 'Balıkesir Univ.',
+    });
+  });
+
+  app.post('/api/repos/ur_pl', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repozytorium.ur.edu.pl',
+      fallbackHandleOrigin: 'https://repozytorium.ur.edu.pl',
+      defaultTerm: 'energy',
+      label: 'UR Rzeszów',
+    });
+  });
+
+  app.post('/api/repos/kul_pl', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repozytorium.kul.pl',
+      fallbackHandleOrigin: 'https://repozytorium.kul.pl',
+      defaultTerm: 'energy',
+      label: 'KUL Lublin',
+    });
+  });
+
+  app.post('/api/repos/p_lodz', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repozytorium.p.lodz.pl',
+      fallbackHandleOrigin: 'https://repozytorium.p.lodz.pl',
+      defaultTerm: 'energy',
+      label: 'Łódź Univ. of Tech.',
+    });
+  });
+
+  app.post('/api/repos/nie_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://researchdata.nie.edu.sg',
+      defaultTerm: 'data',
+      label: 'NIE Data Repository',
+    });
+  });
+
+  app.post('/api/repos/unesc_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unesc.net',
+      fallbackHandleOrigin: 'https://repositorio.unesc.net',
+      defaultTerm: 'energia',
+      label: 'UNESC Repositório',
+    });
+  });
+
+  app.post('/api/repos/ipp_pt', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://recipp.ipp.pt',
+      fallbackHandleOrigin: 'https://recipp.ipp.pt',
+      defaultTerm: 'energia',
+      label: 'RECIPP Porto',
+    });
+  });
+
+  app.post('/api/repos/beykoz_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://acikerisim.beykoz.edu.tr',
+      fallbackHandleOrigin: 'https://acikerisim.beykoz.edu.tr',
+      defaultTerm: 'energy',
+      label: 'Beykoz Univ.',
+    });
+  });
+
+  app.post('/api/repos/kuleuven_be', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://lirias.kuleuven.be',
+      fallbackHandleOrigin: 'https://lirias.kuleuven.be',
+      defaultTerm: 'energy',
+      label: 'Lirias KU Leuven',
+    });
+  });
+
+  app.post('/api/repos/uu_repo_nl', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://dspace.library.uu.nl',
+      fallbackHandleOrigin: 'https://dspace.library.uu.nl',
+      defaultTerm: 'energy',
+      label: 'Utrecht Univ. Repo',
+    });
+  });
+
+  app.post('/api/repos/gtu_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://acikerisim.gtu.edu.tr',
+      fallbackHandleOrigin: 'https://acikerisim.gtu.edu.tr',
+      defaultTerm: 'energy',
+      label: 'GTU Gebze Tech',
+    });
+  });
+
+  app.post('/api/repos/dicle_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://acikerisim.dicle.edu.tr',
+      fallbackHandleOrigin: 'https://acikerisim.dicle.edu.tr',
+      defaultTerm: 'energy',
+      label: 'Dicle Univ.',
+    });
+  });
+
+  app.post('/api/repos/omu_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://acikerisim.omu.edu.tr',
+      fallbackHandleOrigin: 'https://acikerisim.omu.edu.tr',
+      defaultTerm: 'energy',
+      label: 'OMU Samsun',
+    });
+  });
+
+  app.post('/api/repos/comu_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://acikerisim.comu.edu.tr',
+      fallbackHandleOrigin: 'https://acikerisim.comu.edu.tr',
+      defaultTerm: 'energy',
+      label: 'COMU Çanakkale',
+    });
+  });
+
+  app.post('/api/repos/pau_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://gcris.pau.edu.tr',
+      fallbackHandleOrigin: 'https://gcris.pau.edu.tr',
+      defaultTerm: 'energy',
+      label: 'PAU Pamukkale',
+    });
+  });
+
+  app.post('/api/repos/izu_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://openaccess.izu.edu.tr',
+      fallbackHandleOrigin: 'https://openaccess.izu.edu.tr',
+      defaultTerm: 'energy',
+      label: 'IZU Istanbul',
+    });
+  });
+
+  app.post('/api/repos/ihu_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://openaccess.ihu.edu.tr',
+      fallbackHandleOrigin: 'https://openaccess.ihu.edu.tr',
+      defaultTerm: 'energy',
+      label: 'IHU Ibn Haldun',
+    });
+  });
+
+  app.post('/api/repos/ipsantarem_pt', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ipsantarem.pt',
+      fallbackHandleOrigin: 'https://repositorio.ipsantarem.pt',
+      defaultTerm: 'energia',
+      label: 'IPSantarém Repositório',
+    });
+  });
+
+  app.post('/api/repos/cut_cy', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://ktisis.cut.ac.cy',
+      fallbackHandleOrigin: 'https://ktisis.cut.ac.cy',
+      defaultTerm: 'energy',
+      label: 'Ktisis CUT',
+    });
+  });
+
+  app.post('/api/repos/unlu_ar', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://ri.unlu.edu.ar',
+      fallbackHandleOrigin: 'https://ri.unlu.edu.ar',
+      defaultTerm: 'energia',
+      label: 'RI UNLu Luján',
+    });
+  });
+
+  app.post('/api/repos/btu_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://acikerisim.btu.edu.tr',
+      fallbackHandleOrigin: 'https://acikerisim.btu.edu.tr',
+      defaultTerm: 'energy',
+      label: 'Bursa Tech Univ.',
+    });
+  });
+
+  app.post('/api/repos/bartin_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://acikerisim.bartin.edu.tr',
+      fallbackHandleOrigin: 'https://acikerisim.bartin.edu.tr',
+      defaultTerm: 'energy',
+      label: 'Bartın Univ.',
+    });
+  });
+
+  app.post('/api/repos/uskudar_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://openaccess.uskudar.edu.tr',
+      fallbackHandleOrigin: 'https://openaccess.uskudar.edu.tr',
+      defaultTerm: 'energy',
+      label: 'Üsküdar Univ.',
+    });
+  });
+
+  app.post('/api/repos/usak_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://acikerisim.usak.edu.tr',
+      fallbackHandleOrigin: 'https://acikerisim.usak.edu.tr',
+      defaultTerm: 'energy',
+      label: 'Uşak Univ.',
+    });
+  });
+
+  app.post('/api/repos/sinop_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://acikerisim.sinop.edu.tr',
+      fallbackHandleOrigin: 'https://acikerisim.sinop.edu.tr',
+      defaultTerm: 'energy',
+      label: 'Sinop Univ.',
+    });
+  });
+
+  app.post('/api/repos/erzurum_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://acikerisim.erzurum.edu.tr',
+      fallbackHandleOrigin: 'https://acikerisim.erzurum.edu.tr',
+      defaultTerm: 'energy',
+      label: 'Erzurum Tech Univ.',
+    });
+  });
+
+  app.post('/api/repos/ohu_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://acikerisim.ohu.edu.tr',
+      fallbackHandleOrigin: 'https://acikerisim.ohu.edu.tr',
+      defaultTerm: 'energy',
+      label: 'Ömer Halisdemir Univ.',
+    });
+  });
+
+  app.post('/api/repos/adnan_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://adudspace.adu.edu.tr',
+      fallbackHandleOrigin: 'https://adudspace.adu.edu.tr',
+      defaultTerm: 'energy',
+      label: 'Aydın Adnan Menderes',
+    });
+  });
+
+  app.post('/api/repos/cankiri_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://acikerisim.karatekin.edu.tr',
+      fallbackHandleOrigin: 'https://acikerisim.karatekin.edu.tr',
+      defaultTerm: 'energy',
+      label: 'Çankırı Karatekin',
+    });
+  });
+
+  app.post('/api/repos/utk_us', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://trace.tennessee.edu',
+      fallbackHandleOrigin: 'https://trace.tennessee.edu',
+      defaultTerm: 'energy',
+      label: 'TRACE Tennessee',
+    });
+  });
+
+  app.post('/api/repos/unimelb_au', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://minerva-access.unimelb.edu.au',
+      fallbackHandleOrigin: 'https://minerva-access.unimelb.edu.au',
+      defaultTerm: 'energy',
+      label: 'Minerva Access Melbourne',
+    });
+  });
+
+  app.post('/api/repos/ucs_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ucs.br',
+      fallbackHandleOrigin: 'https://repositorio.ucs.br',
+      defaultTerm: 'energia',
+      label: 'UCS Repositório',
+    });
+  });
+
+  app.post('/api/repos/ibict_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://ridi.ibict.br',
+      fallbackHandleOrigin: 'https://ridi.ibict.br',
+      defaultTerm: 'energia',
+      label: 'RIDI IBICT',
+    });
+  });
+
+  app.post('/api/repos/ifrj_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ifrj.edu.br',
+      fallbackHandleOrigin: 'https://repositorio.ifrj.edu.br',
+      defaultTerm: 'energia',
+      label: 'IFRJ Repositório',
+    });
+  });
+
+  app.post('/api/repos/uniube_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.uniube.br',
+      fallbackHandleOrigin: 'https://repositorio.uniube.br',
+      defaultTerm: 'energia',
+      label: 'Uniube Repositório',
+    });
+  });
+
+  app.post('/api/repos/adattar_hu', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://adattar.unideb.hu',
+      defaultTerm: 'data',
+      label: 'Adattár Debrecen',
+    });
+  });
+
+  app.post('/api/repos/emu_ee', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://dspace.emu.ee',
+      fallbackHandleOrigin: 'https://dspace.emu.ee',
+      defaultTerm: 'energy',
+      label: 'EMU DSpace',
+    });
+  });
+
+  app.post('/api/repos/najah_ps', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repository.najah.edu',
+      fallbackHandleOrigin: 'https://repository.najah.edu',
+      defaultTerm: 'energy',
+      label: 'An-Najah Repo',
+    });
+  });
+
+  app.post('/api/repos/bracu_bd', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://dspace.bracu.ac.bd',
+      fallbackHandleOrigin: 'https://dspace.bracu.ac.bd',
+      defaultTerm: 'energy',
+      label: 'BRAC Univ. Repo',
+    });
+  });
+
+  app.post('/api/repos/nsu_bd', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repository.northsouth.edu',
+      fallbackHandleOrigin: 'https://repository.northsouth.edu',
+      defaultTerm: 'energy',
+      label: 'North South Univ.',
+    });
+  });
+
+  app.post('/api/repos/univen_za', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://univendspace.univen.ac.za',
+      fallbackHandleOrigin: 'https://univendspace.univen.ac.za',
+      defaultTerm: 'energy',
+      label: 'UniVen DSpace',
+    });
+  });
+
+  app.post('/api/repos/jpl_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataverse.jpl.nasa.gov',
+      defaultTerm: 'data',
+      label: 'NASA JPL Open Repository',
+    });
+  });
+
+  app.post('/api/repos/whoi_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataverse.whoi.edu',
+      defaultTerm: 'data',
+      label: 'MBLWHOI Library Dataverse',
+    });
+  });
+
+  app.post('/api/repos/csda_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://archivdv.soc.cas.cz',
+      defaultTerm: 'data',
+      label: 'CSDA Dataverse',
+    });
+  });
+
+  app.post('/api/repos/adp_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataverse.adp.fdv.uni-lj.si',
+      defaultTerm: 'data',
+      label: 'ADP Dataverse',
+    });
+  });
+
+  app.post('/api/repos/lv_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dv.dataverse.lv',
+      defaultTerm: 'data',
+      label: 'DataverseLV',
+    });
+  });
+
+  app.post('/api/repos/cidacs_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataverse.cidacs.org',
+      defaultTerm: 'data',
+      label: 'CIDACS Dataverse',
+    });
+  });
+
+  app.post('/api/repos/ofd_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataverse.openforestdata.pl',
+      defaultTerm: 'data',
+      label: 'Open Forest Data',
+    });
+  });
+
+  app.post('/api/repos/issda_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://issda.ucd.ie',
+      defaultTerm: 'data',
+      label: 'ISSDA Dataverse',
+    });
+  });
+
+  app.post('/api/repos/datadoi_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://datadoi.ee',
+      defaultTerm: 'data',
+      label: 'DATADOI',
+    });
+  });
+
+  app.post('/api/repos/ua_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://opendata.nas.gov.ua',
+      defaultTerm: 'data',
+      label: 'DataverseUA',
+    });
+  });
+
+  app.post('/api/repos/hkust_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataspace.ust.hk',
+      defaultTerm: 'data',
+      label: 'DataSpace@HKUST',
+    });
+  });
+
+  app.post('/api/repos/iit_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataverse.iit.it',
+      defaultTerm: 'data',
+      label: 'IIT Dataverse',
+    });
+  });
+
   interface RobotsGroup {
     userAgents: string[];
     allow: string[];

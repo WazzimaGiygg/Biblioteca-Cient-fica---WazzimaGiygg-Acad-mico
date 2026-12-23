@@ -64,6 +64,78 @@ import {
   searchCrossrefWorks,
   searchCsucDataverse,
   searchCuhkResearchData,
+  searchCipDataverse,
+  searchIfalBrazil,
+  searchUfcspaBrazil,
+  searchCiforData,
+  searchUmkPoland,
+  searchBrinDataverse,
+  searchEnapBrazil,
+  searchNycuDataverse,
+  searchLidaLithuania,
+  searchUlpgcAcceda,
+  searchUwWarsawPoland,
+  searchOdisseiNetherlands,
+  searchVsbOstrava,
+  searchUpcePardubice,
+  searchTulLiberec,
+  searchIyteIzmir,
+  searchUludagBursa,
+  searchMackenzieBrazil,
+  searchBauIstanbul,
+  searchBalikesirTurkey,
+  searchUrRzeszowPoland,
+  searchKulLublinPoland,
+  searchLodzTechPoland,
+  searchNieSingapore,
+  searchUnescBrazil,
+  searchIppPorto,
+  searchBeykozTurkey,
+  searchKuLeuvenBelgium,
+  searchUtrechtRepoNetherlands,
+  searchGtuGebzeTurkey,
+  searchDicleTurkey,
+  searchOmuSamsunTurkey,
+  searchComuCanakkaleTurkey,
+  searchPauPamukkaleTurkey,
+  searchIzuIstanbulTurkey,
+  searchIhuIbnHaldunTurkey,
+  searchIpSantaremPortugal,
+  searchKtisisCutCyprus,
+  searchUnluLujanArgentina,
+  searchBtuBursaTurkey,
+  searchBartinTurkey,
+  searchUskudarTurkey,
+  searchUsakTurkey,
+  searchSinopTurkey,
+  searchErzurumTechTurkey,
+  searchOhuNigdeTurkey,
+  searchAdnanMenderesTurkey,
+  searchCankiriKaratekinTurkey,
+  searchUtkTraceUsa,
+  searchUnimelbMinervaAustralia,
+  searchUcsBrazil,
+  searchIbictRidiBrazil,
+  searchIfrjBrazil,
+  searchUniubeBrazil,
+  searchAdattarDebrecenHungary,
+  searchEmuEstonia,
+  searchAnNajahPalestine,
+  searchBracUnivBangladesh,
+  searchNorthSouthBangladesh,
+  searchUnivenSouthAfrica,
+  searchNasaJplDataverse,
+  searchMblwhoiDataverse,
+  searchCsdaCzechDataverse,
+  searchAdpSloveniaDataverse,
+  searchDataverseLatvia,
+  searchCidacsBrazilDataverse,
+  searchOpenForestDataPoland,
+  searchIssdaIrelandDataverse,
+  searchDataDoiEstonia,
+  searchDataverseUkraine,
+  searchHkustDataSpace,
+  searchIitItalyDataverse,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -1694,6 +1766,366 @@ function verifySingleExtensionRuntime(
       return typeof searchCuhkResearchData === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo CUHK Research Data indisponível' };
+
+    case 'ext_search_cip_dv':
+      return typeof searchCipDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo CIP Dataverse indisponível' };
+
+    case 'ext_search_ifal_br':
+      return typeof searchIfalBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IFAL Repositório indisponível' };
+
+    case 'ext_search_ufcspa_br':
+      return typeof searchUfcspaBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UFCSPA Repositório indisponível' };
+
+    case 'ext_search_cifor_dv':
+      return typeof searchCiforData === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo CIFOR Data indisponível' };
+
+    case 'ext_search_umk_pl':
+      return typeof searchUmkPoland === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UMK Repozytorium indisponível' };
+
+    case 'ext_search_brin_dv':
+      return typeof searchBrinDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo BRIN Dataverse indisponível' };
+
+    case 'ext_search_enap_br':
+      return typeof searchEnapBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ENAP Repositório indisponível' };
+
+    case 'ext_search_nycu_dv':
+      return typeof searchNycuDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NYCU Dataverse indisponível' };
+
+    case 'ext_search_lida_dv':
+      return typeof searchLidaLithuania === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo LiDA Dataverse indisponível' };
+
+    case 'ext_search_ulpgc_es':
+      return typeof searchUlpgcAcceda === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo AccedaCRIS ULPGC indisponível' };
+
+    case 'ext_search_uw_warsaw':
+      return typeof searchUwWarsawPoland === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UW Repozytorium indisponível' };
+
+    case 'ext_search_odissei_dv':
+      return typeof searchOdisseiNetherlands === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ODISSEI Portal indisponível' };
+
+    case 'ext_search_vsb_cz':
+      return typeof searchVsbOstrava === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo VSB-TUO Ostrava indisponível' };
+
+    case 'ext_search_up_cz':
+      return typeof searchUpcePardubice === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UPCE Pardubice indisponível' };
+
+    case 'ext_search_tul_cz':
+      return typeof searchTulLiberec === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo TUL Liberec indisponível' };
+
+    case 'ext_search_iyte_tr':
+      return typeof searchIyteIzmir === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IYTE Izmir Tech indisponível' };
+
+    case 'ext_search_uludag_tr':
+      return typeof searchUludagBursa === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Bursa Uludağ indisponível' };
+
+    case 'ext_search_mackenzie_br':
+      return typeof searchMackenzieBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Mackenzie Adelpha indisponível' };
+
+    case 'ext_search_bau_tr':
+      return typeof searchBauIstanbul === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Bahçeşehir Univ. indisponível' };
+
+    case 'ext_search_balikesir_tr':
+      return typeof searchBalikesirTurkey === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Balıkesir Univ. indisponível' };
+
+    case 'ext_search_ur_pl':
+      return typeof searchUrRzeszowPoland === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UR Rzeszów indisponível' };
+
+    case 'ext_search_kul_pl':
+      return typeof searchKulLublinPoland === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo KUL Lublin indisponível' };
+
+    case 'ext_search_p_lodz':
+      return typeof searchLodzTechPoland === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Łódź Univ. of Tech. indisponível' };
+
+    case 'ext_search_nie_dv':
+      return typeof searchNieSingapore === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NIE Data Repository indisponível' };
+
+    case 'ext_search_unesc_br':
+      return typeof searchUnescBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESC Repositório indisponível' };
+
+    case 'ext_search_ipp_pt':
+      return typeof searchIppPorto === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RECIPP Porto indisponível' };
+
+    case 'ext_search_beykoz_tr':
+      return typeof searchBeykozTurkey === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Beykoz Univ. indisponível' };
+
+    case 'ext_search_kuleuven_be':
+      return typeof searchKuLeuvenBelgium === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Lirias KU Leuven indisponível' };
+
+    case 'ext_search_uu_repo_nl':
+      return typeof searchUtrechtRepoNetherlands === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Utrecht Univ. Repo indisponível' };
+
+    case 'ext_search_gtu_tr':
+      return typeof searchGtuGebzeTurkey === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo GTU Gebze Tech indisponível' };
+
+    case 'ext_search_dicle_tr':
+      return typeof searchDicleTurkey === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Dicle Univ. indisponível' };
+
+    case 'ext_search_omu_tr':
+      return typeof searchOmuSamsunTurkey === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OMU Samsun indisponível' };
+
+    case 'ext_search_comu_tr':
+      return typeof searchComuCanakkaleTurkey === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo COMU Çanakkale indisponível' };
+
+    case 'ext_search_pau_tr':
+      return typeof searchPauPamukkaleTurkey === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo PAU Pamukkale indisponível' };
+
+    case 'ext_search_izu_tr':
+      return typeof searchIzuIstanbulTurkey === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IZU Istanbul indisponível' };
+
+    case 'ext_search_ihu_tr':
+      return typeof searchIhuIbnHaldunTurkey === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IHU Ibn Haldun indisponível' };
+
+    case 'ext_search_ipsantarem_pt':
+      return typeof searchIpSantaremPortugal === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IPSantarém Repositório indisponível' };
+
+    case 'ext_search_cut_cy':
+      return typeof searchKtisisCutCyprus === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Ktisis CUT indisponível' };
+
+    case 'ext_search_unlu_ar':
+      return typeof searchUnluLujanArgentina === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNLu Luján indisponível' };
+
+    case 'ext_search_btu_tr':
+      return typeof searchBtuBursaTurkey === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Bursa Tech Univ. indisponível' };
+
+    case 'ext_search_bartin_tr':
+      return typeof searchBartinTurkey === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Bartın Univ. indisponível' };
+
+    case 'ext_search_uskudar_tr':
+      return typeof searchUskudarTurkey === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Üsküdar Univ. indisponível' };
+
+    case 'ext_search_usak_tr':
+      return typeof searchUsakTurkey === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Uşak Univ. indisponível' };
+
+    case 'ext_search_sinop_tr':
+      return typeof searchSinopTurkey === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Sinop Univ. indisponível' };
+
+    case 'ext_search_erzurum_tr':
+      return typeof searchErzurumTechTurkey === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Erzurum Tech Univ. indisponível' };
+
+    case 'ext_search_ohu_tr':
+      return typeof searchOhuNigdeTurkey === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Ömer Halisdemir Univ. indisponível' };
+
+    case 'ext_search_adnan_tr':
+      return typeof searchAdnanMenderesTurkey === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Aydın Adnan Menderes indisponível' };
+
+    case 'ext_search_cankiri_tr':
+      return typeof searchCankiriKaratekinTurkey === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Çankırı Karatekin indisponível' };
+
+    case 'ext_search_utk_us':
+      return typeof searchUtkTraceUsa === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo TRACE Tennessee indisponível' };
+
+    case 'ext_search_unimelb_au':
+      return typeof searchUnimelbMinervaAustralia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Minerva Access Melbourne indisponível' };
+
+    case 'ext_search_ucs_br':
+      return typeof searchUcsBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UCS Repositório indisponível' };
+
+    case 'ext_search_ibict_br':
+      return typeof searchIbictRidiBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RIDI IBICT indisponível' };
+
+    case 'ext_search_ifrj_br':
+      return typeof searchIfrjBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IFRJ Repositório indisponível' };
+
+    case 'ext_search_uniube_br':
+      return typeof searchUniubeBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Uniube Repositório indisponível' };
+
+    case 'ext_search_adattar_hu':
+      return typeof searchAdattarDebrecenHungary === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Adattár Debrecen indisponível' };
+
+    case 'ext_search_emu_ee':
+      return typeof searchEmuEstonia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo EMU DSpace indisponível' };
+
+    case 'ext_search_najah_ps':
+      return typeof searchAnNajahPalestine === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo An-Najah Repo indisponível' };
+
+    case 'ext_search_bracu_bd':
+      return typeof searchBracUnivBangladesh === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo BRAC Univ. Repo indisponível' };
+
+    case 'ext_search_nsu_bd':
+      return typeof searchNorthSouthBangladesh === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo North South Univ. indisponível' };
+
+    case 'ext_search_univen_za':
+      return typeof searchUnivenSouthAfrica === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UniVen DSpace indisponível' };
+
+    case 'ext_search_jpl_dv':
+      return typeof searchNasaJplDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NASA JPL Open Repository indisponível' };
+
+    case 'ext_search_whoi_dv':
+      return typeof searchMblwhoiDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo MBLWHOI Library Dataverse indisponível' };
+
+    case 'ext_search_csda_dv':
+      return typeof searchCsdaCzechDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo CSDA Dataverse indisponível' };
+
+    case 'ext_search_adp_dv':
+      return typeof searchAdpSloveniaDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ADP Dataverse indisponível' };
+
+    case 'ext_search_lv_dv':
+      return typeof searchDataverseLatvia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DataverseLV indisponível' };
+
+    case 'ext_search_cidacs_dv':
+      return typeof searchCidacsBrazilDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo CIDACS Dataverse indisponível' };
+
+    case 'ext_search_ofd_dv':
+      return typeof searchOpenForestDataPoland === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Open Forest Data indisponível' };
+
+    case 'ext_search_issda_dv':
+      return typeof searchIssdaIrelandDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ISSDA Dataverse indisponível' };
+
+    case 'ext_search_datadoi_dv':
+      return typeof searchDataDoiEstonia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DATADOI indisponível' };
+
+    case 'ext_search_ua_dv':
+      return typeof searchDataverseUkraine === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DataverseUA indisponível' };
+
+    case 'ext_search_hkust_dv':
+      return typeof searchHkustDataSpace === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DataSpace@HKUST indisponível' };
+
+    case 'ext_search_iit_dv':
+      return typeof searchIitItalyDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IIT Dataverse indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

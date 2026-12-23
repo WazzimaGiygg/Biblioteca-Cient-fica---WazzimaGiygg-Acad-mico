@@ -7,12 +7,12 @@ Portal científico de acesso livre e gratuito do ecossistema **WazzimaGiygg** ([
 ## Principais Funcionalidades
  
 ### 1. Busca Unificada em Tempo Real (`WAD.08.1AY.01`)
-Pesquise no acervo local (Firestore) e em fontes científicas externas em uma única consulta, com os resultados exibidos conforme cada fonte responde. Há **272 extensões de busca** (**274 modos de busca** no total, somando *Pesquisa Unificada* e *Acervo local*), que o administrador pode ativar ou desativar individualmente. As fontes reúnem APIs científicas abertas, repositórios **DSpace 7** e portais **Dataverse** da América Latina, América do Norte, Europa, Ásia, África e Oceania — cobrindo artigos, preprints, teses, livros, conjuntos de dados e ensaios clínicos (pode haver sobreposição entre bases). Parte das consultas depende do servidor (`server.ts`).
+Pesquise no acervo local (Firestore) e em fontes científicas externas em uma única consulta, com os resultados exibidos conforme cada fonte responde. Há **344 extensões de busca** (**346 modos de busca** no total, somando *Pesquisa Unificada* e *Acervo local*), que o administrador pode ativar ou desativar individualmente. As fontes reúnem APIs científicas abertas, repositórios **DSpace 7** e portais **Dataverse** da América Latina, América do Norte, Europa, Ásia, África e Oceania — cobrindo artigos, preprints, teses, livros, conjuntos de dados e ensaios clínicos (pode haver sobreposição entre bases). Parte das consultas depende do servidor (`server.ts`).
 
 - **Seletor recolhível de fontes**: inicia recolhido exibindo apenas a fonte ativa e o botão de alternância com a contagem de fontes disponíveis; ao expandir, oferece **filtro rápido por nome**, lista rolável compacta e recolhimento automático após a escolha para manter a página organizada.
  
 <details>
-<summary>Lista das 272 fontes</summary>
+<summary>Lista das 344 fontes</summary>
  
 | Fonte | Extensão |
 | --- | --- |
@@ -288,6 +288,78 @@ Pesquise no acervo local (Firestore) e em fontes científicas externas em uma ú
 | ESAN Repositório (Peru) | `ext_search_esan` |
 | Sciences Po Data (França) | `ext_search_sciencespo` |
 | CUHK Research Data (Hong Kong) | `ext_search_cuhk_dv` |
+| CIP Dataverse (Peru / CGIAR) | `ext_search_cip_dv` |
+| IFAL Repositório (Brasil) | `ext_search_ifal_br` |
+| UFCSPA Repositório (Brasil) | `ext_search_ufcspa_br` |
+| CIFOR Data (Indonésia / Global) | `ext_search_cifor_dv` |
+| UMK Repozytorium (Polônia) | `ext_search_umk_pl` |
+| BRIN Dataverse (Indonésia) | `ext_search_brin_dv` |
+| ENAP Repositório (Brasil) | `ext_search_enap_br` |
+| NYCU Dataverse (Taiwan) | `ext_search_nycu_dv` |
+| LiDA Dataverse (Lituânia) | `ext_search_lida_dv` |
+| AccedaCRIS ULPGC (Espanha) | `ext_search_ulpgc_es` |
+| UW Repozytorium (Varsóvia / Polônia) | `ext_search_uw_warsaw` |
+| ODISSEI Portal (Holanda) | `ext_search_odissei_dv` |
+| VSB-TUO Ostrava (Rep. Tcheca) | `ext_search_vsb_cz` |
+| UPCE Pardubice (Rep. Tcheca) | `ext_search_up_cz` |
+| TUL Liberec (Rep. Tcheca) | `ext_search_tul_cz` |
+| IYTE Izmir Tech (Turquia) | `ext_search_iyte_tr` |
+| Bursa Uludağ (Turquia) | `ext_search_uludag_tr` |
+| Mackenzie Adelpha (Brasil) | `ext_search_mackenzie_br` |
+| Bahçeşehir Univ. (Turquia) | `ext_search_bau_tr` |
+| Balıkesir Univ. (Turquia) | `ext_search_balikesir_tr` |
+| UR Rzeszów (Polônia) | `ext_search_ur_pl` |
+| KUL Lublin (Polônia) | `ext_search_kul_pl` |
+| Łódź Univ. of Tech. (Polônia) | `ext_search_p_lodz` |
+| NIE Data Repository (Singapura) | `ext_search_nie_dv` |
+| UNESC Repositório (Brasil) | `ext_search_unesc_br` |
+| RECIPP Porto (Portugal) | `ext_search_ipp_pt` |
+| Beykoz Univ. (Turquia) | `ext_search_beykoz_tr` |
+| Lirias KU Leuven (Bélgica) | `ext_search_kuleuven_be` |
+| Utrecht Univ. Repo (Países Baixos) | `ext_search_uu_repo_nl` |
+| GTU Gebze Tech (Turquia) | `ext_search_gtu_tr` |
+| Dicle Univ. (Turquia) | `ext_search_dicle_tr` |
+| OMU Samsun (Turquia) | `ext_search_omu_tr` |
+| COMU Çanakkale (Turquia) | `ext_search_comu_tr` |
+| PAU Pamukkale (Turquia) | `ext_search_pau_tr` |
+| IZU Istanbul (Turquia) | `ext_search_izu_tr` |
+| IHU Ibn Haldun (Turquia) | `ext_search_ihu_tr` |
+| IPSantarém Repositório (Portugal) | `ext_search_ipsantarem_pt` |
+| Ktisis CUT (Chipre) | `ext_search_cut_cy` |
+| RI UNLu Luján (Argentina) | `ext_search_unlu_ar` |
+| Bursa Tech Univ. (Turquia) | `ext_search_btu_tr` |
+| Bartın Univ. (Turquia) | `ext_search_bartin_tr` |
+| Üsküdar Univ. (Turquia) | `ext_search_uskudar_tr` |
+| Uşak Univ. (Turquia) | `ext_search_usak_tr` |
+| Sinop Univ. (Turquia) | `ext_search_sinop_tr` |
+| Erzurum Tech Univ. (Turquia) | `ext_search_erzurum_tr` |
+| Ömer Halisdemir Univ. (Turquia) | `ext_search_ohu_tr` |
+| Aydın Adnan Menderes (Turquia) | `ext_search_adnan_tr` |
+| Çankırı Karatekin (Turquia) | `ext_search_cankiri_tr` |
+| TRACE Tennessee (EUA) | `ext_search_utk_us` |
+| Minerva Access Melbourne (Austrália) | `ext_search_unimelb_au` |
+| UCS Repositório (Brasil) | `ext_search_ucs_br` |
+| RIDI IBICT (Brasil) | `ext_search_ibict_br` |
+| IFRJ Repositório (Brasil) | `ext_search_ifrj_br` |
+| Uniube Repositório (Brasil) | `ext_search_uniube_br` |
+| Adattár Debrecen (Hungria) | `ext_search_adattar_hu` |
+| EMU DSpace (Estônia) | `ext_search_emu_ee` |
+| An-Najah Repo (Palestina) | `ext_search_najah_ps` |
+| BRAC Univ. Repo (Bangladesh) | `ext_search_bracu_bd` |
+| North South Univ. (Bangladesh) | `ext_search_nsu_bd` |
+| UniVen DSpace (África do Sul) | `ext_search_univen_za` |
+| NASA JPL Open Repository (EUA) | `ext_search_jpl_dv` |
+| MBLWHOI Library Dataverse (EUA) | `ext_search_whoi_dv` |
+| CSDA Dataverse (Rep. Tcheca) | `ext_search_csda_dv` |
+| ADP Dataverse (Eslovênia) | `ext_search_adp_dv` |
+| DataverseLV (Letônia) | `ext_search_lv_dv` |
+| CIDACS Dataverse (Brasil) | `ext_search_cidacs_dv` |
+| Open Forest Data (Polônia) | `ext_search_ofd_dv` |
+| ISSDA Dataverse (Irlanda) | `ext_search_issda_dv` |
+| DATADOI (Estônia) | `ext_search_datadoi_dv` |
+| DataverseUA (Ucrânia) | `ext_search_ua_dv` |
+| DataSpace@HKUST (Hong Kong) | `ext_search_hkust_dv` |
+| IIT Dataverse (Itália) | `ext_search_iit_dv` |
  
 </details>
  
@@ -303,7 +375,7 @@ Geração instantânea com cópia em 1 clique e download de arquivos para:
 - **BibTeX (`.bib`)**, **RIS (`.ris`)** e **CSV (`.csv`)**
  
 ### 4. Sistema Modular de Extensões & Regra de Boot (`WAD.08.PY.01` / `WAD.08.GJ.01`)
-- Registro modular com **281 extensões** (272 de busca + 9 funcionais e de proteção), ativáveis e desativáveis pelo administrador.
+- Registro modular com **353 extensões** (344 de busca + 9 funcionais e de proteção), ativáveis e desativáveis pelo administrador.
 - **Gate de Inicialização Estrita**: quando ativo, o portal valida o carregamento das extensões essenciais antes de liberar a interface.
 - **Buscador `robots.txt` (`ext_robots_txt`)**: consulta regras de rastreamento, *sitemaps* e políticas de indexação de domínios acadêmicos e do próprio portal (`/robots.txt` e `/sitemap.xml`).
 - **Proteção de Links Externos (`ext_link_guard`)**: prefixa links externos com URL de saída configurável (padrão `https://wazzimagiygg.com/rv/?uid=`) ou permite desativar o redirecionamento no painel admin.
@@ -332,7 +404,7 @@ Visível apenas para contas administradoras autenticadas. Centraliza no mesmo pa
 - **Privacidade e LGPD (`WAD.08.R9.02`)**: página dedicada de privacidade, banner de consentimento de cookies e escudos de conteúdo (`WAD.08.B9.02` / `WAD.08.NM.02`).
 - **Modo Manutenção (`WAD.08.T2.02`)**: tela dedicada exibida quando o administrador ativa o modo de manutenção global.
 - **Navegação Responsiva**: barra inferior dedicada para dispositivos móveis e suporte ao fluxo de apoio à leitura.
-- **Expansão Recente de Fontes (272 repositórios externos)**: além dos portais globais já integrados, foram adicionados recentemente DANS (Arqueologia, Ciências Sociais, Ciências da Vida e Física/Tech), Gutenberg Open Science (Mainz), JLUpub (Giessen), IPV (Viseu), PUCP Datos, IFAP, IFMS, edoc.unibas.ch (Basel), UPCommons (UPC), PRISM (UCalgary), WIReDSpace (Wits), DalSpace (Dalhousie), Javeriana, e-Repositori (UPF), RODERIC (Valencia), Tuwhera (AUT), MakIR (Makerere), RepOD (ICM Polônia), Arca Dados (Fiocruz), Biblioteca Digital UdeA, USIL, UdL, UPNA, UAL, RUJA (Jaén), IFRO, RIUBU (Burgos), IFPE, UCLA Dataverse, REDU (Unicamp), CGIAR MEL Data, RUJ Jagiellonian (Cracóvia), UCE (Equador), OpenBU (Boston Univ.), UCuenca, ESPOL, Bilkent Repository, KOPS Konstanz, QSpace (Qatar Univ.), edoc HU-Berlin, ELTE EDIT (Budapeste), Hannover Repo, Nemertes (Patras), UA Repository (Arizona), UPC (Peru), POLEN ITU (Istambul), RDU UNC (Córdoba), KU ScholarWorks (Kansas), ScholarWorks AUB (Beirute), RepHip UNR (Rosário), ResearchSpace UKZN (África do Sul), Hacettepe Open Access, KNUSTSpace (Gana), UNSAAC (Cusco), UPCH Cayetano Heredia, SU+ Strathmore (Quênia), IFRR (Roraima), DR-NTU (Singapura), Kyoto KURENAI (Japão), Ankara Open Access (Turquia), ESPE (Equador), SUNScholar (Stellenbosch / África do Sul), UNNE (Argentina), Utrecht Theses (Países Baixos), RUA Alicante (Espanha), UIB (Espanha), UVaDOC Valladolid (Espanha), AMUR Poznań (Polônia), UNI (Peru), NTU Scholars (Taiwan), MacSphere (McMaster / Canadá), UW ResearchWorks (Washington / EUA), Lincoln Archive (Nova Zelândia), Istanbul Open Access (Turquia), Marmara Open Access (Turquia), UL Limerick (Irlanda), Selçuk Open Access (Turquia), Galway Repository (Irlanda), UCCSpace (Gana), TUT Vital (África do Sul), CUT Repository (África do Sul), Zaloamati UAM (México), UVicSpace (Canadá), Noesis UIS (Colômbia), RIUD Distrital (Colômbia), RIA UTN (Argentina), PUCP Tesis (Peru), USM (Chile), BUAP (México), Re-UNIR (Espanha), TEC (Costa Rica), PUCE (Equador), UTP Pereira (Colômbia), TSpace Toronto (Canadá), QSpace Queen’s (Canadá), eRepo UEF (Finlândia), YorkSpace (Canadá), CPUT ETD (África do Sul), UNZA Repository (Zâmbia), UDP Repositório (Chile), Unilibre (Colômbia), UNIMINUTO (Colômbia), UNALM La Molina (Peru), UCSM Santa María (Peru), O2 UOC (Espanha), ELIB Stuttgart (Alemanha), Dione Piraeus (Grécia), UNED Costa Rica, GRO.data Göttingen (Alemanha), UNAB Bucaramanga (Colômbia), UNAD Colômbia, PYXIDA AUEB (Grécia), UNCP Huancayo (Peru), bonndata Bonn (Alemanha), Ciencia Unisalle (Colômbia), RDI UNComa (Argentina), Icesi Repositório (Colômbia), VUT Brno (Rep. Tcheca), CEFET-MG (Brasil), Nottingham Repository (Reino Unido), UAndes Repositório (Chile), TEDE PUCRS (Brasil), Kérwá UCR (Costa Rica), RODBUK Cracóvia (Polônia), UBA FFyL (Argentina), e-CienciaDatos (Espanha), ESAN Repositório (Peru), Sciences Po Data (França) e CUHK Research Data (Hong Kong).
+- **Expansão Recente de Fontes (344 repositórios externos)**: além dos portais globais já integrados, foram adicionados recentemente DANS (Arqueologia, Ciências Sociais, Ciências da Vida e Física/Tech), Gutenberg Open Science (Mainz), JLUpub (Giessen), IPV (Viseu), PUCP Datos, IFAP, IFMS, edoc.unibas.ch (Basel), UPCommons (UPC), PRISM (UCalgary), WIReDSpace (Wits), DalSpace (Dalhousie), Javeriana, e-Repositori (UPF), RODERIC (Valencia), Tuwhera (AUT), MakIR (Makerere), RepOD (ICM Polônia), Arca Dados (Fiocruz), Biblioteca Digital UdeA, USIL, UdL, UPNA, UAL, RUJA (Jaén), IFRO, RIUBU (Burgos), IFPE, UCLA Dataverse, REDU (Unicamp), CGIAR MEL Data, RUJ Jagiellonian (Cracóvia), UCE (Equador), OpenBU (Boston Univ.), UCuenca, ESPOL, Bilkent Repository, KOPS Konstanz, QSpace (Qatar Univ.), edoc HU-Berlin, ELTE EDIT (Budapeste), Hannover Repo, Nemertes (Patras), UA Repository (Arizona), UPC (Peru), POLEN ITU (Istambul), RDU UNC (Córdoba), KU ScholarWorks (Kansas), ScholarWorks AUB (Beirute), RepHip UNR (Rosário), ResearchSpace UKZN (África do Sul), Hacettepe Open Access, KNUSTSpace (Gana), UNSAAC (Cusco), UPCH Cayetano Heredia, SU+ Strathmore (Quênia), IFRR (Roraima), DR-NTU (Singapura), Kyoto KURENAI (Japão), Ankara Open Access (Turquia), ESPE (Equador), SUNScholar (Stellenbosch / África do Sul), UNNE (Argentina), Utrecht Theses (Países Baixos), RUA Alicante (Espanha), UIB (Espanha), UVaDOC Valladolid (Espanha), AMUR Poznań (Polônia), UNI (Peru), NTU Scholars (Taiwan), MacSphere (McMaster / Canadá), UW ResearchWorks (Washington / EUA), Lincoln Archive (Nova Zelândia), Istanbul Open Access (Turquia), Marmara Open Access (Turquia), UL Limerick (Irlanda), Selçuk Open Access (Turquia), Galway Repository (Irlanda), UCCSpace (Gana), TUT Vital (África do Sul), CUT Repository (África do Sul), Zaloamati UAM (México), UVicSpace (Canadá), Noesis UIS (Colômbia), RIUD Distrital (Colômbia), RIA UTN (Argentina), PUCP Tesis (Peru), USM (Chile), BUAP (México), Re-UNIR (Espanha), TEC (Costa Rica), PUCE (Equador), UTP Pereira (Colômbia), TSpace Toronto (Canadá), QSpace Queen’s (Canadá), eRepo UEF (Finlândia), YorkSpace (Canadá), CPUT ETD (África do Sul), UNZA Repository (Zâmbia), UDP Repositório (Chile), Unilibre (Colômbia), UNIMINUTO (Colômbia), UNALM La Molina (Peru), UCSM Santa María (Peru), O2 UOC (Espanha), ELIB Stuttgart (Alemanha), Dione Piraeus (Grécia), UNED Costa Rica, GRO.data Göttingen (Alemanha), UNAB Bucaramanga (Colômbia), UNAD Colômbia, PYXIDA AUEB (Grécia), UNCP Huancayo (Peru), bonndata Bonn (Alemanha), Ciencia Unisalle (Colômbia), RDI UNComa (Argentina), Icesi Repositório (Colômbia), VUT Brno (Rep. Tcheca), CEFET-MG (Brasil), Nottingham Repository (Reino Unido), UAndes Repositório (Chile), TEDE PUCRS (Brasil), Kérwá UCR (Costa Rica), RODBUK Cracóvia (Polônia), UBA FFyL (Argentina), e-CienciaDatos (Espanha), ESAN Repositório (Peru), Sciences Po Data (França), CUHK Research Data (Hong Kong), CIP Dataverse (Peru / CGIAR), IFAL Repositório (Brasil), UFCSPA Repositório (Brasil), CIFOR Data (Indonésia / Global), UMK Repozytorium (Polônia), BRIN Dataverse (Indonésia), ENAP Repositório (Brasil), NYCU Dataverse (Taiwan), LiDA Dataverse (Lituânia), AccedaCRIS ULPGC (Espanha), UW Repozytorium (Varsóvia / Polônia), ODISSEI Portal (Holanda), VSB-TUO Ostrava (Rep. Tcheca), UPCE Pardubice (Rep. Tcheca), TUL Liberec (Rep. Tcheca), IYTE Izmir Tech (Turquia), Bursa Uludağ (Turquia), Mackenzie Adelpha (Brasil), Bahçeşehir Univ. (Turquia), Balıkesir Univ. (Turquia), UR Rzeszów (Polônia), KUL Lublin (Polônia), Łódź Univ. of Tech. (Polônia), NIE Data Repository (Singapura), UNESC Repositório (Brasil), RECIPP Porto (Portugal), Beykoz Univ. (Turquia), Lirias KU Leuven (Bélgica), Utrecht Univ. Repo (Países Baixos), GTU Gebze Tech (Turquia), Dicle Univ. (Turquia), OMU Samsun (Turquia), COMU Çanakkale (Turquia), PAU Pamukkale (Turquia), IZU Istanbul (Turquia), IHU Ibn Haldun (Turquia), IPSantarém Repositório (Portugal), Ktisis CUT (Chipre), RI UNLu Luján (Argentina), Bursa Tech Univ. (Turquia), Bartın Univ. (Turquia), Üsküdar Univ. (Turquia), Uşak Univ. (Turquia), Sinop Univ. (Turquia), Erzurum Tech Univ. (Turquia), Ömer Halisdemir Univ. (Turquia), Aydın Adnan Menderes (Turquia), Çankırı Karatekin (Turquia), TRACE Tennessee (EUA), Minerva Access Melbourne (Austrália), UCS Repositório (Brasil), RIDI IBICT (Brasil), IFRJ Repositório (Brasil), Uniube Repositório (Brasil), Adattár Debrecen (Hungria), EMU DSpace (Estônia), An-Najah Repo (Palestina), BRAC Univ. Repo (Bangladesh), North South Univ. (Bangladesh), UniVen DSpace (África do Sul), NASA JPL Open Repository (EUA), MBLWHOI Library Dataverse (EUA), CSDA Dataverse (Rep. Tcheca), ADP Dataverse (Eslovênia), DataverseLV (Letônia), CIDACS Dataverse (Brasil), Open Forest Data (Polônia), ISSDA Dataverse (Irlanda), DATADOI (Estônia), DataverseUA (Ucrânia), DataSpace@HKUST (Hong Kong) e IIT Dataverse (Itália).
 - **Melhoria no Proxy DSpace 7**: fallback automático para o metadado `dc.title` quando o campo `name` vem nulo, ampliando a cobertura de resultados em repositórios como RUJ Jagiellonian e outros portais DSpace 7.
  
 ---
@@ -402,7 +474,7 @@ npm run dev
 | `POST` | `/api/scholar/detect-url` | Extrai metadados acadêmicos (`citation_*`) a partir de uma URL científica |
 | `POST` | `/api/scholar/search` | Consulta resultados do Google Acadêmico com proteção contra bloqueios |
 | `POST` | `/api/repos/arxiv` | Consulta pre-prints no feed Atom do arXiv |
-| `POST` | `/api/repos/{fonte}` | Proxies para outros repositórios (**244 rotas além do arXiv**, totalizando 245 rotas `/api/repos/*`) |
+| `POST` | `/api/repos/{fonte}` | Proxies para outros repositórios (**316 rotas além do arXiv**, totalizando 317 rotas `/api/repos/*`) |
 | `GET` | `/robots.txt` | Regras de indexação do portal |
 | `GET` | `/sitemap.xml` | Mapa de URLs públicas do portal |
 | `POST` | `/api/robots/search` | Consulta e analisa arquivos `robots.txt` e *sitemaps* de sites científicos |
