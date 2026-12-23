@@ -21,6 +21,7 @@ import {
   LogIn,
   Save,
   HardDrive,
+  Users,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useExtensions } from '../context/ExtensionContext';
@@ -55,12 +56,13 @@ import {
 } from '../utils/linkUtils';
 import { useToast } from './ToastContainer';
 import { FirebaseFileExplorer } from './FirebaseFileExplorer';
+import { UserManagementPanel } from './UserManagementPanel';
 
 interface AdminPageProps {
   onNavigate: (route: AppRoute) => void;
 }
 
-type AdminTab = 'extensions' | 'database' | 'bots' | 'settings' | 'changelog';
+type AdminTab = 'extensions' | 'database' | 'users' | 'bots' | 'settings' | 'changelog';
 
 export function AdminPage({ onNavigate }: AdminPageProps) {
   const { user, isAdmin, openLoginModal } = useAuth();
@@ -77,6 +79,9 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
   const { showToast } = useToast();
 
   const [activeTab, setActiveTab] = useState<AdminTab>('extensions');
+  const [explorerSegments, setExplorerSegments] = useState<string[]>([]);
+  const [explorerOpenDocId, setExplorerOpenDocId] = useState<string | undefined>(undefined);
+  const [explorerNonce, setExplorerNonce] = useState(0);
   const [articles, setArticles] = useState<Article[]>([]);
   const [loadingArticles, setLoadingArticles] = useState(false);
 
@@ -380,6 +385,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
             [
               { id: 'extensions', label: 'Extensões & Regra de Boot', icon: Puzzle },
               { id: 'database', label: 'Gerenciador Firebase (Arquivos)', icon: HardDrive },
+              { id: 'users', label: 'Gerenciamento de Usuários', icon: Users },
               {
                 id: 'bots',
                 label: `Robôs Anti-Duplicatas (${botReport?.totalRedundantDocs ?? 0})`,
@@ -456,6 +462,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
             titleOverride="Navegador de Arquivos do Sistema — Extensões (Aplicações Editáveis)"
             onDatabaseMutated={loadArticles}
             onOpenRobotsModal={() => setRobotsModalOpen(true)}
+            onOpenUserManagement={() => setActiveTab('users')}
           />
         </div>
       )}
@@ -463,9 +470,24 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
       {/* TAB 2: FIREBASE OS FILE EXPLORER */}
       {activeTab === 'database' && (
         <FirebaseFileExplorer
-          key="db-explorer"
+          key={`db-explorer-${explorerNonce}`}
+          initialSegments={explorerSegments}
+          initialOpenDocId={explorerOpenDocId}
           onDatabaseMutated={loadArticles}
           onOpenRobotsModal={() => setRobotsModalOpen(true)}
+          onOpenUserManagement={() => setActiveTab('users')}
+        />
+      )}
+
+      {/* TAB 2.5: USER MANAGEMENT (/users) */}
+      {activeTab === 'users' && (
+        <UserManagementPanel
+          onOpenUserInExplorer={(uid) => {
+            setExplorerSegments(['users']);
+            setExplorerOpenDocId(uid);
+            setExplorerNonce((n) => n + 1);
+            setActiveTab('database');
+          }}
         />
       )}
 

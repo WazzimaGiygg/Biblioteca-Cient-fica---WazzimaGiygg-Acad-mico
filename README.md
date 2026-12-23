@@ -317,10 +317,11 @@ Temas completos aplicáveis na hora — e salvos globalmente na nuvem pelo admin
 - **Operacional**: Modo Manutenção
  
 ### 6. Painel do Administrador Centralizado (`WAD.08.H0.01`)
-Centraliza no mesmo painel:
+Visível apenas para contas administradoras autenticadas. Centraliza no mesmo painel:
 - Controle de todas as extensões e diagnóstico de boot
+- **Navegador de Arquivos estilo Sistema Operacional** (exclusivo para administradores): apresenta coleções como pastas, documentos JSON como arquivos de texto e todas as extensões classificadas como **Arquivos de Aplicação Editáveis** (`.app`) dentro de `/sistema/extensoes/extensoes/` — com barra de endereços, histórico (voltar/avançar/subir), visualização em detalhes ou ícones, editor em painel lateral e bloco de **Navegação Admin**
+- **Gerenciamento de Usuários (`/users`)**: listagem, busca e filtros (*Todos*, *Admins*, *Ativos*, *Banidos*), promoção/rebaixamento de administrador, banimento/desbloqueio com motivo, edição de nome, envio de notificações, cadastro de novos registros e atalho direto para abrir `/users/<uid>.json` no navegador de arquivos
 - Execução dos robôs anti-duplicatas e saneamento do banco de dados
-- **Explorador de Arquivos do Firestore** para inspeção direta das coleções e documentos
 - Importadores do Google Acadêmico e repositórios externos
 - Configuração global de tema padrão, fonte inicial de busca, URL de saída e limites por repositório
 - Histórico de atualizações do ciclo `WAD.08` (`WAD.08.6S.01` / `WAD.08.6S.02`)

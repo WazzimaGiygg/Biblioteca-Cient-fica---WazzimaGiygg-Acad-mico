@@ -30,8 +30,10 @@ import {
   RotateCcw,
   Save,
   Search,
+  ShieldCheck,
   Trash2,
   Upload,
+  Users,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -76,9 +78,11 @@ import { useToast } from './ToastContainer';
 
 interface FirebaseFileExplorerProps {
   initialSegments?: string[];
+  initialOpenDocId?: string;
   titleOverride?: string;
   onDatabaseMutated?: () => Promise<void> | void;
   onOpenRobotsModal?: () => void;
+  onOpenUserManagement?: () => void;
 }
 
 type ViewMode = 'details' | 'grid';
@@ -118,11 +122,13 @@ const TEXT_FILE_TEMPLATES: Record<string, Record<string, unknown>> = {
 
 export function FirebaseFileExplorer({
   initialSegments = [],
+  initialOpenDocId,
   titleOverride,
   onDatabaseMutated,
   onOpenRobotsModal,
+  onOpenUserManagement,
 }: FirebaseFileExplorerProps) {
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const {
     settings,
     diagnostics,
@@ -253,12 +259,30 @@ export function FirebaseFileExplorer({
   );
 
   useEffect(() => {
+    if (!user || !isAdmin) return;
     void refreshRootTree();
-  }, [refreshRootTree]);
+  }, [user, isAdmin, refreshRootTree]);
 
   useEffect(() => {
+    if (!user || !isAdmin) return;
     void loadDirectory(currentSegments);
-  }, [currentSegments, loadDirectory]);
+  }, [user, isAdmin, currentSegments, loadDirectory]);
+
+  const openedInitialDocRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!initialOpenDocId || !listing || openedInitialDocRef.current === initialOpenDocId) return;
+    const match = listing.files.find(
+      (f) => f.rawId === initialOpenDocId || f.name === initialOpenDocId,
+    );
+    if (match) {
+      openedInitialDocRef.current = initialOpenDocId;
+      setActiveEntry(match);
+      setEditorText(match.textContent || '{}');
+      setEditorDirty(false);
+      setRenameTarget(match.name);
+      setMobileInspectorOpen(true);
+    }
+  }, [initialOpenDocId, listing]);
 
   const navigateTo = useCallback(
     (nextSegments: string[]) => {
@@ -1560,6 +1584,11 @@ export function FirebaseFileExplorer({
     );
   };
 
+  // Admin navigation and OS file browser are strictly restricted to administrators
+  if (!user || !isAdmin) {
+    return null;
+  }
+
   return (
     <section
       aria-label={titleOverride || 'Navegador de Arquivos do Sistema e Firebase'}
@@ -1790,6 +1819,17 @@ export function FirebaseFileExplorer({
                   <span>Instalar Aplicação (.app / .json)</span>
                 </button>
               </>
+            )}
+
+            {currentSegments[0]?.toLowerCase() === 'users' && onOpenUserManagement && (
+              <button
+                type="button"
+                onClick={onOpenUserManagement}
+                className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Users className="w-3.5 h-3.5" />
+                <span>Gerenciar Usuários</span>
+              </button>
             )}
 
             {currentSegments.length > 0 && !inVirtualSystem && (
@@ -2226,6 +2266,50 @@ export function FirebaseFileExplorer({
               })}
             </div>
           </div>
+
+          {/* Admin-only quick navigation block inside OS sidebar */}
+          {isAdmin && (
+            <div className="space-y-1 pt-3 border-t border-slate-200 dark:border-slate-800">
+              <div className="px-2 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                <span>Navegação Admin</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigateTo(['sistema', 'extensoes', 'extensoes'])}
+                className={`w-full flex items-center gap-2 px-2.5 min-h-[32px] rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                  inExtensionsAppFolder
+                    ? 'bg-indigo-600 text-white font-semibold'
+                    : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800'
+                }`}
+              >
+                <AppWindow className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">Extensões (.app)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateTo(['users'])}
+                className={`w-full flex items-center gap-2 px-2.5 min-h-[32px] rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                  currentSegments[0]?.toLowerCase() === 'users'
+                    ? 'bg-[#1a5f7a] text-white font-semibold'
+                    : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800'
+                }`}
+              >
+                <Folder className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                <span className="truncate">Pasta /users</span>
+              </button>
+              {onOpenUserManagement && (
+                <button
+                  type="button"
+                  onClick={onOpenUserManagement}
+                  className="w-full flex items-center gap-2 px-2.5 min-h-[32px] rounded-lg text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-950/60 cursor-pointer transition-colors"
+                >
+                  <Users className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">Gerenciar Usuários</span>
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Classification Reference */}
           <div className="hidden lg:block p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-[11px] text-slate-500 dark:text-slate-400 space-y-1.5">
