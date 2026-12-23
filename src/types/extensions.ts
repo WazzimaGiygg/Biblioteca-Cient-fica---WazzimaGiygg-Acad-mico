@@ -273,6 +273,18 @@ export type ExtensionId =
   | 'ext_search_lasalle_co'
   | 'ext_search_unco_ar'
   | 'ext_search_icesi'
+  | 'ext_search_vut_cz'
+  | 'ext_search_cefetmg'
+  | 'ext_search_nottingham'
+  | 'ext_search_uandes_cl'
+  | 'ext_search_pucrs'
+  | 'ext_search_ucr_cr'
+  | 'ext_search_rodbuk'
+  | 'ext_search_uba_ar'
+  | 'ext_search_eciencia_dv'
+  | 'ext_search_esan'
+  | 'ext_search_sciencespo'
+  | 'ext_search_cuhk_dv'
   | 'ext_realtime_unified'
   | 'ext_duplicate_bots'
   | 'ext_scholar_importer'
@@ -3063,6 +3075,126 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
     required: false,
     defaultEnabled: true,
     repoMode: 'icesi',
+  },
+  {
+    id: 'ext_search_vut_cz',
+    name: 'Buscador VUT Brno (Rep. Tcheca)',
+    description: 'Repositório digital DSpace da Universidade de Tecnologia de Brno com teses e artigos de engenharia e ciências.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'vut_cz',
+  },
+  {
+    id: 'ext_search_cefetmg',
+    name: 'Buscador CEFET-MG (Brasil)',
+    description: 'Repositório institucional do Centro Federal de Educação Tecnológica de Minas Gerais com teses e artigos.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'cefetmg',
+  },
+  {
+    id: 'ext_search_nottingham',
+    name: 'Buscador Nottingham Repository (Reino Unido)',
+    description: 'Repositório institucional da Universidade de Nottingham com artigos, dissertações e pesquisas abertas.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'nottingham',
+  },
+  {
+    id: 'ext_search_uandes_cl',
+    name: 'Buscador UAndes Repositório (Chile)',
+    description: 'Repositório institucional aberto da Universidad de los Andes (Chile) com pesquisas, artigos e teses.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'uandes_cl',
+  },
+  {
+    id: 'ext_search_pucrs',
+    name: 'Buscador TEDE PUCRS (Brasil)',
+    description: 'Biblioteca digital de teses e dissertações da Pontifícia Universidade Católica do Rio Grande do Sul.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'pucrs',
+  },
+  {
+    id: 'ext_search_ucr_cr',
+    name: 'Buscador Kérwá UCR (Costa Rica)',
+    description: 'Repositório institucional Kérwá da Universidad de Costa Rica com pesquisas, artigos e teses abertas.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ucr_cr',
+  },
+  {
+    id: 'ext_search_rodbuk',
+    name: 'Buscador RODBUK Cracóvia (Polônia)',
+    description: 'Portal Dataverse de dados abertos de pesquisa de universidades de Cracóvia na Polônia.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'rodbuk',
+  },
+  {
+    id: 'ext_search_uba_ar',
+    name: 'Buscador UBA FFyL (Argentina)',
+    description: 'Repositório digital da Facultad de Filosofía y Letras da Universidad de Buenos Aires.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'uba_ar',
+  },
+  {
+    id: 'ext_search_eciencia_dv',
+    name: 'Buscador e-CienciaDatos (Espanha)',
+    description: 'Repositório Dataverse multidisciplinar do Consorcio Madroño com conjuntos de dados científicos.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'eciencia_dv',
+  },
+  {
+    id: 'ext_search_esan',
+    name: 'Buscador ESAN Repositório (Peru)',
+    description: 'Repositório institucional da Universidad ESAN com pesquisas em gestão, economia, engenharia e energia.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'esan',
+  },
+  {
+    id: 'ext_search_sciencespo',
+    name: 'Buscador Sciences Po Data (França)',
+    description: 'Repositório Dataverse da Sciences Po com conjuntos de dados em ciências sociais, política e economia.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'sciencespo',
+  },
+  {
+    id: 'ext_search_cuhk_dv',
+    name: 'Buscador CUHK Research Data (Hong Kong)',
+    description: 'Repositório Dataverse da Chinese University of Hong Kong com dados abertos de pesquisa multidisciplinar.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'cuhk_dv',
   },
   {
     id: 'ext_realtime_unified',

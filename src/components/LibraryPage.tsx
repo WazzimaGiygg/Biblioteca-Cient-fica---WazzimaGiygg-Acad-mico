@@ -125,6 +125,7 @@ import {
   searchBostonOpenBu,
   searchBuapMexico,
   searchCaltechData,
+  searchCefetMg,
   searchCepalWorks,
   searchCernOpenData,
   searchCgiarMelData,
@@ -138,6 +139,7 @@ import {
   searchCrossrefBooks,
   searchCrossrefWorks,
   searchCsucDataverse,
+  searchCuhkResearchData,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -152,9 +154,11 @@ import {
   searchDoajArticles,
   searchDryadDatasets,
   searchDutOpenScholar,
+  searchECienciaDatos,
   searchElifeArticles,
   searchElteEdit,
   searchEricArticles,
+  searchEsanPeru,
   searchEspeRepository,
   searchEspolRepository,
   searchEuropePmc,
@@ -220,6 +224,7 @@ import {
   searchNberPapers,
   searchNcbiBookshelf,
   searchNorthwesternPrism,
+  searchNottinghamRepo,
   searchNtuDrRepository,
   searchNtuTaiwanScholars,
   searchNusScholarBank,
@@ -238,12 +243,15 @@ import {
   searchPucpRepository,
   searchPucpTesis,
   searchPuceEcuador,
+  searchPucrsTede,
   searchQatarQspace,
   searchQdrSyracuse,
   searchQueensQSpace,
   searchRcaapComum,
   searchReduUnicamp,
   searchRepodIcm,
+  searchRodbukPoland,
+  searchSciencesPoData,
   searchScieloArticles,
   searchSelcukOpenAccess,
   searchStellenboschSun,
@@ -259,6 +267,8 @@ import {
   searchUacRepository,
   searchUalgSapientia,
   searchUalRepository,
+  searchUandesChile,
+  searchUbaFilo,
   searchUbDiposit,
   searchUbuRiubu,
   searchUcalgaryPrism,
@@ -268,6 +278,7 @@ import {
   searchUceEcuador,
   searchUclaDataverse,
   searchUcpRepository,
+  searchUcrKerwa,
   searchUcsmPeru,
   searchUcuencaRepository,
   searchUdeaRepository,
@@ -356,6 +367,7 @@ import {
   searchUwcEtd,
   searchUwResearchWorks,
   searchVTechWorks,
+  searchVutBrno,
   searchWisconsinMinds,
   searchWitsWiredspace,
   searchWorldBankPapers,
@@ -902,7 +914,19 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'bonn_dv' ||
     dataSource === 'lasalle_co' ||
     dataSource === 'unco_ar' ||
-    dataSource === 'icesi';
+    dataSource === 'icesi' ||
+    dataSource === 'vut_cz' ||
+    dataSource === 'cefetmg' ||
+    dataSource === 'nottingham' ||
+    dataSource === 'uandes_cl' ||
+    dataSource === 'pucrs' ||
+    dataSource === 'ucr_cr' ||
+    dataSource === 'rodbuk' ||
+    dataSource === 'uba_ar' ||
+    dataSource === 'eciencia_dv' ||
+    dataSource === 'esan' ||
+    dataSource === 'sciencespo' ||
+    dataSource === 'cuhk_dv';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -3392,6 +3416,114 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'vut_cz') {
+        return searchVutBrno({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'cefetmg') {
+        return searchCefetMg({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nottingham') {
+        return searchNottinghamRepo({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uandes_cl') {
+        return searchUandesChile({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'pucrs') {
+        return searchPucrsTede({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ucr_cr') {
+        return searchUcrKerwa({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'rodbuk') {
+        return searchRodbukPoland({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uba_ar') {
+        return searchUbaFilo({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'eciencia_dv') {
+        return searchECienciaDatos({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'esan') {
+        return searchEsanPeru({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'sciencespo') {
+        return searchSciencesPoData({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'cuhk_dv') {
+        return searchCuhkResearchData({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -3910,6 +4042,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'lasalle_co' ||
       dataSource === 'unco_ar' ||
       dataSource === 'icesi' ||
+      dataSource === 'vut_cz' ||
+      dataSource === 'cefetmg' ||
+      dataSource === 'nottingham' ||
+      dataSource === 'uandes_cl' ||
+      dataSource === 'pucrs' ||
+      dataSource === 'ucr_cr' ||
+      dataSource === 'rodbuk' ||
+      dataSource === 'uba_ar' ||
+      dataSource === 'eciencia_dv' ||
+      dataSource === 'esan' ||
+      dataSource === 'sciencespo' ||
+      dataSource === 'cuhk_dv' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -4484,6 +4628,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'lasalle_co', label: 'Unisalle (Colômbia)', icon: Sprout },
                 { id: 'unco_ar', label: 'UNComa (Argentina)', icon: Leaf },
                 { id: 'icesi', label: 'Icesi (Colômbia)', icon: School },
+                { id: 'vut_cz', label: 'VUT Brno (Rep. Tcheca)', icon: Cog },
+                { id: 'cefetmg', label: 'CEFET-MG (Brasil)', icon: Cog },
+                { id: 'nottingham', label: 'Nottingham (Reino Unido)', icon: Landmark },
+                { id: 'uandes_cl', label: 'UAndes (Chile)', icon: Mountain },
+                { id: 'pucrs', label: 'TEDE PUCRS (Brasil)', icon: GraduationCap },
+                { id: 'ucr_cr', label: 'Kérwá UCR (Costa Rica)', icon: Leaf },
+                { id: 'rodbuk', label: 'RODBUK (Polônia)', icon: Database },
+                { id: 'uba_ar', label: 'UBA FFyL (Argentina)', icon: BookOpen },
+                { id: 'eciencia_dv', label: 'e-CienciaDatos (Espanha)', icon: Database },
+                { id: 'esan', label: 'ESAN (Peru)', icon: LineChart },
+                { id: 'sciencespo', label: 'Sciences Po (França)', icon: Database },
+                { id: 'cuhk_dv', label: 'CUHK Data (Hong Kong)', icon: Database },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>

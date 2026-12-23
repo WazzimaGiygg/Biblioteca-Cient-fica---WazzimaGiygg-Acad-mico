@@ -1025,6 +1025,18 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="lasalle_co">Ciencia Unisalle (Colômbia)</option>
                 <option value="unco_ar">RDI UNComa (Argentina)</option>
                 <option value="icesi">Icesi Repositório (Colômbia)</option>
+                <option value="vut_cz">VUT Brno (Rep. Tcheca)</option>
+                <option value="cefetmg">CEFET-MG (Brasil)</option>
+                <option value="nottingham">Nottingham Repository (Reino Unido)</option>
+                <option value="uandes_cl">UAndes Repositório (Chile)</option>
+                <option value="pucrs">TEDE PUCRS (Brasil)</option>
+                <option value="ucr_cr">Kérwá UCR (Costa Rica)</option>
+                <option value="rodbuk">RODBUK Cracóvia (Polônia)</option>
+                <option value="uba_ar">UBA FFyL (Argentina)</option>
+                <option value="eciencia_dv">e-CienciaDatos (Espanha)</option>
+                <option value="esan">ESAN Repositório (Peru)</option>
+                <option value="sciencespo">Sciences Po Data (França)</option>
+                <option value="cuhk_dv">CUHK Research Data (Hong Kong)</option>
               </select>
             </div>
 

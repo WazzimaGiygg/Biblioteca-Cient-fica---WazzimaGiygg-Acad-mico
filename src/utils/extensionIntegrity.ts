@@ -49,6 +49,7 @@ import {
   searchBostonOpenBu,
   searchBuapMexico,
   searchCaltechData,
+  searchCefetMg,
   searchCepalWorks,
   searchCernOpenData,
   searchCgiarMelData,
@@ -62,6 +63,7 @@ import {
   searchCrossrefBooks,
   searchCrossrefWorks,
   searchCsucDataverse,
+  searchCuhkResearchData,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -76,9 +78,11 @@ import {
   searchDoajArticles,
   searchDryadDatasets,
   searchDutOpenScholar,
+  searchECienciaDatos,
   searchElifeArticles,
   searchElteEdit,
   searchEricArticles,
+  searchEsanPeru,
   searchEspeRepository,
   searchEspolRepository,
   searchEuropePmc,
@@ -144,6 +148,7 @@ import {
   searchNberPapers,
   searchNcbiBookshelf,
   searchNorthwesternPrism,
+  searchNottinghamRepo,
   searchNtuDrRepository,
   searchNtuTaiwanScholars,
   searchNusScholarBank,
@@ -162,12 +167,15 @@ import {
   searchPucpRepository,
   searchPucpTesis,
   searchPuceEcuador,
+  searchPucrsTede,
   searchQatarQspace,
   searchQdrSyracuse,
   searchQueensQSpace,
   searchRcaapComum,
   searchReduUnicamp,
   searchRepodIcm,
+  searchRodbukPoland,
+  searchSciencesPoData,
   searchScieloArticles,
   searchSelcukOpenAccess,
   searchStellenboschSun,
@@ -183,6 +191,8 @@ import {
   searchUacRepository,
   searchUalgSapientia,
   searchUalRepository,
+  searchUandesChile,
+  searchUbaFilo,
   searchUbDiposit,
   searchUbuRiubu,
   searchUcalgaryPrism,
@@ -192,6 +202,7 @@ import {
   searchUceEcuador,
   searchUclaDataverse,
   searchUcpRepository,
+  searchUcrKerwa,
   searchUcsmPeru,
   searchUcuencaRepository,
   searchUdeaRepository,
@@ -280,6 +291,7 @@ import {
   searchUwcEtd,
   searchUwResearchWorks,
   searchVTechWorks,
+  searchVutBrno,
   searchWisconsinMinds,
   searchWitsWiredspace,
   searchWorldBankPapers,
@@ -1622,6 +1634,66 @@ function verifySingleExtensionRuntime(
       return typeof searchIcesiColombia === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo Icesi Repositório indisponível' };
+
+    case 'ext_search_vut_cz':
+      return typeof searchVutBrno === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo VUT Brno indisponível' };
+
+    case 'ext_search_cefetmg':
+      return typeof searchCefetMg === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo CEFET-MG indisponível' };
+
+    case 'ext_search_nottingham':
+      return typeof searchNottinghamRepo === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Nottingham Repository indisponível' };
+
+    case 'ext_search_uandes_cl':
+      return typeof searchUandesChile === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UAndes Repositório indisponível' };
+
+    case 'ext_search_pucrs':
+      return typeof searchPucrsTede === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo TEDE PUCRS indisponível' };
+
+    case 'ext_search_ucr_cr':
+      return typeof searchUcrKerwa === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Kérwá UCR indisponível' };
+
+    case 'ext_search_rodbuk':
+      return typeof searchRodbukPoland === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RODBUK Cracóvia indisponível' };
+
+    case 'ext_search_uba_ar':
+      return typeof searchUbaFilo === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UBA FFyL indisponível' };
+
+    case 'ext_search_eciencia_dv':
+      return typeof searchECienciaDatos === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo e-CienciaDatos indisponível' };
+
+    case 'ext_search_esan':
+      return typeof searchEsanPeru === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ESAN Repositório indisponível' };
+
+    case 'ext_search_sciencespo':
+      return typeof searchSciencesPoData === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Sciences Po Data indisponível' };
+
+    case 'ext_search_cuhk_dv':
+      return typeof searchCuhkResearchData === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo CUHK Research Data indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

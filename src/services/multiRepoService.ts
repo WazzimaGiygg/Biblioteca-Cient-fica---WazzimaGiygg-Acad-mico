@@ -6973,6 +6973,162 @@ export async function searchIcesiColombia(params: RepoSearchParams): Promise<Rep
   });
 }
 
+export async function searchVutBrno(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/vut_cz',
+    idPrefix: 'vut_cz',
+    sourceRepo: 'VUT Brno',
+    defaultJournal: 'Brno University of Technology',
+    defaultDesc: 'Repositório digital DSpace da Universidade de Tecnologia de Brno (República Tcheca).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://dspace.vut.cz/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchCefetMg(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/cefetmg',
+    idPrefix: 'cefetmg',
+    sourceRepo: 'CEFET-MG',
+    defaultJournal: 'Centro Federal de Educação Tecnológica de Minas Gerais',
+    defaultDesc: 'Repositório institucional aberto do CEFET-MG (Brasil).',
+    defaultLanguage: 'pt',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repositorio.cefetmg.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchNottinghamRepo(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nottingham',
+    idPrefix: 'nottingham',
+    sourceRepo: 'Nottingham Repository',
+    defaultJournal: 'University of Nottingham',
+    defaultDesc: 'Repositório institucional aberto da Universidade de Nottingham (Reino Unido).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://eprints.nottingham.ac.uk/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUandesChile(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uandes_cl',
+    idPrefix: 'uandes_cl',
+    sourceRepo: 'UAndes Repositório',
+    defaultJournal: 'Universidad de los Andes (Chile)',
+    defaultDesc: 'Repositório institucional aberto da Universidad de los Andes (Chile).',
+    defaultLanguage: 'es',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repositorio.uandes.cl/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchPucrsTede(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/pucrs',
+    idPrefix: 'pucrs',
+    sourceRepo: 'TEDE PUCRS',
+    defaultJournal: 'Pontifícia Universidade Católica do Rio Grande do Sul',
+    defaultDesc: 'Biblioteca digital de teses e dissertações da PUCRS (Brasil).',
+    defaultLanguage: 'pt',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://tede2.pucrs.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUcrKerwa(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ucr_cr',
+    idPrefix: 'ucr_cr',
+    sourceRepo: 'Kérwá UCR',
+    defaultJournal: 'Universidad de Costa Rica',
+    defaultDesc: 'Repositório institucional Kérwá da Universidad de Costa Rica.',
+    defaultLanguage: 'es',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repositorio.ucr.ac.cr/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchRodbukPoland(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/rodbuk',
+    idPrefix: 'rodbuk',
+    sourceRepo: 'RODBUK Cracóvia',
+    defaultJournal: 'RODBUK Cracow Open Research Data',
+    defaultDesc: 'Repositório Dataverse de dados abertos de pesquisa de Cracóvia (Polônia).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://rodbuk.pl/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUbaFilo(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uba_ar',
+    idPrefix: 'uba_ar',
+    sourceRepo: 'UBA FFyL',
+    defaultJournal: 'Universidad de Buenos Aires',
+    defaultDesc: 'Repositório digital da Facultad de Filosofía y Letras da Universidad de Buenos Aires (Argentina).',
+    defaultLanguage: 'es',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repositorio.filo.uba.ar/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchECienciaDatos(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/eciencia_dv',
+    idPrefix: 'eciencia_dv',
+    sourceRepo: 'e-CienciaDatos',
+    defaultJournal: 'Consorcio Madroño',
+    defaultDesc: 'Repositório Dataverse multidisciplinar e-CienciaDatos do Consorcio Madroño (Espanha).',
+    defaultLanguage: 'es',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://edatos.consorciomadrono.es/dataverse/edatos?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEsanPeru(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/esan',
+    idPrefix: 'esan',
+    sourceRepo: 'ESAN Repositório',
+    defaultJournal: 'Universidad ESAN',
+    defaultDesc: 'Repositório institucional aberto da Universidad ESAN (Peru).',
+    defaultLanguage: 'es',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repositorio.esan.edu.pe/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchSciencesPoData(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/sciencespo',
+    idPrefix: 'sciencespo',
+    sourceRepo: 'Sciences Po Data',
+    defaultJournal: 'Sciences Po',
+    defaultDesc: 'Repositório Dataverse aberto de dados de pesquisa da Sciences Po (França).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://data.sciencespo.fr/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchCuhkResearchData(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/cuhk_dv',
+    idPrefix: 'cuhk_dv',
+    sourceRepo: 'CUHK Research Data',
+    defaultJournal: 'The Chinese University of Hong Kong',
+    defaultDesc: 'Repositório Dataverse de dados abertos de pesquisa da CUHK (Hong Kong).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://researchdata.cuhk.edu.hk/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -8034,6 +8190,54 @@ export async function searchAllActiveReposStreaming(
     icesi: {
       label: 'Icesi Repositório',
       fn: () => searchIcesiColombia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    vut_cz: {
+      label: 'VUT Brno',
+      fn: () => searchVutBrno({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    cefetmg: {
+      label: 'CEFET-MG',
+      fn: () => searchCefetMg({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nottingham: {
+      label: 'Nottingham Repository',
+      fn: () => searchNottinghamRepo({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uandes_cl: {
+      label: 'UAndes Repositório',
+      fn: () => searchUandesChile({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    pucrs: {
+      label: 'TEDE PUCRS',
+      fn: () => searchPucrsTede({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ucr_cr: {
+      label: 'Kérwá UCR',
+      fn: () => searchUcrKerwa({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    rodbuk: {
+      label: 'RODBUK Cracóvia',
+      fn: () => searchRodbukPoland({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uba_ar: {
+      label: 'UBA FFyL',
+      fn: () => searchUbaFilo({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    eciencia_dv: {
+      label: 'e-CienciaDatos',
+      fn: () => searchECienciaDatos({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    esan: {
+      label: 'ESAN Repositório',
+      fn: () => searchEsanPeru({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    sciencespo: {
+      label: 'Sciences Po Data',
+      fn: () => searchSciencesPoData({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    cuhk_dv: {
+      label: 'CUHK Research Data',
+      fn: () => searchCuhkResearchData({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 

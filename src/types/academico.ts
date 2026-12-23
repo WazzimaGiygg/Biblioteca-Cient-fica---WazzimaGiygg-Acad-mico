@@ -282,7 +282,19 @@ export type DataSourceMode =
   | 'bonn_dv'
   | 'lasalle_co'
   | 'unco_ar'
-  | 'icesi';
+  | 'icesi'
+  | 'vut_cz'
+  | 'cefetmg'
+  | 'nottingham'
+  | 'uandes_cl'
+  | 'pucrs'
+  | 'ucr_cr'
+  | 'rodbuk'
+  | 'uba_ar'
+  | 'eciencia_dv'
+  | 'esan'
+  | 'sciencespo'
+  | 'cuhk_dv';
 
 export type AppRoute =
   | { page: 'home'; initialQuery?: string }
