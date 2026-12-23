@@ -1001,6 +1001,30 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="tec_cr">TEC Repositório (Costa Rica)</option>
                 <option value="puce_ec">PUCE Repositório (Equador)</option>
                 <option value="utp_co">UTP Pereira (Colômbia)</option>
+                <option value="tspace_ca">TSpace Toronto (Canadá)</option>
+                <option value="qspace_ca">QSpace Queen’s (Canadá)</option>
+                <option value="erepo_uef">eRepo UEF (Finlândia)</option>
+                <option value="york_ca">YorkSpace (Canadá)</option>
+                <option value="cput_za">CPUT ETD (África do Sul)</option>
+                <option value="unza_zm">UNZA Repository (Zâmbia)</option>
+                <option value="udp_cl">UDP Repositório (Chile)</option>
+                <option value="unilibre">Unilibre Repositório (Colômbia)</option>
+                <option value="uniminuto">UNIMINUTO (Colômbia)</option>
+                <option value="unalm_pe">UNALM La Molina (Peru)</option>
+                <option value="ucsm_pe">UCSM Santa María (Peru)</option>
+                <option value="uoc">O2 UOC (Espanha)</option>
+                <option value="uni_stuttgart">ELIB Stuttgart (Alemanha)</option>
+                <option value="unipi_gr">Dione Piraeus (Grécia)</option>
+                <option value="uned_cr">UNED Costa Rica</option>
+                <option value="goettingen_dv">GRO.data Göttingen (Alemanha)</option>
+                <option value="unab_co">UNAB Bucaramanga (Colômbia)</option>
+                <option value="unad_co">UNAD Colômbia</option>
+                <option value="aueb_gr">PYXIDA AUEB (Grécia)</option>
+                <option value="uncp_pe">UNCP Huancayo (Peru)</option>
+                <option value="bonn_dv">bonndata Bonn (Alemanha)</option>
+                <option value="lasalle_co">Ciencia Unisalle (Colômbia)</option>
+                <option value="unco_ar">RDI UNComa (Argentina)</option>
+                <option value="icesi">Icesi Repositório (Colômbia)</option>
               </select>
             </div>
 

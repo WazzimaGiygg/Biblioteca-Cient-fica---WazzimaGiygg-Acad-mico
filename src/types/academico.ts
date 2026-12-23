@@ -258,7 +258,31 @@ export type DataSourceMode =
   | 'reunir'
   | 'tec_cr'
   | 'puce_ec'
-  | 'utp_co';
+  | 'utp_co'
+  | 'tspace_ca'
+  | 'qspace_ca'
+  | 'erepo_uef'
+  | 'york_ca'
+  | 'cput_za'
+  | 'unza_zm'
+  | 'udp_cl'
+  | 'unilibre'
+  | 'uniminuto'
+  | 'unalm_pe'
+  | 'ucsm_pe'
+  | 'uoc'
+  | 'uni_stuttgart'
+  | 'unipi_gr'
+  | 'uned_cr'
+  | 'goettingen_dv'
+  | 'unab_co'
+  | 'unad_co'
+  | 'aueb_gr'
+  | 'uncp_pe'
+  | 'bonn_dv'
+  | 'lasalle_co'
+  | 'unco_ar'
+  | 'icesi';
 
 export type AppRoute =
   | { page: 'home'; initialQuery?: string }

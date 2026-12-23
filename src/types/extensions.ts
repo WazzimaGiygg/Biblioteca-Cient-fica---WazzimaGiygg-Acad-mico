@@ -249,6 +249,30 @@ export type ExtensionId =
   | 'ext_search_tec_cr'
   | 'ext_search_puce_ec'
   | 'ext_search_utp_co'
+  | 'ext_search_tspace_ca'
+  | 'ext_search_qspace_ca'
+  | 'ext_search_erepo_uef'
+  | 'ext_search_york_ca'
+  | 'ext_search_cput_za'
+  | 'ext_search_unza_zm'
+  | 'ext_search_udp_cl'
+  | 'ext_search_unilibre'
+  | 'ext_search_uniminuto'
+  | 'ext_search_unalm_pe'
+  | 'ext_search_ucsm_pe'
+  | 'ext_search_uoc'
+  | 'ext_search_uni_stuttgart'
+  | 'ext_search_unipi_gr'
+  | 'ext_search_uned_cr'
+  | 'ext_search_goettingen_dv'
+  | 'ext_search_unab_co'
+  | 'ext_search_unad_co'
+  | 'ext_search_aueb_gr'
+  | 'ext_search_uncp_pe'
+  | 'ext_search_bonn_dv'
+  | 'ext_search_lasalle_co'
+  | 'ext_search_unco_ar'
+  | 'ext_search_icesi'
   | 'ext_realtime_unified'
   | 'ext_duplicate_bots'
   | 'ext_scholar_importer'
@@ -2799,6 +2823,246 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
     required: false,
     defaultEnabled: true,
     repoMode: 'utp_co',
+  },
+  {
+    id: 'ext_search_tspace_ca',
+    name: 'Buscador TSpace Toronto (Canadá)',
+    description: 'Repositório institucional aberto da University of Toronto com artigos, teses e coleções científicas.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'tspace_ca',
+  },
+  {
+    id: 'ext_search_qspace_ca',
+    name: 'Buscador QSpace Queen’s (Canadá)',
+    description: 'Repositório aberto da Queen’s University com dissertações, teses e publicações de pesquisa.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'qspace_ca',
+  },
+  {
+    id: 'ext_search_erepo_uef',
+    name: 'Buscador eRepo UEF (Finlândia)',
+    description: 'Repositório institucional da University of Eastern Finland com teses e artigos científicos abertos.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'erepo_uef',
+  },
+  {
+    id: 'ext_search_york_ca',
+    name: 'Buscador YorkSpace (Canadá)',
+    description: 'Acervo aberto da York University com pesquisas multidisciplinares, teses e relatórios técnicos.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'york_ca',
+  },
+  {
+    id: 'ext_search_cput_za',
+    name: 'Buscador CPUT ETD (África do Sul)',
+    description: 'Repositório de teses e dissertações da Cape Peninsula University of Technology.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'cput_za',
+  },
+  {
+    id: 'ext_search_unza_zm',
+    name: 'Buscador UNZA Repository (Zâmbia)',
+    description: 'Repositório institucional aberto da University of Zambia com pesquisas regionais e científicas.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unza_zm',
+  },
+  {
+    id: 'ext_search_udp_cl',
+    name: 'Buscador UDP Repositório (Chile)',
+    description: 'Repositório aberto da Universidad Diego Portales com artigos, teses e livros acadêmicos.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'udp_cl',
+  },
+  {
+    id: 'ext_search_unilibre',
+    name: 'Buscador Unilibre Repositório (Colômbia)',
+    description: 'Repositório institucional da Universidad Libre com produção acadêmica em direito, saúde e engenharia.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unilibre',
+  },
+  {
+    id: 'ext_search_uniminuto',
+    name: 'Buscador UNIMINUTO (Colômbia)',
+    description: 'Repositório aberto da Corporación Universitaria Minuto de Dios com pesquisas sociais e tecnológicas.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'uniminuto',
+  },
+  {
+    id: 'ext_search_unalm_pe',
+    name: 'Buscador UNALM La Molina (Peru)',
+    description: 'Repositório da Universidad Nacional Agraria La Molina com pesquisas em agronomia, ecologia e alimentos.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unalm_pe',
+  },
+  {
+    id: 'ext_search_ucsm_pe',
+    name: 'Buscador UCSM Santa María (Peru)',
+    description: 'Repositório institucional da Universidad Católica de Santa María com teses e estudos científicos.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ucsm_pe',
+  },
+  {
+    id: 'ext_search_uoc',
+    name: 'Buscador O2 UOC (Espanha)',
+    description: 'Repositório institucional da Universitat Oberta de Catalunya com artigos, teses e recursos educacionais.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'uoc',
+  },
+  {
+    id: 'ext_search_uni_stuttgart',
+    name: 'Buscador ELIB Stuttgart (Alemanha)',
+    description: 'Repositório institucional aberto da Universidade de Stuttgart com teses, artigos e publicações de engenharia.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'uni_stuttgart',
+  },
+  {
+    id: 'ext_search_unipi_gr',
+    name: 'Buscador Dione Piraeus (Grécia)',
+    description: 'Repositório digital aberto Dione da University of Piraeus com pesquisas em economia, energia e tecnologia.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unipi_gr',
+  },
+  {
+    id: 'ext_search_uned_cr',
+    name: 'Buscador UNED Costa Rica',
+    description: 'Repositório institucional da Universidad Estatal a Distancia com estudos em educação, ciências sociais e ambiente.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'uned_cr',
+  },
+  {
+    id: 'ext_search_goettingen_dv',
+    name: 'Buscador GRO.data Göttingen (Alemanha)',
+    description: 'Portal Dataverse da Universidade de Göttingen com conjuntos de dados de pesquisa em acesso aberto.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'goettingen_dv',
+  },
+  {
+    id: 'ext_search_unab_co',
+    name: 'Buscador UNAB Bucaramanga (Colômbia)',
+    description: 'Repositório institucional da Universidad Autónoma de Bucaramanga com artigos, teses e estudos técnicos.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unab_co',
+  },
+  {
+    id: 'ext_search_unad_co',
+    name: 'Buscador UNAD Colômbia',
+    description: 'Repositório aberto da Universidad Nacional Abierta y a Distancia com produção acadêmica multidisciplinar.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unad_co',
+  },
+  {
+    id: 'ext_search_aueb_gr',
+    name: 'Buscador PYXIDA AUEB (Grécia)',
+    description: 'Repositório aberto da Athens University of Economics and Business com pesquisas econômicas e estatísticas.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'aueb_gr',
+  },
+  {
+    id: 'ext_search_uncp_pe',
+    name: 'Buscador UNCP Huancayo (Peru)',
+    description: 'Repositório da Universidad Nacional del Centro del Perú com teses e pesquisas regionais e científicas.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'uncp_pe',
+  },
+  {
+    id: 'ext_search_bonn_dv',
+    name: 'Buscador bonndata Bonn (Alemanha)',
+    description: 'Portal Dataverse da Universidade de Bonn com conjuntos de dados científicos abertos.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'bonn_dv',
+  },
+  {
+    id: 'ext_search_lasalle_co',
+    name: 'Buscador Ciencia Unisalle (Colômbia)',
+    description: 'Repositório digital aberto da Universidad de La Salle com pesquisas em agronomia, educação e engenharia.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'lasalle_co',
+  },
+  {
+    id: 'ext_search_unco_ar',
+    name: 'Buscador RDI UNComa (Argentina)',
+    description: 'Repositório digital da Universidad Nacional del Comahue com produção científica da Patagônia argentina.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unco_ar',
+  },
+  {
+    id: 'ext_search_icesi',
+    name: 'Buscador Icesi Repositório (Colômbia)',
+    description: 'Repositório institucional da Universidad Icesi com estudos em negócios, engenharia, direito e ciências.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'icesi',
   },
   {
     id: 'ext_realtime_unified',

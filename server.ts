@@ -3924,6 +3924,220 @@ async function startServer() {
     });
   });
 
+  app.post('/api/repos/tspace_ca', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://tspace.library.utoronto.ca',
+      fallbackHandleOrigin: 'https://tspace.library.utoronto.ca',
+      defaultTerm: 'energy',
+      label: 'TSpace Toronto',
+    });
+  });
+
+  app.post('/api/repos/qspace_ca', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://qspace.library.queensu.ca',
+      fallbackHandleOrigin: 'https://qspace.library.queensu.ca',
+      defaultTerm: 'energy',
+      label: 'QSpace Queen’s',
+    });
+  });
+
+  app.post('/api/repos/erepo_uef', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://erepo.uef.fi',
+      fallbackHandleOrigin: 'https://erepo.uef.fi',
+      defaultTerm: 'energy',
+      label: 'eRepo UEF',
+    });
+  });
+
+  app.post('/api/repos/york_ca', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://yorkspace.library.yorku.ca',
+      fallbackHandleOrigin: 'https://yorkspace.library.yorku.ca',
+      defaultTerm: 'energy',
+      label: 'YorkSpace',
+    });
+  });
+
+  app.post('/api/repos/cput_za', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://etd.cput.ac.za',
+      fallbackHandleOrigin: 'https://etd.cput.ac.za',
+      defaultTerm: 'energy',
+      label: 'CPUT ETD',
+    });
+  });
+
+  app.post('/api/repos/unza_zm', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://dspace.unza.zm',
+      fallbackHandleOrigin: 'https://dspace.unza.zm',
+      defaultTerm: 'energy',
+      label: 'UNZA Repository',
+    });
+  });
+
+  app.post('/api/repos/udp_cl', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.udp.cl',
+      fallbackHandleOrigin: 'https://repositorio.udp.cl',
+      defaultTerm: 'energy',
+      label: 'UDP Repositório',
+    });
+  });
+
+  app.post('/api/repos/unilibre', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repository.unilibre.edu.co',
+      fallbackHandleOrigin: 'https://repository.unilibre.edu.co',
+      defaultTerm: 'energia',
+      label: 'Unilibre Repositório',
+    });
+  });
+
+  app.post('/api/repos/uniminuto', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repository.uniminuto.edu',
+      fallbackHandleOrigin: 'https://repository.uniminuto.edu',
+      defaultTerm: 'energia',
+      label: 'UNIMINUTO',
+    });
+  });
+
+  app.post('/api/repos/unalm_pe', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.lamolina.edu.pe',
+      fallbackHandleOrigin: 'https://repositorio.lamolina.edu.pe',
+      defaultTerm: 'energia',
+      label: 'UNALM La Molina',
+    });
+  });
+
+  app.post('/api/repos/ucsm_pe', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ucsm.edu.pe',
+      fallbackHandleOrigin: 'https://repositorio.ucsm.edu.pe',
+      defaultTerm: 'energia',
+      label: 'UCSM Santa María',
+    });
+  });
+
+  app.post('/api/repos/uoc', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://openaccess.uoc.edu',
+      fallbackHandleOrigin: 'https://openaccess.uoc.edu',
+      defaultTerm: 'energy',
+      label: 'O2 UOC',
+    });
+  });
+
+  app.post('/api/repos/uni_stuttgart', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://elib.uni-stuttgart.de',
+      fallbackHandleOrigin: 'https://elib.uni-stuttgart.de',
+      defaultTerm: 'energy',
+      label: 'ELIB Stuttgart',
+    });
+  });
+
+  app.post('/api/repos/unipi_gr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://dione.lib.unipi.gr',
+      fallbackHandleOrigin: 'https://dione.lib.unipi.gr',
+      defaultTerm: 'energy',
+      label: 'Dione Piraeus',
+    });
+  });
+
+  app.post('/api/repos/uned_cr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.uned.ac.cr',
+      fallbackHandleOrigin: 'https://repositorio.uned.ac.cr',
+      defaultTerm: 'educacion',
+      label: 'UNED Costa Rica',
+    });
+  });
+
+  app.post('/api/repos/goettingen_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://data.goettingen-research-online.de',
+      defaultTerm: 'data',
+      label: 'GRO.data Göttingen',
+    });
+  });
+
+  app.post('/api/repos/unab_co', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repository.unab.edu.co',
+      fallbackHandleOrigin: 'https://repository.unab.edu.co',
+      defaultTerm: 'energia',
+      label: 'UNAB Bucaramanga',
+    });
+  });
+
+  app.post('/api/repos/unad_co', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repository.unad.edu.co',
+      fallbackHandleOrigin: 'https://repository.unad.edu.co',
+      defaultTerm: 'energy',
+      label: 'UNAD Colômbia',
+    });
+  });
+
+  app.post('/api/repos/aueb_gr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://www.pyxida.aueb.gr',
+      fallbackHandleOrigin: 'https://www.pyxida.aueb.gr',
+      defaultTerm: 'energy',
+      label: 'PYXIDA AUEB',
+    });
+  });
+
+  app.post('/api/repos/uncp_pe', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.uncp.edu.pe',
+      fallbackHandleOrigin: 'https://repositorio.uncp.edu.pe',
+      defaultTerm: 'energia',
+      label: 'UNCP Huancayo',
+    });
+  });
+
+  app.post('/api/repos/bonn_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://bonndata.uni-bonn.de',
+      defaultTerm: 'data',
+      label: 'bonndata Bonn',
+    });
+  });
+
+  app.post('/api/repos/lasalle_co', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://ciencia.lasalle.edu.co',
+      fallbackHandleOrigin: 'https://ciencia.lasalle.edu.co',
+      defaultTerm: 'energia',
+      label: 'Ciencia Unisalle',
+    });
+  });
+
+  app.post('/api/repos/unco_ar', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://rdi.uncoma.edu.ar',
+      fallbackHandleOrigin: 'https://rdi.uncoma.edu.ar',
+      defaultTerm: 'energy',
+      label: 'RDI UNComa',
+    });
+  });
+
+  app.post('/api/repos/icesi', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repository.icesi.edu.co',
+      fallbackHandleOrigin: 'https://repository.icesi.edu.co',
+      defaultTerm: 'energia',
+      label: 'Icesi Repositório',
+    });
+  });
+
   interface RobotsGroup {
     userAgents: string[];
     allow: string[];

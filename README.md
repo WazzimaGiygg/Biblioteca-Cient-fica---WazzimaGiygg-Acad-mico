@@ -7,12 +7,12 @@ Portal científico de acesso livre e gratuito do ecossistema **WazzimaGiygg** ([
 ## Principais Funcionalidades
  
 ### 1. Busca Unificada em Tempo Real (`WAD.08.1AY.01`)
-Pesquise no acervo local (Firestore) e em fontes científicas externas em uma única consulta, com os resultados exibidos conforme cada fonte responde. Há **236 extensões de busca** (**238 modos de busca** no total, somando *Pesquisa Unificada* e *Acervo local*), que o administrador pode ativar ou desativar individualmente. As fontes reúnem APIs científicas abertas, repositórios **DSpace 7** e portais **Dataverse** da América Latina, América do Norte, Europa, Ásia, África e Oceania — cobrindo artigos, preprints, teses, livros, conjuntos de dados e ensaios clínicos (pode haver sobreposição entre bases). Parte das consultas depende do servidor (`server.ts`).
+Pesquise no acervo local (Firestore) e em fontes científicas externas em uma única consulta, com os resultados exibidos conforme cada fonte responde. Há **260 extensões de busca** (**262 modos de busca** no total, somando *Pesquisa Unificada* e *Acervo local*), que o administrador pode ativar ou desativar individualmente. As fontes reúnem APIs científicas abertas, repositórios **DSpace 7** e portais **Dataverse** da América Latina, América do Norte, Europa, Ásia, África e Oceania — cobrindo artigos, preprints, teses, livros, conjuntos de dados e ensaios clínicos (pode haver sobreposição entre bases). Parte das consultas depende do servidor (`server.ts`).
 
 - **Seletor recolhível de fontes**: inicia recolhido exibindo apenas a fonte ativa e o botão de alternância com a contagem de fontes disponíveis; ao expandir, oferece **filtro rápido por nome**, lista rolável compacta e recolhimento automático após a escolha para manter a página organizada.
  
 <details>
-<summary>Lista das 236 fontes</summary>
+<summary>Lista das 260 fontes</summary>
  
 | Fonte | Extensão |
 | --- | --- |
@@ -252,6 +252,30 @@ Pesquise no acervo local (Firestore) e em fontes científicas externas em uma ú
 | TEC Repositório (Costa Rica) | `ext_search_tec_cr` |
 | PUCE Repositório (Equador) | `ext_search_puce_ec` |
 | UTP Pereira (Colômbia) | `ext_search_utp_co` |
+| TSpace Toronto (Canadá) | `ext_search_tspace_ca` |
+| QSpace Queen’s (Canadá) | `ext_search_qspace_ca` |
+| eRepo UEF (Finlândia) | `ext_search_erepo_uef` |
+| YorkSpace (Canadá) | `ext_search_york_ca` |
+| CPUT ETD (África do Sul) | `ext_search_cput_za` |
+| UNZA Repository (Zâmbia) | `ext_search_unza_zm` |
+| UDP Repositório (Chile) | `ext_search_udp_cl` |
+| Unilibre Repositório (Colômbia) | `ext_search_unilibre` |
+| UNIMINUTO (Colômbia) | `ext_search_uniminuto` |
+| UNALM La Molina (Peru) | `ext_search_unalm_pe` |
+| UCSM Santa María (Peru) | `ext_search_ucsm_pe` |
+| O2 UOC (Espanha) | `ext_search_uoc` |
+| ELIB Stuttgart (Alemanha) | `ext_search_uni_stuttgart` |
+| Dione Piraeus (Grécia) | `ext_search_unipi_gr` |
+| UNED Costa Rica | `ext_search_uned_cr` |
+| GRO.data Göttingen (Alemanha) | `ext_search_goettingen_dv` |
+| UNAB Bucaramanga (Colômbia) | `ext_search_unab_co` |
+| UNAD Colômbia | `ext_search_unad_co` |
+| PYXIDA AUEB (Grécia) | `ext_search_aueb_gr` |
+| UNCP Huancayo (Peru) | `ext_search_uncp_pe` |
+| bonndata Bonn (Alemanha) | `ext_search_bonn_dv` |
+| Ciencia Unisalle (Colômbia) | `ext_search_lasalle_co` |
+| RDI UNComa (Argentina) | `ext_search_unco_ar` |
+| Icesi Repositório (Colômbia) | `ext_search_icesi` |
  
 </details>
  
@@ -267,7 +291,7 @@ Geração instantânea com cópia em 1 clique e download de arquivos para:
 - **BibTeX (`.bib`)**, **RIS (`.ris`)** e **CSV (`.csv`)**
  
 ### 4. Sistema Modular de Extensões & Regra de Boot (`WAD.08.PY.01` / `WAD.08.GJ.01`)
-- Registro modular com **245 extensões** (236 de busca + 9 funcionais e de proteção), ativáveis e desativáveis pelo administrador.
+- Registro modular com **269 extensões** (260 de busca + 9 funcionais e de proteção), ativáveis e desativáveis pelo administrador.
 - **Gate de Inicialização Estrita**: quando ativo, o portal valida o carregamento das extensões essenciais antes de liberar a interface.
 - **Buscador `robots.txt` (`ext_robots_txt`)**: consulta regras de rastreamento, *sitemaps* e políticas de indexação de domínios acadêmicos e do próprio portal (`/robots.txt` e `/sitemap.xml`).
 - **Proteção de Links Externos (`ext_link_guard`)**: prefixa links externos com URL de saída configurável (padrão `https://wazzimagiygg.com/rv/?uid=`) ou permite desativar o redirecionamento no painel admin.
@@ -295,7 +319,7 @@ Centraliza no mesmo painel:
 - **Privacidade e LGPD (`WAD.08.R9.02`)**: página dedicada de privacidade, banner de consentimento de cookies e escudos de conteúdo (`WAD.08.B9.02` / `WAD.08.NM.02`).
 - **Modo Manutenção (`WAD.08.T2.02`)**: tela dedicada exibida quando o administrador ativa o modo de manutenção global.
 - **Navegação Responsiva**: barra inferior dedicada para dispositivos móveis e suporte ao fluxo de apoio à leitura.
-- **Expansão Recente de Fontes (236 repositórios externos)**: além dos portais globais já integrados, foram adicionados recentemente DANS (Arqueologia, Ciências Sociais, Ciências da Vida e Física/Tech), Gutenberg Open Science (Mainz), JLUpub (Giessen), IPV (Viseu), PUCP Datos, IFAP, IFMS, edoc.unibas.ch (Basel), UPCommons (UPC), PRISM (UCalgary), WIReDSpace (Wits), DalSpace (Dalhousie), Javeriana, e-Repositori (UPF), RODERIC (Valencia), Tuwhera (AUT), MakIR (Makerere), RepOD (ICM Polônia), Arca Dados (Fiocruz), Biblioteca Digital UdeA, USIL, UdL, UPNA, UAL, RUJA (Jaén), IFRO, RIUBU (Burgos), IFPE, UCLA Dataverse, REDU (Unicamp), CGIAR MEL Data, RUJ Jagiellonian (Cracóvia), UCE (Equador), OpenBU (Boston Univ.), UCuenca, ESPOL, Bilkent Repository, KOPS Konstanz, QSpace (Qatar Univ.), edoc HU-Berlin, ELTE EDIT (Budapeste), Hannover Repo, Nemertes (Patras), UA Repository (Arizona), UPC (Peru), POLEN ITU (Istambul), RDU UNC (Córdoba), KU ScholarWorks (Kansas), ScholarWorks AUB (Beirute), RepHip UNR (Rosário), ResearchSpace UKZN (África do Sul), Hacettepe Open Access, KNUSTSpace (Gana), UNSAAC (Cusco), UPCH Cayetano Heredia, SU+ Strathmore (Quênia), IFRR (Roraima), DR-NTU (Singapura), Kyoto KURENAI (Japão), Ankara Open Access (Turquia), ESPE (Equador), SUNScholar (Stellenbosch / África do Sul), UNNE (Argentina), Utrecht Theses (Países Baixos), RUA Alicante (Espanha), UIB (Espanha), UVaDOC Valladolid (Espanha), AMUR Poznań (Polônia), UNI (Peru), NTU Scholars (Taiwan), MacSphere (McMaster / Canadá), UW ResearchWorks (Washington / EUA), Lincoln Archive (Nova Zelândia), Istanbul Open Access (Turquia), Marmara Open Access (Turquia), UL Limerick (Irlanda), Selçuk Open Access (Turquia), Galway Repository (Irlanda), UCCSpace (Gana), TUT Vital (África do Sul), CUT Repository (África do Sul), Zaloamati UAM (México), UVicSpace (Canadá), Noesis UIS (Colômbia), RIUD Distrital (Colômbia), RIA UTN (Argentina), PUCP Tesis (Peru), USM (Chile), BUAP (México), Re-UNIR (Espanha), TEC (Costa Rica), PUCE (Equador) e UTP Pereira (Colômbia).
+- **Expansão Recente de Fontes (260 repositórios externos)**: além dos portais globais já integrados, foram adicionados recentemente DANS (Arqueologia, Ciências Sociais, Ciências da Vida e Física/Tech), Gutenberg Open Science (Mainz), JLUpub (Giessen), IPV (Viseu), PUCP Datos, IFAP, IFMS, edoc.unibas.ch (Basel), UPCommons (UPC), PRISM (UCalgary), WIReDSpace (Wits), DalSpace (Dalhousie), Javeriana, e-Repositori (UPF), RODERIC (Valencia), Tuwhera (AUT), MakIR (Makerere), RepOD (ICM Polônia), Arca Dados (Fiocruz), Biblioteca Digital UdeA, USIL, UdL, UPNA, UAL, RUJA (Jaén), IFRO, RIUBU (Burgos), IFPE, UCLA Dataverse, REDU (Unicamp), CGIAR MEL Data, RUJ Jagiellonian (Cracóvia), UCE (Equador), OpenBU (Boston Univ.), UCuenca, ESPOL, Bilkent Repository, KOPS Konstanz, QSpace (Qatar Univ.), edoc HU-Berlin, ELTE EDIT (Budapeste), Hannover Repo, Nemertes (Patras), UA Repository (Arizona), UPC (Peru), POLEN ITU (Istambul), RDU UNC (Córdoba), KU ScholarWorks (Kansas), ScholarWorks AUB (Beirute), RepHip UNR (Rosário), ResearchSpace UKZN (África do Sul), Hacettepe Open Access, KNUSTSpace (Gana), UNSAAC (Cusco), UPCH Cayetano Heredia, SU+ Strathmore (Quênia), IFRR (Roraima), DR-NTU (Singapura), Kyoto KURENAI (Japão), Ankara Open Access (Turquia), ESPE (Equador), SUNScholar (Stellenbosch / África do Sul), UNNE (Argentina), Utrecht Theses (Países Baixos), RUA Alicante (Espanha), UIB (Espanha), UVaDOC Valladolid (Espanha), AMUR Poznań (Polônia), UNI (Peru), NTU Scholars (Taiwan), MacSphere (McMaster / Canadá), UW ResearchWorks (Washington / EUA), Lincoln Archive (Nova Zelândia), Istanbul Open Access (Turquia), Marmara Open Access (Turquia), UL Limerick (Irlanda), Selçuk Open Access (Turquia), Galway Repository (Irlanda), UCCSpace (Gana), TUT Vital (África do Sul), CUT Repository (África do Sul), Zaloamati UAM (México), UVicSpace (Canadá), Noesis UIS (Colômbia), RIUD Distrital (Colômbia), RIA UTN (Argentina), PUCP Tesis (Peru), USM (Chile), BUAP (México), Re-UNIR (Espanha), TEC (Costa Rica), PUCE (Equador), UTP Pereira (Colômbia), TSpace Toronto (Canadá), QSpace Queen’s (Canadá), eRepo UEF (Finlândia), YorkSpace (Canadá), CPUT ETD (África do Sul), UNZA Repository (Zâmbia), UDP Repositório (Chile), Unilibre (Colômbia), UNIMINUTO (Colômbia), UNALM La Molina (Peru), UCSM Santa María (Peru), O2 UOC (Espanha), ELIB Stuttgart (Alemanha), Dione Piraeus (Grécia), UNED Costa Rica, GRO.data Göttingen (Alemanha), UNAB Bucaramanga (Colômbia), UNAD Colômbia, PYXIDA AUEB (Grécia), UNCP Huancayo (Peru), bonndata Bonn (Alemanha), Ciencia Unisalle (Colômbia), RDI UNComa (Argentina) e Icesi Repositório (Colômbia).
 - **Melhoria no Proxy DSpace 7**: fallback automático para o metadado `dc.title` quando o campo `name` vem nulo, ampliando a cobertura de resultados em repositórios como RUJ Jagiellonian e outros portais DSpace 7.
  
 ---
@@ -365,7 +389,7 @@ npm run dev
 | `POST` | `/api/scholar/detect-url` | Extrai metadados acadêmicos (`citation_*`) a partir de uma URL científica |
 | `POST` | `/api/scholar/search` | Consulta resultados do Google Acadêmico com proteção contra bloqueios |
 | `POST` | `/api/repos/arxiv` | Consulta pre-prints no feed Atom do arXiv |
-| `POST` | `/api/repos/{fonte}` | Proxies para outros repositórios (**208 rotas além do arXiv**, totalizando 209 rotas `/api/repos/*`) |
+| `POST` | `/api/repos/{fonte}` | Proxies para outros repositórios (**232 rotas além do arXiv**, totalizando 233 rotas `/api/repos/*`) |
 | `GET` | `/robots.txt` | Regras de indexação do portal |
 | `GET` | `/sitemap.xml` | Mapa de URLs públicas do portal |
 | `POST` | `/api/robots/search` | Consulta e analisa arquivos `robots.txt` e *sitemaps* de sites científicos |

@@ -112,6 +112,7 @@ import {
   searchAsuDataverse,
   searchAubScholarWorks,
   searchAucklandResearch,
+  searchAuebPyxida,
   searchAussdaArchive,
   searchAutTuwhera,
   searchB2ShareRecords,
@@ -119,6 +120,7 @@ import {
   searchBilkentRepository,
   searchBiorxivPreprints,
   searchBioStudies,
+  searchBonnData,
   searchBorealisDataverse,
   searchBostonOpenBu,
   searchBuapMexico,
@@ -131,6 +133,7 @@ import {
   searchClinicalTrialsStudies,
   searchComillasRepository,
   searchConicetDigital,
+  searchCputEtd,
   searchCrossdaArchive,
   searchCrossrefBooks,
   searchCrossrefWorks,
@@ -164,6 +167,7 @@ import {
   searchGbifLiterature,
   searchGiessenJlupub,
   searchGmuDataverse,
+  searchGoettingenGroData,
   searchGoogleScholarIntegrated,
   searchGupeaGothenburg,
   searchHacettepeOpenAccess,
@@ -172,6 +176,7 @@ import {
   searchHarvardDataverse,
   searchHeiData,
   searchHuBerlinEdoc,
+  searchIcesiColombia,
   searchIfapRepository,
   searchIfbRepository,
   searchIfbaRepository,
@@ -202,6 +207,7 @@ import {
   searchKuScholarWorks,
   searchKyotoKurenai,
   searchLaReferenciaWorks,
+  searchLasalleColombia,
   searchLincolnResearchArchive,
   searchMainzOpenScience,
   searchMakIr,
@@ -234,6 +240,7 @@ import {
   searchPuceEcuador,
   searchQatarQspace,
   searchQdrSyracuse,
+  searchQueensQSpace,
   searchRcaapComum,
   searchReduUnicamp,
   searchRepodIcm,
@@ -241,8 +248,10 @@ import {
   searchSelcukOpenAccess,
   searchStellenboschSun,
   searchStrathmoreKenya,
+  searchStuttgartElib,
   searchTecCostaRica,
   searchTempleScholarShare,
+  searchTorontoTSpace,
   searchTuDortmundEldorado,
   searchTuGrazRepository,
   searchTutVitalRepository,
@@ -259,12 +268,15 @@ import {
   searchUceEcuador,
   searchUclaDataverse,
   searchUcpRepository,
+  searchUcsmPeru,
   searchUcuencaRepository,
   searchUdeaRepository,
   searchUdelDataverse,
   searchUdistritalRiud,
   searchUdlRepository,
+  searchUdpChile,
   searchUdSpaceRepository,
+  searchUefErepo,
   searchUepgRepository,
   searchUfamRepository,
   searchUdelarColibri,
@@ -291,20 +303,31 @@ import {
   searchUmaDigituma,
   searchUmassScholarWorks,
   searchUmnConservancy,
+  searchUnabColombia,
+  searchUnadColombia,
+  searchUnalmPeru,
   searchUnbCaDataverse,
   searchUncCordobaRdu,
+  searchUncomahueRdi,
+  searchUncpPeru,
   searchUnDigitalLibrary,
+  searchUnedCostaRica,
   searchUnespRepository,
   searchUniandesRepository,
   searchUnibasEdoc,
   searchUnilaRepository,
+  searchUnilibreColombia,
   searchUnimiDataverse,
+  searchUniminutoColombia,
   searchUnipampaRepository,
   searchUniPeruRepository,
+  searchUnipiDione,
   searchUnirReunir,
   searchUnneRepository,
   searchUnrRephip,
   searchUnsaacRepository,
+  searchUnzaZambia,
+  searchUocOpenAccess,
   searchUoregonBank,
   searchUottawaResearch,
   searchUpatrasNemertes,
@@ -337,6 +360,7 @@ import {
   searchWitsWiredspace,
   searchWorldBankPapers,
   searchYaleDataverse,
+  searchYorkSpaceCa,
   searchZenodoRecords,
 } from '../services/multiRepoService';
 import type {
@@ -854,7 +878,31 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'reunir' ||
     dataSource === 'tec_cr' ||
     dataSource === 'puce_ec' ||
-    dataSource === 'utp_co';
+    dataSource === 'utp_co' ||
+    dataSource === 'tspace_ca' ||
+    dataSource === 'qspace_ca' ||
+    dataSource === 'erepo_uef' ||
+    dataSource === 'york_ca' ||
+    dataSource === 'cput_za' ||
+    dataSource === 'unza_zm' ||
+    dataSource === 'udp_cl' ||
+    dataSource === 'unilibre' ||
+    dataSource === 'uniminuto' ||
+    dataSource === 'unalm_pe' ||
+    dataSource === 'ucsm_pe' ||
+    dataSource === 'uoc' ||
+    dataSource === 'uni_stuttgart' ||
+    dataSource === 'unipi_gr' ||
+    dataSource === 'uned_cr' ||
+    dataSource === 'goettingen_dv' ||
+    dataSource === 'unab_co' ||
+    dataSource === 'unad_co' ||
+    dataSource === 'aueb_gr' ||
+    dataSource === 'uncp_pe' ||
+    dataSource === 'bonn_dv' ||
+    dataSource === 'lasalle_co' ||
+    dataSource === 'unco_ar' ||
+    dataSource === 'icesi';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -3128,6 +3176,222 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'tspace_ca') {
+        return searchTorontoTSpace({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'qspace_ca') {
+        return searchQueensQSpace({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'erepo_uef') {
+        return searchUefErepo({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'york_ca') {
+        return searchYorkSpaceCa({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'cput_za') {
+        return searchCputEtd({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unza_zm') {
+        return searchUnzaZambia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'udp_cl') {
+        return searchUdpChile({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unilibre') {
+        return searchUnilibreColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uniminuto') {
+        return searchUniminutoColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unalm_pe') {
+        return searchUnalmPeru({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ucsm_pe') {
+        return searchUcsmPeru({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uoc') {
+        return searchUocOpenAccess({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uni_stuttgart') {
+        return searchStuttgartElib({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unipi_gr') {
+        return searchUnipiDione({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uned_cr') {
+        return searchUnedCostaRica({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'goettingen_dv') {
+        return searchGoettingenGroData({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unab_co') {
+        return searchUnabColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unad_co') {
+        return searchUnadColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'aueb_gr') {
+        return searchAuebPyxida({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uncp_pe') {
+        return searchUncpPeru({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'bonn_dv') {
+        return searchBonnData({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'lasalle_co') {
+        return searchLasalleColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unco_ar') {
+        return searchUncomahueRdi({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'icesi') {
+        return searchIcesiColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -3622,6 +3886,30 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'tec_cr' ||
       dataSource === 'puce_ec' ||
       dataSource === 'utp_co' ||
+      dataSource === 'tspace_ca' ||
+      dataSource === 'qspace_ca' ||
+      dataSource === 'erepo_uef' ||
+      dataSource === 'york_ca' ||
+      dataSource === 'cput_za' ||
+      dataSource === 'unza_zm' ||
+      dataSource === 'udp_cl' ||
+      dataSource === 'unilibre' ||
+      dataSource === 'uniminuto' ||
+      dataSource === 'unalm_pe' ||
+      dataSource === 'ucsm_pe' ||
+      dataSource === 'uoc' ||
+      dataSource === 'uni_stuttgart' ||
+      dataSource === 'unipi_gr' ||
+      dataSource === 'uned_cr' ||
+      dataSource === 'goettingen_dv' ||
+      dataSource === 'unab_co' ||
+      dataSource === 'unad_co' ||
+      dataSource === 'aueb_gr' ||
+      dataSource === 'uncp_pe' ||
+      dataSource === 'bonn_dv' ||
+      dataSource === 'lasalle_co' ||
+      dataSource === 'unco_ar' ||
+      dataSource === 'icesi' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -4172,6 +4460,30 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'tec_cr', label: 'TEC (Costa Rica)', icon: Sprout },
                 { id: 'puce_ec', label: 'PUCE (Equador)', icon: School },
                 { id: 'utp_co', label: 'UTP (Colômbia)', icon: MapPin },
+                { id: 'tspace_ca', label: 'TSpace (Toronto)', icon: Landmark },
+                { id: 'qspace_ca', label: 'QSpace (Queen’s)', icon: BookOpen },
+                { id: 'erepo_uef', label: 'UEF (Finlândia)', icon: Leaf },
+                { id: 'york_ca', label: 'YorkSpace (Canadá)', icon: School },
+                { id: 'cput_za', label: 'CPUT (África do Sul)', icon: Cog },
+                { id: 'unza_zm', label: 'UNZA (Zâmbia)', icon: MapPin },
+                { id: 'udp_cl', label: 'UDP (Chile)', icon: BookMarked },
+                { id: 'unilibre', label: 'Unilibre (Colômbia)', icon: School },
+                { id: 'uniminuto', label: 'UNIMINUTO (Colômbia)', icon: BookOpen },
+                { id: 'unalm_pe', label: 'UNALM (Peru)', icon: Sprout },
+                { id: 'ucsm_pe', label: 'UCSM (Peru)', icon: Landmark },
+                { id: 'uoc', label: 'O2 UOC (Espanha)', icon: BookOpen },
+                { id: 'uni_stuttgart', label: 'Stuttgart (Alemanha)', icon: Cog },
+                { id: 'unipi_gr', label: 'Dione (Grécia)', icon: Landmark },
+                { id: 'uned_cr', label: 'UNED (Costa Rica)', icon: BookOpen },
+                { id: 'goettingen_dv', label: 'GRO.data (Göttingen)', icon: Database },
+                { id: 'unab_co', label: 'UNAB (Colômbia)', icon: School },
+                { id: 'unad_co', label: 'UNAD (Colômbia)', icon: BookMarked },
+                { id: 'aueb_gr', label: 'PYXIDA AUEB (Grécia)', icon: LineChart },
+                { id: 'uncp_pe', label: 'UNCP (Peru)', icon: MapPin },
+                { id: 'bonn_dv', label: 'bonndata (Bonn)', icon: Database },
+                { id: 'lasalle_co', label: 'Unisalle (Colômbia)', icon: Sprout },
+                { id: 'unco_ar', label: 'UNComa (Argentina)', icon: Leaf },
+                { id: 'icesi', label: 'Icesi (Colômbia)', icon: School },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>
