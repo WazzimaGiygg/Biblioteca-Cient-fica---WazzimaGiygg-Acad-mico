@@ -324,6 +324,16 @@ export interface CustomEditableApp {
   updatedAt: string;
 }
 
+export interface UserManagementAppOverride {
+  name?: string;
+  description?: string;
+  version?: string;
+  requireBanReason?: boolean;
+  allowNewUserRecords?: boolean;
+  maxUsersPerQuery?: number;
+  customConfig?: Record<string, unknown>;
+}
+
 export interface AdminSystemSettings {
   version: string;
   strictBootGate: boolean;
@@ -339,6 +349,7 @@ export interface AdminSystemSettings {
   extensionStates: Record<ExtensionId, boolean>;
   extensionOverrides?: Partial<Record<ExtensionId, ExtensionAppOverride>>;
   customExtensionApps?: CustomEditableApp[];
+  userManagementApp?: UserManagementAppOverride;
   updatedAt: string;
   updatedByEmail?: string;
 }
@@ -3307,6 +3318,7 @@ export function createDefaultAdminSettings(): AdminSystemSettings {
     extensionStates: createDefaultExtensionStates(),
     extensionOverrides: {},
     customExtensionApps: [],
+    userManagementApp: {},
     updatedAt: new Date().toISOString(),
   };
 }

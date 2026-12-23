@@ -20,6 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useExtensions } from '../context/ExtensionContext';
 import {
   createManagedUserProfile,
   deleteManagedUserProfile,
@@ -41,7 +42,16 @@ type UserFilter = 'all' | 'admin' | 'active' | 'banned';
 
 export function UserManagementPanel({ onOpenUserInExplorer }: UserManagementPanelProps) {
   const { user, isAdmin } = useAuth();
+  const { settings } = useExtensions();
   const { showToast } = useToast();
+
+  const userMgmtConfig = settings.userManagementApp || {};
+  const maxUsersPerQuery =
+    typeof userMgmtConfig.maxUsersPerQuery === 'number'
+      ? Math.max(50, Math.min(1000, Math.round(userMgmtConfig.maxUsersPerQuery)))
+      : 500;
+  const allowNewUserRecords = userMgmtConfig.allowNewUserRecords !== false;
+  const requireBanReason = userMgmtConfig.requireBanReason === true;
 
   const [users, setUsers] = useState<ManagedUserRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -75,7 +85,7 @@ export function UserManagementPanel({ onOpenUserInExplorer }: UserManagementPane
     setLoading(true);
     setLoadError(null);
     try {
-      const list = await fetchAllManagedUsers();
+      const list = await fetchAllManagedUsers(maxUsersPerQuery);
       setUsers(list);
     } catch (err) {
       setLoadError(
@@ -84,7 +94,7 @@ export function UserManagementPanel({ onOpenUserInExplorer }: UserManagementPane
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [maxUsersPerQuery]);
 
   useEffect(() => {
     if (isAdmin) {
@@ -141,9 +151,13 @@ export function UserManagementPanel({ onOpenUserInExplorer }: UserManagementPane
   const handleConfirmBan = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!banTarget) return;
+    const nextBan = !banTarget.isBanned;
+    if (nextBan && requireBanReason && !banReasonInput.trim()) {
+      showToast('Informe um motivo obrigatório para banir esta conta.', 'error');
+      return;
+    }
     setBusyUid(banTarget.uid);
     try {
-      const nextBan = !banTarget.isBanned;
       await updateUserBanStatus(banTarget.uid, nextBan, banReasonInput, user?.uid);
       showToast(
         nextBan
@@ -259,14 +273,21 @@ export function UserManagementPanel({ onOpenUserInExplorer }: UserManagementPane
           </button>
           <button
             type="button"
+            disabled={!allowNewUserRecords}
+            title={
+              allowNewUserRecords
+                ? 'Cadastrar novo registro em /users'
+                : 'Desativado em /sistema/gestao_usuarios.app'
+            }
             onClick={() => {
+              if (!allowNewUserRecords) return;
               setCreateOpen((v) => !v);
               setEditingUser(null);
               setBanTarget(null);
               setNotifyTarget(null);
               setDeleteTarget(null);
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 min-h-[38px] rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 min-h-[38px] rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-xs font-semibold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
           >
             <UserPlus className="w-3.5 h-3.5" />
             <span>Novo Registro</span>
@@ -470,7 +491,12 @@ export function UserManagementPanel({ onOpenUserInExplorer }: UserManagementPane
               type="text"
               value={banReasonInput}
               onChange={(e) => setBanReasonInput(e.target.value)}
-              placeholder="Motivo do bloqueio (ex: violação dos termos de uso)"
+              required={requireBanReason}
+              placeholder={
+                requireBanReason
+                  ? 'Motivo obrigatório do bloqueio (ex: violação dos termos de uso)'
+                  : 'Motivo do bloqueio (ex: violação dos termos de uso)'
+              }
               className="w-full px-3 min-h-[36px] rounded-lg border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 text-base sm:text-xs"
             />
           )}

@@ -69,6 +69,7 @@ import {
   renameTextFileInFirestore,
   saveTextFileToFirestore,
   stripJsonOrTxtExtension,
+  USER_MANAGEMENT_APP_ID,
   validateCollectionFolderName,
   type DirectoryListingResult,
   type ExplorerEntry,
@@ -187,6 +188,9 @@ export function FirebaseFileExplorer({
   const [appVersionInput, setAppVersionInput] = useState('');
   const [appDescInput, setAppDescInput] = useState('');
   const [appCategoryInput, setAppCategoryInput] = useState<ExtensionCategory>('ui');
+  const [userMgmtRequireBanReason, setUserMgmtRequireBanReason] = useState(false);
+  const [userMgmtAllowNewRecords, setUserMgmtAllowNewRecords] = useState(true);
+  const [userMgmtMaxUsers, setUserMgmtMaxUsers] = useState(500);
   const [redirectPrefixInput, setRedirectPrefixInput] = useState(
     settings.externalRedirectPrefix || DEFAULT_EXTERNAL_REDIRECT_PREFIX,
   );
@@ -269,10 +273,54 @@ export function FirebaseFileExplorer({
   }, [user, isAdmin, currentSegments, loadDirectory]);
 
   const openedInitialDocRef = useRef<string | null>(null);
+  const pendingOpenDocRef = useRef<string | null>(null);
+
+  const hydrateEditableAppFields = useCallback((entry: ExplorerEntry) => {
+    if (entry.kind !== 'editable-app' || !entry.editableApp) return;
+    setAppNameInput(entry.editableApp.name);
+    setAppVersionInput(entry.editableApp.version);
+    setAppDescInput(entry.editableApp.description);
+    setAppCategoryInput(entry.editableApp.category);
+    if (entry.editableApp.id === USER_MANAGEMENT_APP_ID) {
+      const raw = entry.rawData || {};
+      setUserMgmtRequireBanReason(raw.requireBanReason === true);
+      setUserMgmtAllowNewRecords(raw.allowNewUserRecords !== false);
+      setUserMgmtMaxUsers(
+        typeof raw.maxUsersPerQuery === 'number'
+          ? Math.max(50, Math.min(1000, Math.round(raw.maxUsersPerQuery)))
+          : 500,
+      );
+    }
+  }, []);
+
   useEffect(() => {
-    if (!initialOpenDocId || !listing || openedInitialDocRef.current === initialOpenDocId) return;
+    if (!listing) return;
+    const pendingTarget = pendingOpenDocRef.current;
+    if (pendingTarget) {
+      const pendingMatch = listing.files.find(
+        (f) =>
+          f.rawId === pendingTarget ||
+          f.name === pendingTarget ||
+          f.rawId === stripJsonOrTxtExtension(pendingTarget),
+      );
+      if (pendingMatch) {
+        pendingOpenDocRef.current = null;
+        setActiveEntry(pendingMatch);
+        setEditorText(pendingMatch.textContent || '{}');
+        setEditorDirty(false);
+        setRenameTarget(pendingMatch.name);
+        hydrateEditableAppFields(pendingMatch);
+        setMobileInspectorOpen(true);
+        return;
+      }
+    }
+
+    if (!initialOpenDocId || openedInitialDocRef.current === initialOpenDocId) return;
     const match = listing.files.find(
-      (f) => f.rawId === initialOpenDocId || f.name === initialOpenDocId,
+      (f) =>
+        f.rawId === initialOpenDocId ||
+        f.name === initialOpenDocId ||
+        f.rawId === stripJsonOrTxtExtension(initialOpenDocId),
     );
     if (match) {
       openedInitialDocRef.current = initialOpenDocId;
@@ -280,9 +328,10 @@ export function FirebaseFileExplorer({
       setEditorText(match.textContent || '{}');
       setEditorDirty(false);
       setRenameTarget(match.name);
+      hydrateEditableAppFields(match);
       setMobileInspectorOpen(true);
     }
-  }, [initialOpenDocId, listing]);
+  }, [initialOpenDocId, listing, hydrateEditableAppFields]);
 
   const navigateTo = useCallback(
     (nextSegments: string[]) => {
@@ -351,16 +400,26 @@ export function FirebaseFileExplorer({
       setRenameTarget(entry.name);
       setConfirmDeleteTarget(null);
       setTouchLastModified(currentSegments[currentSegments.length - 1] === 'articlesdoc');
-      if (entry.kind === 'editable-app' && entry.editableApp) {
-        setAppNameInput(entry.editableApp.name);
-        setAppVersionInput(entry.editableApp.version);
-        setAppDescInput(entry.editableApp.description);
-        setAppCategoryInput(entry.editableApp.category);
-      }
+      hydrateEditableAppFields(entry);
       setMobileInspectorOpen(true);
     },
-    [navigateTo, currentSegments],
+    [navigateTo, currentSegments, hydrateEditableAppFields],
   );
+
+  const openUserManagementApp = useCallback(() => {
+    pendingOpenDocRef.current = USER_MANAGEMENT_APP_ID;
+    const isAlreadyInSistema =
+      currentSegments.length === 1 && currentSegments[0].toLowerCase() === 'sistema';
+    if (isAlreadyInSistema && listing) {
+      const match = listing.files.find((f) => f.rawId === USER_MANAGEMENT_APP_ID);
+      if (match) {
+        pendingOpenDocRef.current = null;
+        openEntry(match);
+        return;
+      }
+    }
+    navigateTo(['sistema']);
+  }, [currentSegments, listing, navigateTo, openEntry]);
 
   // Sync activeEntry if settings change in real time
   useEffect(() => {
@@ -371,14 +430,9 @@ export function FirebaseFileExplorer({
       if (updated.textContent) {
         setEditorText(updated.textContent);
       }
-      if (updated.editableApp) {
-        setAppNameInput(updated.editableApp.name);
-        setAppVersionInput(updated.editableApp.version);
-        setAppDescInput(updated.editableApp.description);
-        setAppCategoryInput(updated.editableApp.category);
-      }
+      hydrateEditableAppFields(updated);
     }
-  }, [listing, activeEntry, editorDirty]);
+  }, [listing, activeEntry, editorDirty, hydrateEditableAppFields]);
 
   const handleAddressSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -387,16 +441,21 @@ export function FirebaseFileExplorer({
 
     if (isVirtualSystemPath(segments)) {
       if (
+        segments.length === 2 &&
+        stripJsonOrTxtExtension(segments[1]).toLowerCase() === USER_MANAGEMENT_APP_ID
+      ) {
+        openUserManagementApp();
+        return;
+      }
+      if (
         segments.length >= 4 &&
         segments[1].toLowerCase() === 'extensoes' &&
         segments[2].toLowerCase() === 'extensoes'
       ) {
         const targetSegs = segments.slice(0, 3);
         const appId = stripJsonOrTxtExtension(segments[3]);
+        pendingOpenDocRef.current = appId;
         navigateTo(targetSegs);
-        const res = await listExplorerDirectory(targetSegs, 300, systemCtx);
-        const found = res.files.find((f) => f.rawId === appId);
-        if (found) openEntry(found);
         return;
       }
       navigateTo(segments.slice(0, 3));
@@ -518,7 +577,46 @@ export function FirebaseFileExplorer({
           ? (parsedManifest.customConfig as Record<string, unknown>)
           : {};
 
-      if (!appMeta.isCustom && isBuiltInExtensionId(appMeta.id)) {
+      if (appMeta.id === USER_MANAGEMENT_APP_ID) {
+        const nextRequireBanReason =
+          typeof parsedManifest.requireBanReason === 'boolean'
+            ? parsedManifest.requireBanReason
+            : userMgmtRequireBanReason;
+        const nextAllowNewRecords =
+          typeof parsedManifest.allowNewUserRecords === 'boolean'
+            ? parsedManifest.allowNewUserRecords
+            : userMgmtAllowNewRecords;
+        const rawMax =
+          typeof parsedManifest.maxUsersPerQuery === 'number'
+            ? parsedManifest.maxUsersPerQuery
+            : userMgmtMaxUsers;
+        const nextMaxUsers = Math.max(50, Math.min(1000, Math.round(rawMax)));
+
+        const res = await updateSettings(
+          {
+            userManagementApp: {
+              name: finalName,
+              version: finalVersion,
+              description: finalDescription,
+              requireBanReason: nextRequireBanReason,
+              allowNewUserRecords: nextAllowNewRecords,
+              maxUsersPerQuery: nextMaxUsers,
+              customConfig,
+            },
+          },
+          user?.email,
+        );
+        setUserMgmtRequireBanReason(nextRequireBanReason);
+        setUserMgmtAllowNewRecords(nextAllowNewRecords);
+        setUserMgmtMaxUsers(nextMaxUsers);
+        setEditorDirty(false);
+        showToast(
+          res.syncedWithCloud
+            ? `Aplicação "${finalName}" salva em /sistema e sincronizada no Firebase.`
+            : `Aplicação "${finalName}" salva localmente.`,
+          'success',
+        );
+      } else if (!appMeta.isCustom && isBuiltInExtensionId(appMeta.id)) {
         const extId = appMeta.id as ExtensionId;
         const nextOverrides = {
           ...(settings.extensionOverrides || {}),
@@ -609,6 +707,12 @@ export function FirebaseFileExplorer({
 
   const handleResetBuiltInAppDefaults = async () => {
     if (!activeEntry || !activeEntry.editableApp || activeEntry.editableApp.isCustom) return;
+    if (activeEntry.editableApp.id === USER_MANAGEMENT_APP_ID) {
+      await updateSettings({ userManagementApp: {} }, user?.email);
+      setEditorDirty(false);
+      showToast(`Configurações originais de "${activeEntry.name}" restauradas.`, 'info');
+      return;
+    }
     const extId = activeEntry.editableApp.id as ExtensionId;
     const nextOverrides = { ...(settings.extensionOverrides || {}) };
     delete nextOverrides[extId];
@@ -1098,6 +1202,24 @@ export function FirebaseFileExplorer({
     }
   };
 
+  const syncUserMgmtFieldsIntoEditorJson = (patch: {
+    requireBanReason?: boolean;
+    allowNewUserRecords?: boolean;
+    maxUsersPerQuery?: number;
+  }) => {
+    try {
+      const parsed = parseJsonTextContent(editorText);
+      const updated = {
+        ...parsed,
+        ...patch,
+      };
+      setEditorText(JSON.stringify(updated, null, 2));
+      setEditorDirty(true);
+    } catch {
+      // Keep text intact if user is mid-edit on JSON
+    }
+  };
+
   const renderInspectorPanel = (isModal = false) => {
     if (!activeEntry) {
       return (
@@ -1224,7 +1346,11 @@ export function FirebaseFileExplorer({
                 <Download className="w-3.5 h-3.5" />
                 <span>Baixar .app.txt</span>
               </button>
-              {!appInfo.isCustom && settings.extensionOverrides?.[appInfo.id as ExtensionId] && (
+              {((appInfo.id === USER_MANAGEMENT_APP_ID &&
+                settings.userManagementApp &&
+                Object.keys(settings.userManagementApp).length > 0) ||
+                (!appInfo.isCustom &&
+                  settings.extensionOverrides?.[appInfo.id as ExtensionId])) && (
                 <button
                   type="button"
                   onClick={() => void handleResetBuiltInAppDefaults()}
@@ -1489,6 +1615,82 @@ export function FirebaseFileExplorer({
                 </div>
               )}
 
+              {appInfo.id === USER_MANAGEMENT_APP_ID && (
+                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5">
+                  <div className="font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                    <Users className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2]" />
+                    <span>Parâmetros de Execução — Gestão de Usuários (/users)</span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
+                    <label className="flex items-center justify-between gap-2 text-[11px] text-slate-700 dark:text-slate-200">
+                      <span>Limite de usuários por consulta</span>
+                      <input
+                        type="number"
+                        min={50}
+                        max={1000}
+                        step={10}
+                        value={userMgmtMaxUsers}
+                        onChange={(e) => {
+                          const parsed = Number(e.target.value);
+                          const clamped = Number.isFinite(parsed)
+                            ? Math.max(50, Math.min(1000, Math.round(parsed)))
+                            : 500;
+                          setUserMgmtMaxUsers(clamped);
+                          syncUserMgmtFieldsIntoEditorJson({ maxUsersPerQuery: clamped });
+                        }}
+                        className="w-24 px-2 min-h-[32px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-base sm:text-xs tabular-nums"
+                      />
+                    </label>
+                    <label className="inline-flex items-center gap-2 text-[11px] text-slate-700 dark:text-slate-200 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={userMgmtRequireBanReason}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setUserMgmtRequireBanReason(checked);
+                          syncUserMgmtFieldsIntoEditorJson({ requireBanReason: checked });
+                        }}
+                        className="accent-[#1a5f7a] w-4 h-4"
+                      />
+                      <span>Exigir motivo obrigatório ao banir</span>
+                    </label>
+                    <label className="inline-flex items-center gap-2 text-[11px] text-slate-700 dark:text-slate-200 cursor-pointer sm:col-span-2">
+                      <input
+                        type="checkbox"
+                        checked={userMgmtAllowNewRecords}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setUserMgmtAllowNewRecords(checked);
+                          syncUserMgmtFieldsIntoEditorJson({ allowNewUserRecords: checked });
+                        }}
+                        className="accent-[#1a5f7a] w-4 h-4"
+                      />
+                      <span>Permitir criar novos registros de usuários em /users</span>
+                    </label>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    {onOpenUserManagement && (
+                      <button
+                        type="button"
+                        onClick={onOpenUserManagement}
+                        className="inline-flex items-center gap-1.5 px-3 min-h-[34px] rounded-lg bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white font-semibold cursor-pointer"
+                      >
+                        <Users className="w-3.5 h-3.5" />
+                        <span>Abrir Gestão de Usuários</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => navigateTo(['users'])}
+                      className="inline-flex items-center gap-1.5 px-3 min-h-[34px] rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 font-semibold cursor-pointer"
+                    >
+                      <FolderOpen className="w-3.5 h-3.5 text-amber-600" />
+                      <span>Abrir pasta /users</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {(appInfo.id === 'ext_archive_ai_shield' || appInfo.id === 'ext_robots_txt') &&
                 onOpenRobotsModal && (
                   <button
@@ -1603,7 +1805,7 @@ export function FirebaseFileExplorer({
               {titleOverride || 'Navegador de Arquivos — Sistema & Banco Firebase'}
             </h2>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-              Coleções = Pastas · Arquivos JSON = Arquivo de Texto · Extensões (/sistema/extensoes/extensoes) = Arquivo de Aplicação Editável
+              Coleções = Pastas · JSON = Arquivo de Texto · /sistema/gestao_usuarios.app & Extensões = Arquivo de Aplicação Editável
             </p>
           </div>
         </div>
@@ -1698,7 +1900,7 @@ export function FirebaseFileExplorer({
                 value={addressInput}
                 onChange={(e) => setAddressInput(e.target.value)}
                 onBlur={() => setEditingAddress(false)}
-                placeholder="/sistema/extensoes/extensoes ou /articlesdoc"
+                placeholder="/sistema/gestao_usuarios.app ou /sistema/extensoes/extensoes"
                 className="flex-1 px-3 min-h-[38px] rounded-lg border border-[#1a5f7a] bg-white dark:bg-slate-800 font-mono text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none"
               />
               <button
@@ -1723,7 +1925,7 @@ export function FirebaseFileExplorer({
                   setEditingAddress(true);
                 }
               }}
-              title="Clique para digitar um caminho (ex: /sistema/extensoes/extensoes)"
+              title="Clique para digitar um caminho (ex: /sistema/gestao_usuarios.app)"
               className="flex-1 min-w-[200px] min-h-[38px] px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 flex items-center gap-1 overflow-x-auto no-scrollbar text-xs cursor-text"
             >
               <button
@@ -2215,9 +2417,30 @@ export function FirebaseFileExplorer({
                       )}
                     </div>
 
-                    {/* Nested /sistema -> extensoes -> extensoes tree always visible for OS clarity */}
+                    {/* Nested /sistema -> gestao_usuarios.app + extensoes -> extensoes tree always visible for OS clarity */}
                     {isSistemaFolder && (
                       <div className="pl-4 space-y-0.5 border-l border-slate-200 dark:border-slate-800 ml-3">
+                        <button
+                          type="button"
+                          onClick={openUserManagementApp}
+                          className={`w-full flex items-center gap-1.5 px-2 min-h-[30px] rounded-lg text-xs transition-colors cursor-pointer ${
+                            activeEntry?.rawId === USER_MANAGEMENT_APP_ID
+                              ? 'bg-indigo-600 text-white font-bold'
+                              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800'
+                          }`}
+                        >
+                          <AppWindow
+                            className={`w-3.5 h-3.5 shrink-0 ${
+                              activeEntry?.rawId === USER_MANAGEMENT_APP_ID
+                                ? 'text-white'
+                                : 'text-indigo-600 dark:text-indigo-400'
+                            }`}
+                          />
+                          <span className="truncate font-mono text-[11px]">
+                            gestao_usuarios.app
+                          </span>
+                        </button>
+
                         <button
                           type="button"
                           onClick={() => navigateTo(['sistema', 'extensoes'])}
@@ -2274,6 +2497,18 @@ export function FirebaseFileExplorer({
                 <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                 <span>Navegação Admin</span>
               </div>
+              <button
+                type="button"
+                onClick={openUserManagementApp}
+                className={`w-full flex items-center gap-2 px-2.5 min-h-[32px] rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                  activeEntry?.rawId === USER_MANAGEMENT_APP_ID
+                    ? 'bg-indigo-600 text-white font-semibold'
+                    : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800'
+                }`}
+              >
+                <AppWindow className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">Gestão Usuários (.app)</span>
+              </button>
               <button
                 type="button"
                 onClick={() => navigateTo(['sistema', 'extensoes', 'extensoes'])}

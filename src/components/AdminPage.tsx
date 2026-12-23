@@ -479,16 +479,28 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
         />
       )}
 
-      {/* TAB 2.5: USER MANAGEMENT (/users) */}
+      {/* TAB 2.5: USER MANAGEMENT (/users) & OS SYSTEM FILE EXPLORER */}
       {activeTab === 'users' && (
-        <UserManagementPanel
-          onOpenUserInExplorer={(uid) => {
-            setExplorerSegments(['users']);
-            setExplorerOpenDocId(uid);
-            setExplorerNonce((n) => n + 1);
-            setActiveTab('database');
-          }}
-        />
+        <div className="space-y-5 sm:space-y-6">
+          <UserManagementPanel
+            onOpenUserInExplorer={(uid) => {
+              setExplorerSegments(['users']);
+              setExplorerOpenDocId(uid);
+              setExplorerNonce((n) => n + 1);
+              setActiveTab('database');
+            }}
+          />
+
+          <FirebaseFileExplorer
+            key="users-sistema-explorer"
+            initialSegments={['sistema']}
+            initialOpenDocId="gestao_usuarios.app"
+            titleOverride="Navegador de Arquivos do Sistema — Gestão de Usuários (Aplicação Editável)"
+            onDatabaseMutated={loadArticles}
+            onOpenRobotsModal={() => setRobotsModalOpen(true)}
+            onOpenUserManagement={() => setActiveTab('users')}
+          />
+        </div>
       )}
 
       {/* TAB 3: DUPLICATE BOTS IN FIRESTORE (WAD.08.HM.01) */}

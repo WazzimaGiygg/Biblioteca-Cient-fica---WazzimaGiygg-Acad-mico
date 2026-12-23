@@ -130,6 +130,8 @@ export const SYSTEM_ROOT_COLLECTIONS: CollectionFolderMeta[] = [
   },
 ];
 
+export const USER_MANAGEMENT_APP_ID = 'gestao_usuarios';
+
 export function isVirtualSystemPath(segments: string[]): boolean {
   return segments.length > 0 && segments[0].toLowerCase() === 'sistema';
 }
@@ -512,6 +514,70 @@ function buildBuiltInExtensionEntries(systemCtx: SystemDirectoryContext): Explor
   return [...builtInEntries, ...customEntries];
 }
 
+export function buildUserManagementAppEntry(systemCtx: SystemDirectoryContext): ExplorerEntry {
+  const { settings } = systemCtx;
+  const appClass = classifyAsOsType('editable-app');
+  const updatedDate = safeToDate(settings.updatedAt) || new Date();
+  const override = settings.userManagementApp || {};
+  const resolvedName = override.name || 'Gestão de Usuários';
+  const resolvedDescription =
+    override.description ||
+    'Aplicação editável de administração de usuários (/users): papéis, banimentos, notificações e limites de consulta.';
+  const resolvedVersion = override.version || '1.0.0';
+  const requireBanReason = override.requireBanReason === true;
+  const allowNewUserRecords = override.allowNewUserRecords !== false;
+  const maxUsersPerQuery =
+    typeof override.maxUsersPerQuery === 'number' ? override.maxUsersPerQuery : 500;
+  const fileName = ensureEditableAppFilename(USER_MANAGEMENT_APP_ID);
+
+  const manifest: Record<string, unknown> = {
+    id: USER_MANAGEMENT_APP_ID,
+    name: resolvedName,
+    description: resolvedDescription,
+    version: resolvedVersion,
+    category: 'security',
+    required: true,
+    enabled: true,
+    collection: 'users',
+    requireBanReason,
+    allowNewUserRecords,
+    maxUsersPerQuery,
+    customConfig: override.customConfig || {},
+  };
+
+  const textContent = JSON.stringify(manifest, null, 2);
+
+  return {
+    id: `app:system:${USER_MANAGEMENT_APP_ID}`,
+    name: fileName,
+    rawId: USER_MANAGEMENT_APP_ID,
+    kind: appClass.kind,
+    typeLabel: appClass.typeLabel,
+    mimeType: appClass.mimeType,
+    path: `/sistema/${fileName}`,
+    segments: ['sistema', fileName],
+    sizeBytes: getUtf8ByteSize(textContent),
+    modifiedAt: updatedDate,
+    previewSummary: `${resolvedName} · v${resolvedVersion} · Ativa (Coleção /users)`,
+    textContent,
+    rawData: manifest,
+    isSystemProtected: true,
+    isVirtualSystem: true,
+    editableApp: {
+      id: USER_MANAGEMENT_APP_ID,
+      name: resolvedName,
+      description: resolvedDescription,
+      version: resolvedVersion,
+      category: 'security',
+      required: true,
+      enabled: true,
+      isCustom: false,
+      statusText: `Ativa (${resolvedVersion})`,
+      configJson: override.customConfig || {},
+    },
+  };
+}
+
 function listVirtualSystemDirectory(
   segments: string[],
   systemCtx: SystemDirectoryContext,
@@ -542,8 +608,10 @@ function listVirtualSystemDirectory(
       },
     ];
 
+    const userManagementAppEntry = buildUserManagementAppEntry(systemCtx);
     const configText = JSON.stringify(systemCtx.settings, null, 2);
     const files: ExplorerEntry[] = [
+      userManagementAppEntry,
       {
         id: 'virtual:sistema/config-sistema.json',
         name: 'config-sistema.json',
@@ -655,7 +723,7 @@ export async function listAllRootFolders(
   }
 
   const counts = new Map<string, number>();
-  counts.set('sistema', 2); // 'extensoes' folder + 'config-sistema.json'
+  counts.set('sistema', 3); // 'extensoes' folder + 'gestao_usuarios.app' + 'config-sistema.json'
 
   if (withCounts) {
     await Promise.all(
@@ -694,7 +762,7 @@ export async function listAllRootFolders(
           : null,
       previewSummary:
         colMeta.id === 'sistema'
-          ? `Pasta principal do sistema · extensoes/extensoes (${extCount} aplicações editáveis)`
+          ? `Pasta principal · gestao_usuarios.app + extensoes/extensoes (${extCount} apps)`
           : typeof count === 'number'
             ? `${colMeta.description} (${count} arquivo(s) texto)`
             : colMeta.description,

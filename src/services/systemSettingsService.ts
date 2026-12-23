@@ -17,6 +17,7 @@ import {
   type ExtensionAppOverride,
   type ExtensionCategory,
   type ExtensionId,
+  type UserManagementAppOverride,
 } from '../types/extensions';
 import { isValidAppearanceTheme } from '../types/theme';
 import { normalizeRedirectPrefix } from '../utils/linkUtils';
@@ -113,6 +114,38 @@ export function sanitizeSettings(
     }
   }
 
+  const userManagementApp: UserManagementAppOverride = {};
+  if (raw.userManagementApp && typeof raw.userManagementApp === 'object' && !Array.isArray(raw.userManagementApp)) {
+    const uObj = raw.userManagementApp as Record<string, unknown>;
+    if (typeof uObj.name === 'string' && uObj.name.trim()) {
+      userManagementApp.name = uObj.name.trim().slice(0, 120);
+    }
+    if (typeof uObj.description === 'string' && uObj.description.trim()) {
+      userManagementApp.description = uObj.description.trim().slice(0, 500);
+    }
+    if (typeof uObj.version === 'string' && uObj.version.trim()) {
+      userManagementApp.version = uObj.version.trim().slice(0, 32);
+    }
+    if (typeof uObj.requireBanReason === 'boolean') {
+      userManagementApp.requireBanReason = uObj.requireBanReason;
+    }
+    if (typeof uObj.allowNewUserRecords === 'boolean') {
+      userManagementApp.allowNewUserRecords = uObj.allowNewUserRecords;
+    }
+    if (
+      typeof uObj.maxUsersPerQuery === 'number' &&
+      Number.isFinite(uObj.maxUsersPerQuery)
+    ) {
+      userManagementApp.maxUsersPerQuery = Math.max(
+        50,
+        Math.min(1000, Math.round(uObj.maxUsersPerQuery)),
+      );
+    }
+    if (uObj.customConfig && typeof uObj.customConfig === 'object' && !Array.isArray(uObj.customConfig)) {
+      userManagementApp.customConfig = uObj.customConfig as Record<string, unknown>;
+    }
+  }
+
   return {
     version: APP_UPDATE_CYCLE,
     strictBootGate:
@@ -150,6 +183,7 @@ export function sanitizeSettings(
     extensionStates: mergedStates,
     extensionOverrides,
     customExtensionApps,
+    userManagementApp,
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : defaults.updatedAt,
     updatedByEmail: typeof raw.updatedByEmail === 'string' ? raw.updatedByEmail : undefined,
   };
