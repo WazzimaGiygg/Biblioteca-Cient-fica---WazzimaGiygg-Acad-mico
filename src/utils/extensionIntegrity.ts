@@ -136,6 +136,18 @@ import {
   searchDataverseUkraine,
   searchHkustDataSpace,
   searchIitItalyDataverse,
+  searchVttiUsaDataverse,
+  searchRsuLatviaDataverse,
+  searchWyomingDataRepo,
+  searchIpgpFranceDataverse,
+  searchBscSpainDataverse,
+  searchRdaUnrArgentinaDataverse,
+  searchDareOldenburgGermany,
+  searchSoilDataMapBiomasBrazil,
+  searchDaticeIcelandDataverse,
+  searchDataPbUfpbBrazil,
+  searchPolenDataHubPortugal,
+  searchResilienciaChileDataverse,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -2126,6 +2138,66 @@ function verifySingleExtensionRuntime(
       return typeof searchIitItalyDataverse === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo IIT Dataverse indisponível' };
+
+    case 'ext_search_vtti_dv':
+      return typeof searchVttiUsaDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo VTTI Dataverse indisponível' };
+
+    case 'ext_search_rsu_dv':
+      return typeof searchRsuLatviaDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RSU Dataverse indisponível' };
+
+    case 'ext_search_uwyo_dv':
+      return typeof searchWyomingDataRepo === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Wyoming Data Repository indisponível' };
+
+    case 'ext_search_ipgp_dv':
+      return typeof searchIpgpFranceDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IPGP Research Collection indisponível' };
+
+    case 'ext_search_bsc_dv':
+      return typeof searchBscSpainDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo BSC Dataverse indisponível' };
+
+    case 'ext_search_rda_unr_dv':
+      return typeof searchRdaUnrArgentinaDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RDA-UNR Dataverse indisponível' };
+
+    case 'ext_search_dare_uol_dv':
+      return typeof searchDareOldenburgGermany === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DARE Oldenburg indisponível' };
+
+    case 'ext_search_soildata_dv':
+      return typeof searchSoilDataMapBiomasBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo SoilData MapBiomas indisponível' };
+
+    case 'ext_search_datice_dv':
+      return typeof searchDaticeIcelandDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DATICE indisponível' };
+
+    case 'ext_search_datapb_dv':
+      return typeof searchDataPbUfpbBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DataPB UFPB indisponível' };
+
+    case 'ext_search_polen_fccn_dv':
+      return typeof searchPolenDataHubPortugal === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo POLEN DataHub FCCN indisponível' };
+
+    case 'ext_search_resiliencia_cl_dv':
+      return typeof searchResilienciaChileDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Datos para Resiliencia indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

@@ -1143,6 +1143,18 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="ua_dv">DataverseUA (Ucrânia)</option>
                 <option value="hkust_dv">DataSpace@HKUST (Hong Kong)</option>
                 <option value="iit_dv">IIT Dataverse (Itália)</option>
+                <option value="vtti_dv">VTTI Dataverse (EUA)</option>
+                <option value="rsu_dv">RSU Dataverse (Letônia)</option>
+                <option value="uwyo_dv">Wyoming Data Repository (EUA)</option>
+                <option value="ipgp_dv">IPGP Research Collection (França)</option>
+                <option value="bsc_dv">BSC Dataverse (Espanha)</option>
+                <option value="rda_unr_dv">RDA-UNR Dataverse (Argentina)</option>
+                <option value="dare_uol_dv">DARE Oldenburg (Alemanha)</option>
+                <option value="soildata_dv">SoilData MapBiomas (Brasil)</option>
+                <option value="datice_dv">DATICE (Islândia)</option>
+                <option value="datapb_dv">DataPB UFPB (Brasil)</option>
+                <option value="polen_fccn_dv">POLEN DataHub FCCN (Portugal)</option>
+                <option value="resiliencia_cl_dv">Datos para Resiliencia (Chile)</option>
               </select>
             </div>
 

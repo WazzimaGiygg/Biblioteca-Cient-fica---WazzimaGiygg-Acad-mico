@@ -4870,6 +4870,102 @@ async function startServer() {
     });
   });
 
+  app.post('/api/repos/vtti_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataverse.vtti.vt.edu',
+      defaultTerm: 'data',
+      label: 'VTTI Dataverse',
+    });
+  });
+
+  app.post('/api/repos/rsu_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataverse.rsu.lv',
+      defaultTerm: 'data',
+      label: 'RSU Dataverse',
+    });
+  });
+
+  app.post('/api/repos/uwyo_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataverse.arcc.uwyo.edu',
+      defaultTerm: 'data',
+      label: 'Wyoming Data Repository',
+    });
+  });
+
+  app.post('/api/repos/ipgp_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataverse.ipgp.fr',
+      defaultTerm: 'data',
+      label: 'IPGP Research Collection',
+    });
+  });
+
+  app.post('/api/repos/bsc_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataverse.bsc.es',
+      defaultTerm: 'data',
+      label: 'BSC Dataverse',
+    });
+  });
+
+  app.post('/api/repos/rda_unr_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataverse.unr.edu.ar',
+      defaultTerm: 'data',
+      label: 'RDA-UNR Dataverse',
+    });
+  });
+
+  app.post('/api/repos/dare_uol_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dare.uol.de',
+      defaultTerm: 'data',
+      label: 'DARE Oldenburg',
+    });
+  });
+
+  app.post('/api/repos/soildata_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://repositorio.soildata.mapbiomas.org',
+      defaultTerm: 'data',
+      label: 'SoilData MapBiomas',
+    });
+  });
+
+  app.post('/api/repos/datice_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataverse.rhi.hi.is',
+      defaultTerm: 'data',
+      label: 'DATICE',
+    });
+  });
+
+  app.post('/api/repos/datapb_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataverse.ideal.ufpb.br',
+      defaultTerm: 'data',
+      label: 'DataPB UFPB',
+    });
+  });
+
+  app.post('/api/repos/polen_fccn_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://datahub.polen.fccn.pt',
+      defaultTerm: 'data',
+      label: 'POLEN DataHub FCCN',
+    });
+  });
+
+  app.post('/api/repos/resiliencia_cl_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://datospararesiliencia.cl',
+      defaultTerm: 'data',
+      label: 'Datos para Resiliencia',
+    });
+  });
+
   interface RobotsGroup {
     userAgents: string[];
     allow: string[];

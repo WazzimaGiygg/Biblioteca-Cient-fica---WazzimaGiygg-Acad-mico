@@ -8065,6 +8065,162 @@ export async function searchIitItalyDataverse(params: RepoSearchParams): Promise
   });
 }
 
+export async function searchVttiUsaDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/vtti_dv',
+    idPrefix: 'vtti_dv',
+    sourceRepo: 'VTTI Dataverse',
+    defaultJournal: 'Virginia Tech Transportation Institute',
+    defaultDesc: 'Repositório Dataverse de dados de transporte e segurança viária (EUA).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://dataverse.vtti.vt.edu/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchRsuLatviaDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/rsu_dv',
+    idPrefix: 'rsu_dv',
+    sourceRepo: 'RSU Dataverse',
+    defaultJournal: 'Rīga Stradiņš University',
+    defaultDesc: 'Repositório Dataverse biomédico e social da RSU (Letônia).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://dataverse.rsu.lv/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchWyomingDataRepo(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uwyo_dv',
+    idPrefix: 'uwyo_dv',
+    sourceRepo: 'Wyoming Data Repository',
+    defaultJournal: 'University of Wyoming (ARCC)',
+    defaultDesc: 'Repositório Dataverse de dados científicos da Univ. of Wyoming (EUA).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://dataverse.arcc.uwyo.edu/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchIpgpFranceDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ipgp_dv',
+    idPrefix: 'ipgp_dv',
+    sourceRepo: 'IPGP Research Collection',
+    defaultJournal: 'Institut de Physique du Globe de Paris',
+    defaultDesc: 'Coleção Dataverse de dados geofísicos e planetários do IPGP (França).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://dataverse.ipgp.fr/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchBscSpainDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/bsc_dv',
+    idPrefix: 'bsc_dv',
+    sourceRepo: 'BSC Dataverse',
+    defaultJournal: 'Barcelona Supercomputing Center',
+    defaultDesc: 'Repositório Dataverse do Barcelona Supercomputing Center (Espanha).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://dataverse.bsc.es/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchRdaUnrArgentinaDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/rda_unr_dv',
+    idPrefix: 'rda_unr_dv',
+    sourceRepo: 'RDA-UNR Dataverse',
+    defaultJournal: 'Universidad Nacional de Rosario (RDA-UNR)',
+    defaultDesc: 'Repositório de dados acadêmicos da UNR (Argentina).',
+    defaultLanguage: 'es',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://dataverse.unr.edu.ar/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchDareOldenburgGermany(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/dare_uol_dv',
+    idPrefix: 'dare_uol_dv',
+    sourceRepo: 'DARE Oldenburg',
+    defaultJournal: 'University of Oldenburg (DARE)',
+    defaultDesc: 'Repositório Dataverse da Universidade de Oldenburg (Alemanha).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://dare.uol.de/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchSoilDataMapBiomasBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/soildata_dv',
+    idPrefix: 'soildata_dv',
+    sourceRepo: 'SoilData MapBiomas',
+    defaultJournal: 'MapBiomas SoilData',
+    defaultDesc: 'Repositório aberto brasileiro de dados de solos e sustentabilidade.',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://repositorio.soildata.mapbiomas.org/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchDaticeIcelandDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/datice_dv',
+    idPrefix: 'datice_dv',
+    sourceRepo: 'DATICE',
+    defaultJournal: 'University of Iceland (DATICE)',
+    defaultDesc: 'Repositório nacional Dataverse da Islândia.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://dataverse.rhi.hi.is/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchDataPbUfpbBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/datapb_dv',
+    idPrefix: 'datapb_dv',
+    sourceRepo: 'DataPB UFPB',
+    defaultJournal: 'Universidade Federal da Paraíba (DataPB)',
+    defaultDesc: 'Repositório Dataverse de dados abertos da UFPB (Brasil).',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://dataverse.ideal.ufpb.br/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchPolenDataHubPortugal(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/polen_fccn_dv',
+    idPrefix: 'polen_fccn_dv',
+    sourceRepo: 'POLEN DataHub FCCN',
+    defaultJournal: 'FCCN POLEN DataHub',
+    defaultDesc: 'Hub nacional de dados de investigação científica de Portugal.',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://datahub.polen.fccn.pt/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchResilienciaChileDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/resiliencia_cl_dv',
+    idPrefix: 'resiliencia_cl_dv',
+    sourceRepo: 'Datos para Resiliencia',
+    defaultJournal: 'Datos para Resiliencia (Chile)',
+    defaultDesc: 'Repositório Dataverse chileno de dados sísmicos e de resiliência.',
+    defaultLanguage: 'es',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://datospararesiliencia.cl/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -9462,6 +9618,54 @@ export async function searchAllActiveReposStreaming(
     iit_dv: {
       label: 'IIT Dataverse',
       fn: () => searchIitItalyDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    vtti_dv: {
+      label: 'VTTI Dataverse',
+      fn: () => searchVttiUsaDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    rsu_dv: {
+      label: 'RSU Dataverse',
+      fn: () => searchRsuLatviaDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uwyo_dv: {
+      label: 'Wyoming Data Repository',
+      fn: () => searchWyomingDataRepo({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ipgp_dv: {
+      label: 'IPGP Research Collection',
+      fn: () => searchIpgpFranceDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    bsc_dv: {
+      label: 'BSC Dataverse',
+      fn: () => searchBscSpainDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    rda_unr_dv: {
+      label: 'RDA-UNR Dataverse',
+      fn: () => searchRdaUnrArgentinaDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    dare_uol_dv: {
+      label: 'DARE Oldenburg',
+      fn: () => searchDareOldenburgGermany({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    soildata_dv: {
+      label: 'SoilData MapBiomas',
+      fn: () => searchSoilDataMapBiomasBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    datice_dv: {
+      label: 'DATICE',
+      fn: () => searchDaticeIcelandDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    datapb_dv: {
+      label: 'DataPB UFPB',
+      fn: () => searchDataPbUfpbBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    polen_fccn_dv: {
+      label: 'POLEN DataHub FCCN',
+      fn: () => searchPolenDataHubPortugal({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    resiliencia_cl_dv: {
+      label: 'Datos para Resiliencia',
+      fn: () => searchResilienciaChileDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 

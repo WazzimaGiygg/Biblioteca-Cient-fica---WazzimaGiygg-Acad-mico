@@ -357,6 +357,18 @@ export type ExtensionId =
   | 'ext_search_ua_dv'
   | 'ext_search_hkust_dv'
   | 'ext_search_iit_dv'
+  | 'ext_search_vtti_dv'
+  | 'ext_search_rsu_dv'
+  | 'ext_search_uwyo_dv'
+  | 'ext_search_ipgp_dv'
+  | 'ext_search_bsc_dv'
+  | 'ext_search_rda_unr_dv'
+  | 'ext_search_dare_uol_dv'
+  | 'ext_search_soildata_dv'
+  | 'ext_search_datice_dv'
+  | 'ext_search_datapb_dv'
+  | 'ext_search_polen_fccn_dv'
+  | 'ext_search_resiliencia_cl_dv'
   | 'ext_realtime_unified'
   | 'ext_duplicate_bots'
   | 'ext_scholar_importer'
@@ -3998,6 +4010,126 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
     required: false,
     defaultEnabled: true,
     repoMode: 'iit_dv',
+  },
+  {
+    id: 'ext_search_vtti_dv',
+    name: 'Buscador VTTI Dataverse (EUA)',
+    description: 'Repositório Dataverse do Virginia Tech Transportation Institute com bases de mobilidade, segurança e telemetria.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'vtti_dv',
+  },
+  {
+    id: 'ext_search_rsu_dv',
+    name: 'Buscador RSU Dataverse (Letônia)',
+    description: 'Repositório Dataverse da Rīga Stradiņš University com dados biomédicos, clínicos e de ciências sociais.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'rsu_dv',
+  },
+  {
+    id: 'ext_search_uwyo_dv',
+    name: 'Buscador Wyoming Data Repository (EUA)',
+    description: 'Repositório de dados abertos da University of Wyoming (ARCC) em física, ecologia, energia e geociências.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'uwyo_dv',
+  },
+  {
+    id: 'ext_search_ipgp_dv',
+    name: 'Buscador IPGP Research Collection (França)',
+    description: 'Coleção Dataverse do Institut de Physique du Globe de Paris com dados geofísicos, sísmicos e planetários.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ipgp_dv',
+  },
+  {
+    id: 'ext_search_bsc_dv',
+    name: 'Buscador BSC Dataverse (Espanha)',
+    description: 'Repositório do Barcelona Supercomputing Center com conjuntos de dados em computação, clima e biologia.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'bsc_dv',
+  },
+  {
+    id: 'ext_search_rda_unr_dv',
+    name: 'Buscador RDA-UNR Dataverse (Argentina)',
+    description: 'Repositório de dados acadêmicos da Universidad Nacional de Rosario em agronomia, saúde e humanidades.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'rda_unr_dv',
+  },
+  {
+    id: 'ext_search_dare_uol_dv',
+    name: 'Buscador DARE Oldenburg (Alemanha)',
+    description: 'Repositório Dataverse da Universidade de Oldenburg com dados experimentais em física, acústica e energia.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'dare_uol_dv',
+  },
+  {
+    id: 'ext_search_soildata_dv',
+    name: 'Buscador SoilData MapBiomas (Brasil)',
+    description: 'Repositório aberto brasileiro de dados de solos, geociências e sustentabilidade da rede MapBiomas.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'soildata_dv',
+  },
+  {
+    id: 'ext_search_datice_dv',
+    name: 'Buscador DATICE (Islândia)',
+    description: 'Repositório nacional Dataverse da Islândia (Universidade da Islândia) com dados em saúde e ciências sociais.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'datice_dv',
+  },
+  {
+    id: 'ext_search_datapb_dv',
+    name: 'Buscador DataPB UFPB (Brasil)',
+    description: 'Repositório Dataverse da Universidade Federal da Paraíba com conjuntos de dados de pesquisa abertos.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'datapb_dv',
+  },
+  {
+    id: 'ext_search_polen_fccn_dv',
+    name: 'Buscador POLEN DataHub FCCN (Portugal)',
+    description: 'Hub nacional português de dados de investigação científica gerido pela FCCN em acesso aberto.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'polen_fccn_dv',
+  },
+  {
+    id: 'ext_search_resiliencia_cl_dv',
+    name: 'Buscador Datos para Resiliencia (Chile)',
+    description: 'Repositório Dataverse chileno focado em sismologia, resiliência territorial e desastres naturais.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'resiliencia_cl_dv',
   },
   {
     id: 'ext_realtime_unified',

@@ -366,7 +366,19 @@ export type DataSourceMode =
   | 'datadoi_dv'
   | 'ua_dv'
   | 'hkust_dv'
-  | 'iit_dv';
+  | 'iit_dv'
+  | 'vtti_dv'
+  | 'rsu_dv'
+  | 'uwyo_dv'
+  | 'ipgp_dv'
+  | 'bsc_dv'
+  | 'rda_unr_dv'
+  | 'dare_uol_dv'
+  | 'soildata_dv'
+  | 'datice_dv'
+  | 'datapb_dv'
+  | 'polen_fccn_dv'
+  | 'resiliencia_cl_dv';
 
 export type AppRoute =
   | { page: 'home'; initialQuery?: string }

@@ -212,6 +212,18 @@ import {
   searchDataverseUkraine,
   searchHkustDataSpace,
   searchIitItalyDataverse,
+  searchVttiUsaDataverse,
+  searchRsuLatviaDataverse,
+  searchWyomingDataRepo,
+  searchIpgpFranceDataverse,
+  searchBscSpainDataverse,
+  searchRdaUnrArgentinaDataverse,
+  searchDareOldenburgGermany,
+  searchSoilDataMapBiomasBrazil,
+  searchDaticeIcelandDataverse,
+  searchDataPbUfpbBrazil,
+  searchPolenDataHubPortugal,
+  searchResilienciaChileDataverse,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -1070,7 +1082,19 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'datadoi_dv' ||
     dataSource === 'ua_dv' ||
     dataSource === 'hkust_dv' ||
-    dataSource === 'iit_dv';
+    dataSource === 'iit_dv' ||
+    dataSource === 'vtti_dv' ||
+    dataSource === 'rsu_dv' ||
+    dataSource === 'uwyo_dv' ||
+    dataSource === 'ipgp_dv' ||
+    dataSource === 'bsc_dv' ||
+    dataSource === 'rda_unr_dv' ||
+    dataSource === 'dare_uol_dv' ||
+    dataSource === 'soildata_dv' ||
+    dataSource === 'datice_dv' ||
+    dataSource === 'datapb_dv' ||
+    dataSource === 'polen_fccn_dv' ||
+    dataSource === 'resiliencia_cl_dv';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -4316,6 +4340,114 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'vtti_dv') {
+        return searchVttiUsaDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'rsu_dv') {
+        return searchRsuLatviaDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uwyo_dv') {
+        return searchWyomingDataRepo({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ipgp_dv') {
+        return searchIpgpFranceDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'bsc_dv') {
+        return searchBscSpainDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'rda_unr_dv') {
+        return searchRdaUnrArgentinaDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'dare_uol_dv') {
+        return searchDareOldenburgGermany({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'soildata_dv') {
+        return searchSoilDataMapBiomasBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'datice_dv') {
+        return searchDaticeIcelandDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'datapb_dv') {
+        return searchDataPbUfpbBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'polen_fccn_dv') {
+        return searchPolenDataHubPortugal({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'resiliencia_cl_dv') {
+        return searchResilienciaChileDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -4918,6 +5050,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'ua_dv' ||
       dataSource === 'hkust_dv' ||
       dataSource === 'iit_dv' ||
+      dataSource === 'vtti_dv' ||
+      dataSource === 'rsu_dv' ||
+      dataSource === 'uwyo_dv' ||
+      dataSource === 'ipgp_dv' ||
+      dataSource === 'bsc_dv' ||
+      dataSource === 'rda_unr_dv' ||
+      dataSource === 'dare_uol_dv' ||
+      dataSource === 'soildata_dv' ||
+      dataSource === 'datice_dv' ||
+      dataSource === 'datapb_dv' ||
+      dataSource === 'polen_fccn_dv' ||
+      dataSource === 'resiliencia_cl_dv' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -5576,6 +5720,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'ua_dv', label: 'DataverseUA (Ucrânia)', icon: Database },
                 { id: 'hkust_dv', label: 'DataSpace@HKUST (Hong Kong)', icon: Database },
                 { id: 'iit_dv', label: 'IIT Dataverse (Itália)', icon: Database },
+                { id: 'vtti_dv', label: 'VTTI Dataverse (EUA)', icon: Database },
+                { id: 'rsu_dv', label: 'RSU Dataverse (Letônia)', icon: Database },
+                { id: 'uwyo_dv', label: 'Wyoming Data Repository (EUA)', icon: Database },
+                { id: 'ipgp_dv', label: 'IPGP Research Collection (França)', icon: Globe },
+                { id: 'bsc_dv', label: 'BSC Dataverse (Espanha)', icon: Database },
+                { id: 'rda_unr_dv', label: 'RDA-UNR Dataverse (Argentina)', icon: GraduationCap },
+                { id: 'dare_uol_dv', label: 'DARE Oldenburg (Alemanha)', icon: Database },
+                { id: 'soildata_dv', label: 'SoilData MapBiomas (Brasil)', icon: Leaf },
+                { id: 'datice_dv', label: 'DATICE (Islândia)', icon: Database },
+                { id: 'datapb_dv', label: 'DataPB UFPB (Brasil)', icon: GraduationCap },
+                { id: 'polen_fccn_dv', label: 'POLEN DataHub FCCN (Portugal)', icon: Database },
+                { id: 'resiliencia_cl_dv', label: 'Datos para Resiliencia (Chile)', icon: Globe },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>
