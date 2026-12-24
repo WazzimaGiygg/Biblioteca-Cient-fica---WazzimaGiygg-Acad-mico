@@ -1155,6 +1155,42 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="datapb_dv">DataPB UFPB (Brasil)</option>
                 <option value="polen_fccn_dv">POLEN DataHub FCCN (Portugal)</option>
                 <option value="resiliencia_cl_dv">Datos para Resiliencia (Chile)</option>
+                <option value="lore_list_dv">LORE LIST (Luxemburgo)</option>
+                <option value="uw_dane_dv">Dane Badawcze UW (Polônia)</option>
+                <option value="datasets_up_dv">DatasetsUP (Peru)</option>
+                <option value="polyu_dv">PolyU Data (Hong Kong)</option>
+                <option value="dados_ipb_dv">DADOS IPB (Portugal)</option>
+                <option value="fgv_dv">FGV Dataverse (Brasil)</option>
+                <option value="deic_dv">DeiC Dataverse (Dinamarca)</option>
+                <option value="ifdc_dv">IFDC Dataverse (EUA)</option>
+                <option value="mincultura_dv">MinCultura Artes (Colômbia)</option>
+                <option value="usach_dv">USACH Datos (Chile)</option>
+                <option value="uff_br">RI UFF (Brasil)</option>
+                <option value="uneb_br">Saber Aberto UNEB (Brasil)</option>
+                <option value="stj_br">BDJur STJ (Brasil)</option>
+                <option value="uniceub_br">RI UniCEUB (Brasil)</option>
+                <option value="unifran_br">RI UNIFRAN (Brasil)</option>
+                <option value="unit_br">OpenRIT UNIT (Brasil)</option>
+                <option value="idp_br">RI IDP (Brasil)</option>
+                <option value="mpeg_br">RI Museu Goeldi MPEG (Brasil)</option>
+                <option value="unicap_br">TEDE UNICAP (Brasil)</option>
+                <option value="stf_br">Biblioteca Digital STF (Brasil)</option>
+                <option value="uvv_br">RI UVV (Brasil)</option>
+                <option value="uern_br">RI UERN (Brasil)</option>
+                <option value="embrapa_redape_dv">Redape Embrapa (Brasil)</option>
+                <option value="ifpr_br">RI IFPR (Brasil)</option>
+                <option value="mpf_br">BD MPF (Brasil)</option>
+                <option value="sgb_br">RIGeo SGB/CPRM (Brasil)</option>
+                <option value="uepb_br">RI UEPB (Brasil)</option>
+                <option value="unifoa_br">RI UniFOA (Brasil)</option>
+                <option value="uergs_br">RI UERGS (Brasil)</option>
+                <option value="cetem_br">Mineralis CETEM (Brasil)</option>
+                <option value="ibict_repo_br">RI IBICT (Brasil)</option>
+                <option value="tjmg_br">BD TJMG (Brasil)</option>
+                <option value="cefetrj_br">RI CEFET-RJ (Brasil)</option>
+                <option value="unespar_br">RI UNESPAR (Brasil)</option>
+                <option value="uenp_br">RI UENP (Brasil)</option>
+                <option value="unimontes_br">RI Unimontes (Brasil)</option>
               </select>
             </div>
 

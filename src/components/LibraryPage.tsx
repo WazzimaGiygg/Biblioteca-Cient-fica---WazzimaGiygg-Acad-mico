@@ -224,6 +224,42 @@ import {
   searchDataPbUfpbBrazil,
   searchPolenDataHubPortugal,
   searchResilienciaChileDataverse,
+  searchLoreListLuxembourg,
+  searchDaneBadawczeUwPoland,
+  searchDatasetsUpPeru,
+  searchPolyuHongKongDataverse,
+  searchDadosIpbPortugal,
+  searchFgvBrazilDataverse,
+  searchDeicDenmarkDataverse,
+  searchIfdcUsaDataverse,
+  searchMinCulturaColombiaDataverse,
+  searchUsachChileDataverse,
+  searchUffBrazil,
+  searchUnebBrazil,
+  searchStjBrazil,
+  searchUniceubBrazil,
+  searchUnifranBrazil,
+  searchUnitBrazil,
+  searchIdpBrazil,
+  searchMuseuGoeldiBrazil,
+  searchUnicapBrazil,
+  searchStfBrazil,
+  searchUvvBrazil,
+  searchUernBrazil,
+  searchEmbrapaRedapeBrazil,
+  searchIfprBrazil,
+  searchMpfBrazil,
+  searchSgbCprmBrazil,
+  searchUepbBrazil,
+  searchUnifoaBrazil,
+  searchUergsBrazil,
+  searchCetemMineralisBrazil,
+  searchIbictRepoBrazil,
+  searchTjmgBrazil,
+  searchCefetRjBrazil,
+  searchUnesparBrazil,
+  searchUenpBrazil,
+  searchUnimontesBrazil,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -1094,7 +1130,43 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'datice_dv' ||
     dataSource === 'datapb_dv' ||
     dataSource === 'polen_fccn_dv' ||
-    dataSource === 'resiliencia_cl_dv';
+    dataSource === 'resiliencia_cl_dv' ||
+    dataSource === 'lore_list_dv' ||
+    dataSource === 'uw_dane_dv' ||
+    dataSource === 'datasets_up_dv' ||
+    dataSource === 'polyu_dv' ||
+    dataSource === 'dados_ipb_dv' ||
+    dataSource === 'fgv_dv' ||
+    dataSource === 'deic_dv' ||
+    dataSource === 'ifdc_dv' ||
+    dataSource === 'mincultura_dv' ||
+    dataSource === 'usach_dv' ||
+    dataSource === 'uff_br' ||
+    dataSource === 'uneb_br' ||
+    dataSource === 'stj_br' ||
+    dataSource === 'uniceub_br' ||
+    dataSource === 'unifran_br' ||
+    dataSource === 'unit_br' ||
+    dataSource === 'idp_br' ||
+    dataSource === 'mpeg_br' ||
+    dataSource === 'unicap_br' ||
+    dataSource === 'stf_br' ||
+    dataSource === 'uvv_br' ||
+    dataSource === 'uern_br' ||
+    dataSource === 'embrapa_redape_dv' ||
+    dataSource === 'ifpr_br' ||
+    dataSource === 'mpf_br' ||
+    dataSource === 'sgb_br' ||
+    dataSource === 'uepb_br' ||
+    dataSource === 'unifoa_br' ||
+    dataSource === 'uergs_br' ||
+    dataSource === 'cetem_br' ||
+    dataSource === 'ibict_repo_br' ||
+    dataSource === 'tjmg_br' ||
+    dataSource === 'cefetrj_br' ||
+    dataSource === 'unespar_br' ||
+    dataSource === 'uenp_br' ||
+    dataSource === 'unimontes_br';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -4448,6 +4520,330 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'lore_list_dv') {
+        return searchLoreListLuxembourg({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uw_dane_dv') {
+        return searchDaneBadawczeUwPoland({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'datasets_up_dv') {
+        return searchDatasetsUpPeru({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'polyu_dv') {
+        return searchPolyuHongKongDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'dados_ipb_dv') {
+        return searchDadosIpbPortugal({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'fgv_dv') {
+        return searchFgvBrazilDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'deic_dv') {
+        return searchDeicDenmarkDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ifdc_dv') {
+        return searchIfdcUsaDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'mincultura_dv') {
+        return searchMinCulturaColombiaDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'usach_dv') {
+        return searchUsachChileDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uff_br') {
+        return searchUffBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uneb_br') {
+        return searchUnebBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'stj_br') {
+        return searchStjBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uniceub_br') {
+        return searchUniceubBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unifran_br') {
+        return searchUnifranBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unit_br') {
+        return searchUnitBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'idp_br') {
+        return searchIdpBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'mpeg_br') {
+        return searchMuseuGoeldiBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unicap_br') {
+        return searchUnicapBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'stf_br') {
+        return searchStfBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uvv_br') {
+        return searchUvvBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uern_br') {
+        return searchUernBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'embrapa_redape_dv') {
+        return searchEmbrapaRedapeBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ifpr_br') {
+        return searchIfprBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'mpf_br') {
+        return searchMpfBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'sgb_br') {
+        return searchSgbCprmBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uepb_br') {
+        return searchUepbBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unifoa_br') {
+        return searchUnifoaBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uergs_br') {
+        return searchUergsBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'cetem_br') {
+        return searchCetemMineralisBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ibict_repo_br') {
+        return searchIbictRepoBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'tjmg_br') {
+        return searchTjmgBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'cefetrj_br') {
+        return searchCefetRjBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unespar_br') {
+        return searchUnesparBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uenp_br') {
+        return searchUenpBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unimontes_br') {
+        return searchUnimontesBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -5062,6 +5458,42 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'datapb_dv' ||
       dataSource === 'polen_fccn_dv' ||
       dataSource === 'resiliencia_cl_dv' ||
+      dataSource === 'lore_list_dv' ||
+      dataSource === 'uw_dane_dv' ||
+      dataSource === 'datasets_up_dv' ||
+      dataSource === 'polyu_dv' ||
+      dataSource === 'dados_ipb_dv' ||
+      dataSource === 'fgv_dv' ||
+      dataSource === 'deic_dv' ||
+      dataSource === 'ifdc_dv' ||
+      dataSource === 'mincultura_dv' ||
+      dataSource === 'usach_dv' ||
+      dataSource === 'uff_br' ||
+      dataSource === 'uneb_br' ||
+      dataSource === 'stj_br' ||
+      dataSource === 'uniceub_br' ||
+      dataSource === 'unifran_br' ||
+      dataSource === 'unit_br' ||
+      dataSource === 'idp_br' ||
+      dataSource === 'mpeg_br' ||
+      dataSource === 'unicap_br' ||
+      dataSource === 'stf_br' ||
+      dataSource === 'uvv_br' ||
+      dataSource === 'uern_br' ||
+      dataSource === 'embrapa_redape_dv' ||
+      dataSource === 'ifpr_br' ||
+      dataSource === 'mpf_br' ||
+      dataSource === 'sgb_br' ||
+      dataSource === 'uepb_br' ||
+      dataSource === 'unifoa_br' ||
+      dataSource === 'uergs_br' ||
+      dataSource === 'cetem_br' ||
+      dataSource === 'ibict_repo_br' ||
+      dataSource === 'tjmg_br' ||
+      dataSource === 'cefetrj_br' ||
+      dataSource === 'unespar_br' ||
+      dataSource === 'uenp_br' ||
+      dataSource === 'unimontes_br' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -5732,6 +6164,42 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'datapb_dv', label: 'DataPB UFPB (Brasil)', icon: GraduationCap },
                 { id: 'polen_fccn_dv', label: 'POLEN DataHub FCCN (Portugal)', icon: Database },
                 { id: 'resiliencia_cl_dv', label: 'Datos para Resiliencia (Chile)', icon: Globe },
+                { id: 'lore_list_dv', label: 'LORE LIST (Luxemburgo)', icon: Database },
+                { id: 'uw_dane_dv', label: 'Dane Badawcze UW (Polônia)', icon: Database },
+                { id: 'datasets_up_dv', label: 'DatasetsUP (Peru)', icon: GraduationCap },
+                { id: 'polyu_dv', label: 'PolyU Data (Hong Kong)', icon: Database },
+                { id: 'dados_ipb_dv', label: 'DADOS IPB (Portugal)', icon: Database },
+                { id: 'fgv_dv', label: 'FGV Dataverse (Brasil)', icon: Landmark },
+                { id: 'deic_dv', label: 'DeiC Dataverse (Dinamarca)', icon: Database },
+                { id: 'ifdc_dv', label: 'IFDC Dataverse (EUA)', icon: Leaf },
+                { id: 'mincultura_dv', label: 'MinCultura Artes (Colômbia)', icon: BookOpen },
+                { id: 'usach_dv', label: 'USACH Datos (Chile)', icon: GraduationCap },
+                { id: 'uff_br', label: 'RI UFF (Brasil)', icon: School },
+                { id: 'uneb_br', label: 'Saber Aberto UNEB (Brasil)', icon: School },
+                { id: 'stj_br', label: 'BDJur STJ (Brasil)', icon: Landmark },
+                { id: 'uniceub_br', label: 'RI UniCEUB (Brasil)', icon: GraduationCap },
+                { id: 'unifran_br', label: 'RI UNIFRAN (Brasil)', icon: GraduationCap },
+                { id: 'unit_br', label: 'OpenRIT UNIT (Brasil)', icon: School },
+                { id: 'idp_br', label: 'RI IDP (Brasil)', icon: Landmark },
+                { id: 'mpeg_br', label: 'RI Museu Goeldi (Brasil)', icon: Leaf },
+                { id: 'unicap_br', label: 'TEDE UNICAP (Brasil)', icon: BookOpen },
+                { id: 'stf_br', label: 'Biblioteca Digital STF (Brasil)', icon: Landmark },
+                { id: 'uvv_br', label: 'RI UVV (Brasil)', icon: GraduationCap },
+                { id: 'uern_br', label: 'RI UERN (Brasil)', icon: School },
+                { id: 'embrapa_redape_dv', label: 'Redape Embrapa (Brasil)', icon: Leaf },
+                { id: 'ifpr_br', label: 'RI IFPR (Brasil)', icon: School },
+                { id: 'mpf_br', label: 'BD MPF (Brasil)', icon: Landmark },
+                { id: 'sgb_br', label: 'RIGeo SGB/CPRM (Brasil)', icon: Globe },
+                { id: 'uepb_br', label: 'RI UEPB (Brasil)', icon: School },
+                { id: 'unifoa_br', label: 'RI UniFOA (Brasil)', icon: GraduationCap },
+                { id: 'uergs_br', label: 'RI UERGS (Brasil)', icon: School },
+                { id: 'cetem_br', label: 'Mineralis CETEM (Brasil)', icon: Database },
+                { id: 'ibict_repo_br', label: 'RI IBICT (Brasil)', icon: BookOpen },
+                { id: 'tjmg_br', label: 'BD TJMG (Brasil)', icon: Landmark },
+                { id: 'cefetrj_br', label: 'RI CEFET-RJ (Brasil)', icon: GraduationCap },
+                { id: 'unespar_br', label: 'RI UNESPAR (Brasil)', icon: School },
+                { id: 'uenp_br', label: 'RI UENP (Brasil)', icon: School },
+                { id: 'unimontes_br', label: 'RI Unimontes (Brasil)', icon: School },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>

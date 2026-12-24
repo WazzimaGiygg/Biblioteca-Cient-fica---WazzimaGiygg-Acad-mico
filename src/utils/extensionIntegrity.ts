@@ -148,6 +148,42 @@ import {
   searchDataPbUfpbBrazil,
   searchPolenDataHubPortugal,
   searchResilienciaChileDataverse,
+  searchLoreListLuxembourg,
+  searchDaneBadawczeUwPoland,
+  searchDatasetsUpPeru,
+  searchPolyuHongKongDataverse,
+  searchDadosIpbPortugal,
+  searchFgvBrazilDataverse,
+  searchDeicDenmarkDataverse,
+  searchIfdcUsaDataverse,
+  searchMinCulturaColombiaDataverse,
+  searchUsachChileDataverse,
+  searchUffBrazil,
+  searchUnebBrazil,
+  searchStjBrazil,
+  searchUniceubBrazil,
+  searchUnifranBrazil,
+  searchUnitBrazil,
+  searchIdpBrazil,
+  searchMuseuGoeldiBrazil,
+  searchUnicapBrazil,
+  searchStfBrazil,
+  searchUvvBrazil,
+  searchUernBrazil,
+  searchEmbrapaRedapeBrazil,
+  searchIfprBrazil,
+  searchMpfBrazil,
+  searchSgbCprmBrazil,
+  searchUepbBrazil,
+  searchUnifoaBrazil,
+  searchUergsBrazil,
+  searchCetemMineralisBrazil,
+  searchIbictRepoBrazil,
+  searchTjmgBrazil,
+  searchCefetRjBrazil,
+  searchUnesparBrazil,
+  searchUenpBrazil,
+  searchUnimontesBrazil,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -2198,6 +2234,186 @@ function verifySingleExtensionRuntime(
       return typeof searchResilienciaChileDataverse === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo Datos para Resiliencia indisponível' };
+
+    case 'ext_search_lore_list_dv':
+      return typeof searchLoreListLuxembourg === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo LORE LIST indisponível' };
+
+    case 'ext_search_uw_dane_dv':
+      return typeof searchDaneBadawczeUwPoland === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Dane Badawcze UW indisponível' };
+
+    case 'ext_search_datasets_up_dv':
+      return typeof searchDatasetsUpPeru === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DatasetsUP indisponível' };
+
+    case 'ext_search_polyu_dv':
+      return typeof searchPolyuHongKongDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo PolyU Data indisponível' };
+
+    case 'ext_search_dados_ipb_dv':
+      return typeof searchDadosIpbPortugal === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DADOS IPB indisponível' };
+
+    case 'ext_search_fgv_dv':
+      return typeof searchFgvBrazilDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FGV Dataverse indisponível' };
+
+    case 'ext_search_deic_dv':
+      return typeof searchDeicDenmarkDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DeiC Dataverse indisponível' };
+
+    case 'ext_search_ifdc_dv':
+      return typeof searchIfdcUsaDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IFDC Dataverse indisponível' };
+
+    case 'ext_search_mincultura_dv':
+      return typeof searchMinCulturaColombiaDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo MinCultura Artes indisponível' };
+
+    case 'ext_search_usach_dv':
+      return typeof searchUsachChileDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo USACH Datos indisponível' };
+
+    case 'ext_search_uff_br':
+      return typeof searchUffBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UFF indisponível' };
+
+    case 'ext_search_uneb_br':
+      return typeof searchUnebBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Saber Aberto UNEB indisponível' };
+
+    case 'ext_search_stj_br':
+      return typeof searchStjBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo BDJur STJ indisponível' };
+
+    case 'ext_search_uniceub_br':
+      return typeof searchUniceubBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UniCEUB indisponível' };
+
+    case 'ext_search_unifran_br':
+      return typeof searchUnifranBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNIFRAN indisponível' };
+
+    case 'ext_search_unit_br':
+      return typeof searchUnitBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OpenRIT UNIT indisponível' };
+
+    case 'ext_search_idp_br':
+      return typeof searchIdpBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI IDP indisponível' };
+
+    case 'ext_search_mpeg_br':
+      return typeof searchMuseuGoeldiBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI Museu Goeldi indisponível' };
+
+    case 'ext_search_unicap_br':
+      return typeof searchUnicapBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo TEDE UNICAP indisponível' };
+
+    case 'ext_search_stf_br':
+      return typeof searchStfBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Biblioteca Digital STF indisponível' };
+
+    case 'ext_search_uvv_br':
+      return typeof searchUvvBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UVV indisponível' };
+
+    case 'ext_search_uern_br':
+      return typeof searchUernBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UERN indisponível' };
+
+    case 'ext_search_embrapa_redape_dv':
+      return typeof searchEmbrapaRedapeBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Redape Embrapa indisponível' };
+
+    case 'ext_search_ifpr_br':
+      return typeof searchIfprBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI IFPR indisponível' };
+
+    case 'ext_search_mpf_br':
+      return typeof searchMpfBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo BD MPF indisponível' };
+
+    case 'ext_search_sgb_br':
+      return typeof searchSgbCprmBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RIGeo SGB/CPRM indisponível' };
+
+    case 'ext_search_uepb_br':
+      return typeof searchUepbBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UEPB indisponível' };
+
+    case 'ext_search_unifoa_br':
+      return typeof searchUnifoaBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UniFOA indisponível' };
+
+    case 'ext_search_uergs_br':
+      return typeof searchUergsBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UERGS indisponível' };
+
+    case 'ext_search_cetem_br':
+      return typeof searchCetemMineralisBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Mineralis CETEM indisponível' };
+
+    case 'ext_search_ibict_repo_br':
+      return typeof searchIbictRepoBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI IBICT indisponível' };
+
+    case 'ext_search_tjmg_br':
+      return typeof searchTjmgBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo BD TJMG indisponível' };
+
+    case 'ext_search_cefetrj_br':
+      return typeof searchCefetRjBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI CEFET-RJ indisponível' };
+
+    case 'ext_search_unespar_br':
+      return typeof searchUnesparBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNESPAR indisponível' };
+
+    case 'ext_search_uenp_br':
+      return typeof searchUenpBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UENP indisponível' };
+
+    case 'ext_search_unimontes_br':
+      return typeof searchUnimontesBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI Unimontes indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

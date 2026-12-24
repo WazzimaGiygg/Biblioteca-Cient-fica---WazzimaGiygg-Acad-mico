@@ -8221,6 +8221,474 @@ export async function searchResilienciaChileDataverse(params: RepoSearchParams):
   });
 }
 
+export async function searchLoreListLuxembourg(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/lore_list_dv',
+    idPrefix: 'lore_list_dv',
+    sourceRepo: 'LORE LIST',
+    defaultJournal: 'LORE LIST (Luxemburgo)',
+    defaultDesc: 'Repositório aberto do Luxembourg Institute of Science and Technology.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://lore.list.lu/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchDaneBadawczeUwPoland(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uw_dane_dv',
+    idPrefix: 'uw_dane_dv',
+    sourceRepo: 'Dane Badawcze UW',
+    defaultJournal: 'Dane Badawcze UW (Polônia)',
+    defaultDesc: 'Repositório institucional de dados de pesquisa da Universidade de Varsóvia.',
+    defaultLanguage: 'pl',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://danebadawcze.uw.edu.pl/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchDatasetsUpPeru(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/datasets_up_dv',
+    idPrefix: 'datasets_up_dv',
+    sourceRepo: 'DatasetsUP',
+    defaultJournal: 'DatasetsUP (Peru)',
+    defaultDesc: 'Repositório de dados de pesquisa da Universidad del Pacífico.',
+    defaultLanguage: 'es',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://datasets.up.edu.pe/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchPolyuHongKongDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/polyu_dv',
+    idPrefix: 'polyu_dv',
+    sourceRepo: 'PolyU Data',
+    defaultJournal: 'PolyU Data (Hong Kong)',
+    defaultDesc: 'Repositório de dados de pesquisa da Hong Kong Polytechnic University.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://researchdata.lib.polyu.edu.hk/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchDadosIpbPortugal(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/dados_ipb_dv',
+    idPrefix: 'dados_ipb_dv',
+    sourceRepo: 'DADOS IPB',
+    defaultJournal: 'DADOS IPB (Portugal)',
+    defaultDesc: 'Repositório de dados de pesquisa do Instituto Politécnico de Bragança.',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://dados.ipb.pt/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchFgvBrazilDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fgv_dv',
+    idPrefix: 'fgv_dv',
+    sourceRepo: 'FGV Dataverse',
+    defaultJournal: 'FGV Dataverse (Brasil)',
+    defaultDesc: 'Repositório de dados de pesquisa da Fundação Getulio Vargas.',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://dataverse.fgv.br/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchDeicDenmarkDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/deic_dv',
+    idPrefix: 'deic_dv',
+    sourceRepo: 'DeiC Dataverse',
+    defaultJournal: 'DeiC Dataverse (Dinamarca)',
+    defaultDesc: 'Repositório nacional dinamarquês de dados científicos.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://dataverse.deic.dk/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchIfdcUsaDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ifdc_dv',
+    idPrefix: 'ifdc_dv',
+    sourceRepo: 'IFDC Dataverse',
+    defaultJournal: 'IFDC Dataverse (EUA)',
+    defaultDesc: 'Repositório de dados agrícolas e fertilidade do solo do IFDC.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://dataverse.ifdc.org/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchMinCulturaColombiaDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/mincultura_dv',
+    idPrefix: 'mincultura_dv',
+    sourceRepo: 'MinCultura Artes',
+    defaultJournal: 'MinCultura Artes (Colômbia)',
+    defaultDesc: 'Repositório Dataverse do Ministerio de las Culturas, las Artes y los Saberes.',
+    defaultLanguage: 'es',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://investigacionartes.mincultura.gov.co/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUsachChileDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/usach_dv',
+    idPrefix: 'usach_dv',
+    sourceRepo: 'USACH Datos',
+    defaultJournal: 'USACH Datos (Chile)',
+    defaultDesc: 'Repositório de dados de pesquisa da Universidad de Santiago de Chile.',
+    defaultLanguage: 'es',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://datos.usach.cl/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUffBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uff_br',
+    idPrefix: 'uff_br',
+    sourceRepo: 'RI UFF',
+    defaultJournal: 'RI UFF (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade Federal Fluminense.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://app.uff.br/riuff/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnebBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uneb_br',
+    idPrefix: 'uneb_br',
+    sourceRepo: 'Saber Aberto UNEB',
+    defaultJournal: 'Saber Aberto UNEB (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade do Estado da Bahia.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://saberaberto.uneb.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchStjBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/stj_br',
+    idPrefix: 'stj_br',
+    sourceRepo: 'BDJur STJ',
+    defaultJournal: 'BDJur STJ (Brasil)',
+    defaultDesc: 'Biblioteca Digital Jurídica do Superior Tribunal de Justiça.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://bdjur.stj.jus.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUniceubBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uniceub_br',
+    idPrefix: 'uniceub_br',
+    sourceRepo: 'RI UniCEUB',
+    defaultJournal: 'RI UniCEUB (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 do Centro Universitário de Brasília.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.uniceub.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnifranBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifran_br',
+    idPrefix: 'unifran_br',
+    sourceRepo: 'RI UNIFRAN',
+    defaultJournal: 'RI UNIFRAN (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade de Franca.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unifran.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnitBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unit_br',
+    idPrefix: 'unit_br',
+    sourceRepo: 'OpenRIT UNIT',
+    defaultJournal: 'OpenRIT UNIT (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 do Grupo Tiradentes (UNIT).',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://openrit.grupotiradentes.com/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchIdpBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/idp_br',
+    idPrefix: 'idp_br',
+    sourceRepo: 'RI IDP',
+    defaultJournal: 'RI IDP (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 do IDP (Brasília).',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.idp.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchMuseuGoeldiBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/mpeg_br',
+    idPrefix: 'mpeg_br',
+    sourceRepo: 'RI Museu Goeldi',
+    defaultJournal: 'RI Museu Goeldi MPEG (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 do Museu Paraense Emílio Goeldi.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.museu-goeldi.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnicapBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unicap_br',
+    idPrefix: 'unicap_br',
+    sourceRepo: 'TEDE UNICAP',
+    defaultJournal: 'TEDE UNICAP (Brasil)',
+    defaultDesc: 'Biblioteca digital de teses e dissertações da Universidade Católica de Pernambuco.',
+    defaultLanguage: 'pt',
+    defaultType: 'thesis',
+    portalUrlBuilder: (q) => `https://tede2.unicap.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchStfBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/stf_br',
+    idPrefix: 'stf_br',
+    sourceRepo: 'Biblioteca Digital STF',
+    defaultJournal: 'Biblioteca Digital STF (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 do Supremo Tribunal Federal.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://bibliotecadigital.stf.jus.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUvvBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uvv_br',
+    idPrefix: 'uvv_br',
+    sourceRepo: 'RI UVV',
+    defaultJournal: 'RI UVV (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade Vila Velha.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.uvv.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUernBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uern_br',
+    idPrefix: 'uern_br',
+    sourceRepo: 'RI UERN',
+    defaultJournal: 'RI UERN (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade do Estado do Rio Grande do Norte.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.uern.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEmbrapaRedapeBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/embrapa_redape_dv',
+    idPrefix: 'embrapa_redape_dv',
+    sourceRepo: 'Redape Embrapa',
+    defaultJournal: 'Redape Embrapa (Brasil)',
+    defaultDesc: 'Repositório Dataverse de dados de pesquisa agropecuária da Embrapa.',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://www.redape.dados.embrapa.br/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchIfprBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ifpr_br',
+    idPrefix: 'ifpr_br',
+    sourceRepo: 'RI IFPR',
+    defaultJournal: 'RI IFPR (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 do Instituto Federal do Paraná.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.ifpr.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchMpfBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/mpf_br',
+    idPrefix: 'mpf_br',
+    sourceRepo: 'BD MPF',
+    defaultJournal: 'BD MPF (Brasil)',
+    defaultDesc: 'Biblioteca Digital do Ministério Público Federal.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://bibliotecadigital.mpf.mp.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchSgbCprmBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/sgb_br',
+    idPrefix: 'sgb_br',
+    sourceRepo: 'RIGeo SGB/CPRM',
+    defaultJournal: 'RIGeo SGB/CPRM (Brasil)',
+    defaultDesc: 'Repositório Institucional de Geociências do Serviço Geológico do Brasil.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://rigeo.sgb.gov.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUepbBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uepb_br',
+    idPrefix: 'uepb_br',
+    sourceRepo: 'RI UEPB',
+    defaultJournal: 'RI UEPB (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade Estadual da Paraíba.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.uepb.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnifoaBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifoa_br',
+    idPrefix: 'unifoa_br',
+    sourceRepo: 'RI UniFOA',
+    defaultJournal: 'RI UniFOA (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 do Centro Universitário de Volta Redonda.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unifoa.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUergsBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uergs_br',
+    idPrefix: 'uergs_br',
+    sourceRepo: 'RI UERGS',
+    defaultJournal: 'RI UERGS (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade Estadual do Rio Grande do Sul.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.uergs.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchCetemMineralisBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/cetem_br',
+    idPrefix: 'cetem_br',
+    sourceRepo: 'Mineralis CETEM',
+    defaultJournal: 'Mineralis CETEM (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 do Centro de Tecnologia Mineral.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://mineralis.cetem.gov.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchIbictRepoBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ibict_repo_br',
+    idPrefix: 'ibict_repo_br',
+    sourceRepo: 'RI IBICT',
+    defaultJournal: 'RI IBICT (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 do IBICT.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.ibict.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchTjmgBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/tjmg_br',
+    idPrefix: 'tjmg_br',
+    sourceRepo: 'BD TJMG',
+    defaultJournal: 'BD TJMG (Brasil)',
+    defaultDesc: 'Biblioteca Digital do Tribunal de Justiça de Minas Gerais.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://bd.tjmg.jus.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchCefetRjBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/cefetrj_br',
+    idPrefix: 'cefetrj_br',
+    sourceRepo: 'RI CEFET-RJ',
+    defaultJournal: 'RI CEFET-RJ (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 do CEFET-RJ.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.cefet-rj.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnesparBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unespar_br',
+    idPrefix: 'unespar_br',
+    sourceRepo: 'RI UNESPAR',
+    defaultJournal: 'RI UNESPAR (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade Estadual do Paraná.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unespar.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUenpBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uenp_br',
+    idPrefix: 'uenp_br',
+    sourceRepo: 'RI UENP',
+    defaultJournal: 'RI UENP (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade Estadual do Norte do Paraná.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.uenp.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnimontesBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unimontes_br',
+    idPrefix: 'unimontes_br',
+    sourceRepo: 'RI Unimontes',
+    defaultJournal: 'RI Unimontes (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade Estadual de Montes Claros.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unimontes.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -9666,6 +10134,150 @@ export async function searchAllActiveReposStreaming(
     resiliencia_cl_dv: {
       label: 'Datos para Resiliencia',
       fn: () => searchResilienciaChileDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    lore_list_dv: {
+      label: 'LORE LIST',
+      fn: () => searchLoreListLuxembourg({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uw_dane_dv: {
+      label: 'Dane Badawcze UW',
+      fn: () => searchDaneBadawczeUwPoland({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    datasets_up_dv: {
+      label: 'DatasetsUP',
+      fn: () => searchDatasetsUpPeru({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    polyu_dv: {
+      label: 'PolyU Data',
+      fn: () => searchPolyuHongKongDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    dados_ipb_dv: {
+      label: 'DADOS IPB',
+      fn: () => searchDadosIpbPortugal({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fgv_dv: {
+      label: 'FGV Dataverse',
+      fn: () => searchFgvBrazilDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    deic_dv: {
+      label: 'DeiC Dataverse',
+      fn: () => searchDeicDenmarkDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ifdc_dv: {
+      label: 'IFDC Dataverse',
+      fn: () => searchIfdcUsaDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    mincultura_dv: {
+      label: 'MinCultura Artes',
+      fn: () => searchMinCulturaColombiaDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    usach_dv: {
+      label: 'USACH Datos',
+      fn: () => searchUsachChileDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uff_br: {
+      label: 'RI UFF',
+      fn: () => searchUffBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uneb_br: {
+      label: 'Saber Aberto UNEB',
+      fn: () => searchUnebBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    stj_br: {
+      label: 'BDJur STJ',
+      fn: () => searchStjBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uniceub_br: {
+      label: 'RI UniCEUB',
+      fn: () => searchUniceubBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifran_br: {
+      label: 'RI UNIFRAN',
+      fn: () => searchUnifranBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unit_br: {
+      label: 'OpenRIT UNIT',
+      fn: () => searchUnitBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    idp_br: {
+      label: 'RI IDP',
+      fn: () => searchIdpBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    mpeg_br: {
+      label: 'RI Museu Goeldi',
+      fn: () => searchMuseuGoeldiBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unicap_br: {
+      label: 'TEDE UNICAP',
+      fn: () => searchUnicapBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    stf_br: {
+      label: 'Biblioteca Digital STF',
+      fn: () => searchStfBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uvv_br: {
+      label: 'RI UVV',
+      fn: () => searchUvvBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uern_br: {
+      label: 'RI UERN',
+      fn: () => searchUernBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    embrapa_redape_dv: {
+      label: 'Redape Embrapa',
+      fn: () => searchEmbrapaRedapeBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ifpr_br: {
+      label: 'RI IFPR',
+      fn: () => searchIfprBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    mpf_br: {
+      label: 'BD MPF',
+      fn: () => searchMpfBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    sgb_br: {
+      label: 'RIGeo SGB/CPRM',
+      fn: () => searchSgbCprmBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uepb_br: {
+      label: 'RI UEPB',
+      fn: () => searchUepbBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifoa_br: {
+      label: 'RI UniFOA',
+      fn: () => searchUnifoaBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uergs_br: {
+      label: 'RI UERGS',
+      fn: () => searchUergsBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    cetem_br: {
+      label: 'Mineralis CETEM',
+      fn: () => searchCetemMineralisBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ibict_repo_br: {
+      label: 'RI IBICT',
+      fn: () => searchIbictRepoBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    tjmg_br: {
+      label: 'BD TJMG',
+      fn: () => searchTjmgBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    cefetrj_br: {
+      label: 'RI CEFET-RJ',
+      fn: () => searchCefetRjBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unespar_br: {
+      label: 'RI UNESPAR',
+      fn: () => searchUnesparBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uenp_br: {
+      label: 'RI UENP',
+      fn: () => searchUenpBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unimontes_br: {
+      label: 'RI Unimontes',
+      fn: () => searchUnimontesBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 

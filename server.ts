@@ -4966,6 +4966,319 @@ async function startServer() {
     });
   });
 
+  app.post('/api/repos/lore_list_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://lore.list.lu',
+      defaultTerm: 'data',
+      label: 'LORE LIST',
+    });
+  });
+
+  app.post('/api/repos/uw_dane_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://danebadawcze.uw.edu.pl',
+      defaultTerm: 'data',
+      label: 'Dane Badawcze UW',
+    });
+  });
+
+  app.post('/api/repos/datasets_up_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://datasets.up.edu.pe',
+      defaultTerm: 'data',
+      label: 'DatasetsUP',
+    });
+  });
+
+  app.post('/api/repos/polyu_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://researchdata.lib.polyu.edu.hk',
+      defaultTerm: 'data',
+      label: 'PolyU Data',
+    });
+  });
+
+  app.post('/api/repos/dados_ipb_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dados.ipb.pt',
+      defaultTerm: 'data',
+      label: 'DADOS IPB',
+    });
+  });
+
+  app.post('/api/repos/fgv_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataverse.fgv.br',
+      defaultTerm: 'data',
+      label: 'FGV Dataverse',
+    });
+  });
+
+  app.post('/api/repos/deic_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataverse.deic.dk',
+      defaultTerm: 'data',
+      label: 'DeiC Dataverse',
+    });
+  });
+
+  app.post('/api/repos/ifdc_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataverse.ifdc.org',
+      defaultTerm: 'data',
+      label: 'IFDC Dataverse',
+    });
+  });
+
+  app.post('/api/repos/mincultura_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://investigacionartes.mincultura.gov.co',
+      defaultTerm: 'data',
+      label: 'MinCultura Artes',
+    });
+  });
+
+  app.post('/api/repos/usach_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://datos.usach.cl',
+      defaultTerm: 'data',
+      label: 'USACH Datos',
+    });
+  });
+
+  app.post('/api/repos/uff_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://app.uff.br/riuff',
+      fallbackHandleOrigin: 'https://app.uff.br/riuff/handle',
+      defaultTerm: 'ciencia',
+      label: 'RI UFF',
+    });
+  });
+
+  app.post('/api/repos/uneb_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://saberaberto.uneb.br',
+      fallbackHandleOrigin: 'https://saberaberto.uneb.br/handle',
+      defaultTerm: 'ciencia',
+      label: 'Saber Aberto UNEB',
+    });
+  });
+
+  app.post('/api/repos/stj_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://bdjur.stj.jus.br',
+      fallbackHandleOrigin: 'https://bdjur.stj.jus.br/handle',
+      defaultTerm: 'direito',
+      label: 'BDJur STJ',
+    });
+  });
+
+  app.post('/api/repos/uniceub_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.uniceub.br',
+      fallbackHandleOrigin: 'https://repositorio.uniceub.br/handle',
+      defaultTerm: 'ciencia',
+      label: 'RI UniCEUB',
+    });
+  });
+
+  app.post('/api/repos/unifran_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unifran.edu.br',
+      fallbackHandleOrigin: 'https://repositorio.unifran.edu.br/handle',
+      defaultTerm: 'ciencia',
+      label: 'RI UNIFRAN',
+    });
+  });
+
+  app.post('/api/repos/unit_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://openrit.grupotiradentes.com',
+      fallbackHandleOrigin: 'https://openrit.grupotiradentes.com/handle',
+      defaultTerm: 'ciencia',
+      label: 'OpenRIT UNIT',
+    });
+  });
+
+  app.post('/api/repos/idp_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.idp.edu.br',
+      fallbackHandleOrigin: 'https://repositorio.idp.edu.br/handle',
+      defaultTerm: 'direito',
+      label: 'RI IDP',
+    });
+  });
+
+  app.post('/api/repos/mpeg_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.museu-goeldi.br',
+      fallbackHandleOrigin: 'https://repositorio.museu-goeldi.br/handle',
+      defaultTerm: 'amazonia',
+      label: 'RI Museu Goeldi',
+    });
+  });
+
+  app.post('/api/repos/unicap_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://tede2.unicap.br',
+      fallbackHandleOrigin: 'https://tede2.unicap.br/handle',
+      defaultTerm: 'ciencia',
+      label: 'TEDE UNICAP',
+    });
+  });
+
+  app.post('/api/repos/stf_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://bibliotecadigital.stf.jus.br',
+      fallbackHandleOrigin: 'https://bibliotecadigital.stf.jus.br/handle',
+      defaultTerm: 'direito',
+      label: 'Biblioteca Digital STF',
+    });
+  });
+
+  app.post('/api/repos/uvv_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.uvv.br',
+      fallbackHandleOrigin: 'https://repositorio.uvv.br/handle',
+      defaultTerm: 'ciencia',
+      label: 'RI UVV',
+    });
+  });
+
+  app.post('/api/repos/uern_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.uern.br',
+      fallbackHandleOrigin: 'https://repositorio.uern.br/handle',
+      defaultTerm: 'ciencia',
+      label: 'RI UERN',
+    });
+  });
+
+  app.post('/api/repos/embrapa_redape_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://www.redape.dados.embrapa.br',
+      defaultTerm: 'data',
+      label: 'Redape Embrapa',
+    });
+  });
+
+  app.post('/api/repos/ifpr_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ifpr.edu.br',
+      fallbackHandleOrigin: 'https://repositorio.ifpr.edu.br/handle',
+      defaultTerm: 'ciencia',
+      label: 'RI IFPR',
+    });
+  });
+
+  app.post('/api/repos/mpf_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://bibliotecadigital.mpf.mp.br',
+      fallbackHandleOrigin: 'https://bibliotecadigital.mpf.mp.br/handle',
+      defaultTerm: 'direito',
+      label: 'BD MPF',
+    });
+  });
+
+  app.post('/api/repos/sgb_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://rigeo.sgb.gov.br',
+      fallbackHandleOrigin: 'https://rigeo.sgb.gov.br/handle',
+      defaultTerm: 'geologia',
+      label: 'RIGeo SGB/CPRM',
+    });
+  });
+
+  app.post('/api/repos/uepb_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.uepb.edu.br',
+      fallbackHandleOrigin: 'https://repositorio.uepb.edu.br/handle',
+      defaultTerm: 'brasil',
+      label: 'RI UEPB',
+    });
+  });
+
+  app.post('/api/repos/unifoa_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unifoa.edu.br',
+      fallbackHandleOrigin: 'https://repositorio.unifoa.edu.br/handle',
+      defaultTerm: 'brasil',
+      label: 'RI UniFOA',
+    });
+  });
+
+  app.post('/api/repos/uergs_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.uergs.edu.br',
+      fallbackHandleOrigin: 'https://repositorio.uergs.edu.br/handle',
+      defaultTerm: 'brasil',
+      label: 'RI UERGS',
+    });
+  });
+
+  app.post('/api/repos/cetem_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://mineralis.cetem.gov.br',
+      fallbackHandleOrigin: 'https://mineralis.cetem.gov.br/handle',
+      defaultTerm: 'brasil',
+      label: 'Mineralis CETEM',
+    });
+  });
+
+  app.post('/api/repos/ibict_repo_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ibict.br',
+      fallbackHandleOrigin: 'https://repositorio.ibict.br/handle',
+      defaultTerm: 'brasil',
+      label: 'RI IBICT',
+    });
+  });
+
+  app.post('/api/repos/tjmg_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://bd.tjmg.jus.br',
+      fallbackHandleOrigin: 'https://bd.tjmg.jus.br/handle',
+      defaultTerm: 'direito',
+      label: 'BD TJMG',
+    });
+  });
+
+  app.post('/api/repos/cefetrj_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.cefet-rj.br',
+      fallbackHandleOrigin: 'https://repositorio.cefet-rj.br/handle',
+      defaultTerm: 'brasil',
+      label: 'RI CEFET-RJ',
+    });
+  });
+
+  app.post('/api/repos/unespar_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unespar.edu.br',
+      fallbackHandleOrigin: 'https://repositorio.unespar.edu.br/handle',
+      defaultTerm: 'brasil',
+      label: 'RI UNESPAR',
+    });
+  });
+
+  app.post('/api/repos/uenp_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.uenp.edu.br',
+      fallbackHandleOrigin: 'https://repositorio.uenp.edu.br/handle',
+      defaultTerm: 'brasil',
+      label: 'RI UENP',
+    });
+  });
+
+  app.post('/api/repos/unimontes_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unimontes.br',
+      fallbackHandleOrigin: 'https://repositorio.unimontes.br/handle',
+      defaultTerm: 'brasil',
+      label: 'RI Unimontes',
+    });
+  });
+
   interface RobotsGroup {
     userAgents: string[];
     allow: string[];
