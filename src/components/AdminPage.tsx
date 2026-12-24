@@ -1203,6 +1203,18 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="iz_sp_br">RI IZ-SP (Brasil)</option>
                 <option value="iac_br">RI IAC (Brasil)</option>
                 <option value="uemg_br">RI UEMG (Brasil)</option>
+                <option value="trt12_br">BD TRT-12 (Brasil)</option>
+                <option value="ifes_br">RI IFES (Brasil)</option>
+                <option value="uscs_br">RI USCS (Brasil)</option>
+                <option value="puccamp_br">RI PUC-Campinas (Brasil)</option>
+                <option value="domhelder_br">RI Dom Helder (Brasil)</option>
+                <option value="tjpa_br">BD TJPA (Brasil)</option>
+                <option value="depositadados_dv">Deposita Dados IBICT (Brasil)</option>
+                <option value="unemat_br">RI UNEMAT (Brasil)</option>
+                <option value="ufg_rdp_dv">RDP UFG (Brasil)</option>
+                <option value="lattesdata_dv">LattesData CNPq (Brasil)</option>
+                <option value="ifto_br">RI IFTO (Brasil)</option>
+                <option value="iris_paho">IRIS OPAS/OMS (Brasil/Américas)</option>
               </select>
             </div>
 

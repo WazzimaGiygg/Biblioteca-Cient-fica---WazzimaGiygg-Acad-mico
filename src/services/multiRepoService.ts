@@ -8845,6 +8845,162 @@ export async function searchUemgBrazil(params: RepoSearchParams): Promise<RepoSe
   });
 }
 
+export async function searchTrt12Brazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/trt12_br',
+    idPrefix: 'trt12_br',
+    sourceRepo: 'BD TRT-12',
+    defaultJournal: 'BD TRT-12 (Brasil)',
+    defaultDesc: 'Biblioteca digital DSpace 7 do Tribunal Regional do Trabalho da 12ª Região (SC).',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://dspace.trt12.jus.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchIfesBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ifes_br',
+    idPrefix: 'ifes_br',
+    sourceRepo: 'RI IFES',
+    defaultJournal: 'RI IFES (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 do Instituto Federal do Espírito Santo.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.ifes.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUscsBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uscs_br',
+    idPrefix: 'uscs_br',
+    sourceRepo: 'RI USCS',
+    defaultJournal: 'RI USCS (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade Municipal de São Caetano do Sul.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.uscs.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchPucCampinasBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/puccamp_br',
+    idPrefix: 'puccamp_br',
+    sourceRepo: 'RI PUC-Campinas',
+    defaultJournal: 'RI PUC-Campinas (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Pontifícia Universidade Católica de Campinas.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.sis.puc-campinas.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchDomHelderBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/domhelder_br',
+    idPrefix: 'domhelder_br',
+    sourceRepo: 'RI Dom Helder',
+    defaultJournal: 'RI Dom Helder (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Escola Superior Dom Helder Câmara.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.domhelder.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchTjpaBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/tjpa_br',
+    idPrefix: 'tjpa_br',
+    sourceRepo: 'BD TJPA',
+    defaultJournal: 'BD TJPA (Brasil)',
+    defaultDesc: 'Biblioteca digital DSpace 7 do Tribunal de Justiça do Estado do Pará.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://bibliotecadigital.tjpa.jus.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchDepositaDadosBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/depositadados_dv',
+    idPrefix: 'depositadados_dv',
+    sourceRepo: 'Deposita Dados IBICT',
+    defaultJournal: 'Deposita Dados IBICT (Brasil)',
+    defaultDesc: 'Repositório Dataverse de dados de pesquisa científica mantido pelo IBICT.',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://depositadados.ibict.br/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnematBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unemat_br',
+    idPrefix: 'unemat_br',
+    sourceRepo: 'RI UNEMAT',
+    defaultJournal: 'RI UNEMAT (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade do Estado de Mato Grosso.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unemat.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUfgRdpBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ufg_rdp_dv',
+    idPrefix: 'ufg_rdp_dv',
+    sourceRepo: 'RDP UFG',
+    defaultJournal: 'RDP UFG (Brasil)',
+    defaultDesc: 'Repositório Dataverse de dados de pesquisa da Universidade Federal de Goiás.',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://dadosdepesquisa.ufg.br/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchLattesDataBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/lattesdata_dv',
+    idPrefix: 'lattesdata_dv',
+    sourceRepo: 'LattesData CNPq',
+    defaultJournal: 'LattesData CNPq (Brasil)',
+    defaultDesc: 'Repositório Dataverse oficial de dados científicos do CNPq (LattesData).',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://lattesdata.cnpq.br/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchIftoBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ifto_br',
+    idPrefix: 'ifto_br',
+    sourceRepo: 'RI IFTO',
+    defaultJournal: 'RI IFTO (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 do Instituto Federal do Tocantins.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.ifto.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchIrisPaho(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/iris_paho',
+    idPrefix: 'iris_paho',
+    sourceRepo: 'IRIS OPAS/OMS',
+    defaultJournal: 'IRIS OPAS/OMS (Brasil/Américas)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Organização Pan-Americana da Saúde (OPAS/OMS).',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://iris.paho.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -10482,6 +10638,54 @@ export async function searchAllActiveReposStreaming(
     uemg_br: {
       label: 'RI UEMG',
       fn: () => searchUemgBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    trt12_br: {
+      label: 'BD TRT-12',
+      fn: () => searchTrt12Brazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ifes_br: {
+      label: 'RI IFES',
+      fn: () => searchIfesBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uscs_br: {
+      label: 'RI USCS',
+      fn: () => searchUscsBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    puccamp_br: {
+      label: 'RI PUC-Campinas',
+      fn: () => searchPucCampinasBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    domhelder_br: {
+      label: 'RI Dom Helder',
+      fn: () => searchDomHelderBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    tjpa_br: {
+      label: 'BD TJPA',
+      fn: () => searchTjpaBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    depositadados_dv: {
+      label: 'Deposita Dados IBICT',
+      fn: () => searchDepositaDadosBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unemat_br: {
+      label: 'RI UNEMAT',
+      fn: () => searchUnematBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ufg_rdp_dv: {
+      label: 'RDP UFG',
+      fn: () => searchUfgRdpBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    lattesdata_dv: {
+      label: 'LattesData CNPq',
+      fn: () => searchLattesDataBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ifto_br: {
+      label: 'RI IFTO',
+      fn: () => searchIftoBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    iris_paho: {
+      label: 'IRIS OPAS/OMS',
+      fn: () => searchIrisPaho({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 

@@ -196,6 +196,18 @@ import {
   searchIzSpBrazil,
   searchIacSpBrazil,
   searchUemgBrazil,
+  searchTrt12Brazil,
+  searchIfesBrazil,
+  searchUscsBrazil,
+  searchPucCampinasBrazil,
+  searchDomHelderBrazil,
+  searchTjpaBrazil,
+  searchDepositaDadosBrazil,
+  searchUnematBrazil,
+  searchUfgRdpBrazil,
+  searchLattesDataBrazil,
+  searchIftoBrazil,
+  searchIrisPaho,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -2486,6 +2498,66 @@ function verifySingleExtensionRuntime(
       return typeof searchUemgBrazil === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo RI UEMG indisponível' };
+
+    case 'ext_search_trt12_br':
+      return typeof searchTrt12Brazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo BD TRT-12 indisponível' };
+
+    case 'ext_search_ifes_br':
+      return typeof searchIfesBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI IFES indisponível' };
+
+    case 'ext_search_uscs_br':
+      return typeof searchUscsBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI USCS indisponível' };
+
+    case 'ext_search_puccamp_br':
+      return typeof searchPucCampinasBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI PUC-Campinas indisponível' };
+
+    case 'ext_search_domhelder_br':
+      return typeof searchDomHelderBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI Dom Helder indisponível' };
+
+    case 'ext_search_tjpa_br':
+      return typeof searchTjpaBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo BD TJPA indisponível' };
+
+    case 'ext_search_depositadados_dv':
+      return typeof searchDepositaDadosBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Deposita Dados IBICT indisponível' };
+
+    case 'ext_search_unemat_br':
+      return typeof searchUnematBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNEMAT indisponível' };
+
+    case 'ext_search_ufg_rdp_dv':
+      return typeof searchUfgRdpBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RDP UFG indisponível' };
+
+    case 'ext_search_lattesdata_dv':
+      return typeof searchLattesDataBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo LattesData CNPq indisponível' };
+
+    case 'ext_search_ifto_br':
+      return typeof searchIftoBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI IFTO indisponível' };
+
+    case 'ext_search_iris_paho':
+      return typeof searchIrisPaho === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IRIS OPAS/OMS indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

@@ -272,6 +272,18 @@ import {
   searchIzSpBrazil,
   searchIacSpBrazil,
   searchUemgBrazil,
+  searchTrt12Brazil,
+  searchIfesBrazil,
+  searchUscsBrazil,
+  searchPucCampinasBrazil,
+  searchDomHelderBrazil,
+  searchTjpaBrazil,
+  searchDepositaDadosBrazil,
+  searchUnematBrazil,
+  searchUfgRdpBrazil,
+  searchLattesDataBrazil,
+  searchIftoBrazil,
+  searchIrisPaho,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -1190,7 +1202,19 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'unimar_br' ||
     dataSource === 'iz_sp_br' ||
     dataSource === 'iac_br' ||
-    dataSource === 'uemg_br';
+    dataSource === 'uemg_br' ||
+    dataSource === 'trt12_br' ||
+    dataSource === 'ifes_br' ||
+    dataSource === 'uscs_br' ||
+    dataSource === 'puccamp_br' ||
+    dataSource === 'domhelder_br' ||
+    dataSource === 'tjpa_br' ||
+    dataSource === 'depositadados_dv' ||
+    dataSource === 'unemat_br' ||
+    dataSource === 'ufg_rdp_dv' ||
+    dataSource === 'lattesdata_dv' ||
+    dataSource === 'ifto_br' ||
+    dataSource === 'iris_paho';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -4976,6 +5000,114 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'trt12_br') {
+        return searchTrt12Brazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ifes_br') {
+        return searchIfesBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uscs_br') {
+        return searchUscsBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'puccamp_br') {
+        return searchPucCampinasBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'domhelder_br') {
+        return searchDomHelderBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'tjpa_br') {
+        return searchTjpaBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'depositadados_dv') {
+        return searchDepositaDadosBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unemat_br') {
+        return searchUnematBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ufg_rdp_dv') {
+        return searchUfgRdpBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'lattesdata_dv') {
+        return searchLattesDataBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ifto_br') {
+        return searchIftoBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'iris_paho') {
+        return searchIrisPaho({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -5638,6 +5770,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'iz_sp_br' ||
       dataSource === 'iac_br' ||
       dataSource === 'uemg_br' ||
+      dataSource === 'trt12_br' ||
+      dataSource === 'ifes_br' ||
+      dataSource === 'uscs_br' ||
+      dataSource === 'puccamp_br' ||
+      dataSource === 'domhelder_br' ||
+      dataSource === 'tjpa_br' ||
+      dataSource === 'depositadados_dv' ||
+      dataSource === 'unemat_br' ||
+      dataSource === 'ufg_rdp_dv' ||
+      dataSource === 'lattesdata_dv' ||
+      dataSource === 'ifto_br' ||
+      dataSource === 'iris_paho' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -6356,6 +6500,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'iz_sp_br', label: 'RI IZ-SP (Brasil)', icon: Leaf },
                 { id: 'iac_br', label: 'RI IAC (Brasil)', icon: Leaf },
                 { id: 'uemg_br', label: 'RI UEMG (Brasil)', icon: School },
+                { id: 'trt12_br', label: 'BD TRT-12 (Brasil)', icon: Landmark },
+                { id: 'ifes_br', label: 'RI IFES (Brasil)', icon: School },
+                { id: 'uscs_br', label: 'RI USCS (Brasil)', icon: GraduationCap },
+                { id: 'puccamp_br', label: 'RI PUC-Campinas (Brasil)', icon: GraduationCap },
+                { id: 'domhelder_br', label: 'RI Dom Helder (Brasil)', icon: Landmark },
+                { id: 'tjpa_br', label: 'BD TJPA (Brasil)', icon: Landmark },
+                { id: 'depositadados_dv', label: 'Deposita Dados IBICT (Brasil)', icon: Database },
+                { id: 'unemat_br', label: 'RI UNEMAT (Brasil)', icon: School },
+                { id: 'ufg_rdp_dv', label: 'RDP UFG (Brasil)', icon: Database },
+                { id: 'lattesdata_dv', label: 'LattesData CNPq (Brasil)', icon: Database },
+                { id: 'ifto_br', label: 'RI IFTO (Brasil)', icon: School },
+                { id: 'iris_paho', label: 'IRIS OPAS/OMS (Brasil/Américas)', icon: HeartPulse },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>

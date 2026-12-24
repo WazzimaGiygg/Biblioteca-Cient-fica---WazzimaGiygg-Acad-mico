@@ -5387,6 +5387,111 @@ async function startServer() {
     });
   });
 
+  app.post('/api/repos/trt12_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://dspace.trt12.jus.br',
+      fallbackHandleOrigin: 'https://dspace.trt12.jus.br/handle',
+      defaultTerm: 'trabalho',
+      label: 'BD TRT-12',
+    });
+  });
+
+  app.post('/api/repos/ifes_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ifes.edu.br',
+      fallbackHandleOrigin: 'https://repositorio.ifes.edu.br/handle',
+      defaultTerm: 'brasil',
+      label: 'RI IFES',
+    });
+  });
+
+  app.post('/api/repos/uscs_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.uscs.edu.br',
+      fallbackHandleOrigin: 'https://repositorio.uscs.edu.br/handle',
+      defaultTerm: 'brasil',
+      label: 'RI USCS',
+    });
+  });
+
+  app.post('/api/repos/puccamp_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.sis.puc-campinas.edu.br',
+      fallbackHandleOrigin: 'https://repositorio.sis.puc-campinas.edu.br/handle',
+      defaultTerm: 'brasil',
+      label: 'RI PUC-Campinas',
+    });
+  });
+
+  app.post('/api/repos/domhelder_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.domhelder.edu.br',
+      fallbackHandleOrigin: 'https://repositorio.domhelder.edu.br/handle',
+      defaultTerm: 'direito',
+      label: 'RI Dom Helder',
+    });
+  });
+
+  app.post('/api/repos/tjpa_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://bibliotecadigital.tjpa.jus.br',
+      fallbackHandleOrigin: 'https://bibliotecadigital.tjpa.jus.br/handle',
+      defaultTerm: 'direito',
+      label: 'BD TJPA',
+    });
+  });
+
+  app.post('/api/repos/depositadados_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://depositadados.ibict.br',
+      defaultTerm: '*',
+      label: 'Deposita Dados IBICT',
+    });
+  });
+
+  app.post('/api/repos/unemat_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unemat.br',
+      fallbackHandleOrigin: 'https://repositorio.unemat.br/handle',
+      defaultTerm: 'brasil',
+      label: 'RI UNEMAT',
+    });
+  });
+
+  app.post('/api/repos/ufg_rdp_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dadosdepesquisa.ufg.br',
+      defaultTerm: '*',
+      label: 'RDP UFG',
+    });
+  });
+
+  app.post('/api/repos/lattesdata_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://lattesdata.cnpq.br',
+      defaultTerm: '*',
+      label: 'LattesData CNPq',
+    });
+  });
+
+  app.post('/api/repos/ifto_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ifto.edu.br',
+      fallbackHandleOrigin: 'https://repositorio.ifto.edu.br/handle',
+      defaultTerm: 'educacao',
+      label: 'RI IFTO',
+    });
+  });
+
+  app.post('/api/repos/iris_paho', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://iris.paho.org',
+      fallbackHandleOrigin: 'https://iris.paho.org/handle',
+      defaultTerm: 'brasil',
+      label: 'IRIS OPAS/OMS',
+    });
+  });
+
   interface RobotsGroup {
     userAgents: string[];
     allow: string[];

@@ -417,6 +417,18 @@ export type ExtensionId =
   | 'ext_search_iz_sp_br'
   | 'ext_search_iac_br'
   | 'ext_search_uemg_br'
+  | 'ext_search_trt12_br'
+  | 'ext_search_ifes_br'
+  | 'ext_search_uscs_br'
+  | 'ext_search_puccamp_br'
+  | 'ext_search_domhelder_br'
+  | 'ext_search_tjpa_br'
+  | 'ext_search_depositadados_dv'
+  | 'ext_search_unemat_br'
+  | 'ext_search_ufg_rdp_dv'
+  | 'ext_search_lattesdata_dv'
+  | 'ext_search_ifto_br'
+  | 'ext_search_iris_paho'
   | 'ext_realtime_unified'
   | 'ext_duplicate_bots'
   | 'ext_scholar_importer'
@@ -4658,6 +4670,126 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
     required: false,
     defaultEnabled: true,
     repoMode: 'uemg_br',
+  },
+  {
+    id: 'ext_search_trt12_br',
+    name: 'Buscador BD TRT-12 (Brasil)',
+    description: 'Biblioteca digital DSpace 7 do Tribunal Regional do Trabalho da 12ª Região (SC).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'trt12_br',
+  },
+  {
+    id: 'ext_search_ifes_br',
+    name: 'Buscador RI IFES (Brasil)',
+    description: 'Repositório institucional DSpace 7 do Instituto Federal do Espírito Santo.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ifes_br',
+  },
+  {
+    id: 'ext_search_uscs_br',
+    name: 'Buscador RI USCS (Brasil)',
+    description: 'Repositório institucional DSpace 7 da Universidade Municipal de São Caetano do Sul.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'uscs_br',
+  },
+  {
+    id: 'ext_search_puccamp_br',
+    name: 'Buscador RI PUC-Campinas (Brasil)',
+    description: 'Repositório institucional DSpace 7 da Pontifícia Universidade Católica de Campinas.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'puccamp_br',
+  },
+  {
+    id: 'ext_search_domhelder_br',
+    name: 'Buscador RI Dom Helder (Brasil)',
+    description: 'Repositório institucional DSpace 7 da Escola Superior Dom Helder Câmara (Direito e sustentabilidade).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'domhelder_br',
+  },
+  {
+    id: 'ext_search_tjpa_br',
+    name: 'Buscador BD TJPA (Brasil)',
+    description: 'Biblioteca digital DSpace 7 do Tribunal de Justiça do Estado do Pará.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'tjpa_br',
+  },
+  {
+    id: 'ext_search_depositadados_dv',
+    name: 'Buscador Deposita Dados IBICT (Brasil)',
+    description: 'Repositório Dataverse de dados de pesquisa científica mantido pelo IBICT.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'depositadados_dv',
+  },
+  {
+    id: 'ext_search_unemat_br',
+    name: 'Buscador RI UNEMAT (Brasil)',
+    description: 'Repositório institucional DSpace 7 da Universidade do Estado de Mato Grosso.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unemat_br',
+  },
+  {
+    id: 'ext_search_ufg_rdp_dv',
+    name: 'Buscador RDP UFG (Brasil)',
+    description: 'Repositório Dataverse de dados de pesquisa da Universidade Federal de Goiás.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ufg_rdp_dv',
+  },
+  {
+    id: 'ext_search_lattesdata_dv',
+    name: 'Buscador LattesData CNPq (Brasil)',
+    description: 'Repositório Dataverse oficial de dados científicos do CNPq (LattesData).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'lattesdata_dv',
+  },
+  {
+    id: 'ext_search_ifto_br',
+    name: 'Buscador RI IFTO (Brasil)',
+    description: 'Repositório institucional DSpace 7 do Instituto Federal do Tocantins.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ifto_br',
+  },
+  {
+    id: 'ext_search_iris_paho',
+    name: 'Buscador IRIS OPAS/OMS (Brasil/Américas)',
+    description: 'Repositório institucional DSpace 7 da Organização Pan-Americana da Saúde (OPAS/OMS).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'iris_paho',
   },
   {
     id: 'ext_realtime_unified',

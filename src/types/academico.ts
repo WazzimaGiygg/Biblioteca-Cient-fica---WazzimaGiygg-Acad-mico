@@ -426,7 +426,19 @@ export type DataSourceMode =
   | 'unimar_br'
   | 'iz_sp_br'
   | 'iac_br'
-  | 'uemg_br';
+  | 'uemg_br'
+  | 'trt12_br'
+  | 'ifes_br'
+  | 'uscs_br'
+  | 'puccamp_br'
+  | 'domhelder_br'
+  | 'tjpa_br'
+  | 'depositadados_dv'
+  | 'unemat_br'
+  | 'ufg_rdp_dv'
+  | 'lattesdata_dv'
+  | 'ifto_br'
+  | 'iris_paho';
 
 export type AppRoute =
   | { page: 'home'; initialQuery?: string }
