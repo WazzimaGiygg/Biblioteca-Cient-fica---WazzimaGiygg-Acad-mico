@@ -1215,6 +1215,18 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="lattesdata_dv">LattesData CNPq (Brasil)</option>
                 <option value="ifto_br">RI IFTO (Brasil)</option>
                 <option value="iris_paho">IRIS OPAS/OMS (Brasil/Américas)</option>
+                <option value="udesc_br">RI UDESC (Brasil)</option>
+                <option value="inep_riep_br">RIEP INEP (Brasil)</option>
+                <option value="usb_co">BD USB (Colômbia)</option>
+                <option value="uniatlantico_co">RI Uniatlántico (Colômbia)</option>
+                <option value="ubi_pt">uBibliorum UBI (Portugal)</option>
+                <option value="ipleiria_pt">IC-Online IPLeiria (Portugal)</option>
+                <option value="up_mz">RI UP Maputo (Moçambique)</option>
+                <option value="unbosque_co">RI Univ. El Bosque (Colômbia)</option>
+                <option value="unicordoba_co">RI Univ. de Córdoba (Colômbia)</option>
+                <option value="ut_co">RI Univ. del Tolima (Colômbia)</option>
+                <option value="ucn_co">RI UCN (Colômbia)</option>
+                <option value="ucaldas_co">RI Univ. de Caldas (Colômbia)</option>
               </select>
             </div>
 

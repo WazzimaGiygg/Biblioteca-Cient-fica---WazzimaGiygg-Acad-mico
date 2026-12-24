@@ -429,6 +429,18 @@ export type ExtensionId =
   | 'ext_search_lattesdata_dv'
   | 'ext_search_ifto_br'
   | 'ext_search_iris_paho'
+  | 'ext_search_udesc_br'
+  | 'ext_search_inep_riep_br'
+  | 'ext_search_usb_co'
+  | 'ext_search_uniatlantico_co'
+  | 'ext_search_ubi_pt'
+  | 'ext_search_ipleiria_pt'
+  | 'ext_search_up_mz'
+  | 'ext_search_unbosque_co'
+  | 'ext_search_unicordoba_co'
+  | 'ext_search_ut_co'
+  | 'ext_search_ucn_co'
+  | 'ext_search_ucaldas_co'
   | 'ext_realtime_unified'
   | 'ext_duplicate_bots'
   | 'ext_scholar_importer'
@@ -4790,6 +4802,126 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
     required: false,
     defaultEnabled: true,
     repoMode: 'iris_paho',
+  },
+  {
+    id: 'ext_search_udesc_br',
+    name: 'Buscador RI UDESC (Brasil)',
+    description: 'Repositório institucional DSpace 7 da Universidade do Estado de Santa Catarina.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'udesc_br',
+  },
+  {
+    id: 'ext_search_inep_riep_br',
+    name: 'Buscador RIEP INEP (Brasil)',
+    description: 'Repositório Institucional de Estudos e Pesquisas Educacionais (DSpace 8) do INEP.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'inep_riep_br',
+  },
+  {
+    id: 'ext_search_usb_co',
+    name: 'Buscador BD USB (Colômbia)',
+    description: 'Biblioteca digital DSpace 7 da Universidad de San Buenaventura (Colômbia).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'usb_co',
+  },
+  {
+    id: 'ext_search_uniatlantico_co',
+    name: 'Buscador RI Uniatlántico (Colômbia)',
+    description: 'Repositório institucional DSpace 7 da Universidad del Atlántico (Colômbia).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'uniatlantico_co',
+  },
+  {
+    id: 'ext_search_ubi_pt',
+    name: 'Buscador uBibliorum UBI (Portugal)',
+    description: 'Repositório institucional DSpace 7 da Universidade da Beira Interior (Portugal).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ubi_pt',
+  },
+  {
+    id: 'ext_search_ipleiria_pt',
+    name: 'Buscador IC-Online IPLeiria (Portugal)',
+    description: 'Repositório institucional DSpace 7 do Politécnico de Leiria (Portugal).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ipleiria_pt',
+  },
+  {
+    id: 'ext_search_up_mz',
+    name: 'Buscador RI UP Maputo (Moçambique)',
+    description: 'Repositório institucional DSpace 7 da Universidade Pedagógica de Maputo (CPLP).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'up_mz',
+  },
+  {
+    id: 'ext_search_unbosque_co',
+    name: 'Buscador RI Univ. El Bosque (Colômbia)',
+    description: 'Repositório institucional DSpace 7 da Universidad El Bosque (saúde e ciências).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unbosque_co',
+  },
+  {
+    id: 'ext_search_unicordoba_co',
+    name: 'Buscador RI Univ. de Córdoba (Colômbia)',
+    description: 'Repositório institucional DSpace 7 da Universidad de Córdoba (Colômbia).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unicordoba_co',
+  },
+  {
+    id: 'ext_search_ut_co',
+    name: 'Buscador RI Univ. del Tolima (Colômbia)',
+    description: 'Repositório institucional DSpace 7 da Universidad del Tolima (Colômbia).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ut_co',
+  },
+  {
+    id: 'ext_search_ucn_co',
+    name: 'Buscador RI UCN (Colômbia)',
+    description: 'Repositório institucional DSpace 7 da Fundación Universitaria Católica del Norte.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ucn_co',
+  },
+  {
+    id: 'ext_search_ucaldas_co',
+    name: 'Buscador RI Univ. de Caldas (Colômbia)',
+    description: 'Repositório institucional DSpace 7 da Universidad de Caldas (Colômbia).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ucaldas_co',
   },
   {
     id: 'ext_realtime_unified',

@@ -208,6 +208,18 @@ import {
   searchLattesDataBrazil,
   searchIftoBrazil,
   searchIrisPaho,
+  searchUdescBrazil,
+  searchInepRiepBrazil,
+  searchUsbColombia,
+  searchUniatlanticoColombia,
+  searchUbiPortugal,
+  searchIpleiriaPortugal,
+  searchUpMaputoMozambique,
+  searchUnBosqueColombia,
+  searchUniCordobaColombia,
+  searchUtTolimaColombia,
+  searchUcnColombia,
+  searchUCaldasColombia,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -2558,6 +2570,66 @@ function verifySingleExtensionRuntime(
       return typeof searchIrisPaho === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo IRIS OPAS/OMS indisponível' };
+
+    case 'ext_search_udesc_br':
+      return typeof searchUdescBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UDESC indisponível' };
+
+    case 'ext_search_inep_riep_br':
+      return typeof searchInepRiepBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RIEP INEP indisponível' };
+
+    case 'ext_search_usb_co':
+      return typeof searchUsbColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo BD USB indisponível' };
+
+    case 'ext_search_uniatlantico_co':
+      return typeof searchUniatlanticoColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI Uniatlántico indisponível' };
+
+    case 'ext_search_ubi_pt':
+      return typeof searchUbiPortugal === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo uBibliorum UBI indisponível' };
+
+    case 'ext_search_ipleiria_pt':
+      return typeof searchIpleiriaPortugal === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IC-Online IPLeiria indisponível' };
+
+    case 'ext_search_up_mz':
+      return typeof searchUpMaputoMozambique === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UP Maputo indisponível' };
+
+    case 'ext_search_unbosque_co':
+      return typeof searchUnBosqueColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI Univ. El Bosque indisponível' };
+
+    case 'ext_search_unicordoba_co':
+      return typeof searchUniCordobaColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI Univ. de Córdoba indisponível' };
+
+    case 'ext_search_ut_co':
+      return typeof searchUtTolimaColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI Univ. del Tolima indisponível' };
+
+    case 'ext_search_ucn_co':
+      return typeof searchUcnColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UCN indisponível' };
+
+    case 'ext_search_ucaldas_co':
+      return typeof searchUCaldasColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI Univ. de Caldas indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

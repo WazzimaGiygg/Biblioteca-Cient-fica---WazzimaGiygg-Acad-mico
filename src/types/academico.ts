@@ -438,7 +438,19 @@ export type DataSourceMode =
   | 'ufg_rdp_dv'
   | 'lattesdata_dv'
   | 'ifto_br'
-  | 'iris_paho';
+  | 'iris_paho'
+  | 'udesc_br'
+  | 'inep_riep_br'
+  | 'usb_co'
+  | 'uniatlantico_co'
+  | 'ubi_pt'
+  | 'ipleiria_pt'
+  | 'up_mz'
+  | 'unbosque_co'
+  | 'unicordoba_co'
+  | 'ut_co'
+  | 'ucn_co'
+  | 'ucaldas_co';
 
 export type AppRoute =
   | { page: 'home'; initialQuery?: string }

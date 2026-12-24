@@ -284,6 +284,18 @@ import {
   searchLattesDataBrazil,
   searchIftoBrazil,
   searchIrisPaho,
+  searchUdescBrazil,
+  searchInepRiepBrazil,
+  searchUsbColombia,
+  searchUniatlanticoColombia,
+  searchUbiPortugal,
+  searchIpleiriaPortugal,
+  searchUpMaputoMozambique,
+  searchUnBosqueColombia,
+  searchUniCordobaColombia,
+  searchUtTolimaColombia,
+  searchUcnColombia,
+  searchUCaldasColombia,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -1214,7 +1226,19 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'ufg_rdp_dv' ||
     dataSource === 'lattesdata_dv' ||
     dataSource === 'ifto_br' ||
-    dataSource === 'iris_paho';
+    dataSource === 'iris_paho' ||
+    dataSource === 'udesc_br' ||
+    dataSource === 'inep_riep_br' ||
+    dataSource === 'usb_co' ||
+    dataSource === 'uniatlantico_co' ||
+    dataSource === 'ubi_pt' ||
+    dataSource === 'ipleiria_pt' ||
+    dataSource === 'up_mz' ||
+    dataSource === 'unbosque_co' ||
+    dataSource === 'unicordoba_co' ||
+    dataSource === 'ut_co' ||
+    dataSource === 'ucn_co' ||
+    dataSource === 'ucaldas_co';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -5108,6 +5132,114 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'udesc_br') {
+        return searchUdescBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'inep_riep_br') {
+        return searchInepRiepBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'usb_co') {
+        return searchUsbColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uniatlantico_co') {
+        return searchUniatlanticoColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ubi_pt') {
+        return searchUbiPortugal({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ipleiria_pt') {
+        return searchIpleiriaPortugal({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'up_mz') {
+        return searchUpMaputoMozambique({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unbosque_co') {
+        return searchUnBosqueColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unicordoba_co') {
+        return searchUniCordobaColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ut_co') {
+        return searchUtTolimaColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ucn_co') {
+        return searchUcnColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ucaldas_co') {
+        return searchUCaldasColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -5782,6 +5914,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'lattesdata_dv' ||
       dataSource === 'ifto_br' ||
       dataSource === 'iris_paho' ||
+      dataSource === 'udesc_br' ||
+      dataSource === 'inep_riep_br' ||
+      dataSource === 'usb_co' ||
+      dataSource === 'uniatlantico_co' ||
+      dataSource === 'ubi_pt' ||
+      dataSource === 'ipleiria_pt' ||
+      dataSource === 'up_mz' ||
+      dataSource === 'unbosque_co' ||
+      dataSource === 'unicordoba_co' ||
+      dataSource === 'ut_co' ||
+      dataSource === 'ucn_co' ||
+      dataSource === 'ucaldas_co' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -6512,6 +6656,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'lattesdata_dv', label: 'LattesData CNPq (Brasil)', icon: Database },
                 { id: 'ifto_br', label: 'RI IFTO (Brasil)', icon: School },
                 { id: 'iris_paho', label: 'IRIS OPAS/OMS (Brasil/Américas)', icon: HeartPulse },
+                { id: 'udesc_br', label: 'RI UDESC (Brasil)', icon: School },
+                { id: 'inep_riep_br', label: 'RIEP INEP (Brasil)', icon: BookOpen },
+                { id: 'usb_co', label: 'BD USB (Colômbia)', icon: GraduationCap },
+                { id: 'uniatlantico_co', label: 'RI Uniatlántico (Colômbia)', icon: GraduationCap },
+                { id: 'ubi_pt', label: 'uBibliorum UBI (Portugal)', icon: GraduationCap },
+                { id: 'ipleiria_pt', label: 'IC-Online IPLeiria (Portugal)', icon: School },
+                { id: 'up_mz', label: 'RI UP Maputo (Moçambique)', icon: School },
+                { id: 'unbosque_co', label: 'RI Univ. El Bosque (Colômbia)', icon: HeartPulse },
+                { id: 'unicordoba_co', label: 'RI Univ. de Córdoba (Colômbia)', icon: GraduationCap },
+                { id: 'ut_co', label: 'RI Univ. del Tolima (Colômbia)', icon: GraduationCap },
+                { id: 'ucn_co', label: 'RI UCN (Colômbia)', icon: GraduationCap },
+                { id: 'ucaldas_co', label: 'RI Univ. de Caldas (Colômbia)', icon: GraduationCap },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>

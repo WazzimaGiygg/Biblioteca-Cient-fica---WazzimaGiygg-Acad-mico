@@ -5492,6 +5492,114 @@ async function startServer() {
     });
   });
 
+  app.post('/api/repos/udesc_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio-api.udesc.br',
+      fallbackHandleOrigin: 'https://repositorio.udesc.br/handle',
+      defaultTerm: 'brasil',
+      label: 'RI UDESC',
+    });
+  });
+
+  app.post('/api/repos/inep_riep_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://riep.inep.gov.br',
+      fallbackHandleOrigin: 'https://riep.inep.gov.br/handle',
+      defaultTerm: 'educacao',
+      label: 'RIEP INEP',
+    });
+  });
+
+  app.post('/api/repos/usb_co', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://bibliotecadigital.usb.edu.co',
+      fallbackHandleOrigin: 'https://bibliotecadigital.usb.edu.co/handle',
+      defaultTerm: 'brasil',
+      label: 'BD USB Colômbia',
+    });
+  });
+
+  app.post('/api/repos/uniatlantico_co', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.uniatlantico.edu.co',
+      fallbackHandleOrigin: 'https://repositorio.uniatlantico.edu.co/handle',
+      defaultTerm: 'educacion',
+      label: 'RI Uniatlántico',
+    });
+  });
+
+  app.post('/api/repos/ubi_pt', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://ubibliorum.ubi.pt',
+      fallbackHandleOrigin: 'https://ubibliorum.ubi.pt/handle',
+      defaultTerm: 'brasil',
+      label: 'uBibliorum UBI',
+    });
+  });
+
+  app.post('/api/repos/ipleiria_pt', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://iconline.ipleiria.pt',
+      fallbackHandleOrigin: 'https://iconline.ipleiria.pt/handle',
+      defaultTerm: 'brasil',
+      label: 'IC-Online IPLeiria',
+    });
+  });
+
+  app.post('/api/repos/up_mz', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.up.ac.mz',
+      fallbackHandleOrigin: 'https://repositorio.up.ac.mz/handle',
+      defaultTerm: 'educacao',
+      label: 'RI UP Maputo',
+    });
+  });
+
+  app.post('/api/repos/unbosque_co', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unbosque.edu.co',
+      fallbackHandleOrigin: 'https://repositorio.unbosque.edu.co/handle',
+      defaultTerm: 'salud',
+      label: 'RI Univ. El Bosque',
+    });
+  });
+
+  app.post('/api/repos/unicordoba_co', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unicordoba.edu.co',
+      fallbackHandleOrigin: 'https://repositorio.unicordoba.edu.co/handle',
+      defaultTerm: 'educacion',
+      label: 'RI Univ. de Córdoba',
+    });
+  });
+
+  app.post('/api/repos/ut_co', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repository.ut.edu.co',
+      fallbackHandleOrigin: 'https://repository.ut.edu.co/handle',
+      defaultTerm: 'educacion',
+      label: 'RI Univ. del Tolima',
+    });
+  });
+
+  app.post('/api/repos/ucn_co', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ucn.edu.co',
+      fallbackHandleOrigin: 'https://repositorio.ucn.edu.co/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UCN Colômbia',
+    });
+  });
+
+  app.post('/api/repos/ucaldas_co', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ucaldas.edu.co',
+      fallbackHandleOrigin: 'https://repositorio.ucaldas.edu.co/handle',
+      defaultTerm: 'brasil',
+      label: 'RI Univ. de Caldas',
+    });
+  });
+
   interface RobotsGroup {
     userAgents: string[];
     allow: string[];

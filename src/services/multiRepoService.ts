@@ -9001,6 +9001,162 @@ export async function searchIrisPaho(params: RepoSearchParams): Promise<RepoSear
   });
 }
 
+export async function searchUdescBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/udesc_br',
+    idPrefix: 'udesc_br',
+    sourceRepo: 'RI UDESC',
+    defaultJournal: 'RI UDESC (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade do Estado de Santa Catarina.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.udesc.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchInepRiepBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/inep_riep_br',
+    idPrefix: 'inep_riep_br',
+    sourceRepo: 'RIEP INEP',
+    defaultJournal: 'RIEP INEP (Brasil)',
+    defaultDesc: 'Repositório Institucional de Estudos e Pesquisas Educacionais (DSpace 8) do INEP.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://riep.inep.gov.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUsbColombia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/usb_co',
+    idPrefix: 'usb_co',
+    sourceRepo: 'BD USB',
+    defaultJournal: 'BD USB (Colômbia)',
+    defaultDesc: 'Biblioteca digital DSpace 7 da Universidad de San Buenaventura (Colômbia).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://bibliotecadigital.usb.edu.co/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUniatlanticoColombia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uniatlantico_co',
+    idPrefix: 'uniatlantico_co',
+    sourceRepo: 'RI Uniatlántico',
+    defaultJournal: 'RI Uniatlántico (Colômbia)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad del Atlántico (Colômbia).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.uniatlantico.edu.co/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUbiPortugal(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ubi_pt',
+    idPrefix: 'ubi_pt',
+    sourceRepo: 'uBibliorum UBI',
+    defaultJournal: 'uBibliorum UBI (Portugal)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade da Beira Interior (Portugal).',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://ubibliorum.ubi.pt/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchIpleiriaPortugal(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ipleiria_pt',
+    idPrefix: 'ipleiria_pt',
+    sourceRepo: 'IC-Online IPLeiria',
+    defaultJournal: 'IC-Online IPLeiria (Portugal)',
+    defaultDesc: 'Repositório institucional DSpace 7 do Politécnico de Leiria (Portugal).',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://iconline.ipleiria.pt/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUpMaputoMozambique(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/up_mz',
+    idPrefix: 'up_mz',
+    sourceRepo: 'RI UP Maputo',
+    defaultJournal: 'RI UP Maputo (Moçambique)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade Pedagógica de Maputo (CPLP).',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.up.ac.mz/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnBosqueColombia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unbosque_co',
+    idPrefix: 'unbosque_co',
+    sourceRepo: 'RI Univ. El Bosque',
+    defaultJournal: 'RI Univ. El Bosque (Colômbia)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad El Bosque.',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unbosque.edu.co/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUniCordobaColombia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unicordoba_co',
+    idPrefix: 'unicordoba_co',
+    sourceRepo: 'RI Univ. de Córdoba',
+    defaultJournal: 'RI Univ. de Córdoba (Colômbia)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad de Córdoba (Colômbia).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unicordoba.edu.co/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUtTolimaColombia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ut_co',
+    idPrefix: 'ut_co',
+    sourceRepo: 'RI Univ. del Tolima',
+    defaultJournal: 'RI Univ. del Tolima (Colômbia)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad del Tolima (Colômbia).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repository.ut.edu.co/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUcnColombia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ucn_co',
+    idPrefix: 'ucn_co',
+    sourceRepo: 'RI UCN',
+    defaultJournal: 'RI UCN (Colômbia)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Fundación Universitaria Católica del Norte.',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.ucn.edu.co/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUCaldasColombia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ucaldas_co',
+    idPrefix: 'ucaldas_co',
+    sourceRepo: 'RI Univ. de Caldas',
+    defaultJournal: 'RI Univ. de Caldas (Colômbia)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad de Caldas (Colômbia).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.ucaldas.edu.co/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -10686,6 +10842,54 @@ export async function searchAllActiveReposStreaming(
     iris_paho: {
       label: 'IRIS OPAS/OMS',
       fn: () => searchIrisPaho({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    udesc_br: {
+      label: 'RI UDESC',
+      fn: () => searchUdescBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    inep_riep_br: {
+      label: 'RIEP INEP',
+      fn: () => searchInepRiepBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    usb_co: {
+      label: 'BD USB',
+      fn: () => searchUsbColombia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uniatlantico_co: {
+      label: 'RI Uniatlántico',
+      fn: () => searchUniatlanticoColombia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ubi_pt: {
+      label: 'uBibliorum UBI',
+      fn: () => searchUbiPortugal({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ipleiria_pt: {
+      label: 'IC-Online IPLeiria',
+      fn: () => searchIpleiriaPortugal({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    up_mz: {
+      label: 'RI UP Maputo',
+      fn: () => searchUpMaputoMozambique({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unbosque_co: {
+      label: 'RI Univ. El Bosque',
+      fn: () => searchUnBosqueColombia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unicordoba_co: {
+      label: 'RI Univ. de Córdoba',
+      fn: () => searchUniCordobaColombia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ut_co: {
+      label: 'RI Univ. del Tolima',
+      fn: () => searchUtTolimaColombia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ucn_co: {
+      label: 'RI UCN',
+      fn: () => searchUcnColombia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ucaldas_co: {
+      label: 'RI Univ. de Caldas',
+      fn: () => searchUCaldasColombia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 
