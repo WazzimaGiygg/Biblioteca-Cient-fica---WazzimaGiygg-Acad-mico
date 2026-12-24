@@ -1191,6 +1191,18 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="unespar_br">RI UNESPAR (Brasil)</option>
                 <option value="uenp_br">RI UENP (Brasil)</option>
                 <option value="unimontes_br">RI Unimontes (Brasil)</option>
+                <option value="ucsal_br">RI UCSAL (Brasil)</option>
+                <option value="ufopa_br">RI UFOPA (Brasil)</option>
+                <option value="unialfa_br">RI UNIALFA (Brasil)</option>
+                <option value="cesupa_br">RI CESUPA (Brasil)</option>
+                <option value="cetesb_br">RI CETESB (Brasil)</option>
+                <option value="unifev_br">RI UNIFEV (Brasil)</option>
+                <option value="metodista_br">RI Metodista (Brasil)</option>
+                <option value="univasf_br">RI UNIVASF (Brasil)</option>
+                <option value="unimar_br">RI UNIMAR (Brasil)</option>
+                <option value="iz_sp_br">RI IZ-SP (Brasil)</option>
+                <option value="iac_br">RI IAC (Brasil)</option>
+                <option value="uemg_br">RI UEMG (Brasil)</option>
               </select>
             </div>
 

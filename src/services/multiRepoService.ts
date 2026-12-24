@@ -8689,6 +8689,162 @@ export async function searchUnimontesBrazil(params: RepoSearchParams): Promise<R
   });
 }
 
+export async function searchUcsalBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ucsal_br',
+    idPrefix: 'ucsal_br',
+    sourceRepo: 'RI UCSAL',
+    defaultJournal: 'RI UCSAL (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade Católica do Salvador.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://ri.ucsal.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUfopaBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ufopa_br',
+    idPrefix: 'ufopa_br',
+    sourceRepo: 'RI UFOPA',
+    defaultJournal: 'RI UFOPA (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade Federal do Oeste do Pará.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.ufopa.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnialfaBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unialfa_br',
+    idPrefix: 'unialfa_br',
+    sourceRepo: 'RI UNIALFA',
+    defaultJournal: 'RI UNIALFA (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 do Centro Universitário Alves Faria.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unialfa.com.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchCesupaBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/cesupa_br',
+    idPrefix: 'cesupa_br',
+    sourceRepo: 'RI CESUPA',
+    defaultJournal: 'RI CESUPA (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 do Centro Universitário do Estado do Pará.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.cesupa.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchCetesbBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/cetesb_br',
+    idPrefix: 'cetesb_br',
+    sourceRepo: 'RI CETESB',
+    defaultJournal: 'RI CETESB (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da CETESB (São Paulo).',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.cetesb.sp.gov.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnifevBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifev_br',
+    idPrefix: 'unifev_br',
+    sourceRepo: 'RI UNIFEV',
+    defaultJournal: 'RI UNIFEV (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 do Centro Universitário de Votuporanga.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unifev.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchMetodistaBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/metodista_br',
+    idPrefix: 'metodista_br',
+    sourceRepo: 'RI Metodista',
+    defaultJournal: 'RI Metodista (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade Metodista de São Paulo.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.metodista.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnivasfBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/univasf_br',
+    idPrefix: 'univasf_br',
+    sourceRepo: 'RI UNIVASF',
+    defaultJournal: 'RI UNIVASF (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade Federal do Vale do São Francisco.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.univasf.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnimarBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unimar_br',
+    idPrefix: 'unimar_br',
+    sourceRepo: 'RI UNIMAR',
+    defaultJournal: 'RI UNIMAR (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade de Marília.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unimar.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchIzSpBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/iz_sp_br',
+    idPrefix: 'iz_sp_br',
+    sourceRepo: 'RI IZ-SP',
+    defaultJournal: 'RI IZ-SP (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 do Instituto de Zootecnia de São Paulo.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.iz.sp.gov.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchIacSpBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/iac_br',
+    idPrefix: 'iac_br',
+    sourceRepo: 'RI IAC',
+    defaultJournal: 'RI IAC (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 do Instituto Agronômico de Campinas.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.iac.sp.gov.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUemgBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uemg_br',
+    idPrefix: 'uemg_br',
+    sourceRepo: 'RI UEMG',
+    defaultJournal: 'RI UEMG (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade do Estado de Minas Gerais.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.uemg.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -10278,6 +10434,54 @@ export async function searchAllActiveReposStreaming(
     unimontes_br: {
       label: 'RI Unimontes',
       fn: () => searchUnimontesBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ucsal_br: {
+      label: 'RI UCSAL',
+      fn: () => searchUcsalBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ufopa_br: {
+      label: 'RI UFOPA',
+      fn: () => searchUfopaBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unialfa_br: {
+      label: 'RI UNIALFA',
+      fn: () => searchUnialfaBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    cesupa_br: {
+      label: 'RI CESUPA',
+      fn: () => searchCesupaBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    cetesb_br: {
+      label: 'RI CETESB',
+      fn: () => searchCetesbBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifev_br: {
+      label: 'RI UNIFEV',
+      fn: () => searchUnifevBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    metodista_br: {
+      label: 'RI Metodista',
+      fn: () => searchMetodistaBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    univasf_br: {
+      label: 'RI UNIVASF',
+      fn: () => searchUnivasfBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unimar_br: {
+      label: 'RI UNIMAR',
+      fn: () => searchUnimarBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    iz_sp_br: {
+      label: 'RI IZ-SP',
+      fn: () => searchIzSpBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    iac_br: {
+      label: 'RI IAC',
+      fn: () => searchIacSpBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uemg_br: {
+      label: 'RI UEMG',
+      fn: () => searchUemgBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 

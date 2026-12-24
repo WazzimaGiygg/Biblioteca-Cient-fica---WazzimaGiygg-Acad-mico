@@ -414,7 +414,19 @@ export type DataSourceMode =
   | 'cefetrj_br'
   | 'unespar_br'
   | 'uenp_br'
-  | 'unimontes_br';
+  | 'unimontes_br'
+  | 'ucsal_br'
+  | 'ufopa_br'
+  | 'unialfa_br'
+  | 'cesupa_br'
+  | 'cetesb_br'
+  | 'unifev_br'
+  | 'metodista_br'
+  | 'univasf_br'
+  | 'unimar_br'
+  | 'iz_sp_br'
+  | 'iac_br'
+  | 'uemg_br';
 
 export type AppRoute =
   | { page: 'home'; initialQuery?: string }

@@ -260,6 +260,18 @@ import {
   searchUnesparBrazil,
   searchUenpBrazil,
   searchUnimontesBrazil,
+  searchUcsalBrazil,
+  searchUfopaBrazil,
+  searchUnialfaBrazil,
+  searchCesupaBrazil,
+  searchCetesbBrazil,
+  searchUnifevBrazil,
+  searchMetodistaBrazil,
+  searchUnivasfBrazil,
+  searchUnimarBrazil,
+  searchIzSpBrazil,
+  searchIacSpBrazil,
+  searchUemgBrazil,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -1166,7 +1178,19 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'cefetrj_br' ||
     dataSource === 'unespar_br' ||
     dataSource === 'uenp_br' ||
-    dataSource === 'unimontes_br';
+    dataSource === 'unimontes_br' ||
+    dataSource === 'ucsal_br' ||
+    dataSource === 'ufopa_br' ||
+    dataSource === 'unialfa_br' ||
+    dataSource === 'cesupa_br' ||
+    dataSource === 'cetesb_br' ||
+    dataSource === 'unifev_br' ||
+    dataSource === 'metodista_br' ||
+    dataSource === 'univasf_br' ||
+    dataSource === 'unimar_br' ||
+    dataSource === 'iz_sp_br' ||
+    dataSource === 'iac_br' ||
+    dataSource === 'uemg_br';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -4844,6 +4868,114 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'ucsal_br') {
+        return searchUcsalBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ufopa_br') {
+        return searchUfopaBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unialfa_br') {
+        return searchUnialfaBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'cesupa_br') {
+        return searchCesupaBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'cetesb_br') {
+        return searchCetesbBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unifev_br') {
+        return searchUnifevBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'metodista_br') {
+        return searchMetodistaBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'univasf_br') {
+        return searchUnivasfBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unimar_br') {
+        return searchUnimarBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'iz_sp_br') {
+        return searchIzSpBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'iac_br') {
+        return searchIacSpBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uemg_br') {
+        return searchUemgBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -5494,6 +5626,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'unespar_br' ||
       dataSource === 'uenp_br' ||
       dataSource === 'unimontes_br' ||
+      dataSource === 'ucsal_br' ||
+      dataSource === 'ufopa_br' ||
+      dataSource === 'unialfa_br' ||
+      dataSource === 'cesupa_br' ||
+      dataSource === 'cetesb_br' ||
+      dataSource === 'unifev_br' ||
+      dataSource === 'metodista_br' ||
+      dataSource === 'univasf_br' ||
+      dataSource === 'unimar_br' ||
+      dataSource === 'iz_sp_br' ||
+      dataSource === 'iac_br' ||
+      dataSource === 'uemg_br' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -6200,6 +6344,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'unespar_br', label: 'RI UNESPAR (Brasil)', icon: School },
                 { id: 'uenp_br', label: 'RI UENP (Brasil)', icon: School },
                 { id: 'unimontes_br', label: 'RI Unimontes (Brasil)', icon: School },
+                { id: 'ucsal_br', label: 'RI UCSAL (Brasil)', icon: GraduationCap },
+                { id: 'ufopa_br', label: 'RI UFOPA (Brasil)', icon: Leaf },
+                { id: 'unialfa_br', label: 'RI UNIALFA (Brasil)', icon: GraduationCap },
+                { id: 'cesupa_br', label: 'RI CESUPA (Brasil)', icon: School },
+                { id: 'cetesb_br', label: 'RI CETESB (Brasil)', icon: Leaf },
+                { id: 'unifev_br', label: 'RI UNIFEV (Brasil)', icon: School },
+                { id: 'metodista_br', label: 'RI Metodista (Brasil)', icon: GraduationCap },
+                { id: 'univasf_br', label: 'RI UNIVASF (Brasil)', icon: School },
+                { id: 'unimar_br', label: 'RI UNIMAR (Brasil)', icon: School },
+                { id: 'iz_sp_br', label: 'RI IZ-SP (Brasil)', icon: Leaf },
+                { id: 'iac_br', label: 'RI IAC (Brasil)', icon: Leaf },
+                { id: 'uemg_br', label: 'RI UEMG (Brasil)', icon: School },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>

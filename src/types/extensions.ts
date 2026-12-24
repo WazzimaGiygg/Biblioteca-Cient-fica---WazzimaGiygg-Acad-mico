@@ -405,6 +405,18 @@ export type ExtensionId =
   | 'ext_search_unespar_br'
   | 'ext_search_uenp_br'
   | 'ext_search_unimontes_br'
+  | 'ext_search_ucsal_br'
+  | 'ext_search_ufopa_br'
+  | 'ext_search_unialfa_br'
+  | 'ext_search_cesupa_br'
+  | 'ext_search_cetesb_br'
+  | 'ext_search_unifev_br'
+  | 'ext_search_metodista_br'
+  | 'ext_search_univasf_br'
+  | 'ext_search_unimar_br'
+  | 'ext_search_iz_sp_br'
+  | 'ext_search_iac_br'
+  | 'ext_search_uemg_br'
   | 'ext_realtime_unified'
   | 'ext_duplicate_bots'
   | 'ext_scholar_importer'
@@ -4526,6 +4538,126 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
     required: false,
     defaultEnabled: true,
     repoMode: 'unimontes_br',
+  },
+  {
+    id: 'ext_search_ucsal_br',
+    name: 'Buscador RI UCSAL (Brasil)',
+    description: 'Repositório institucional DSpace 7 da Universidade Católica do Salvador (BA).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ucsal_br',
+  },
+  {
+    id: 'ext_search_ufopa_br',
+    name: 'Buscador RI UFOPA (Brasil)',
+    description: 'Repositório institucional DSpace 7 da Universidade Federal do Oeste do Pará (Amazônia).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ufopa_br',
+  },
+  {
+    id: 'ext_search_unialfa_br',
+    name: 'Buscador RI UNIALFA (Brasil)',
+    description: 'Repositório institucional DSpace 7 do Centro Universitário Alves Faria (GO).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unialfa_br',
+  },
+  {
+    id: 'ext_search_cesupa_br',
+    name: 'Buscador RI CESUPA (Brasil)',
+    description: 'Repositório institucional DSpace 7 do Centro Universitário do Estado do Pará.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'cesupa_br',
+  },
+  {
+    id: 'ext_search_cetesb_br',
+    name: 'Buscador RI CETESB (Brasil)',
+    description: 'Repositório institucional DSpace 7 da Companhia Ambiental do Estado de São Paulo.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'cetesb_br',
+  },
+  {
+    id: 'ext_search_unifev_br',
+    name: 'Buscador RI UNIFEV (Brasil)',
+    description: 'Repositório institucional DSpace 7 do Centro Universitário de Votuporanga (SP).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unifev_br',
+  },
+  {
+    id: 'ext_search_metodista_br',
+    name: 'Buscador RI Metodista (Brasil)',
+    description: 'Repositório institucional DSpace 7 da Universidade Metodista de São Paulo.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'metodista_br',
+  },
+  {
+    id: 'ext_search_univasf_br',
+    name: 'Buscador RI UNIVASF (Brasil)',
+    description: 'Repositório institucional DSpace 7 da Universidade Federal do Vale do São Francisco.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'univasf_br',
+  },
+  {
+    id: 'ext_search_unimar_br',
+    name: 'Buscador RI UNIMAR (Brasil)',
+    description: 'Repositório institucional DSpace 7 da Universidade de Marília (SP).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unimar_br',
+  },
+  {
+    id: 'ext_search_iz_sp_br',
+    name: 'Buscador RI IZ-SP (Brasil)',
+    description: 'Repositório institucional DSpace 7 do Instituto de Zootecnia de São Paulo.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'iz_sp_br',
+  },
+  {
+    id: 'ext_search_iac_br',
+    name: 'Buscador RI IAC (Brasil)',
+    description: 'Repositório institucional DSpace 7 do Instituto Agronômico de Campinas (SP).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'iac_br',
+  },
+  {
+    id: 'ext_search_uemg_br',
+    name: 'Buscador RI UEMG (Brasil)',
+    description: 'Repositório institucional DSpace 7 da Universidade do Estado de Minas Gerais.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'uemg_br',
   },
   {
     id: 'ext_realtime_unified',

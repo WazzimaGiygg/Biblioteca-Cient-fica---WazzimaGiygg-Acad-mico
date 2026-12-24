@@ -184,6 +184,18 @@ import {
   searchUnesparBrazil,
   searchUenpBrazil,
   searchUnimontesBrazil,
+  searchUcsalBrazil,
+  searchUfopaBrazil,
+  searchUnialfaBrazil,
+  searchCesupaBrazil,
+  searchCetesbBrazil,
+  searchUnifevBrazil,
+  searchMetodistaBrazil,
+  searchUnivasfBrazil,
+  searchUnimarBrazil,
+  searchIzSpBrazil,
+  searchIacSpBrazil,
+  searchUemgBrazil,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -2414,6 +2426,66 @@ function verifySingleExtensionRuntime(
       return typeof searchUnimontesBrazil === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo RI Unimontes indisponível' };
+
+    case 'ext_search_ucsal_br':
+      return typeof searchUcsalBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UCSAL indisponível' };
+
+    case 'ext_search_ufopa_br':
+      return typeof searchUfopaBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UFOPA indisponível' };
+
+    case 'ext_search_unialfa_br':
+      return typeof searchUnialfaBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNIALFA indisponível' };
+
+    case 'ext_search_cesupa_br':
+      return typeof searchCesupaBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI CESUPA indisponível' };
+
+    case 'ext_search_cetesb_br':
+      return typeof searchCetesbBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI CETESB indisponível' };
+
+    case 'ext_search_unifev_br':
+      return typeof searchUnifevBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNIFEV indisponível' };
+
+    case 'ext_search_metodista_br':
+      return typeof searchMetodistaBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI Metodista indisponível' };
+
+    case 'ext_search_univasf_br':
+      return typeof searchUnivasfBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNIVASF indisponível' };
+
+    case 'ext_search_unimar_br':
+      return typeof searchUnimarBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNIMAR indisponível' };
+
+    case 'ext_search_iz_sp_br':
+      return typeof searchIzSpBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI IZ-SP indisponível' };
+
+    case 'ext_search_iac_br':
+      return typeof searchIacSpBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI IAC indisponível' };
+
+    case 'ext_search_uemg_br':
+      return typeof searchUemgBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UEMG indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

@@ -5279,6 +5279,114 @@ async function startServer() {
     });
   });
 
+  app.post('/api/repos/ucsal_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://ri.ucsal.br',
+      fallbackHandleOrigin: 'https://ri.ucsal.br/handle',
+      defaultTerm: 'brasil',
+      label: 'RI UCSAL',
+    });
+  });
+
+  app.post('/api/repos/ufopa_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ufopa.edu.br',
+      fallbackHandleOrigin: 'https://repositorio.ufopa.edu.br/handle',
+      defaultTerm: 'amazonia',
+      label: 'RI UFOPA',
+    });
+  });
+
+  app.post('/api/repos/unialfa_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unialfa.com.br',
+      fallbackHandleOrigin: 'https://repositorio.unialfa.com.br/handle',
+      defaultTerm: 'brasil',
+      label: 'RI UNIALFA',
+    });
+  });
+
+  app.post('/api/repos/cesupa_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.cesupa.br',
+      fallbackHandleOrigin: 'https://repositorio.cesupa.br/handle',
+      defaultTerm: 'brasil',
+      label: 'RI CESUPA',
+    });
+  });
+
+  app.post('/api/repos/cetesb_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.cetesb.sp.gov.br',
+      fallbackHandleOrigin: 'https://repositorio.cetesb.sp.gov.br/handle',
+      defaultTerm: 'ambiental',
+      label: 'RI CETESB',
+    });
+  });
+
+  app.post('/api/repos/unifev_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unifev.edu.br',
+      fallbackHandleOrigin: 'https://repositorio.unifev.edu.br/handle',
+      defaultTerm: 'brasil',
+      label: 'RI UNIFEV',
+    });
+  });
+
+  app.post('/api/repos/metodista_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.metodista.br',
+      fallbackHandleOrigin: 'https://repositorio.metodista.br/handle',
+      defaultTerm: 'brasil',
+      label: 'RI Metodista',
+    });
+  });
+
+  app.post('/api/repos/univasf_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.univasf.edu.br',
+      fallbackHandleOrigin: 'https://repositorio.univasf.edu.br/handle',
+      defaultTerm: 'brasil',
+      label: 'RI UNIVASF',
+    });
+  });
+
+  app.post('/api/repos/unimar_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unimar.br',
+      fallbackHandleOrigin: 'https://repositorio.unimar.br/handle',
+      defaultTerm: 'brasil',
+      label: 'RI UNIMAR',
+    });
+  });
+
+  app.post('/api/repos/iz_sp_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.iz.sp.gov.br',
+      fallbackHandleOrigin: 'https://repositorio.iz.sp.gov.br/handle',
+      defaultTerm: 'brasil',
+      label: 'RI IZ-SP',
+    });
+  });
+
+  app.post('/api/repos/iac_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.iac.sp.gov.br',
+      fallbackHandleOrigin: 'https://repositorio.iac.sp.gov.br/handle',
+      defaultTerm: 'brasil',
+      label: 'RI IAC',
+    });
+  });
+
+  app.post('/api/repos/uemg_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.uemg.br',
+      fallbackHandleOrigin: 'https://repositorio.uemg.br/handle',
+      defaultTerm: 'brasil',
+      label: 'RI UEMG',
+    });
+  });
+
   interface RobotsGroup {
     userAgents: string[];
     allow: string[];
