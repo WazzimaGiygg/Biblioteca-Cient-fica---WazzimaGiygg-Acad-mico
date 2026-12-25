@@ -510,7 +510,31 @@ export type DataSourceMode =
   | 'unlz_ar'
   | 'unah_pe'
   | 'unse_ar'
-  | 'ucentral_cl';
+  | 'ucentral_cl'
+  | 'uji_es'
+  | 'upct_es'
+  | 'unileon_es'
+  | 'uct_pe'
+  | 'umh_es'
+  | 'zamorano_hn'
+  | 'unae_ec'
+  | 'uees_ec'
+  | 'ort_uy'
+  | 'ucjc_es'
+  | 'upec_ec'
+  | 'unaj_pe'
+  | 'alicia_pe'
+  | 'rraae_ec'
+  | 'duzce_tr'
+  | 'helsinki_fi'
+  | 'gatech_us'
+  | 'suny_us'
+  | 'usherbrooke_ca'
+  | 'kastamonu_tr'
+  | 'sua_tz'
+  | 'ege_tr'
+  | 'baskent_tr'
+  | 'karabuk_tr';
 
 export type AppRoute =
   | { page: 'home'; initialQuery?: string }

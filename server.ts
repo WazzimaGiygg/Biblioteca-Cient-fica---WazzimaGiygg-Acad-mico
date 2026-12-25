@@ -6140,6 +6140,294 @@ async function startServer() {
     });
   });
 
+  app.post('/api/repos/uji_es', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositori.uji.es',
+      fallbackHandleOrigin: 'https://repositori.uji.es/xmlui/handle',
+      defaultTerm: 'educacion',
+      label: 'Repositori UJI',
+    });
+  });
+
+  app.post('/api/repos/upct_es', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.upct.es',
+      fallbackHandleOrigin: 'https://repositorio.upct.es/handle',
+      defaultTerm: 'ingenieria',
+      label: 'RI UPCT',
+    });
+  });
+
+  app.post('/api/repos/unileon_es', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://buleria.unileon.es',
+      fallbackHandleOrigin: 'https://buleria.unileon.es/handle',
+      defaultTerm: 'educacion',
+      label: 'BULERIA ULE',
+    });
+  });
+
+  app.post('/api/repos/uct_pe', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.uct.edu.pe',
+      fallbackHandleOrigin: 'https://repositorio.uct.edu.pe/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UCT',
+    });
+  });
+
+  app.post('/api/repos/umh_es', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://dspace.umh.es',
+      fallbackHandleOrigin: 'https://dspace.umh.es/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UMH',
+    });
+  });
+
+  app.post('/api/repos/zamorano_hn', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://bdigital.zamorano.edu',
+      fallbackHandleOrigin: 'https://bdigital.zamorano.edu/handle',
+      defaultTerm: 'agricultura',
+      label: 'BD Zamorano',
+    });
+  });
+
+  app.post('/api/repos/unae_ec', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unae.edu.ec',
+      fallbackHandleOrigin: 'https://repositorio.unae.edu.ec/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UNAE',
+    });
+  });
+
+  app.post('/api/repos/uees_ec', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.uees.edu.ec',
+      fallbackHandleOrigin: 'https://repositorio.uees.edu.ec/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UEES',
+    });
+  });
+
+  app.post('/api/repos/ort_uy', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://rad.ort.edu.uy',
+      fallbackHandleOrigin: 'https://rad.ort.edu.uy/handle',
+      defaultTerm: 'educacion',
+      label: 'RAD ORT Uruguay',
+    });
+  });
+
+  app.post('/api/repos/ucjc_es', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ucjc.edu',
+      fallbackHandleOrigin: 'https://repositorio.ucjc.edu/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UCJC',
+    });
+  });
+
+  app.post('/api/repos/upec_ec', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.upec.edu.ec',
+      fallbackHandleOrigin: 'https://repositorio.upec.edu.ec/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UPEC',
+    });
+  });
+
+  app.post('/api/repos/unaj_pe', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unaj.edu.pe',
+      fallbackHandleOrigin: 'https://repositorio.unaj.edu.pe/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UNAJ',
+    });
+  });
+
+  async function handleVuFindProxy(
+    req: Request,
+    res: Response,
+    config: { apiUrl: string; recordBaseUrl: string; defaultTerm: string; label: string },
+  ) {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const cleanTerm = (rawQuery || config.defaultTerm).replace(/[()"]/g, ' ').trim();
+    const targetUrl = new URL(config.apiUrl);
+    targetUrl.searchParams.set('lookfor', cleanTerm);
+    targetUrl.searchParams.set('page', String(page));
+    targetUrl.searchParams.set('limit', String(perPage));
+    for (const f of ['id', 'title', 'authors', 'publicationDates', 'urls', 'summary', 'subjects', 'institutions']) {
+      targetUrl.searchParams.append('field[]', f);
+    }
+
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 9000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `${config.label} HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        resultCount?: number;
+        records?: Array<{
+          id?: string;
+          title?: string;
+          authors?: { primary?: Record<string, unknown>; secondary?: Record<string, unknown> };
+          publicationDates?: string[];
+          urls?: Array<{ url?: string }>;
+          summary?: string[];
+          subjects?: Array<string[] | string>;
+          institutions?: string[];
+        }>;
+      };
+      const items = (data.records || [])
+        .filter((rec) => Boolean(rec?.title?.trim()))
+        .slice(0, perPage)
+        .map((rec) => {
+          const id = rec.id || '';
+          const primaryAuthors = rec.authors?.primary && !Array.isArray(rec.authors.primary) ? Object.keys(rec.authors.primary) : [];
+          const secondaryAuthors = rec.authors?.secondary && !Array.isArray(rec.authors.secondary) ? Object.keys(rec.authors.secondary) : [];
+          const authors = [...primaryAuthors, ...secondaryAuthors].filter(Boolean).slice(0, 8);
+          const firstUrl = rec.urls?.find((u) => u?.url && /^https?:\/\//i.test(u.url))?.url;
+          const landingUrl = firstUrl || `${config.recordBaseUrl}${encodeURIComponent(id)}`;
+          const rawSubjects = (rec.subjects || []).flat().filter((s): s is string => typeof s === 'string' && !/^https?:\/\//i.test(s));
+          return {
+            id,
+            title: String(rec.title || '').replace(/<[^>]+>/g, '').trim(),
+            summary: String(rec.summary?.[0] || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+            authors,
+            published: String(rec.publicationDates?.[0] || ''),
+            landingUrl,
+            keywords: rawSubjects.slice(0, 6),
+            journal: rec.institutions?.[0] || config.label,
+          };
+        });
+      res.json({ totalCount: Number(data.resultCount || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: `Falha ao consultar ${config.label}.` });
+    }
+  }
+
+  app.post('/api/repos/alicia_pe', async (req: Request, res: Response) => {
+    await handleVuFindProxy(req, res, {
+      apiUrl: 'https://alicia.concytec.gob.pe/vufind/api/v1/search',
+      recordBaseUrl: 'https://alicia.concytec.gob.pe/vufind/Record/',
+      defaultTerm: 'educacion',
+      label: 'ALICIA CONCYTEC Peru',
+    });
+  });
+
+  app.post('/api/repos/rraae_ec', async (req: Request, res: Response) => {
+    await handleVuFindProxy(req, res, {
+      apiUrl: 'https://rraae.cedia.edu.ec/vufind/api/v1/search',
+      recordBaseUrl: 'https://rraae.cedia.edu.ec/vufind/Record/',
+      defaultTerm: 'educacion',
+      label: 'RRAAE CEDIA Equador',
+    });
+  });
+
+  app.post('/api/repos/duzce_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://acikerisim.duzce.edu.tr',
+      fallbackHandleOrigin: 'https://acikerisim.duzce.edu.tr/handle',
+      defaultTerm: 'science',
+      label: 'Düzce Open Access',
+    });
+  });
+
+  app.post('/api/repos/helsinki_fi', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://helda.helsinki.fi',
+      fallbackHandleOrigin: 'https://helda.helsinki.fi/handle',
+      defaultTerm: 'education',
+      label: 'HELDA Helsinki',
+    });
+  });
+
+  app.post('/api/repos/gatech_us', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repository.gatech.edu',
+      fallbackHandleOrigin: 'https://repository.gatech.edu/handle',
+      defaultTerm: 'engineering',
+      label: 'SMARTech Georgia Tech',
+    });
+  });
+
+  app.post('/api/repos/suny_us', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://dspace.sunyconnect.suny.edu',
+      fallbackHandleOrigin: 'https://dspace.sunyconnect.suny.edu/handle',
+      defaultTerm: 'education',
+      label: 'SOAR SUNY',
+    });
+  });
+
+  app.post('/api/repos/usherbrooke_ca', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://savoirs.usherbrooke.ca',
+      fallbackHandleOrigin: 'https://savoirs.usherbrooke.ca/handle',
+      defaultTerm: 'science',
+      label: 'Savoirs UdeS',
+    });
+  });
+
+  app.post('/api/repos/kastamonu_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://acikerisim.kastamonu.edu.tr',
+      fallbackHandleOrigin: 'https://acikerisim.kastamonu.edu.tr/handle',
+      defaultTerm: 'science',
+      label: 'Kastamonu Open Access',
+    });
+  });
+
+  app.post('/api/repos/sua_tz', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://www.suaire.sua.ac.tz',
+      fallbackHandleOrigin: 'https://www.suaire.sua.ac.tz/handle',
+      defaultTerm: 'agriculture',
+      label: 'SUAIRE Tanzania',
+    });
+  });
+
+  app.post('/api/repos/ege_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://acikerisim.ege.edu.tr',
+      fallbackHandleOrigin: 'https://acikerisim.ege.edu.tr/handle',
+      defaultTerm: 'science',
+      label: 'Ege Open Access',
+    });
+  });
+
+  app.post('/api/repos/baskent_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://acikerisim.baskent.edu.tr',
+      fallbackHandleOrigin: 'https://acikerisim.baskent.edu.tr/handle',
+      defaultTerm: 'health',
+      label: 'Başkent Open Access',
+    });
+  });
+
+  app.post('/api/repos/karabuk_tr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://acikerisim.karabuk.edu.tr',
+      fallbackHandleOrigin: 'https://acikerisim.karabuk.edu.tr/handle',
+      defaultTerm: 'engineering',
+      label: 'Karabük Open Access',
+    });
+  });
+
   interface RobotsGroup {
     userAgents: string[];
     allow: string[];

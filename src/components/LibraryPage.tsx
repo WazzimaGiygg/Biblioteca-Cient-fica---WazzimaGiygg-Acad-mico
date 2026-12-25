@@ -356,6 +356,30 @@ import {
   searchUnahPeru,
   searchUnseArgentina,
   searchUcentralChile,
+  searchUjiEspanha,
+  searchUpctEspanha,
+  searchUnileonEspanha,
+  searchUctPeru,
+  searchUmhEspanha,
+  searchZamoranoHonduras,
+  searchUnaeEquador,
+  searchUeesEquador,
+  searchOrtUruguai,
+  searchUcjcEspanha,
+  searchUpecEquador,
+  searchUnajPeru,
+  searchAliciaPeru,
+  searchRraaeEquador,
+  searchDuzceTurquia,
+  searchHelsinkiFinlandia,
+  searchGeorgiaTechUsa,
+  searchSunyUsa,
+  searchUsherbrookeCanada,
+  searchKastamonuTurquia,
+  searchSuaTanzania,
+  searchEgeTurquia,
+  searchBaskentTurquia,
+  searchKarabukTurquia,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -1358,7 +1382,31 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'unlz_ar' ||
     dataSource === 'unah_pe' ||
     dataSource === 'unse_ar' ||
-    dataSource === 'ucentral_cl';
+    dataSource === 'ucentral_cl' ||
+    dataSource === 'uji_es' ||
+    dataSource === 'upct_es' ||
+    dataSource === 'unileon_es' ||
+    dataSource === 'uct_pe' ||
+    dataSource === 'umh_es' ||
+    dataSource === 'zamorano_hn' ||
+    dataSource === 'unae_ec' ||
+    dataSource === 'uees_ec' ||
+    dataSource === 'ort_uy' ||
+    dataSource === 'ucjc_es' ||
+    dataSource === 'upec_ec' ||
+    dataSource === 'unaj_pe' ||
+    dataSource === 'alicia_pe' ||
+    dataSource === 'rraae_ec' ||
+    dataSource === 'duzce_tr' ||
+    dataSource === 'helsinki_fi' ||
+    dataSource === 'gatech_us' ||
+    dataSource === 'suny_us' ||
+    dataSource === 'usherbrooke_ca' ||
+    dataSource === 'kastamonu_tr' ||
+    dataSource === 'sua_tz' ||
+    dataSource === 'ege_tr' ||
+    dataSource === 'baskent_tr' ||
+    dataSource === 'karabuk_tr';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -5900,6 +5948,222 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'uji_es') {
+        return searchUjiEspanha({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'upct_es') {
+        return searchUpctEspanha({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unileon_es') {
+        return searchUnileonEspanha({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uct_pe') {
+        return searchUctPeru({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'umh_es') {
+        return searchUmhEspanha({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'zamorano_hn') {
+        return searchZamoranoHonduras({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unae_ec') {
+        return searchUnaeEquador({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uees_ec') {
+        return searchUeesEquador({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ort_uy') {
+        return searchOrtUruguai({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ucjc_es') {
+        return searchUcjcEspanha({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'upec_ec') {
+        return searchUpecEquador({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unaj_pe') {
+        return searchUnajPeru({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'alicia_pe') {
+        return searchAliciaPeru({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'rraae_ec') {
+        return searchRraaeEquador({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'duzce_tr') {
+        return searchDuzceTurquia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'helsinki_fi') {
+        return searchHelsinkiFinlandia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'gatech_us') {
+        return searchGeorgiaTechUsa({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'suny_us') {
+        return searchSunyUsa({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'usherbrooke_ca') {
+        return searchUsherbrookeCanada({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'kastamonu_tr') {
+        return searchKastamonuTurquia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'sua_tz') {
+        return searchSuaTanzania({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ege_tr') {
+        return searchEgeTurquia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'baskent_tr') {
+        return searchBaskentTurquia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'karabuk_tr') {
+        return searchKarabukTurquia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -6646,6 +6910,30 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'unah_pe' ||
       dataSource === 'unse_ar' ||
       dataSource === 'ucentral_cl' ||
+      dataSource === 'uji_es' ||
+      dataSource === 'upct_es' ||
+      dataSource === 'unileon_es' ||
+      dataSource === 'uct_pe' ||
+      dataSource === 'umh_es' ||
+      dataSource === 'zamorano_hn' ||
+      dataSource === 'unae_ec' ||
+      dataSource === 'uees_ec' ||
+      dataSource === 'ort_uy' ||
+      dataSource === 'ucjc_es' ||
+      dataSource === 'upec_ec' ||
+      dataSource === 'unaj_pe' ||
+      dataSource === 'alicia_pe' ||
+      dataSource === 'rraae_ec' ||
+      dataSource === 'duzce_tr' ||
+      dataSource === 'helsinki_fi' ||
+      dataSource === 'gatech_us' ||
+      dataSource === 'suny_us' ||
+      dataSource === 'usherbrooke_ca' ||
+      dataSource === 'kastamonu_tr' ||
+      dataSource === 'sua_tz' ||
+      dataSource === 'ege_tr' ||
+      dataSource === 'baskent_tr' ||
+      dataSource === 'karabuk_tr' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -7448,6 +7736,30 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'unah_pe', label: 'RI UNAH (Peru)', icon: School },
                 { id: 'unse_ar', label: 'RI UNSE (Argentina)', icon: School },
                 { id: 'ucentral_cl', label: 'RI UCentral (Chile)', icon: School },
+                { id: 'uji_es', label: 'Repositori UJI (Espanha)', icon: GraduationCap },
+                { id: 'upct_es', label: 'RI UPCT (Espanha)', icon: Building2 },
+                { id: 'unileon_es', label: 'BULERIA ULE (Espanha)', icon: GraduationCap },
+                { id: 'uct_pe', label: 'RI UCT (Peru)', icon: GraduationCap },
+                { id: 'umh_es', label: 'RI UMH (Espanha)', icon: GraduationCap },
+                { id: 'zamorano_hn', label: 'BD Zamorano (Honduras)', icon: Leaf },
+                { id: 'unae_ec', label: 'RI UNAE (Equador)', icon: GraduationCap },
+                { id: 'uees_ec', label: 'RI UEES (Equador)', icon: GraduationCap },
+                { id: 'ort_uy', label: 'RAD ORT (Uruguai)', icon: GraduationCap },
+                { id: 'ucjc_es', label: 'RI UCJC (Espanha)', icon: School },
+                { id: 'upec_ec', label: 'RI UPEC (Equador)', icon: School },
+                { id: 'unaj_pe', label: 'RI UNAJ (Peru)', icon: School },
+                { id: 'alicia_pe', label: 'ALICIA CONCYTEC (Peru)', icon: Globe },
+                { id: 'rraae_ec', label: 'RRAAE CEDIA (Equador)', icon: Globe },
+                { id: 'duzce_tr', label: 'Düzce Open Access (Turquia)', icon: GraduationCap },
+                { id: 'helsinki_fi', label: 'HELDA Helsinki (Finlândia)', icon: GraduationCap },
+                { id: 'gatech_us', label: 'SMARTech Georgia Tech (EUA)', icon: Building2 },
+                { id: 'suny_us', label: 'SOAR SUNY (EUA)', icon: GraduationCap },
+                { id: 'usherbrooke_ca', label: 'Savoirs UdeS (Canadá)', icon: GraduationCap },
+                { id: 'kastamonu_tr', label: 'Kastamonu Open Access (Turquia)', icon: GraduationCap },
+                { id: 'sua_tz', label: 'SUAIRE (Tanzânia)', icon: Leaf },
+                { id: 'ege_tr', label: 'Ege Open Access (Turquia)', icon: GraduationCap },
+                { id: 'baskent_tr', label: 'Başkent Open Access (Turquia)', icon: GraduationCap },
+                { id: 'karabuk_tr', label: 'Karabük Open Access (Turquia)', icon: Building2 },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>

@@ -9937,6 +9937,318 @@ export async function searchUcentralChile(params: RepoSearchParams): Promise<Rep
   });
 }
 
+export async function searchUjiEspanha(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uji_es',
+    idPrefix: 'uji_es',
+    sourceRepo: 'Repositori UJI',
+    defaultJournal: 'Repositori UJI (Espanha)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universitat Jaume I (Espanha).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositori.uji.es/xmlui/discover?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUpctEspanha(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/upct_es',
+    idPrefix: 'upct_es',
+    sourceRepo: 'RI UPCT',
+    defaultJournal: 'RI UPCT (Espanha)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Politécnica de Cartagena (Espanha).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.upct.es/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnileonEspanha(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unileon_es',
+    idPrefix: 'unileon_es',
+    sourceRepo: 'BULERIA ULE',
+    defaultJournal: 'BULERIA ULE (Espanha)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad de León (Espanha).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://buleria.unileon.es/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUctPeru(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uct_pe',
+    idPrefix: 'uct_pe',
+    sourceRepo: 'RI UCT',
+    defaultJournal: 'RI UCT (Peru)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Católica de Trujillo (Peru).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.uct.edu.pe/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUmhEspanha(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/umh_es',
+    idPrefix: 'umh_es',
+    sourceRepo: 'RI UMH',
+    defaultJournal: 'RI UMH (Espanha)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Miguel Hernández de Elche (Espanha).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://dspace.umh.es/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchZamoranoHonduras(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/zamorano_hn',
+    idPrefix: 'zamorano_hn',
+    sourceRepo: 'BD Zamorano',
+    defaultJournal: 'BD Zamorano (Honduras)',
+    defaultDesc: 'Biblioteca digital DSpace 7 da Universidad Zamorano (Honduras).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://bdigital.zamorano.edu/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnaeEquador(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unae_ec',
+    idPrefix: 'unae_ec',
+    sourceRepo: 'RI UNAE',
+    defaultJournal: 'RI UNAE (Equador)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Nacional de Educación (Equador).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unae.edu.ec/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUeesEquador(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uees_ec',
+    idPrefix: 'uees_ec',
+    sourceRepo: 'RI UEES',
+    defaultJournal: 'RI UEES (Equador)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Espíritu Santo (Equador).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.uees.edu.ec/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchOrtUruguai(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ort_uy',
+    idPrefix: 'ort_uy',
+    sourceRepo: 'RAD ORT Uruguay',
+    defaultJournal: 'RAD ORT (Uruguai)',
+    defaultDesc: 'Repositório acadêmico DSpace 7 da Universidad ORT Uruguay (Uruguai).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://rad.ort.edu.uy/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUcjcEspanha(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ucjc_es',
+    idPrefix: 'ucjc_es',
+    sourceRepo: 'RI UCJC',
+    defaultJournal: 'RI UCJC (Espanha)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Camilo José Cela (Espanha).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.ucjc.edu/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUpecEquador(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/upec_ec',
+    idPrefix: 'upec_ec',
+    sourceRepo: 'RI UPEC',
+    defaultJournal: 'RI UPEC (Equador)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Politécnica Estatal del Carchi (Equador).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.upec.edu.ec/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnajPeru(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unaj_pe',
+    idPrefix: 'unaj_pe',
+    sourceRepo: 'RI UNAJ',
+    defaultJournal: 'RI UNAJ (Peru)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Nacional de Juliaca (Peru).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unaj.edu.pe/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchAliciaPeru(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/alicia_pe',
+    idPrefix: 'alicia_pe',
+    sourceRepo: 'ALICIA CONCYTEC Peru',
+    defaultJournal: 'ALICIA CONCYTEC (Peru)',
+    defaultDesc: 'Agregador nacional VuFind de ciência aberta do Peru (CONCYTEC).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://alicia.concytec.gob.pe/vufind/Search/Results?lookfor=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchRraaeEquador(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/rraae_ec',
+    idPrefix: 'rraae_ec',
+    sourceRepo: 'RRAAE CEDIA Equador',
+    defaultJournal: 'RRAAE CEDIA (Equador)',
+    defaultDesc: 'Rede nacional VuFind de repositórios de acesso aberto do Equador (CEDIA).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://rraae.cedia.edu.ec/vufind/Search/Results?lookfor=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchDuzceTurquia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/duzce_tr',
+    idPrefix: 'duzce_tr',
+    sourceRepo: 'Düzce Open Access',
+    defaultJournal: 'Düzce Open Access (Turquia)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Düzce University (Turquia).',
+    defaultLanguage: 'tr',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://acikerisim.duzce.edu.tr/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchHelsinkiFinlandia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/helsinki_fi',
+    idPrefix: 'helsinki_fi',
+    sourceRepo: 'HELDA Helsinki',
+    defaultJournal: 'HELDA Helsinki (Finlândia)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade de Helsinque (Finlândia).',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://helda.helsinki.fi/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchGeorgiaTechUsa(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/gatech_us',
+    idPrefix: 'gatech_us',
+    sourceRepo: 'SMARTech Georgia Tech',
+    defaultJournal: 'SMARTech Georgia Tech (EUA)',
+    defaultDesc: 'Repositório institucional DSpace 7 do Georgia Institute of Technology (EUA).',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repository.gatech.edu/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchSunyUsa(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/suny_us',
+    idPrefix: 'suny_us',
+    sourceRepo: 'SOAR SUNY',
+    defaultJournal: 'SOAR SUNY (EUA)',
+    defaultDesc: 'Repositório institucional DSpace 7 da State University of New York (EUA).',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://dspace.sunyconnect.suny.edu/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUsherbrookeCanada(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/usherbrooke_ca',
+    idPrefix: 'usherbrooke_ca',
+    sourceRepo: 'Savoirs UdeS',
+    defaultJournal: 'Savoirs UdeS (Canadá)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Université de Sherbrooke (Canadá).',
+    defaultLanguage: 'fr',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://savoirs.usherbrooke.ca/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchKastamonuTurquia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/kastamonu_tr',
+    idPrefix: 'kastamonu_tr',
+    sourceRepo: 'Kastamonu Open Access',
+    defaultJournal: 'Kastamonu Open Access (Turquia)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Kastamonu University (Turquia).',
+    defaultLanguage: 'tr',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://acikerisim.kastamonu.edu.tr/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchSuaTanzania(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/sua_tz',
+    idPrefix: 'sua_tz',
+    sourceRepo: 'SUAIRE Tanzania',
+    defaultJournal: 'SUAIRE (Tanzânia)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Sokoine University of Agriculture (Tanzânia).',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://www.suaire.sua.ac.tz/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEgeTurquia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ege_tr',
+    idPrefix: 'ege_tr',
+    sourceRepo: 'Ege Open Access',
+    defaultJournal: 'Ege Open Access (Turquia)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Ege University (Turquia).',
+    defaultLanguage: 'tr',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://acikerisim.ege.edu.tr/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchBaskentTurquia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/baskent_tr',
+    idPrefix: 'baskent_tr',
+    sourceRepo: 'Başkent Open Access',
+    defaultJournal: 'Başkent Open Access (Turquia)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Başkent University (Turquia).',
+    defaultLanguage: 'tr',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://acikerisim.baskent.edu.tr/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchKarabukTurquia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/karabuk_tr',
+    idPrefix: 'karabuk_tr',
+    sourceRepo: 'Karabük Open Access',
+    defaultJournal: 'Karabük Open Access (Turquia)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Karabük University (Turquia).',
+    defaultLanguage: 'tr',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://acikerisim.karabuk.edu.tr/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -11910,6 +12222,102 @@ export async function searchAllActiveReposStreaming(
     ucentral_cl: {
       label: 'RI UCentral',
       fn: () => searchUcentralChile({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uji_es: {
+      label: 'Repositori UJI',
+      fn: () => searchUjiEspanha({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    upct_es: {
+      label: 'RI UPCT',
+      fn: () => searchUpctEspanha({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unileon_es: {
+      label: 'BULERIA ULE',
+      fn: () => searchUnileonEspanha({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uct_pe: {
+      label: 'RI UCT',
+      fn: () => searchUctPeru({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    umh_es: {
+      label: 'RI UMH',
+      fn: () => searchUmhEspanha({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    zamorano_hn: {
+      label: 'BD Zamorano',
+      fn: () => searchZamoranoHonduras({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unae_ec: {
+      label: 'RI UNAE',
+      fn: () => searchUnaeEquador({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uees_ec: {
+      label: 'RI UEES',
+      fn: () => searchUeesEquador({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ort_uy: {
+      label: 'RAD ORT Uruguay',
+      fn: () => searchOrtUruguai({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ucjc_es: {
+      label: 'RI UCJC',
+      fn: () => searchUcjcEspanha({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    upec_ec: {
+      label: 'RI UPEC',
+      fn: () => searchUpecEquador({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unaj_pe: {
+      label: 'RI UNAJ',
+      fn: () => searchUnajPeru({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    alicia_pe: {
+      label: 'ALICIA CONCYTEC Peru',
+      fn: () => searchAliciaPeru({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    rraae_ec: {
+      label: 'RRAAE CEDIA Equador',
+      fn: () => searchRraaeEquador({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    duzce_tr: {
+      label: 'Düzce Open Access',
+      fn: () => searchDuzceTurquia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    helsinki_fi: {
+      label: 'HELDA Helsinki',
+      fn: () => searchHelsinkiFinlandia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    gatech_us: {
+      label: 'SMARTech Georgia Tech',
+      fn: () => searchGeorgiaTechUsa({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    suny_us: {
+      label: 'SOAR SUNY',
+      fn: () => searchSunyUsa({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    usherbrooke_ca: {
+      label: 'Savoirs UdeS',
+      fn: () => searchUsherbrookeCanada({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    kastamonu_tr: {
+      label: 'Kastamonu Open Access',
+      fn: () => searchKastamonuTurquia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    sua_tz: {
+      label: 'SUAIRE Tanzania',
+      fn: () => searchSuaTanzania({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ege_tr: {
+      label: 'Ege Open Access',
+      fn: () => searchEgeTurquia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    baskent_tr: {
+      label: 'Başkent Open Access',
+      fn: () => searchBaskentTurquia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    karabuk_tr: {
+      label: 'Karabük Open Access',
+      fn: () => searchKarabukTurquia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 

@@ -1287,6 +1287,30 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="unah_pe">RI UNAH (Peru)</option>
                 <option value="unse_ar">RI UNSE (Argentina)</option>
                 <option value="ucentral_cl">RI UCentral (Chile)</option>
+                <option value="uji_es">Repositori UJI (Espanha)</option>
+                <option value="upct_es">RI UPCT (Espanha)</option>
+                <option value="unileon_es">BULERIA ULE (Espanha)</option>
+                <option value="uct_pe">RI UCT (Peru)</option>
+                <option value="umh_es">RI UMH (Espanha)</option>
+                <option value="zamorano_hn">BD Zamorano (Honduras)</option>
+                <option value="unae_ec">RI UNAE (Equador)</option>
+                <option value="uees_ec">RI UEES (Equador)</option>
+                <option value="ort_uy">RAD ORT (Uruguai)</option>
+                <option value="ucjc_es">RI UCJC (Espanha)</option>
+                <option value="upec_ec">RI UPEC (Equador)</option>
+                <option value="unaj_pe">RI UNAJ (Peru)</option>
+                <option value="alicia_pe">ALICIA CONCYTEC (Peru — VuFind Nacional)</option>
+                <option value="rraae_ec">RRAAE CEDIA (Equador — VuFind Nacional)</option>
+                <option value="duzce_tr">Düzce Open Access (Turquia)</option>
+                <option value="helsinki_fi">HELDA Helsinki (Finlândia)</option>
+                <option value="gatech_us">SMARTech Georgia Tech (EUA)</option>
+                <option value="suny_us">SOAR SUNY (EUA)</option>
+                <option value="usherbrooke_ca">Savoirs UdeS (Canadá)</option>
+                <option value="kastamonu_tr">Kastamonu Open Access (Turquia)</option>
+                <option value="sua_tz">SUAIRE (Tanzânia)</option>
+                <option value="ege_tr">Ege Open Access (Turquia)</option>
+                <option value="baskent_tr">Başkent Open Access (Turquia)</option>
+                <option value="karabuk_tr">Karabük Open Access (Turquia)</option>
               </select>
             </div>
 

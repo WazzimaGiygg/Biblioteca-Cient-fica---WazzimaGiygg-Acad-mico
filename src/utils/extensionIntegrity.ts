@@ -280,6 +280,30 @@ import {
   searchUnahPeru,
   searchUnseArgentina,
   searchUcentralChile,
+  searchUjiEspanha,
+  searchUpctEspanha,
+  searchUnileonEspanha,
+  searchUctPeru,
+  searchUmhEspanha,
+  searchZamoranoHonduras,
+  searchUnaeEquador,
+  searchUeesEquador,
+  searchOrtUruguai,
+  searchUcjcEspanha,
+  searchUpecEquador,
+  searchUnajPeru,
+  searchAliciaPeru,
+  searchRraaeEquador,
+  searchDuzceTurquia,
+  searchHelsinkiFinlandia,
+  searchGeorgiaTechUsa,
+  searchSunyUsa,
+  searchUsherbrookeCanada,
+  searchKastamonuTurquia,
+  searchSuaTanzania,
+  searchEgeTurquia,
+  searchBaskentTurquia,
+  searchKarabukTurquia,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -2990,6 +3014,126 @@ function verifySingleExtensionRuntime(
       return typeof searchUcentralChile === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo RI UCentral indisponível' };
+
+    case 'ext_search_uji_es':
+      return typeof searchUjiEspanha === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Repositori UJI indisponível' };
+
+    case 'ext_search_upct_es':
+      return typeof searchUpctEspanha === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UPCT indisponível' };
+
+    case 'ext_search_unileon_es':
+      return typeof searchUnileonEspanha === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo BULERIA ULE indisponível' };
+
+    case 'ext_search_uct_pe':
+      return typeof searchUctPeru === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UCT indisponível' };
+
+    case 'ext_search_umh_es':
+      return typeof searchUmhEspanha === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UMH indisponível' };
+
+    case 'ext_search_zamorano_hn':
+      return typeof searchZamoranoHonduras === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo BD Zamorano indisponível' };
+
+    case 'ext_search_unae_ec':
+      return typeof searchUnaeEquador === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNAE indisponível' };
+
+    case 'ext_search_uees_ec':
+      return typeof searchUeesEquador === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UEES indisponível' };
+
+    case 'ext_search_ort_uy':
+      return typeof searchOrtUruguai === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RAD ORT indisponível' };
+
+    case 'ext_search_ucjc_es':
+      return typeof searchUcjcEspanha === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UCJC indisponível' };
+
+    case 'ext_search_upec_ec':
+      return typeof searchUpecEquador === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UPEC indisponível' };
+
+    case 'ext_search_unaj_pe':
+      return typeof searchUnajPeru === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNAJ indisponível' };
+
+    case 'ext_search_alicia_pe':
+      return typeof searchAliciaPeru === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ALICIA CONCYTEC indisponível' };
+
+    case 'ext_search_rraae_ec':
+      return typeof searchRraaeEquador === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RRAAE CEDIA indisponível' };
+
+    case 'ext_search_duzce_tr':
+      return typeof searchDuzceTurquia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Düzce Open Access indisponível' };
+
+    case 'ext_search_helsinki_fi':
+      return typeof searchHelsinkiFinlandia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HELDA Helsinki indisponível' };
+
+    case 'ext_search_gatech_us':
+      return typeof searchGeorgiaTechUsa === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo SMARTech Georgia Tech indisponível' };
+
+    case 'ext_search_suny_us':
+      return typeof searchSunyUsa === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo SOAR SUNY indisponível' };
+
+    case 'ext_search_usherbrooke_ca':
+      return typeof searchUsherbrookeCanada === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Savoirs UdeS indisponível' };
+
+    case 'ext_search_kastamonu_tr':
+      return typeof searchKastamonuTurquia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Kastamonu Open Access indisponível' };
+
+    case 'ext_search_sua_tz':
+      return typeof searchSuaTanzania === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo SUAIRE indisponível' };
+
+    case 'ext_search_ege_tr':
+      return typeof searchEgeTurquia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Ege Open Access indisponível' };
+
+    case 'ext_search_baskent_tr':
+      return typeof searchBaskentTurquia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Başkent Open Access indisponível' };
+
+    case 'ext_search_karabuk_tr':
+      return typeof searchKarabukTurquia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Karabük Open Access indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

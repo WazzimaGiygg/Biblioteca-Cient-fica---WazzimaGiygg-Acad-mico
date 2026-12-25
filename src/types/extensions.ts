@@ -501,6 +501,30 @@ export type ExtensionId =
   | 'ext_search_unah_pe'
   | 'ext_search_unse_ar'
   | 'ext_search_ucentral_cl'
+  | 'ext_search_uji_es'
+  | 'ext_search_upct_es'
+  | 'ext_search_unileon_es'
+  | 'ext_search_uct_pe'
+  | 'ext_search_umh_es'
+  | 'ext_search_zamorano_hn'
+  | 'ext_search_unae_ec'
+  | 'ext_search_uees_ec'
+  | 'ext_search_ort_uy'
+  | 'ext_search_ucjc_es'
+  | 'ext_search_upec_ec'
+  | 'ext_search_unaj_pe'
+  | 'ext_search_alicia_pe'
+  | 'ext_search_rraae_ec'
+  | 'ext_search_duzce_tr'
+  | 'ext_search_helsinki_fi'
+  | 'ext_search_gatech_us'
+  | 'ext_search_suny_us'
+  | 'ext_search_usherbrooke_ca'
+  | 'ext_search_kastamonu_tr'
+  | 'ext_search_sua_tz'
+  | 'ext_search_ege_tr'
+  | 'ext_search_baskent_tr'
+  | 'ext_search_karabuk_tr'
   | 'ext_realtime_unified'
   | 'ext_duplicate_bots'
   | 'ext_scholar_importer'
@@ -5582,6 +5606,246 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
     required: false,
     defaultEnabled: true,
     repoMode: 'ucentral_cl',
+  },
+  {
+    id: 'ext_search_uji_es',
+    name: 'Buscador Repositori UJI (Espanha)',
+    description: 'Repositório institucional DSpace 7 da Universitat Jaume I (Espanha).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'uji_es',
+  },
+  {
+    id: 'ext_search_upct_es',
+    name: 'Buscador RI UPCT (Espanha)',
+    description: 'Repositório institucional DSpace 7 da Universidad Politécnica de Cartagena (Espanha).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'upct_es',
+  },
+  {
+    id: 'ext_search_unileon_es',
+    name: 'Buscador BULERIA ULE (Espanha)',
+    description: 'Repositório institucional DSpace 7 da Universidad de León (Espanha).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unileon_es',
+  },
+  {
+    id: 'ext_search_uct_pe',
+    name: 'Buscador RI UCT (Peru)',
+    description: 'Repositório institucional DSpace 7 da Universidad Católica de Trujillo (Peru).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'uct_pe',
+  },
+  {
+    id: 'ext_search_umh_es',
+    name: 'Buscador RI UMH (Espanha)',
+    description: 'Repositório institucional DSpace 7 da Universidad Miguel Hernández de Elche (Espanha).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'umh_es',
+  },
+  {
+    id: 'ext_search_zamorano_hn',
+    name: 'Buscador BD Zamorano (Honduras)',
+    description: 'Biblioteca digital DSpace 7 da Universidad Zamorano (Honduras).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'zamorano_hn',
+  },
+  {
+    id: 'ext_search_unae_ec',
+    name: 'Buscador RI UNAE (Equador)',
+    description: 'Repositório institucional DSpace 7 da Universidad Nacional de Educación (Equador).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unae_ec',
+  },
+  {
+    id: 'ext_search_uees_ec',
+    name: 'Buscador RI UEES (Equador)',
+    description: 'Repositório institucional DSpace 7 da Universidad Espíritu Santo (Equador).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'uees_ec',
+  },
+  {
+    id: 'ext_search_ort_uy',
+    name: 'Buscador RAD ORT (Uruguai)',
+    description: 'Repositório acadêmico DSpace 7 da Universidad ORT Uruguay (Uruguai).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ort_uy',
+  },
+  {
+    id: 'ext_search_ucjc_es',
+    name: 'Buscador RI UCJC (Espanha)',
+    description: 'Repositório institucional DSpace 7 da Universidad Camilo José Cela (Espanha).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ucjc_es',
+  },
+  {
+    id: 'ext_search_upec_ec',
+    name: 'Buscador RI UPEC (Equador)',
+    description: 'Repositório institucional DSpace 7 da Universidad Politécnica Estatal del Carchi (Equador).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'upec_ec',
+  },
+  {
+    id: 'ext_search_unaj_pe',
+    name: 'Buscador RI UNAJ (Peru)',
+    description: 'Repositório institucional DSpace 7 da Universidad Nacional de Juliaca (Peru).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unaj_pe',
+  },
+  {
+    id: 'ext_search_alicia_pe',
+    name: 'Buscador ALICIA CONCYTEC (Peru)',
+    description: 'Agregador nacional VuFind de ciência aberta do Peru (CONCYTEC — mais de 210 mil registros).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'alicia_pe',
+  },
+  {
+    id: 'ext_search_rraae_ec',
+    name: 'Buscador RRAAE CEDIA (Equador)',
+    description: 'Rede nacional VuFind de repositórios de acesso aberto do Equador (CEDIA — mais de 128 mil registros).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'rraae_ec',
+  },
+  {
+    id: 'ext_search_duzce_tr',
+    name: 'Buscador Düzce Open Access (Turquia)',
+    description: 'Repositório institucional DSpace 7 da Düzce University (Turquia).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'duzce_tr',
+  },
+  {
+    id: 'ext_search_helsinki_fi',
+    name: 'Buscador HELDA Helsinki (Finlândia)',
+    description: 'Repositório institucional DSpace 7 da Universidade de Helsinque (Finlândia).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'helsinki_fi',
+  },
+  {
+    id: 'ext_search_gatech_us',
+    name: 'Buscador SMARTech Georgia Tech (EUA)',
+    description: 'Repositório institucional DSpace 7 do Georgia Institute of Technology (EUA).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'gatech_us',
+  },
+  {
+    id: 'ext_search_suny_us',
+    name: 'Buscador SOAR SUNY (EUA)',
+    description: 'Repositório institucional DSpace 7 da State University of New York (EUA).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'suny_us',
+  },
+  {
+    id: 'ext_search_usherbrooke_ca',
+    name: 'Buscador Savoirs UdeS (Canadá)',
+    description: 'Repositório institucional DSpace 7 da Université de Sherbrooke (Canadá).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'usherbrooke_ca',
+  },
+  {
+    id: 'ext_search_kastamonu_tr',
+    name: 'Buscador Kastamonu Open Access (Turquia)',
+    description: 'Repositório institucional DSpace 7 da Kastamonu University (Turquia).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'kastamonu_tr',
+  },
+  {
+    id: 'ext_search_sua_tz',
+    name: 'Buscador SUAIRE (Tanzânia)',
+    description: 'Repositório institucional DSpace 7 da Sokoine University of Agriculture (Tanzânia).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'sua_tz',
+  },
+  {
+    id: 'ext_search_ege_tr',
+    name: 'Buscador Ege Open Access (Turquia)',
+    description: 'Repositório institucional DSpace 7 da Ege University (Turquia).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ege_tr',
+  },
+  {
+    id: 'ext_search_baskent_tr',
+    name: 'Buscador Başkent Open Access (Turquia)',
+    description: 'Repositório institucional DSpace 7 da Başkent University (Turquia).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'baskent_tr',
+  },
+  {
+    id: 'ext_search_karabuk_tr',
+    name: 'Buscador Karabük Open Access (Turquia)',
+    description: 'Repositório institucional DSpace 7 da Karabük University (Turquia).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'karabuk_tr',
   },
   {
     id: 'ext_realtime_unified',
