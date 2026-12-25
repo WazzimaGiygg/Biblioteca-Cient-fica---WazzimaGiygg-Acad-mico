@@ -22,6 +22,7 @@ import {
   Minus,
   Plus,
   List,
+  ShieldAlert,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useExtensions } from '../context/ExtensionContext';
@@ -50,6 +51,8 @@ import {
 import { useToast } from './ToastContainer';
 import { CitationModal } from './CitationModal';
 import { AuthorProfileModal } from './AuthorProfileModal';
+import { UntrustedArticleModal, UntrustedWarningBanner } from './UntrustedArticleModal';
+import { findUntrustedArticle } from '../utils/untrustedArticles';
 import { getSavedLibraryMap, pushReadingHistory, toggleArticleInLibrary } from '../utils/scholarStorage';
 import { formatExternalUrl } from '../utils/linkUtils';
 import { isTextCopyBlockedOnProtectedProse } from '../utils/contentProtection';
@@ -61,8 +64,13 @@ interface ArticleReaderPageProps {
 }
 
 export function ArticleReaderPage({ uid, onNavigate }: ArticleReaderPageProps) {
-  const { isAdmin } = useAuth();
-  const { isExtensionEnabled } = useExtensions();
+  const { user, isAdmin } = useAuth();
+  const {
+    isExtensionEnabled,
+    untrustedIndex,
+    upsertUntrustedArticle,
+    removeUntrustedArticle,
+  } = useExtensions();
   const { locale, t } = useI18n();
   const { showToast } = useToast();
   const wikimediaAntiCopyEnabled = isExtensionEnabled('ext_wikimedia_anti_copy');
@@ -83,6 +91,7 @@ export function ArticleReaderPage({ uid, onNavigate }: ArticleReaderPageProps) {
   const [savedIds, setSavedIds] = useState<string[]>(getSavedArticleIds);
   const [crossrefRefs, setCrossrefRefs] = useState<ScholarReferenceItem[]>([]);
   const [loadingCrossrefRefs, setLoadingCrossrefRefs] = useState(false);
+  const [untrustedModalOpen, setUntrustedModalOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -370,6 +379,20 @@ export function ArticleReaderPage({ uid, onNavigate }: ArticleReaderPageProps) {
               <span>{t.actions.edit}</span>
             </button>
           )}
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => setUntrustedModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 min-h-[40px] rounded-full bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <ShieldAlert className="w-4 h-4" />
+              <span>
+                {findUntrustedArticle(article, untrustedIndex)
+                  ? 'Gerenciar sinalização'
+                  : 'Sinalizar não confiável'}
+              </span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setCitationModalOpen(true)}
@@ -422,6 +445,18 @@ export function ArticleReaderPage({ uid, onNavigate }: ArticleReaderPageProps) {
             <h1 className="text-xl sm:text-4xl font-bold text-slate-900 dark:text-white leading-tight mb-4 sm:mb-5 text-balance break-words">
               {article.title}
             </h1>
+
+            {(() => {
+              const untrustedRec = findUntrustedArticle(article, untrustedIndex);
+              if (!untrustedRec) return null;
+              return (
+                <UntrustedWarningBanner
+                  record={untrustedRec}
+                  isAdmin={isAdmin}
+                  onManage={() => setUntrustedModalOpen(true)}
+                />
+              );
+            })()}
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-5 tabular-nums">
               <span className="inline-flex items-center gap-1.5">
@@ -885,6 +920,32 @@ export function ArticleReaderPage({ uid, onNavigate }: ArticleReaderPageProps) {
         onFilterLibraryByAuthor={(name) => onNavigate({ page: 'articles', initialQuery: `author:"${name}"` })}
         onOpenLocalArticle={(targetUid) => onNavigate({ page: 'view-article', uid: targetUid })}
         onCiteArticle={(art) => setCitationTarget(art)}
+      />
+
+      <UntrustedArticleModal
+        open={untrustedModalOpen}
+        article={article}
+        existingRecord={findUntrustedArticle(article, untrustedIndex)}
+        adminEmail={user?.email}
+        onClose={() => setUntrustedModalOpen(false)}
+        onSave={async (record) => {
+          const { syncedWithCloud } = await upsertUntrustedArticle(record, user?.email);
+          showToast(
+            syncedWithCloud
+              ? 'Artigo sinalizado como não confiável e sincronizado!'
+              : 'Artigo sinalizado como não confiável (salvo em cache local).',
+            'warning',
+          );
+        }}
+        onRemove={async (recordId) => {
+          const { syncedWithCloud } = await removeUntrustedArticle(recordId, user?.email);
+          showToast(
+            syncedWithCloud
+              ? 'Sinalização removida com sucesso!'
+              : 'Sinalização removida localmente.',
+            'success',
+          );
+        }}
       />
     </main>
   );

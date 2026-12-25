@@ -6852,6 +6852,64 @@ async function startServer() {
       customExtensionApps: Array.isArray(body.customExtensionApps)
         ? body.customExtensionApps.slice(0, 40)
         : [],
+      untrustedArticles: Array.isArray(body.untrustedArticles)
+        ? (() => {
+            const seen = new Set<string>();
+            const clean: Record<string, unknown>[] = [];
+            for (const entry of body.untrustedArticles) {
+              if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+              const obj = entry as Record<string, unknown>;
+              const id = typeof obj.id === 'string' ? obj.id.trim().slice(0, 160) : '';
+              const title = typeof obj.title === 'string' ? obj.title.trim().slice(0, 300) : '';
+              if (!id || !title || seen.has(id)) continue;
+              seen.add(id);
+              let safeUrl: string | undefined;
+              if (typeof obj.originalUrl === 'string' && obj.originalUrl.trim()) {
+                try {
+                  const parsed = new URL(obj.originalUrl.trim());
+                  if ((parsed.protocol === 'https:' || parsed.protocol === 'http:') && !parsed.username && !parsed.password) {
+                    safeUrl = obj.originalUrl.trim().slice(0, 500);
+                  }
+                } catch {
+                  safeUrl = undefined;
+                }
+              }
+              const item: Record<string, unknown> = {
+                id,
+                title,
+                reason:
+                  typeof obj.reason === 'string' && obj.reason.trim()
+                    ? obj.reason.trim().slice(0, 500)
+                    : 'Marcado como não confiável pela administração.',
+                flaggedAt:
+                  typeof obj.flaggedAt === 'string' && Number.isFinite(Date.parse(obj.flaggedAt))
+                    ? obj.flaggedAt
+                    : new Date().toISOString(),
+              };
+              if (typeof obj.sourceRepo === 'string' && obj.sourceRepo.trim()) item.sourceRepo = obj.sourceRepo.trim().slice(0, 120);
+              if (typeof obj.doi === 'string' && obj.doi.trim()) item.doi = obj.doi.trim().toLowerCase().slice(0, 160);
+              if (typeof obj.openAlexId === 'string' && obj.openAlexId.trim()) item.openAlexId = obj.openAlexId.trim().toLowerCase().slice(0, 120);
+              if (typeof obj.pmid === 'string' && obj.pmid.trim()) item.pmid = obj.pmid.trim().toLowerCase().slice(0, 64);
+              if (safeUrl) item.originalUrl = safeUrl;
+              if (typeof obj.uid === 'string' && obj.uid.trim()) item.uid = obj.uid.trim().slice(0, 160);
+              if (typeof obj.articleId === 'string' && obj.articleId.trim()) item.articleId = obj.articleId.trim().slice(0, 160);
+              if (Array.isArray(obj.authors)) {
+                const authors = obj.authors
+                  .map((a) => (typeof a === 'string' ? a.trim().slice(0, 100) : ''))
+                  .filter(Boolean)
+                  .slice(0, 10);
+                if (authors.length > 0) item.authors = authors;
+              }
+              if (typeof obj.year === 'string' && /^\d{4}$/.test(obj.year.trim())) item.year = obj.year.trim();
+              if (typeof obj.flaggedByEmail === 'string' && obj.flaggedByEmail.trim()) {
+                item.flaggedByEmail = obj.flaggedByEmail.trim().slice(0, 120);
+              }
+              clean.push(item);
+              if (clean.length >= 500) break;
+            }
+            return clean;
+          })()
+        : [],
       updatedAt: new Date().toISOString(),
       updatedByEmail: typeof body.updatedByEmail === 'string' ? body.updatedByEmail.slice(0, 120) : undefined,
     };

@@ -1,19 +1,32 @@
 import { useEffect, useState } from 'react';
-import { X, ExternalLink, FileText, Quote, BookMarked, List } from 'lucide-react';
+import { X, ExternalLink, FileText, Quote, BookMarked, List, ShieldAlert } from 'lucide-react';
 import type { Article } from '../types/academico';
+import type { UntrustedArticleRecord } from '../types/extensions';
 import { useI18n } from '../i18n/I18nContext';
 import { formatDate, getLanguageLabel, getTypeLabel, sanitizeHtml } from '../utils/formatters';
 import { formatExternalUrl } from '../utils/linkUtils';
 import { fetchReferencesByDoi, type ScholarReferenceItem } from '../services/multiRepoService';
+import { UntrustedWarningBanner } from './UntrustedArticleModal';
 
 interface QuickViewModalProps {
   article: Article | null;
+  untrustedRecord?: UntrustedArticleRecord | null;
+  isAdmin?: boolean;
+  onManageUntrusted?: (article: Article) => void;
   onClose: () => void;
   onReadFull: (article: Article) => void;
   onCite?: (article: Article) => void;
 }
 
-export function QuickViewModal({ article, onClose, onReadFull, onCite }: QuickViewModalProps) {
+export function QuickViewModal({
+  article,
+  untrustedRecord = null,
+  isAdmin = false,
+  onManageUntrusted,
+  onClose,
+  onReadFull,
+  onCite,
+}: QuickViewModalProps) {
   const { locale, t } = useI18n();
   const [references, setReferences] = useState<ScholarReferenceItem[]>([]);
   const [loadingRefs, setLoadingRefs] = useState(false);
@@ -79,6 +92,14 @@ export function QuickViewModal({ article, onClose, onReadFull, onCite }: QuickVi
         </div>
 
         <div className="p-4 sm:p-6 space-y-4">
+          {untrustedRecord && (
+            <UntrustedWarningBanner
+              record={untrustedRecord}
+              isAdmin={isAdmin}
+              onManage={onManageUntrusted ? () => onManageUntrusted(article) : undefined}
+            />
+          )}
+
           <div className="text-sm text-emerald-800 dark:text-emerald-400 font-medium break-words">
             <span className="font-bold text-slate-700 dark:text-slate-300">{t.articles.authors}:</span>{' '}
             {article.authors.length > 0 ? article.authors.join('; ') : t.articles.unknownAuthor}
@@ -226,6 +247,19 @@ export function QuickViewModal({ article, onClose, onReadFull, onCite }: QuickVi
           )}
 
           <div className="pt-2 flex flex-wrap justify-end gap-2">
+            {isAdmin && onManageUntrusted && (
+              <button
+                type="button"
+                onClick={() => onManageUntrusted(article)}
+                className="inline-flex items-center gap-1.5 px-4 min-h-[42px] rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-sm font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-colors cursor-pointer mr-auto"
+              >
+                <ShieldAlert className="w-4 h-4" />
+                <span>
+                  {untrustedRecord ? 'Gerenciar sinalização' : 'Sinalizar não confiável'}
+                </span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={onClose}

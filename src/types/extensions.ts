@@ -574,6 +574,23 @@ export interface UserManagementAppOverride {
   customConfig?: Record<string, unknown>;
 }
 
+export interface UntrustedArticleRecord {
+  id: string;
+  title: string;
+  reason: string;
+  sourceRepo?: string;
+  doi?: string;
+  openAlexId?: string;
+  pmid?: string;
+  originalUrl?: string;
+  uid?: string;
+  articleId?: string;
+  authors?: string[];
+  year?: string;
+  flaggedAt: string;
+  flaggedByEmail?: string;
+}
+
 export interface AdminSystemSettings {
   version: string;
   strictBootGate: boolean;
@@ -590,6 +607,7 @@ export interface AdminSystemSettings {
   extensionOverrides?: Partial<Record<ExtensionId, ExtensionAppOverride>>;
   customExtensionApps?: CustomEditableApp[];
   userManagementApp?: UserManagementAppOverride;
+  untrustedArticles?: UntrustedArticleRecord[];
   updatedAt: string;
   updatedByEmail?: string;
 }
@@ -5959,6 +5977,7 @@ export function createDefaultAdminSettings(): AdminSystemSettings {
     extensionOverrides: {},
     customExtensionApps: [],
     userManagementApp: {},
+    untrustedArticles: [],
     updatedAt: new Date().toISOString(),
   };
 }

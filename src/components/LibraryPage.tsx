@@ -31,6 +31,7 @@ import {
   Copy,
   BookMarked,
   ShieldCheck,
+  ShieldAlert,
   GraduationCap,
   Trash2,
   Atom,
@@ -675,6 +676,8 @@ import { AuthorProfileModal } from './AuthorProfileModal';
 import { ResearchAlertsModal } from './ResearchAlertsModal';
 import { DatabaseImporterModal } from './DatabaseImporterModal';
 import { GoogleScholarModal } from './GoogleScholarModal';
+import { UntrustedArticleModal, UntrustedWarningBanner } from './UntrustedArticleModal';
+import { findUntrustedArticle } from '../utils/untrustedArticles';
 import { useToast } from './ToastContainer';
 
 interface LibraryPageProps {
@@ -716,7 +719,15 @@ function HighlightText({ text, terms }: { text: string; terms: string[] }) {
 
 export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPageProps) {
   const { user, isAdmin } = useAuth();
-  const { settings, isExtensionEnabled, enabledRepoModes, effectiveTheme } = useExtensions();
+  const {
+    settings,
+    isExtensionEnabled,
+    enabledRepoModes,
+    effectiveTheme,
+    untrustedIndex,
+    upsertUntrustedArticle,
+    removeUntrustedArticle,
+  } = useExtensions();
   const { locale, t } = useI18n();
   const { showToast } = useToast();
 
@@ -795,6 +806,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
   const [robotsModalOpen, setRobotsModalOpen] = useState(false);
   const [robotsModalInitialDomain, setRobotsModalInitialDomain] = useState('');
   const [importingId, setImportingId] = useState<string | null>(null);
+  const [untrustedModalArticle, setUntrustedModalArticle] = useState<Article | null>(null);
   const [profileAuthor, setProfileAuthor] = useState<string | null>(null);
 
   useEffect(() => {
@@ -8760,11 +8772,14 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 );
                 const pubYear = getSafeYear(article.lastModified || article.createdAt || article.timestamp);
                 const noteOpen = editingNoteId === article.id;
+                const untrustedRecord = findUntrustedArticle(article, untrustedIndex);
 
                 return (
                   <article
                     key={article.id}
-                    className="py-6 first:pt-4 last:pb-2 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 -mx-3 px-3 rounded-xl transition-colors"
+                    className={`py-6 first:pt-4 last:pb-2 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 -mx-3 px-3 rounded-xl transition-colors ${
+                      untrustedRecord ? 'border-l-4 border-rose-500 pl-4 bg-rose-50/20 dark:bg-rose-950/10' : ''
+                    }`}
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0 flex-1">
@@ -8866,6 +8881,16 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                         {formatDate(article.lastModified, locale)}
                       </span>
                     </div>
+
+                    {/* Untrusted Warning Banner */}
+                    {untrustedRecord && (
+                      <UntrustedWarningBanner
+                        record={untrustedRecord}
+                        isAdmin={isAdmin}
+                        compact
+                        onManage={() => setUntrustedModalArticle(article)}
+                      />
+                    )}
 
                     {/* Abstract Snippet */}
                     {article.description && (
@@ -9122,6 +9147,23 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                             </button>
                           );
                         })()}
+
+                        {isAdmin && (
+                          <button
+                            type="button"
+                            onClick={() => setUntrustedModalArticle(article)}
+                            className={`inline-flex items-center gap-1 font-semibold hover:underline transition-colors cursor-pointer ${
+                              untrustedRecord
+                                ? 'text-rose-700 dark:text-rose-400'
+                                : 'text-rose-600 dark:text-rose-400'
+                            }`}
+                          >
+                            <ShieldAlert className="w-3.5 h-3.5" />
+                            <span>
+                              {untrustedRecord ? 'Gerenciar sinalização' : 'Sinalizar não confiável'}
+                            </span>
+                          </button>
+                        )}
                       </div>
 
                       <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
@@ -9219,9 +9261,38 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
 
       <QuickViewModal
         article={quickViewArticle}
+        untrustedRecord={findUntrustedArticle(quickViewArticle, untrustedIndex)}
+        isAdmin={isAdmin}
+        onManageUntrusted={(art) => setUntrustedModalArticle(art)}
         onClose={() => setQuickViewArticle(null)}
         onReadFull={(art) => void handleOpenArticle(art)}
         onCite={(art) => setCitationArticle(art)}
+      />
+
+      <UntrustedArticleModal
+        open={Boolean(untrustedModalArticle)}
+        article={untrustedModalArticle}
+        existingRecord={findUntrustedArticle(untrustedModalArticle, untrustedIndex)}
+        adminEmail={user?.email}
+        onClose={() => setUntrustedModalArticle(null)}
+        onSave={async (record) => {
+          const { syncedWithCloud } = await upsertUntrustedArticle(record, user?.email);
+          showToast(
+            syncedWithCloud
+              ? 'Artigo sinalizado como não confiável e sincronizado!'
+              : 'Artigo sinalizado como não confiável (salvo em cache local).',
+            'warning',
+          );
+        }}
+        onRemove={async (recordId) => {
+          const { syncedWithCloud } = await removeUntrustedArticle(recordId, user?.email);
+          showToast(
+            syncedWithCloud
+              ? 'Sinalização removida com sucesso!'
+              : 'Sinalização removida localmente.',
+            'success',
+          );
+        }}
       />
 
       <CitationModal article={citationArticle} onClose={() => setCitationArticle(null)} />

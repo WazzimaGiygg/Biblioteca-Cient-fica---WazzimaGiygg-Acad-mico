@@ -21,6 +21,7 @@ import {
 } from '../types/extensions';
 import { isValidAppearanceTheme } from '../types/theme';
 import { normalizeRedirectPrefix } from '../utils/linkUtils';
+import { sanitizeUntrustedArticles } from '../utils/untrustedArticles';
 import { SYSTEM_CONFIG_ARTICLE_DOC_ID } from './academicoService';
 
 const SETTINGS_STORAGE_KEY = 'wazzimagiygg_wad08_settings_v1';
@@ -184,6 +185,7 @@ export function sanitizeSettings(
     extensionOverrides,
     customExtensionApps,
     userManagementApp,
+    untrustedArticles: sanitizeUntrustedArticles(raw.untrustedArticles),
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : defaults.updatedAt,
     updatedByEmail: typeof raw.updatedByEmail === 'string' ? raw.updatedByEmail : undefined,
   };

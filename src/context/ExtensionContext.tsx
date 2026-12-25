@@ -6,6 +6,7 @@ import {
   type ExtensionBootStatus,
   type ExtensionId,
   type ExtensionLoadDiagnostic,
+  type UntrustedArticleRecord,
 } from '../types/extensions';
 import type { DataSourceMode } from '../types/academico';
 import { type AppearanceTheme } from '../types/theme';
@@ -22,6 +23,11 @@ import {
   buildAndVerifyExtensionDiagnostics,
   isExtensionBootVerified,
 } from '../utils/extensionIntegrity';
+import {
+  buildUntrustedIndex,
+  sanitizeUntrustedArticles,
+  type UntrustedIndex,
+} from '../utils/untrustedArticles';
 
 interface ExtensionContextValue {
   bootStatus: ExtensionBootStatus;
@@ -48,6 +54,16 @@ interface ExtensionContextValue {
   setActiveTheme: (theme: AppearanceTheme) => void;
   setAdminDefaultTheme: (
     theme: AppearanceTheme,
+    adminEmail?: string | null,
+  ) => Promise<{ syncedWithCloud: boolean }>;
+  untrustedArticles: UntrustedArticleRecord[];
+  untrustedIndex: UntrustedIndex;
+  upsertUntrustedArticle: (
+    record: UntrustedArticleRecord,
+    adminEmail?: string | null,
+  ) => Promise<{ syncedWithCloud: boolean }>;
+  removeUntrustedArticle: (
+    recordId: string,
     adminEmail?: string | null,
   ) => Promise<{ syncedWithCloud: boolean }>;
 }
@@ -224,6 +240,33 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
     [updateSettings],
   );
 
+  const untrustedArticles = useMemo<UntrustedArticleRecord[]>(
+    () => sanitizeUntrustedArticles(settings.untrustedArticles),
+    [settings.untrustedArticles],
+  );
+
+  const untrustedIndex = useMemo<UntrustedIndex>(
+    () => buildUntrustedIndex(untrustedArticles),
+    [untrustedArticles],
+  );
+
+  const upsertUntrustedArticle = useCallback(
+    async (record: UntrustedArticleRecord, adminEmail?: string | null) => {
+      const existing = untrustedArticles.filter((r) => r.id !== record.id);
+      const nextList = sanitizeUntrustedArticles([record, ...existing]);
+      return updateSettings({ untrustedArticles: nextList }, adminEmail);
+    },
+    [untrustedArticles, updateSettings],
+  );
+
+  const removeUntrustedArticle = useCallback(
+    async (recordId: string, adminEmail?: string | null) => {
+      const nextList = untrustedArticles.filter((r) => r.id !== recordId);
+      return updateSettings({ untrustedArticles: nextList }, adminEmail);
+    },
+    [untrustedArticles, updateSettings],
+  );
+
   const toggleExtension = useCallback(
     async (id: ExtensionId, enabled: boolean, adminEmail?: string | null) => {
       const def = EXTENSION_REGISTRY.find((e) => e.id === id);
@@ -311,6 +354,10 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
         effectiveTheme,
         setActiveTheme,
         setAdminDefaultTheme,
+        untrustedArticles,
+        untrustedIndex,
+        upsertUntrustedArticle,
+        removeUntrustedArticle,
       }}
     >
       {children}

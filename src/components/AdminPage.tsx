@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
   ShieldCheck,
+  ShieldAlert,
   Puzzle,
   Bot,
   Sliders,
@@ -57,12 +58,13 @@ import {
 import { useToast } from './ToastContainer';
 import { FirebaseFileExplorer } from './FirebaseFileExplorer';
 import { UserManagementPanel } from './UserManagementPanel';
+import { UntrustedArticlesPanel } from './UntrustedArticlesPanel';
 
 interface AdminPageProps {
   onNavigate: (route: AppRoute) => void;
 }
 
-type AdminTab = 'extensions' | 'database' | 'users' | 'bots' | 'settings' | 'changelog';
+type AdminTab = 'extensions' | 'database' | 'users' | 'bots' | 'untrusted' | 'settings' | 'changelog';
 
 export function AdminPage({ onNavigate }: AdminPageProps) {
   const { user, isAdmin, openLoginModal } = useAuth();
@@ -75,6 +77,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
     reloadExtensions,
     resetAllSettings,
     setAdminDefaultTheme,
+    untrustedArticles,
   } = useExtensions();
   const { showToast } = useToast();
 
@@ -390,6 +393,11 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 id: 'bots',
                 label: `Robôs Anti-Duplicatas (${botReport?.totalRedundantDocs ?? 0})`,
                 icon: Bot,
+              },
+              {
+                id: 'untrusted',
+                label: `Não Confiáveis (${untrustedArticles.length})`,
+                icon: ShieldAlert,
               },
               { id: 'settings', label: 'Configurações Gerais & Tempo Real', icon: Sliders },
               { id: 'changelog', label: `Ciclo de Updates ${APP_UPDATE_CYCLE}`, icon: History },
@@ -1433,6 +1441,9 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
           </div>
         </div>
       )}
+
+      {/* TAB: UNTRUSTED ARTICLES */}
+      {activeTab === 'untrusted' && <UntrustedArticlesPanel />}
 
       {/* TAB 4: WAD.08 UPDATE CYCLE CHANGELOG (WAD.08.6S.01) */}
       {activeTab === 'changelog' && (
