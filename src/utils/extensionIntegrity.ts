@@ -268,6 +268,18 @@ import {
   searchIberoMexico,
   searchUtnCostaRica,
   searchUniclaretianaColombia,
+  searchUfsjBrasil,
+  searchUnifalBrasil,
+  searchUrosarioColombia,
+  searchUdecChile,
+  searchUnasPeru,
+  searchUjatMexico,
+  searchUftChile,
+  searchUvmChile,
+  searchUnlzArgentina,
+  searchUnahPeru,
+  searchUnseArgentina,
+  searchUcentralChile,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -2918,6 +2930,66 @@ function verifySingleExtensionRuntime(
       return typeof searchUniclaretianaColombia === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo RI Uniclaretiana indisponível' };
+
+    case 'ext_search_ufsj_br':
+      return typeof searchUfsjBrasil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UFSJ indisponível' };
+
+    case 'ext_search_unifal_br':
+      return typeof searchUnifalBrasil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNIFAL-MG indisponível' };
+
+    case 'ext_search_urosario_co':
+      return typeof searchUrosarioColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI Univ. del Rosario indisponível' };
+
+    case 'ext_search_udec_cl':
+      return typeof searchUdecChile === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UdeC indisponível' };
+
+    case 'ext_search_unas_pe':
+      return typeof searchUnasPeru === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNAS indisponível' };
+
+    case 'ext_search_ujat_mx':
+      return typeof searchUjatMexico === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UJAT indisponível' };
+
+    case 'ext_search_uft_cl':
+      return typeof searchUftChile === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UFT indisponível' };
+
+    case 'ext_search_uvm_cl':
+      return typeof searchUvmChile === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UVM indisponível' };
+
+    case 'ext_search_unlz_ar':
+      return typeof searchUnlzArgentina === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNLZ indisponível' };
+
+    case 'ext_search_unah_pe':
+      return typeof searchUnahPeru === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNAH indisponível' };
+
+    case 'ext_search_unse_ar':
+      return typeof searchUnseArgentina === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNSE indisponível' };
+
+    case 'ext_search_ucentral_cl':
+      return typeof searchUcentralChile === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UCentral indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

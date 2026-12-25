@@ -489,6 +489,18 @@ export type ExtensionId =
   | 'ext_search_ibero_mx'
   | 'ext_search_utn_cr'
   | 'ext_search_uniclaretiana_co'
+  | 'ext_search_ufsj_br'
+  | 'ext_search_unifal_br'
+  | 'ext_search_urosario_co'
+  | 'ext_search_udec_cl'
+  | 'ext_search_unas_pe'
+  | 'ext_search_ujat_mx'
+  | 'ext_search_uft_cl'
+  | 'ext_search_uvm_cl'
+  | 'ext_search_unlz_ar'
+  | 'ext_search_unah_pe'
+  | 'ext_search_unse_ar'
+  | 'ext_search_ucentral_cl'
   | 'ext_realtime_unified'
   | 'ext_duplicate_bots'
   | 'ext_scholar_importer'
@@ -5450,6 +5462,126 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
     required: false,
     defaultEnabled: true,
     repoMode: 'uniclaretiana_co',
+  },
+  {
+    id: 'ext_search_ufsj_br',
+    name: 'Buscador RI UFSJ (Brasil)',
+    description: 'Repositório institucional DSpace 7 da Universidade Federal de São João del-Rei (Brasil).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ufsj_br',
+  },
+  {
+    id: 'ext_search_unifal_br',
+    name: 'Buscador RI UNIFAL-MG (Brasil)',
+    description: 'Repositório institucional DSpace 7 da Universidade Federal de Alfenas (Brasil).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unifal_br',
+  },
+  {
+    id: 'ext_search_urosario_co',
+    name: 'Buscador RI Univ. del Rosario (Colômbia)',
+    description: 'Repositório institucional DSpace 7 da Universidad del Rosario (Colômbia).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'urosario_co',
+  },
+  {
+    id: 'ext_search_udec_cl',
+    name: 'Buscador RI UdeC (Chile)',
+    description: 'Repositório institucional DSpace 7 da Universidad de Concepción (Chile).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'udec_cl',
+  },
+  {
+    id: 'ext_search_unas_pe',
+    name: 'Buscador RI UNAS (Peru)',
+    description: 'Repositório institucional DSpace 7 da Universidad Nacional Agraria de la Selva (Peru).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unas_pe',
+  },
+  {
+    id: 'ext_search_ujat_mx',
+    name: 'Buscador RI UJAT (México)',
+    description: 'Repositório institucional DSpace 7 da Universidad Juárez Autónoma de Tabasco (México).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ujat_mx',
+  },
+  {
+    id: 'ext_search_uft_cl',
+    name: 'Buscador RI UFT (Chile)',
+    description: 'Repositório institucional DSpace 7 da Universidad Finis Terrae (Chile).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'uft_cl',
+  },
+  {
+    id: 'ext_search_uvm_cl',
+    name: 'Buscador RI UVM (Chile)',
+    description: 'Repositório institucional DSpace 7 da Universidad Viña del Mar (Chile).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'uvm_cl',
+  },
+  {
+    id: 'ext_search_unlz_ar',
+    name: 'Buscador RI UNLZ (Argentina)',
+    description: 'Repositório institucional DSpace 7 da Universidad Nacional de Lomas de Zamora (Argentina).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unlz_ar',
+  },
+  {
+    id: 'ext_search_unah_pe',
+    name: 'Buscador RI UNAH (Peru)',
+    description: 'Repositório institucional DSpace 7 da Universidad Nacional Autónoma de Huanta (Peru).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unah_pe',
+  },
+  {
+    id: 'ext_search_unse_ar',
+    name: 'Buscador RI UNSE (Argentina)',
+    description: 'Repositório institucional DSpace 7 da Universidad Nacional de Santiago del Estero (Argentina).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unse_ar',
+  },
+  {
+    id: 'ext_search_ucentral_cl',
+    name: 'Buscador RI UCentral (Chile)',
+    description: 'Repositório institucional DSpace 7 da Universidad Central de Chile.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ucentral_cl',
   },
   {
     id: 'ext_realtime_unified',

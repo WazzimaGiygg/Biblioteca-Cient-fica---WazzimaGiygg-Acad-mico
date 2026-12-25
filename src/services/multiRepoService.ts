@@ -9781,6 +9781,162 @@ export async function searchUniclaretianaColombia(params: RepoSearchParams): Pro
   });
 }
 
+export async function searchUfsjBrasil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ufsj_br',
+    idPrefix: 'ufsj_br',
+    sourceRepo: 'RI UFSJ',
+    defaultJournal: 'RI UFSJ (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade Federal de São João del-Rei (Brasil).',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.ufsj.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnifalBrasil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifal_br',
+    idPrefix: 'unifal_br',
+    sourceRepo: 'RI UNIFAL-MG',
+    defaultJournal: 'RI UNIFAL-MG (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade Federal de Alfenas (Brasil).',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unifal-mg.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUrosarioColombia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/urosario_co',
+    idPrefix: 'urosario_co',
+    sourceRepo: 'RI Univ. del Rosario',
+    defaultJournal: 'RI Univ. del Rosario (Colômbia)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad del Rosario (Colômbia).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repository.urosario.edu.co/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUdecChile(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/udec_cl',
+    idPrefix: 'udec_cl',
+    sourceRepo: 'RI UdeC',
+    defaultJournal: 'RI UdeC (Chile)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad de Concepción (Chile).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.udec.cl/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnasPeru(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unas_pe',
+    idPrefix: 'unas_pe',
+    sourceRepo: 'RI UNAS',
+    defaultJournal: 'RI UNAS (Peru)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Nacional Agraria de la Selva (Peru).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unas.edu.pe/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUjatMexico(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ujat_mx',
+    idPrefix: 'ujat_mx',
+    sourceRepo: 'RI UJAT',
+    defaultJournal: 'RI UJAT (México)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Juárez Autónoma de Tabasco (México).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://ri.ujat.mx/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUftChile(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uft_cl',
+    idPrefix: 'uft_cl',
+    sourceRepo: 'RI UFT',
+    defaultJournal: 'RI UFT (Chile)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Finis Terrae (Chile).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.uft.cl/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUvmChile(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uvm_cl',
+    idPrefix: 'uvm_cl',
+    sourceRepo: 'RI UVM',
+    defaultJournal: 'RI UVM (Chile)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Viña del Mar (Chile).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.uvm.cl/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnlzArgentina(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unlz_ar',
+    idPrefix: 'unlz_ar',
+    sourceRepo: 'RI UNLZ',
+    defaultJournal: 'RI UNLZ (Argentina)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Nacional de Lomas de Zamora (Argentina).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unlz.edu.ar/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnahPeru(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unah_pe',
+    idPrefix: 'unah_pe',
+    sourceRepo: 'RI UNAH',
+    defaultJournal: 'RI UNAH (Peru)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Nacional Autónoma de Huanta (Peru).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unah.edu.pe/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnseArgentina(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unse_ar',
+    idPrefix: 'unse_ar',
+    sourceRepo: 'RI UNSE',
+    defaultJournal: 'RI UNSE (Argentina)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Nacional de Santiago del Estero (Argentina).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unse.edu.ar/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUcentralChile(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ucentral_cl',
+    idPrefix: 'ucentral_cl',
+    sourceRepo: 'RI UCentral',
+    defaultJournal: 'RI UCentral (Chile)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Central de Chile.',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.ucentral.cl/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -11706,6 +11862,54 @@ export async function searchAllActiveReposStreaming(
     uniclaretiana_co: {
       label: 'RI Uniclaretiana',
       fn: () => searchUniclaretianaColombia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ufsj_br: {
+      label: 'RI UFSJ',
+      fn: () => searchUfsjBrasil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifal_br: {
+      label: 'RI UNIFAL-MG',
+      fn: () => searchUnifalBrasil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    urosario_co: {
+      label: 'RI Univ. del Rosario',
+      fn: () => searchUrosarioColombia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    udec_cl: {
+      label: 'RI UdeC',
+      fn: () => searchUdecChile({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unas_pe: {
+      label: 'RI UNAS',
+      fn: () => searchUnasPeru({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ujat_mx: {
+      label: 'RI UJAT',
+      fn: () => searchUjatMexico({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uft_cl: {
+      label: 'RI UFT',
+      fn: () => searchUftChile({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uvm_cl: {
+      label: 'RI UVM',
+      fn: () => searchUvmChile({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unlz_ar: {
+      label: 'RI UNLZ',
+      fn: () => searchUnlzArgentina({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unah_pe: {
+      label: 'RI UNAH',
+      fn: () => searchUnahPeru({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unse_ar: {
+      label: 'RI UNSE',
+      fn: () => searchUnseArgentina({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ucentral_cl: {
+      label: 'RI UCentral',
+      fn: () => searchUcentralChile({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 

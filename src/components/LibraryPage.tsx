@@ -344,6 +344,18 @@ import {
   searchIberoMexico,
   searchUtnCostaRica,
   searchUniclaretianaColombia,
+  searchUfsjBrasil,
+  searchUnifalBrasil,
+  searchUrosarioColombia,
+  searchUdecChile,
+  searchUnasPeru,
+  searchUjatMexico,
+  searchUftChile,
+  searchUvmChile,
+  searchUnlzArgentina,
+  searchUnahPeru,
+  searchUnseArgentina,
+  searchUcentralChile,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -1334,7 +1346,19 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'udem_mx' ||
     dataSource === 'ibero_mx' ||
     dataSource === 'utn_cr' ||
-    dataSource === 'uniclaretiana_co';
+    dataSource === 'uniclaretiana_co' ||
+    dataSource === 'ufsj_br' ||
+    dataSource === 'unifal_br' ||
+    dataSource === 'urosario_co' ||
+    dataSource === 'udec_cl' ||
+    dataSource === 'unas_pe' ||
+    dataSource === 'ujat_mx' ||
+    dataSource === 'uft_cl' ||
+    dataSource === 'uvm_cl' ||
+    dataSource === 'unlz_ar' ||
+    dataSource === 'unah_pe' ||
+    dataSource === 'unse_ar' ||
+    dataSource === 'ucentral_cl';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -5768,6 +5792,114 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'ufsj_br') {
+        return searchUfsjBrasil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unifal_br') {
+        return searchUnifalBrasil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'urosario_co') {
+        return searchUrosarioColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'udec_cl') {
+        return searchUdecChile({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unas_pe') {
+        return searchUnasPeru({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ujat_mx') {
+        return searchUjatMexico({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uft_cl') {
+        return searchUftChile({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uvm_cl') {
+        return searchUvmChile({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unlz_ar') {
+        return searchUnlzArgentina({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unah_pe') {
+        return searchUnahPeru({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unse_ar') {
+        return searchUnseArgentina({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ucentral_cl') {
+        return searchUcentralChile({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -6502,6 +6634,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'ibero_mx' ||
       dataSource === 'utn_cr' ||
       dataSource === 'uniclaretiana_co' ||
+      dataSource === 'ufsj_br' ||
+      dataSource === 'unifal_br' ||
+      dataSource === 'urosario_co' ||
+      dataSource === 'udec_cl' ||
+      dataSource === 'unas_pe' ||
+      dataSource === 'ujat_mx' ||
+      dataSource === 'uft_cl' ||
+      dataSource === 'uvm_cl' ||
+      dataSource === 'unlz_ar' ||
+      dataSource === 'unah_pe' ||
+      dataSource === 'unse_ar' ||
+      dataSource === 'ucentral_cl' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -7292,6 +7436,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'ibero_mx', label: 'RI IBERO (México)', icon: GraduationCap },
                 { id: 'utn_cr', label: 'RI UTN (Costa Rica)', icon: School },
                 { id: 'uniclaretiana_co', label: 'RI Uniclaretiana (Colômbia)', icon: School },
+                { id: 'ufsj_br', label: 'RI UFSJ (Brasil)', icon: GraduationCap },
+                { id: 'unifal_br', label: 'RI UNIFAL-MG (Brasil)', icon: GraduationCap },
+                { id: 'urosario_co', label: 'RI Univ. del Rosario (Colômbia)', icon: Landmark },
+                { id: 'udec_cl', label: 'RI UdeC (Chile)', icon: GraduationCap },
+                { id: 'unas_pe', label: 'RI UNAS (Peru)', icon: Leaf },
+                { id: 'ujat_mx', label: 'RI UJAT (México)', icon: GraduationCap },
+                { id: 'uft_cl', label: 'RI UFT (Chile)', icon: GraduationCap },
+                { id: 'uvm_cl', label: 'RI UVM (Chile)', icon: GraduationCap },
+                { id: 'unlz_ar', label: 'RI UNLZ (Argentina)', icon: GraduationCap },
+                { id: 'unah_pe', label: 'RI UNAH (Peru)', icon: School },
+                { id: 'unse_ar', label: 'RI UNSE (Argentina)', icon: School },
+                { id: 'ucentral_cl', label: 'RI UCentral (Chile)', icon: School },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>

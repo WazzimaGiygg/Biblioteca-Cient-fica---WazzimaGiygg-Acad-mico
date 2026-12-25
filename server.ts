@@ -6032,6 +6032,114 @@ async function startServer() {
     });
   });
 
+  app.post('/api/repos/ufsj_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ufsj.edu.br',
+      fallbackHandleOrigin: 'https://repositorio.ufsj.edu.br/handle',
+      defaultTerm: 'educacao',
+      label: 'RI UFSJ',
+    });
+  });
+
+  app.post('/api/repos/unifal_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unifal-mg.edu.br',
+      fallbackHandleOrigin: 'https://repositorio.unifal-mg.edu.br/handle',
+      defaultTerm: 'educacao',
+      label: 'RI UNIFAL-MG',
+    });
+  });
+
+  app.post('/api/repos/urosario_co', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repository.urosario.edu.co',
+      fallbackHandleOrigin: 'https://repository.urosario.edu.co/handle',
+      defaultTerm: 'derecho',
+      label: 'RI Univ. del Rosario',
+    });
+  });
+
+  app.post('/api/repos/udec_cl', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.udec.cl',
+      fallbackHandleOrigin: 'https://repositorio.udec.cl/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UdeC',
+    });
+  });
+
+  app.post('/api/repos/unas_pe', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unas.edu.pe',
+      fallbackHandleOrigin: 'https://repositorio.unas.edu.pe/handle',
+      defaultTerm: 'agricultura',
+      label: 'RI UNAS',
+    });
+  });
+
+  app.post('/api/repos/ujat_mx', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://ri.ujat.mx',
+      fallbackHandleOrigin: 'https://ri.ujat.mx/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UJAT',
+    });
+  });
+
+  app.post('/api/repos/uft_cl', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.uft.cl',
+      fallbackHandleOrigin: 'https://repositorio.uft.cl/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UFT',
+    });
+  });
+
+  app.post('/api/repos/uvm_cl', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.uvm.cl',
+      fallbackHandleOrigin: 'https://repositorio.uvm.cl/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UVM',
+    });
+  });
+
+  app.post('/api/repos/unlz_ar', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unlz.edu.ar',
+      fallbackHandleOrigin: 'https://repositorio.unlz.edu.ar/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UNLZ',
+    });
+  });
+
+  app.post('/api/repos/unah_pe', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unah.edu.pe',
+      fallbackHandleOrigin: 'https://repositorio.unah.edu.pe/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UNAH',
+    });
+  });
+
+  app.post('/api/repos/unse_ar', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unse.edu.ar',
+      fallbackHandleOrigin: 'https://repositorio.unse.edu.ar/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UNSE',
+    });
+  });
+
+  app.post('/api/repos/ucentral_cl', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ucentral.cl',
+      fallbackHandleOrigin: 'https://repositorio.ucentral.cl/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UCentral',
+    });
+  });
+
   interface RobotsGroup {
     userAgents: string[];
     allow: string[];

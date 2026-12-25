@@ -498,7 +498,19 @@ export type DataSourceMode =
   | 'udem_mx'
   | 'ibero_mx'
   | 'utn_cr'
-  | 'uniclaretiana_co';
+  | 'uniclaretiana_co'
+  | 'ufsj_br'
+  | 'unifal_br'
+  | 'urosario_co'
+  | 'udec_cl'
+  | 'unas_pe'
+  | 'ujat_mx'
+  | 'uft_cl'
+  | 'uvm_cl'
+  | 'unlz_ar'
+  | 'unah_pe'
+  | 'unse_ar'
+  | 'ucentral_cl';
 
 export type AppRoute =
   | { page: 'home'; initialQuery?: string }

@@ -1275,6 +1275,18 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="ibero_mx">RI IBERO (México)</option>
                 <option value="utn_cr">RI UTN (Costa Rica)</option>
                 <option value="uniclaretiana_co">RI Uniclaretiana (Colômbia)</option>
+                <option value="ufsj_br">RI UFSJ (Brasil)</option>
+                <option value="unifal_br">RI UNIFAL-MG (Brasil)</option>
+                <option value="urosario_co">RI Univ. del Rosario (Colômbia)</option>
+                <option value="udec_cl">RI UdeC (Chile)</option>
+                <option value="unas_pe">RI UNAS (Peru)</option>
+                <option value="ujat_mx">RI UJAT (México)</option>
+                <option value="uft_cl">RI UFT (Chile)</option>
+                <option value="uvm_cl">RI UVM (Chile)</option>
+                <option value="unlz_ar">RI UNLZ (Argentina)</option>
+                <option value="unah_pe">RI UNAH (Peru)</option>
+                <option value="unse_ar">RI UNSE (Argentina)</option>
+                <option value="ucentral_cl">RI UCentral (Chile)</option>
               </select>
             </div>
 
