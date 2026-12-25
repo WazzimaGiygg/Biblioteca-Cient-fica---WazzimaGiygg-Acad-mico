@@ -296,6 +296,54 @@ import {
   searchUtTolimaColombia,
   searchUcnColombia,
   searchUCaldasColombia,
+  searchCguBrazil,
+  searchEspMgBrazil,
+  searchUnfvPeru,
+  searchUpeuPeru,
+  searchUnapPeru,
+  searchUnjbgPeru,
+  searchUncPeru,
+  searchUssChile,
+  searchUnschPeru,
+  searchRpsicoArgentina,
+  searchUnamadPeru,
+  searchUnjPeru,
+  searchTrt3Brazil,
+  searchCamaraDeputadosBrazil,
+  searchUmngColombia,
+  searchItesoMexico,
+  searchUtemChile,
+  searchUnicaPeru,
+  searchElPoliColombia,
+  searchUdcaColombia,
+  searchUscoColombia,
+  searchUnambaPeru,
+  searchUdhPeru,
+  searchUnjuArgentina,
+  searchUfamBrazil,
+  searchUeaBrazil,
+  searchUemasulBrazil,
+  searchUcpColombia,
+  searchCesColombia,
+  searchUMarianaColombia,
+  searchEanColombia,
+  searchUniquindioColombia,
+  searchUnibagueColombia,
+  searchUntumbesPeru,
+  searchUcundinamarcaColombia,
+  searchUwienerPeru,
+  searchPmgoBrazil,
+  searchCmmgBrazil,
+  searchUcacueEcuador,
+  searchUahChile,
+  searchUabcMexico,
+  searchUpMexico,
+  searchUarmPeru,
+  searchUvMexico,
+  searchUdemMexico,
+  searchIberoMexico,
+  searchUtnCostaRica,
+  searchUniclaretianaColombia,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -1238,7 +1286,55 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'unicordoba_co' ||
     dataSource === 'ut_co' ||
     dataSource === 'ucn_co' ||
-    dataSource === 'ucaldas_co';
+    dataSource === 'ucaldas_co' ||
+    dataSource === 'cgu_br' ||
+    dataSource === 'esp_mg_br' ||
+    dataSource === 'unfv_pe' ||
+    dataSource === 'upeu_pe' ||
+    dataSource === 'unap_pe' ||
+    dataSource === 'unjbg_pe' ||
+    dataSource === 'unc_pe' ||
+    dataSource === 'uss_cl' ||
+    dataSource === 'unsch_pe' ||
+    dataSource === 'rpsico_ar' ||
+    dataSource === 'unamad_pe' ||
+    dataSource === 'unj_pe' ||
+    dataSource === 'trt3_br' ||
+    dataSource === 'camara_br' ||
+    dataSource === 'umng_co' ||
+    dataSource === 'iteso_mx' ||
+    dataSource === 'utem_cl' ||
+    dataSource === 'unica_pe' ||
+    dataSource === 'elpoli_co' ||
+    dataSource === 'udca_co' ||
+    dataSource === 'usco_co' ||
+    dataSource === 'unamba_pe' ||
+    dataSource === 'udh_pe' ||
+    dataSource === 'unju_ar' ||
+    dataSource === 'ufam_br' ||
+    dataSource === 'uea_br' ||
+    dataSource === 'uemasul_br' ||
+    dataSource === 'ucp_co' ||
+    dataSource === 'ces_co' ||
+    dataSource === 'umariana_co' ||
+    dataSource === 'ean_co' ||
+    dataSource === 'uniquindio_co' ||
+    dataSource === 'unibague_co' ||
+    dataSource === 'untumbes_pe' ||
+    dataSource === 'ucundinamarca_co' ||
+    dataSource === 'uwiener_pe' ||
+    dataSource === 'pmgo_br' ||
+    dataSource === 'cmmg_br' ||
+    dataSource === 'ucacue_ec' ||
+    dataSource === 'uah_cl' ||
+    dataSource === 'uabc_mx' ||
+    dataSource === 'up_mx' ||
+    dataSource === 'uarm_pe' ||
+    dataSource === 'uv_mx' ||
+    dataSource === 'udem_mx' ||
+    dataSource === 'ibero_mx' ||
+    dataSource === 'utn_cr' ||
+    dataSource === 'uniclaretiana_co';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -5240,6 +5336,438 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'cgu_br') {
+        return searchCguBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'esp_mg_br') {
+        return searchEspMgBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unfv_pe') {
+        return searchUnfvPeru({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'upeu_pe') {
+        return searchUpeuPeru({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unap_pe') {
+        return searchUnapPeru({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unjbg_pe') {
+        return searchUnjbgPeru({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unc_pe') {
+        return searchUncPeru({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uss_cl') {
+        return searchUssChile({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unsch_pe') {
+        return searchUnschPeru({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'rpsico_ar') {
+        return searchRpsicoArgentina({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unamad_pe') {
+        return searchUnamadPeru({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unj_pe') {
+        return searchUnjPeru({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'trt3_br') {
+        return searchTrt3Brazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'camara_br') {
+        return searchCamaraDeputadosBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'umng_co') {
+        return searchUmngColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'iteso_mx') {
+        return searchItesoMexico({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'utem_cl') {
+        return searchUtemChile({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unica_pe') {
+        return searchUnicaPeru({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'elpoli_co') {
+        return searchElPoliColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'udca_co') {
+        return searchUdcaColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'usco_co') {
+        return searchUscoColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unamba_pe') {
+        return searchUnambaPeru({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'udh_pe') {
+        return searchUdhPeru({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unju_ar') {
+        return searchUnjuArgentina({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ufam_br') {
+        return searchUfamBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uea_br') {
+        return searchUeaBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uemasul_br') {
+        return searchUemasulBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ucp_co') {
+        return searchUcpColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ces_co') {
+        return searchCesColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'umariana_co') {
+        return searchUMarianaColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ean_co') {
+        return searchEanColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uniquindio_co') {
+        return searchUniquindioColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unibague_co') {
+        return searchUnibagueColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'untumbes_pe') {
+        return searchUntumbesPeru({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ucundinamarca_co') {
+        return searchUcundinamarcaColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uwiener_pe') {
+        return searchUwienerPeru({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'pmgo_br') {
+        return searchPmgoBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'cmmg_br') {
+        return searchCmmgBrazil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ucacue_ec') {
+        return searchUcacueEcuador({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uah_cl') {
+        return searchUahChile({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uabc_mx') {
+        return searchUabcMexico({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'up_mx') {
+        return searchUpMexico({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uarm_pe') {
+        return searchUarmPeru({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uv_mx') {
+        return searchUvMexico({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'udem_mx') {
+        return searchUdemMexico({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ibero_mx') {
+        return searchIberoMexico({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'utn_cr') {
+        return searchUtnCostaRica({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uniclaretiana_co') {
+        return searchUniclaretianaColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -5926,6 +6454,54 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'ut_co' ||
       dataSource === 'ucn_co' ||
       dataSource === 'ucaldas_co' ||
+      dataSource === 'cgu_br' ||
+      dataSource === 'esp_mg_br' ||
+      dataSource === 'unfv_pe' ||
+      dataSource === 'upeu_pe' ||
+      dataSource === 'unap_pe' ||
+      dataSource === 'unjbg_pe' ||
+      dataSource === 'unc_pe' ||
+      dataSource === 'uss_cl' ||
+      dataSource === 'unsch_pe' ||
+      dataSource === 'rpsico_ar' ||
+      dataSource === 'unamad_pe' ||
+      dataSource === 'unj_pe' ||
+      dataSource === 'trt3_br' ||
+      dataSource === 'camara_br' ||
+      dataSource === 'umng_co' ||
+      dataSource === 'iteso_mx' ||
+      dataSource === 'utem_cl' ||
+      dataSource === 'unica_pe' ||
+      dataSource === 'elpoli_co' ||
+      dataSource === 'udca_co' ||
+      dataSource === 'usco_co' ||
+      dataSource === 'unamba_pe' ||
+      dataSource === 'udh_pe' ||
+      dataSource === 'unju_ar' ||
+      dataSource === 'ufam_br' ||
+      dataSource === 'uea_br' ||
+      dataSource === 'uemasul_br' ||
+      dataSource === 'ucp_co' ||
+      dataSource === 'ces_co' ||
+      dataSource === 'umariana_co' ||
+      dataSource === 'ean_co' ||
+      dataSource === 'uniquindio_co' ||
+      dataSource === 'unibague_co' ||
+      dataSource === 'untumbes_pe' ||
+      dataSource === 'ucundinamarca_co' ||
+      dataSource === 'uwiener_pe' ||
+      dataSource === 'pmgo_br' ||
+      dataSource === 'cmmg_br' ||
+      dataSource === 'ucacue_ec' ||
+      dataSource === 'uah_cl' ||
+      dataSource === 'uabc_mx' ||
+      dataSource === 'up_mx' ||
+      dataSource === 'uarm_pe' ||
+      dataSource === 'uv_mx' ||
+      dataSource === 'udem_mx' ||
+      dataSource === 'ibero_mx' ||
+      dataSource === 'utn_cr' ||
+      dataSource === 'uniclaretiana_co' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -6668,6 +7244,54 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'ut_co', label: 'RI Univ. del Tolima (Colômbia)', icon: GraduationCap },
                 { id: 'ucn_co', label: 'RI UCN (Colômbia)', icon: GraduationCap },
                 { id: 'ucaldas_co', label: 'RI Univ. de Caldas (Colômbia)', icon: GraduationCap },
+                { id: 'cgu_br', label: 'Base de Conhecimento CGU (Brasil)', icon: Landmark },
+                { id: 'esp_mg_br', label: 'RI ESP-MG (Brasil)', icon: HeartPulse },
+                { id: 'unfv_pe', label: 'RI UNFV (Peru)', icon: GraduationCap },
+                { id: 'upeu_pe', label: 'RI UPeU (Peru)', icon: GraduationCap },
+                { id: 'unap_pe', label: 'RI UNAP Puno (Peru)', icon: GraduationCap },
+                { id: 'unjbg_pe', label: 'RI UNJBG Tacna (Peru)', icon: GraduationCap },
+                { id: 'unc_pe', label: 'RI UNC Cajamarca (Peru)', icon: GraduationCap },
+                { id: 'uss_cl', label: 'RI USS (Chile)', icon: GraduationCap },
+                { id: 'unsch_pe', label: 'RI UNSCH Ayacucho (Peru)', icon: GraduationCap },
+                { id: 'rpsico_ar', label: 'RPSico UNMdP (Argentina)', icon: BookOpen },
+                { id: 'unamad_pe', label: 'RI UNAMAD (Peru)', icon: Leaf },
+                { id: 'unj_pe', label: 'RI UNJ Jaén (Peru)', icon: GraduationCap },
+                { id: 'trt3_br', label: 'BD TRT-3 (Brasil)', icon: Landmark },
+                { id: 'camara_br', label: 'BD Câmara dos Deputados (Brasil)', icon: Landmark },
+                { id: 'umng_co', label: 'RI UMNG (Colômbia)', icon: GraduationCap },
+                { id: 'iteso_mx', label: 'REI ITESO (México)', icon: GraduationCap },
+                { id: 'utem_cl', label: 'RI UTEM (Chile)', icon: GraduationCap },
+                { id: 'unica_pe', label: 'RI UNICA Ica (Peru)', icon: GraduationCap },
+                { id: 'elpoli_co', label: 'RI El Poli (Colômbia)', icon: School },
+                { id: 'udca_co', label: 'RI U.D.C.A (Colômbia)', icon: Leaf },
+                { id: 'usco_co', label: 'RI USCO (Colômbia)', icon: GraduationCap },
+                { id: 'unamba_pe', label: 'RI UNAMBA Apurímac (Peru)', icon: GraduationCap },
+                { id: 'udh_pe', label: 'RI UDH Huánuco (Peru)', icon: GraduationCap },
+                { id: 'unju_ar', label: 'RI UNJu Jujuy (Argentina)', icon: GraduationCap },
+                { id: 'ufam_br', label: 'RIU UFAM (Brasil)', icon: GraduationCap },
+                { id: 'uea_br', label: 'RI UEA (Brasil)', icon: GraduationCap },
+                { id: 'uemasul_br', label: 'RI UEMASUL (Brasil)', icon: School },
+                { id: 'ucp_co', label: 'RI UCP Pereira (Colômbia)', icon: GraduationCap },
+                { id: 'ces_co', label: 'RI CES Medellín (Colômbia)', icon: HeartPulse },
+                { id: 'umariana_co', label: 'RI Univ. Mariana (Colômbia)', icon: GraduationCap },
+                { id: 'ean_co', label: 'RI Univ. EAN (Colômbia)', icon: GraduationCap },
+                { id: 'uniquindio_co', label: 'BD Uniquindío (Colômbia)', icon: GraduationCap },
+                { id: 'unibague_co', label: 'RI Unibagué (Colômbia)', icon: GraduationCap },
+                { id: 'untumbes_pe', label: 'RI UNTumbes (Peru)', icon: GraduationCap },
+                { id: 'ucundinamarca_co', label: 'RI UCundinamarca (Colômbia)', icon: GraduationCap },
+                { id: 'uwiener_pe', label: 'RI Univ. Wiener (Peru)', icon: GraduationCap },
+                { id: 'pmgo_br', label: 'DSpace PMGO (Brasil)', icon: Landmark },
+                { id: 'cmmg_br', label: 'RI CMMG (Brasil)', icon: HeartPulse },
+                { id: 'ucacue_ec', label: 'RI UCACUE (Equador)', icon: GraduationCap },
+                { id: 'uah_cl', label: 'RI UAH (Chile)', icon: GraduationCap },
+                { id: 'uabc_mx', label: 'RI UABC (México)', icon: GraduationCap },
+                { id: 'up_mx', label: 'Scripta UP (México)', icon: GraduationCap },
+                { id: 'uarm_pe', label: 'RI UARM (Peru)', icon: GraduationCap },
+                { id: 'uv_mx', label: 'CDigital UV (México)', icon: BookOpen },
+                { id: 'udem_mx', label: 'RI UDEM (México)', icon: GraduationCap },
+                { id: 'ibero_mx', label: 'RI IBERO (México)', icon: GraduationCap },
+                { id: 'utn_cr', label: 'RI UTN (Costa Rica)', icon: School },
+                { id: 'uniclaretiana_co', label: 'RI Uniclaretiana (Colômbia)', icon: School },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>

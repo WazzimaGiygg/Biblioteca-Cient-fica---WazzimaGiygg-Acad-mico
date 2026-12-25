@@ -220,6 +220,54 @@ import {
   searchUtTolimaColombia,
   searchUcnColombia,
   searchUCaldasColombia,
+  searchCguBrazil,
+  searchEspMgBrazil,
+  searchUnfvPeru,
+  searchUpeuPeru,
+  searchUnapPeru,
+  searchUnjbgPeru,
+  searchUncPeru,
+  searchUssChile,
+  searchUnschPeru,
+  searchRpsicoArgentina,
+  searchUnamadPeru,
+  searchUnjPeru,
+  searchTrt3Brazil,
+  searchCamaraDeputadosBrazil,
+  searchUmngColombia,
+  searchItesoMexico,
+  searchUtemChile,
+  searchUnicaPeru,
+  searchElPoliColombia,
+  searchUdcaColombia,
+  searchUscoColombia,
+  searchUnambaPeru,
+  searchUdhPeru,
+  searchUnjuArgentina,
+  searchUfamBrazil,
+  searchUeaBrazil,
+  searchUemasulBrazil,
+  searchUcpColombia,
+  searchCesColombia,
+  searchUMarianaColombia,
+  searchEanColombia,
+  searchUniquindioColombia,
+  searchUnibagueColombia,
+  searchUntumbesPeru,
+  searchUcundinamarcaColombia,
+  searchUwienerPeru,
+  searchPmgoBrazil,
+  searchCmmgBrazil,
+  searchUcacueEcuador,
+  searchUahChile,
+  searchUabcMexico,
+  searchUpMexico,
+  searchUarmPeru,
+  searchUvMexico,
+  searchUdemMexico,
+  searchIberoMexico,
+  searchUtnCostaRica,
+  searchUniclaretianaColombia,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -2630,6 +2678,246 @@ function verifySingleExtensionRuntime(
       return typeof searchUCaldasColombia === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo RI Univ. de Caldas indisponível' };
+
+    case 'ext_search_cgu_br':
+      return typeof searchCguBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Base de Conhecimento CGU indisponível' };
+
+    case 'ext_search_esp_mg_br':
+      return typeof searchEspMgBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI ESP-MG indisponível' };
+
+    case 'ext_search_unfv_pe':
+      return typeof searchUnfvPeru === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNFV indisponível' };
+
+    case 'ext_search_upeu_pe':
+      return typeof searchUpeuPeru === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UPeU indisponível' };
+
+    case 'ext_search_unap_pe':
+      return typeof searchUnapPeru === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNAP Puno indisponível' };
+
+    case 'ext_search_unjbg_pe':
+      return typeof searchUnjbgPeru === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNJBG Tacna indisponível' };
+
+    case 'ext_search_unc_pe':
+      return typeof searchUncPeru === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNC Cajamarca indisponível' };
+
+    case 'ext_search_uss_cl':
+      return typeof searchUssChile === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI USS indisponível' };
+
+    case 'ext_search_unsch_pe':
+      return typeof searchUnschPeru === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNSCH Ayacucho indisponível' };
+
+    case 'ext_search_rpsico_ar':
+      return typeof searchRpsicoArgentina === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RPSico UNMdP indisponível' };
+
+    case 'ext_search_unamad_pe':
+      return typeof searchUnamadPeru === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNAMAD indisponível' };
+
+    case 'ext_search_unj_pe':
+      return typeof searchUnjPeru === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNJ Jaén indisponível' };
+
+    case 'ext_search_trt3_br':
+      return typeof searchTrt3Brazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo BD TRT-3 indisponível' };
+
+    case 'ext_search_camara_br':
+      return typeof searchCamaraDeputadosBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo BD Câmara dos Deputados indisponível' };
+
+    case 'ext_search_umng_co':
+      return typeof searchUmngColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UMNG indisponível' };
+
+    case 'ext_search_iteso_mx':
+      return typeof searchItesoMexico === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo REI ITESO indisponível' };
+
+    case 'ext_search_utem_cl':
+      return typeof searchUtemChile === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UTEM indisponível' };
+
+    case 'ext_search_unica_pe':
+      return typeof searchUnicaPeru === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNICA Ica indisponível' };
+
+    case 'ext_search_elpoli_co':
+      return typeof searchElPoliColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI El Poli indisponível' };
+
+    case 'ext_search_udca_co':
+      return typeof searchUdcaColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI U.D.C.A indisponível' };
+
+    case 'ext_search_usco_co':
+      return typeof searchUscoColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI USCO indisponível' };
+
+    case 'ext_search_unamba_pe':
+      return typeof searchUnambaPeru === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNAMBA Apurímac indisponível' };
+
+    case 'ext_search_udh_pe':
+      return typeof searchUdhPeru === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UDH Huánuco indisponível' };
+
+    case 'ext_search_unju_ar':
+      return typeof searchUnjuArgentina === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNJu Jujuy indisponível' };
+
+    case 'ext_search_ufam_br':
+      return typeof searchUfamBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RIU UFAM indisponível' };
+
+    case 'ext_search_uea_br':
+      return typeof searchUeaBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UEA indisponível' };
+
+    case 'ext_search_uemasul_br':
+      return typeof searchUemasulBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UEMASUL indisponível' };
+
+    case 'ext_search_ucp_co':
+      return typeof searchUcpColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UCP Pereira indisponível' };
+
+    case 'ext_search_ces_co':
+      return typeof searchCesColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI CES Medellín indisponível' };
+
+    case 'ext_search_umariana_co':
+      return typeof searchUMarianaColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI Univ. Mariana indisponível' };
+
+    case 'ext_search_ean_co':
+      return typeof searchEanColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI Univ. EAN indisponível' };
+
+    case 'ext_search_uniquindio_co':
+      return typeof searchUniquindioColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo BD Uniquindío indisponível' };
+
+    case 'ext_search_unibague_co':
+      return typeof searchUnibagueColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI Unibagué indisponível' };
+
+    case 'ext_search_untumbes_pe':
+      return typeof searchUntumbesPeru === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNTumbes indisponível' };
+
+    case 'ext_search_ucundinamarca_co':
+      return typeof searchUcundinamarcaColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UCundinamarca indisponível' };
+
+    case 'ext_search_uwiener_pe':
+      return typeof searchUwienerPeru === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI Univ. Wiener indisponível' };
+
+    case 'ext_search_pmgo_br':
+      return typeof searchPmgoBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DSpace PMGO indisponível' };
+
+    case 'ext_search_cmmg_br':
+      return typeof searchCmmgBrazil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI CMMG indisponível' };
+
+    case 'ext_search_ucacue_ec':
+      return typeof searchUcacueEcuador === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UCACUE indisponível' };
+
+    case 'ext_search_uah_cl':
+      return typeof searchUahChile === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UAH indisponível' };
+
+    case 'ext_search_uabc_mx':
+      return typeof searchUabcMexico === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UABC indisponível' };
+
+    case 'ext_search_up_mx':
+      return typeof searchUpMexico === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Scripta UP indisponível' };
+
+    case 'ext_search_uarm_pe':
+      return typeof searchUarmPeru === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UARM indisponível' };
+
+    case 'ext_search_uv_mx':
+      return typeof searchUvMexico === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo CDigital UV indisponível' };
+
+    case 'ext_search_udem_mx':
+      return typeof searchUdemMexico === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UDEM indisponível' };
+
+    case 'ext_search_ibero_mx':
+      return typeof searchIberoMexico === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI IBERO indisponível' };
+
+    case 'ext_search_utn_cr':
+      return typeof searchUtnCostaRica === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UTN Costa Rica indisponível' };
+
+    case 'ext_search_uniclaretiana_co':
+      return typeof searchUniclaretianaColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI Uniclaretiana indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

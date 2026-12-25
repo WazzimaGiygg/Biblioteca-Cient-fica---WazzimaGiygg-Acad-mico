@@ -5600,6 +5600,438 @@ async function startServer() {
     });
   });
 
+  app.post('/api/repos/cgu_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://basedeconhecimento.cgu.gov.br',
+      fallbackHandleOrigin: 'https://basedeconhecimento.cgu.gov.br/handle',
+      defaultTerm: 'brasil',
+      label: 'Base de Conhecimento CGU',
+    });
+  });
+
+  app.post('/api/repos/esp_mg_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.institucional.esp.mg.gov.br',
+      fallbackHandleOrigin: 'https://repositorio.institucional.esp.mg.gov.br/handle',
+      defaultTerm: 'saude',
+      label: 'RI ESP-MG',
+    });
+  });
+
+  app.post('/api/repos/unfv_pe', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unfv.edu.pe',
+      fallbackHandleOrigin: 'https://repositorio.unfv.edu.pe/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UNFV',
+    });
+  });
+
+  app.post('/api/repos/upeu_pe', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.upeu.edu.pe',
+      fallbackHandleOrigin: 'https://repositorio.upeu.edu.pe/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UPeU',
+    });
+  });
+
+  app.post('/api/repos/unap_pe', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unap.edu.pe',
+      fallbackHandleOrigin: 'https://repositorio.unap.edu.pe/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UNAP Puno',
+    });
+  });
+
+  app.post('/api/repos/unjbg_pe', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unjbg.edu.pe',
+      fallbackHandleOrigin: 'https://repositorio.unjbg.edu.pe/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UNJBG Tacna',
+    });
+  });
+
+  app.post('/api/repos/unc_pe', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unc.edu.pe',
+      fallbackHandleOrigin: 'https://repositorio.unc.edu.pe/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UNC Cajamarca',
+    });
+  });
+
+  app.post('/api/repos/uss_cl', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.uss.cl',
+      fallbackHandleOrigin: 'https://repositorio.uss.cl/handle',
+      defaultTerm: 'educacion',
+      label: 'RI USS',
+    });
+  });
+
+  app.post('/api/repos/unsch_pe', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unsch.edu.pe',
+      fallbackHandleOrigin: 'https://repositorio.unsch.edu.pe/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UNSCH Ayacucho',
+    });
+  });
+
+  app.post('/api/repos/rpsico_ar', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://rpsico.mdp.edu.ar',
+      fallbackHandleOrigin: 'https://rpsico.mdp.edu.ar/handle',
+      defaultTerm: 'psicologia',
+      label: 'RPSico UNMdP',
+    });
+  });
+
+  app.post('/api/repos/unamad_pe', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unamad.edu.pe',
+      fallbackHandleOrigin: 'https://repositorio.unamad.edu.pe/handle',
+      defaultTerm: 'amazonia',
+      label: 'RI UNAMAD',
+    });
+  });
+
+  app.post('/api/repos/unj_pe', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unj.edu.pe',
+      fallbackHandleOrigin: 'https://repositorio.unj.edu.pe/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UNJ Jaén',
+    });
+  });
+
+  app.post('/api/repos/trt3_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://as1.trt3.jus.br/bd-trt3',
+      fallbackHandleOrigin: 'https://as1.trt3.jus.br/bd-trt3/handle',
+      defaultTerm: 'trabalho',
+      label: 'BD TRT-3',
+    });
+  });
+
+  app.post('/api/repos/camara_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://bd-rest.camara.leg.br',
+      fallbackHandleOrigin: 'https://bd.camara.leg.br/bd/handle',
+      defaultTerm: 'brasil',
+      label: 'BD Câmara dos Deputados',
+    });
+  });
+
+  app.post('/api/repos/umng_co', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repository.unimilitar.edu.co',
+      fallbackHandleOrigin: 'https://repository.unimilitar.edu.co/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UMNG',
+    });
+  });
+
+  app.post('/api/repos/iteso_mx', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://rei.iteso.mx',
+      fallbackHandleOrigin: 'https://rei.iteso.mx/handle',
+      defaultTerm: 'educacion',
+      label: 'REI ITESO',
+    });
+  });
+
+  app.post('/api/repos/utem_cl', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.utem.cl',
+      fallbackHandleOrigin: 'https://repositorio.utem.cl/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UTEM',
+    });
+  });
+
+  app.post('/api/repos/unica_pe', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unica.edu.pe',
+      fallbackHandleOrigin: 'https://repositorio.unica.edu.pe/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UNICA Ica',
+    });
+  });
+
+  app.post('/api/repos/elpoli_co', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.elpoli.edu.co',
+      fallbackHandleOrigin: 'https://repositorio.elpoli.edu.co/handle',
+      defaultTerm: 'educacion',
+      label: 'RI El Poli',
+    });
+  });
+
+  app.post('/api/repos/udca_co', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repository.udca.edu.co',
+      fallbackHandleOrigin: 'https://repository.udca.edu.co/handle',
+      defaultTerm: 'educacion',
+      label: 'RI U.D.C.A',
+    });
+  });
+
+  app.post('/api/repos/usco_co', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositoriousco.co',
+      fallbackHandleOrigin: 'https://repositoriousco.co/handle',
+      defaultTerm: 'educacion',
+      label: 'RI USCO',
+    });
+  });
+
+  app.post('/api/repos/unamba_pe', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unamba.edu.pe',
+      fallbackHandleOrigin: 'https://repositorio.unamba.edu.pe/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UNAMBA Apurímac',
+    });
+  });
+
+  app.post('/api/repos/udh_pe', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.udh.edu.pe',
+      fallbackHandleOrigin: 'https://repositorio.udh.edu.pe/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UDH Huánuco',
+    });
+  });
+
+  app.post('/api/repos/unju_ar', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://ri.unju.edu.ar',
+      fallbackHandleOrigin: 'https://ri.unju.edu.ar/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UNJu Jujuy',
+    });
+  });
+
+  app.post('/api/repos/ufam_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://riu.ufam.edu.br',
+      fallbackHandleOrigin: 'https://riu.ufam.edu.br/handle',
+      defaultTerm: 'educacao',
+      label: 'RIU UFAM',
+    });
+  });
+
+  app.post('/api/repos/uea_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://ri.uea.edu.br',
+      fallbackHandleOrigin: 'https://ri.uea.edu.br/handle',
+      defaultTerm: 'educacao',
+      label: 'RI UEA',
+    });
+  });
+
+  app.post('/api/repos/uemasul_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.uemasul.edu.br',
+      fallbackHandleOrigin: 'https://repositorio.uemasul.edu.br/handle',
+      defaultTerm: 'educacao',
+      label: 'RI UEMASUL',
+    });
+  });
+
+  app.post('/api/repos/ucp_co', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ucp.edu.co',
+      fallbackHandleOrigin: 'https://repositorio.ucp.edu.co/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UCP Pereira',
+    });
+  });
+
+  app.post('/api/repos/ces_co', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repository.ces.edu.co',
+      fallbackHandleOrigin: 'https://repository.ces.edu.co/handle',
+      defaultTerm: 'salud',
+      label: 'RI CES Medellín',
+    });
+  });
+
+  app.post('/api/repos/umariana_co', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.umariana.edu.co',
+      fallbackHandleOrigin: 'https://repositorio.umariana.edu.co/handle',
+      defaultTerm: 'educacion',
+      label: 'RI Univ. Mariana',
+    });
+  });
+
+  app.post('/api/repos/ean_co', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repository.universidadean.edu.co',
+      fallbackHandleOrigin: 'https://repository.universidadean.edu.co/handle',
+      defaultTerm: 'educacion',
+      label: 'RI Univ. EAN',
+    });
+  });
+
+  app.post('/api/repos/uniquindio_co', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://bdigital.uniquindio.edu.co',
+      fallbackHandleOrigin: 'https://bdigital.uniquindio.edu.co/handle',
+      defaultTerm: 'educacion',
+      label: 'BD Uniquindío',
+    });
+  });
+
+  app.post('/api/repos/unibague_co', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.unibague.edu.co',
+      fallbackHandleOrigin: 'https://repositorio.unibague.edu.co/handle',
+      defaultTerm: 'educacion',
+      label: 'RI Unibagué',
+    });
+  });
+
+  app.post('/api/repos/untumbes_pe', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.untumbes.edu.pe',
+      fallbackHandleOrigin: 'https://repositorio.untumbes.edu.pe/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UNTumbes',
+    });
+  });
+
+  app.post('/api/repos/ucundinamarca_co', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.ucundinamarca.edu.co',
+      fallbackHandleOrigin: 'https://repositorio.ucundinamarca.edu.co/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UCundinamarca',
+    });
+  });
+
+  app.post('/api/repos/uwiener_pe', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.uwiener.edu.pe',
+      fallbackHandleOrigin: 'https://repositorio.uwiener.edu.pe/handle',
+      defaultTerm: 'educacion',
+      label: 'RI Univ. Wiener',
+    });
+  });
+
+  app.post('/api/repos/pmgo_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://dspace.pm.go.gov.br',
+      fallbackHandleOrigin: 'https://dspace.pm.go.gov.br/handle',
+      defaultTerm: 'seguranca',
+      label: 'DSpace PMGO',
+    });
+  });
+
+  app.post('/api/repos/cmmg_br', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.cmmg.edu.br',
+      fallbackHandleOrigin: 'https://repositorio.cmmg.edu.br/handle',
+      defaultTerm: 'saude',
+      label: 'RI CMMG',
+    });
+  });
+
+  app.post('/api/repos/ucacue_ec', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://dspace.ucacue.edu.ec',
+      fallbackHandleOrigin: 'https://dspace.ucacue.edu.ec/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UCACUE',
+    });
+  });
+
+  app.post('/api/repos/uah_cl', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.uahurtado.cl',
+      fallbackHandleOrigin: 'https://repositorio.uahurtado.cl/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UAH',
+    });
+  });
+
+  app.post('/api/repos/uabc_mx', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorioinstitucional.uabc.mx',
+      fallbackHandleOrigin: 'https://repositorioinstitucional.uabc.mx/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UABC',
+    });
+  });
+
+  app.post('/api/repos/up_mx', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://scripta.up.edu.mx',
+      fallbackHandleOrigin: 'https://scripta.up.edu.mx/handle',
+      defaultTerm: 'educacion',
+      label: 'Scripta UP',
+    });
+  });
+
+  app.post('/api/repos/uarm_pe', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.uarm.edu.pe',
+      fallbackHandleOrigin: 'https://repositorio.uarm.edu.pe/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UARM',
+    });
+  });
+
+  app.post('/api/repos/uv_mx', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://cdigital.uv.mx',
+      fallbackHandleOrigin: 'https://cdigital.uv.mx/handle',
+      defaultTerm: 'educacion',
+      label: 'CDigital UV',
+    });
+  });
+
+  app.post('/api/repos/udem_mx', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.udem.edu.mx',
+      fallbackHandleOrigin: 'https://repositorio.udem.edu.mx/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UDEM',
+    });
+  });
+
+  app.post('/api/repos/ibero_mx', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://ri.ibero.mx',
+      fallbackHandleOrigin: 'https://ri.ibero.mx/handle',
+      defaultTerm: 'educacion',
+      label: 'RI IBERO',
+    });
+  });
+
+  app.post('/api/repos/utn_cr', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.utn.ac.cr',
+      fallbackHandleOrigin: 'https://repositorio.utn.ac.cr/handle',
+      defaultTerm: 'educacion',
+      label: 'RI UTN Costa Rica',
+    });
+  });
+
+  app.post('/api/repos/uniclaretiana_co', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repositorio.uniclaretiana.edu.co',
+      fallbackHandleOrigin: 'https://repositorio.uniclaretiana.edu.co/handle',
+      defaultTerm: 'educacion',
+      label: 'RI Uniclaretiana',
+    });
+  });
+
   interface RobotsGroup {
     userAgents: string[];
     allow: string[];

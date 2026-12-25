@@ -9157,6 +9157,630 @@ export async function searchUCaldasColombia(params: RepoSearchParams): Promise<R
   });
 }
 
+export async function searchCguBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/cgu_br',
+    idPrefix: 'cgu_br',
+    sourceRepo: 'Base de Conhecimento CGU',
+    defaultJournal: 'Base de Conhecimento CGU (Brasil)',
+    defaultDesc: 'Base de conhecimento institucional DSpace 7 da Controladoria-Geral da União (Brasil).',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://basedeconhecimento.cgu.gov.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEspMgBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/esp_mg_br',
+    idPrefix: 'esp_mg_br',
+    sourceRepo: 'RI ESP-MG',
+    defaultJournal: 'RI ESP-MG (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Escola de Saúde Pública de Minas Gerais (Brasil).',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.institucional.esp.mg.gov.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnfvPeru(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unfv_pe',
+    idPrefix: 'unfv_pe',
+    sourceRepo: 'RI UNFV',
+    defaultJournal: 'RI UNFV (Peru)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Nacional Federico Villarreal (Peru).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unfv.edu.pe/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUpeuPeru(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/upeu_pe',
+    idPrefix: 'upeu_pe',
+    sourceRepo: 'RI UPeU',
+    defaultJournal: 'RI UPeU (Peru)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Peruana Unión (Peru).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.upeu.edu.pe/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnapPeru(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unap_pe',
+    idPrefix: 'unap_pe',
+    sourceRepo: 'RI UNAP Puno',
+    defaultJournal: 'RI UNAP Puno (Peru)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Nacional del Altiplano (Peru).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unap.edu.pe/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnjbgPeru(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unjbg_pe',
+    idPrefix: 'unjbg_pe',
+    sourceRepo: 'RI UNJBG Tacna',
+    defaultJournal: 'RI UNJBG Tacna (Peru)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Nacional Jorge Basadre Grohmann (Peru).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unjbg.edu.pe/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUncPeru(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unc_pe',
+    idPrefix: 'unc_pe',
+    sourceRepo: 'RI UNC Cajamarca',
+    defaultJournal: 'RI UNC Cajamarca (Peru)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Nacional de Cajamarca (Peru).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unc.edu.pe/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUssChile(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uss_cl',
+    idPrefix: 'uss_cl',
+    sourceRepo: 'RI USS',
+    defaultJournal: 'RI USS (Chile)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad San Sebastián (Chile).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.uss.cl/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnschPeru(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unsch_pe',
+    idPrefix: 'unsch_pe',
+    sourceRepo: 'RI UNSCH Ayacucho',
+    defaultJournal: 'RI UNSCH Ayacucho (Peru)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Nacional de San Cristóbal de Huamanga (Peru).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unsch.edu.pe/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchRpsicoArgentina(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/rpsico_ar',
+    idPrefix: 'rpsico_ar',
+    sourceRepo: 'RPSico UNMdP',
+    defaultJournal: 'RPSico UNMdP (Argentina)',
+    defaultDesc: 'Repositório temático DSpace 7 da Facultad de Psicología da Universidad Nacional de Mar del Plata (Argentina).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://rpsico.mdp.edu.ar/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnamadPeru(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unamad_pe',
+    idPrefix: 'unamad_pe',
+    sourceRepo: 'RI UNAMAD',
+    defaultJournal: 'RI UNAMAD (Peru)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Nacional Amazónica de Madre de Dios (Peru).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unamad.edu.pe/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnjPeru(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unj_pe',
+    idPrefix: 'unj_pe',
+    sourceRepo: 'RI UNJ Jaén',
+    defaultJournal: 'RI UNJ Jaén (Peru)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Nacional de Jaén (Peru).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unj.edu.pe/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchTrt3Brazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/trt3_br',
+    idPrefix: 'trt3_br',
+    sourceRepo: 'BD TRT-3',
+    defaultJournal: 'BD TRT-3 (Brasil)',
+    defaultDesc: 'Biblioteca digital DSpace 7 do Tribunal Regional do Trabalho da 3ª Região — Minas Gerais (Brasil).',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://as1.trt3.jus.br/bd-trt3/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchCamaraDeputadosBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/camara_br',
+    idPrefix: 'camara_br',
+    sourceRepo: 'BD Câmara dos Deputados',
+    defaultJournal: 'BD Câmara dos Deputados (Brasil)',
+    defaultDesc: 'Biblioteca digital DSpace 7 da Câmara dos Deputados (Brasil).',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://bd.camara.leg.br/bd/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUmngColombia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/umng_co',
+    idPrefix: 'umng_co',
+    sourceRepo: 'RI UMNG',
+    defaultJournal: 'RI UMNG (Colômbia)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Militar Nueva Granada (Colômbia).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repository.unimilitar.edu.co/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchItesoMexico(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/iteso_mx',
+    idPrefix: 'iteso_mx',
+    sourceRepo: 'REI ITESO',
+    defaultJournal: 'REI ITESO (México)',
+    defaultDesc: 'Repositório institucional DSpace 7 do Instituto Tecnológico y de Estudios Superiores de Occidente (México).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://rei.iteso.mx/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUtemChile(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/utem_cl',
+    idPrefix: 'utem_cl',
+    sourceRepo: 'RI UTEM',
+    defaultJournal: 'RI UTEM (Chile)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Tecnológica Metropolitana (Chile).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.utem.cl/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnicaPeru(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unica_pe',
+    idPrefix: 'unica_pe',
+    sourceRepo: 'RI UNICA Ica',
+    defaultJournal: 'RI UNICA Ica (Peru)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Nacional San Luis Gonzaga (Peru).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unica.edu.pe/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchElPoliColombia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/elpoli_co',
+    idPrefix: 'elpoli_co',
+    sourceRepo: 'RI El Poli',
+    defaultJournal: 'RI El Poli (Colômbia)',
+    defaultDesc: 'Repositório institucional DSpace 7 do Politécnico Colombiano Jaime Isaza Cadavid (Colômbia).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.elpoli.edu.co/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUdcaColombia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/udca_co',
+    idPrefix: 'udca_co',
+    sourceRepo: 'RI U.D.C.A',
+    defaultJournal: 'RI U.D.C.A (Colômbia)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad de Ciencias Aplicadas y Ambientales (Colômbia).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repository.udca.edu.co/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUscoColombia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/usco_co',
+    idPrefix: 'usco_co',
+    sourceRepo: 'RI USCO',
+    defaultJournal: 'RI USCO (Colômbia)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Surcolombiana (Colômbia).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositoriousco.co/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnambaPeru(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unamba_pe',
+    idPrefix: 'unamba_pe',
+    sourceRepo: 'RI UNAMBA Apurímac',
+    defaultJournal: 'RI UNAMBA Apurímac (Peru)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Nacional Micaela Bastidas de Apurímac (Peru).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unamba.edu.pe/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUdhPeru(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/udh_pe',
+    idPrefix: 'udh_pe',
+    sourceRepo: 'RI UDH Huánuco',
+    defaultJournal: 'RI UDH Huánuco (Peru)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad de Huánuco (Peru).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.udh.edu.pe/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnjuArgentina(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unju_ar',
+    idPrefix: 'unju_ar',
+    sourceRepo: 'RI UNJu Jujuy',
+    defaultJournal: 'RI UNJu Jujuy (Argentina)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Nacional de Jujuy (Argentina).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://ri.unju.edu.ar/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUfamBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ufam_br',
+    idPrefix: 'ufam_br',
+    sourceRepo: 'RIU UFAM',
+    defaultJournal: 'RIU UFAM (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade Federal do Amazonas (Brasil).',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://riu.ufam.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUeaBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uea_br',
+    idPrefix: 'uea_br',
+    sourceRepo: 'RI UEA',
+    defaultJournal: 'RI UEA (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade do Estado do Amazonas (Brasil).',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://ri.uea.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUemasulBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uemasul_br',
+    idPrefix: 'uemasul_br',
+    sourceRepo: 'RI UEMASUL',
+    defaultJournal: 'RI UEMASUL (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidade Estadual da Região Tocantina do Maranhão (Brasil).',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.uemasul.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUcpColombia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ucp_co',
+    idPrefix: 'ucp_co',
+    sourceRepo: 'RI UCP Pereira',
+    defaultJournal: 'RI UCP Pereira (Colômbia)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Católica de Pereira (Colômbia).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.ucp.edu.co/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchCesColombia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ces_co',
+    idPrefix: 'ces_co',
+    sourceRepo: 'RI CES Medellín',
+    defaultJournal: 'RI CES Medellín (Colômbia)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad CES (Colômbia).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repository.ces.edu.co/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUMarianaColombia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/umariana_co',
+    idPrefix: 'umariana_co',
+    sourceRepo: 'RI Univ. Mariana',
+    defaultJournal: 'RI Univ. Mariana (Colômbia)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Mariana (Colômbia).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.umariana.edu.co/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEanColombia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ean_co',
+    idPrefix: 'ean_co',
+    sourceRepo: 'RI Univ. EAN',
+    defaultJournal: 'RI Univ. EAN (Colômbia)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad EAN (Colômbia).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repository.universidadean.edu.co/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUniquindioColombia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uniquindio_co',
+    idPrefix: 'uniquindio_co',
+    sourceRepo: 'BD Uniquindío',
+    defaultJournal: 'BD Uniquindío (Colômbia)',
+    defaultDesc: 'Biblioteca digital DSpace 7 da Universidad del Quindío (Colômbia).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://bdigital.uniquindio.edu.co/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnibagueColombia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unibague_co',
+    idPrefix: 'unibague_co',
+    sourceRepo: 'RI Unibagué',
+    defaultJournal: 'RI Unibagué (Colômbia)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad de Ibagué (Colômbia).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.unibague.edu.co/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUntumbesPeru(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/untumbes_pe',
+    idPrefix: 'untumbes_pe',
+    sourceRepo: 'RI UNTumbes',
+    defaultJournal: 'RI UNTumbes (Peru)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Nacional de Tumbes (Peru).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.untumbes.edu.pe/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUcundinamarcaColombia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ucundinamarca_co',
+    idPrefix: 'ucundinamarca_co',
+    sourceRepo: 'RI UCundinamarca',
+    defaultJournal: 'RI UCundinamarca (Colômbia)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad de Cundinamarca (Colômbia).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.ucundinamarca.edu.co/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUwienerPeru(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uwiener_pe',
+    idPrefix: 'uwiener_pe',
+    sourceRepo: 'RI Univ. Wiener',
+    defaultJournal: 'RI Univ. Wiener (Peru)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Privada Norbert Wiener (Peru).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.uwiener.edu.pe/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchPmgoBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/pmgo_br',
+    idPrefix: 'pmgo_br',
+    sourceRepo: 'DSpace PMGO',
+    defaultJournal: 'DSpace PMGO (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Polícia Militar do Estado de Goiás (Brasil).',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://dspace.pm.go.gov.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchCmmgBrazil(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/cmmg_br',
+    idPrefix: 'cmmg_br',
+    sourceRepo: 'RI CMMG',
+    defaultJournal: 'RI CMMG (Brasil)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Faculdade Ciências Médicas de Minas Gerais (Brasil).',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.cmmg.edu.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUcacueEcuador(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ucacue_ec',
+    idPrefix: 'ucacue_ec',
+    sourceRepo: 'RI UCACUE',
+    defaultJournal: 'RI UCACUE (Equador)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Católica de Cuenca (Equador).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://dspace.ucacue.edu.ec/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUahChile(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uah_cl',
+    idPrefix: 'uah_cl',
+    sourceRepo: 'RI UAH',
+    defaultJournal: 'RI UAH (Chile)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Alberto Hurtado (Chile).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.uahurtado.cl/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUabcMexico(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uabc_mx',
+    idPrefix: 'uabc_mx',
+    sourceRepo: 'RI UABC',
+    defaultJournal: 'RI UABC (México)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Autónoma de Baja California (México).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorioinstitucional.uabc.mx/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUpMexico(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/up_mx',
+    idPrefix: 'up_mx',
+    sourceRepo: 'Scripta UP',
+    defaultJournal: 'Scripta UP (México)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Panamericana (México).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://scripta.up.edu.mx/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUarmPeru(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uarm_pe',
+    idPrefix: 'uarm_pe',
+    sourceRepo: 'RI UARM',
+    defaultJournal: 'RI UARM (Peru)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Antonio Ruiz de Montoya (Peru).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.uarm.edu.pe/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUvMexico(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uv_mx',
+    idPrefix: 'uv_mx',
+    sourceRepo: 'CDigital UV',
+    defaultJournal: 'CDigital UV (México)',
+    defaultDesc: 'Coleção digital DSpace 7 da Universidad Veracruzana (México).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://cdigital.uv.mx/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUdemMexico(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/udem_mx',
+    idPrefix: 'udem_mx',
+    sourceRepo: 'RI UDEM',
+    defaultJournal: 'RI UDEM (México)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad de Monterrey (México).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.udem.edu.mx/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchIberoMexico(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ibero_mx',
+    idPrefix: 'ibero_mx',
+    sourceRepo: 'RI IBERO',
+    defaultJournal: 'RI IBERO (México)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Iberoamericana Ciudad de México.',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://ri.ibero.mx/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUtnCostaRica(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/utn_cr',
+    idPrefix: 'utn_cr',
+    sourceRepo: 'RI UTN Costa Rica',
+    defaultJournal: 'RI UTN (Costa Rica)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Universidad Técnica Nacional (Costa Rica).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.utn.ac.cr/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUniclaretianaColombia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uniclaretiana_co',
+    idPrefix: 'uniclaretiana_co',
+    sourceRepo: 'RI Uniclaretiana',
+    defaultJournal: 'RI Uniclaretiana (Colômbia)',
+    defaultDesc: 'Repositório institucional DSpace 7 da Fundación Universitaria Claretiana (Colômbia).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repositorio.uniclaretiana.edu.co/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -10890,6 +11514,198 @@ export async function searchAllActiveReposStreaming(
     ucaldas_co: {
       label: 'RI Univ. de Caldas',
       fn: () => searchUCaldasColombia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    cgu_br: {
+      label: 'Base de Conhecimento CGU',
+      fn: () => searchCguBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    esp_mg_br: {
+      label: 'RI ESP-MG',
+      fn: () => searchEspMgBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unfv_pe: {
+      label: 'RI UNFV',
+      fn: () => searchUnfvPeru({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    upeu_pe: {
+      label: 'RI UPeU',
+      fn: () => searchUpeuPeru({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unap_pe: {
+      label: 'RI UNAP Puno',
+      fn: () => searchUnapPeru({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unjbg_pe: {
+      label: 'RI UNJBG Tacna',
+      fn: () => searchUnjbgPeru({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unc_pe: {
+      label: 'RI UNC Cajamarca',
+      fn: () => searchUncPeru({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uss_cl: {
+      label: 'RI USS',
+      fn: () => searchUssChile({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unsch_pe: {
+      label: 'RI UNSCH Ayacucho',
+      fn: () => searchUnschPeru({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    rpsico_ar: {
+      label: 'RPSico UNMdP',
+      fn: () => searchRpsicoArgentina({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unamad_pe: {
+      label: 'RI UNAMAD',
+      fn: () => searchUnamadPeru({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unj_pe: {
+      label: 'RI UNJ Jaén',
+      fn: () => searchUnjPeru({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    trt3_br: {
+      label: 'BD TRT-3',
+      fn: () => searchTrt3Brazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    camara_br: {
+      label: 'BD Câmara dos Deputados',
+      fn: () => searchCamaraDeputadosBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    umng_co: {
+      label: 'RI UMNG',
+      fn: () => searchUmngColombia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    iteso_mx: {
+      label: 'REI ITESO',
+      fn: () => searchItesoMexico({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    utem_cl: {
+      label: 'RI UTEM',
+      fn: () => searchUtemChile({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unica_pe: {
+      label: 'RI UNICA Ica',
+      fn: () => searchUnicaPeru({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    elpoli_co: {
+      label: 'RI El Poli',
+      fn: () => searchElPoliColombia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    udca_co: {
+      label: 'RI U.D.C.A',
+      fn: () => searchUdcaColombia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    usco_co: {
+      label: 'RI USCO',
+      fn: () => searchUscoColombia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unamba_pe: {
+      label: 'RI UNAMBA Apurímac',
+      fn: () => searchUnambaPeru({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    udh_pe: {
+      label: 'RI UDH Huánuco',
+      fn: () => searchUdhPeru({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unju_ar: {
+      label: 'RI UNJu Jujuy',
+      fn: () => searchUnjuArgentina({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ufam_br: {
+      label: 'RIU UFAM',
+      fn: () => searchUfamBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uea_br: {
+      label: 'RI UEA',
+      fn: () => searchUeaBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uemasul_br: {
+      label: 'RI UEMASUL',
+      fn: () => searchUemasulBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ucp_co: {
+      label: 'RI UCP Pereira',
+      fn: () => searchUcpColombia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ces_co: {
+      label: 'RI CES Medellín',
+      fn: () => searchCesColombia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    umariana_co: {
+      label: 'RI Univ. Mariana',
+      fn: () => searchUMarianaColombia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ean_co: {
+      label: 'RI Univ. EAN',
+      fn: () => searchEanColombia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uniquindio_co: {
+      label: 'BD Uniquindío',
+      fn: () => searchUniquindioColombia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unibague_co: {
+      label: 'RI Unibagué',
+      fn: () => searchUnibagueColombia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    untumbes_pe: {
+      label: 'RI UNTumbes',
+      fn: () => searchUntumbesPeru({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ucundinamarca_co: {
+      label: 'RI UCundinamarca',
+      fn: () => searchUcundinamarcaColombia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uwiener_pe: {
+      label: 'RI Univ. Wiener',
+      fn: () => searchUwienerPeru({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    pmgo_br: {
+      label: 'DSpace PMGO',
+      fn: () => searchPmgoBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    cmmg_br: {
+      label: 'RI CMMG',
+      fn: () => searchCmmgBrazil({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ucacue_ec: {
+      label: 'RI UCACUE',
+      fn: () => searchUcacueEcuador({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uah_cl: {
+      label: 'RI UAH',
+      fn: () => searchUahChile({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uabc_mx: {
+      label: 'RI UABC',
+      fn: () => searchUabcMexico({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    up_mx: {
+      label: 'Scripta UP',
+      fn: () => searchUpMexico({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uarm_pe: {
+      label: 'RI UARM',
+      fn: () => searchUarmPeru({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uv_mx: {
+      label: 'CDigital UV',
+      fn: () => searchUvMexico({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    udem_mx: {
+      label: 'RI UDEM',
+      fn: () => searchUdemMexico({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ibero_mx: {
+      label: 'RI IBERO',
+      fn: () => searchIberoMexico({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    utn_cr: {
+      label: 'RI UTN Costa Rica',
+      fn: () => searchUtnCostaRica({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uniclaretiana_co: {
+      label: 'RI Uniclaretiana',
+      fn: () => searchUniclaretianaColombia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 
