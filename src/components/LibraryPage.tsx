@@ -381,6 +381,54 @@ import {
   searchEgeTurquia,
   searchBaskentTurquia,
   searchKarabukTurquia,
+  searchUpPositivoBrasil,
+  searchCgspaceCgiar,
+  searchNecmettinTurquia,
+  searchUnePeru,
+  searchUfsAfricaDoSul,
+  searchUtadeoColombia,
+  searchUanColombia,
+  searchUgcColombia,
+  searchPoligranColombia,
+  searchKentTurquia,
+  searchUnimayorColombia,
+  searchUcnChile,
+  searchUfvLocusBrasil,
+  searchSibdiUcrCostaRica,
+  searchUjaEspanha,
+  searchNuCazaquistao,
+  searchGelisimTurquia,
+  searchUmecitPanama,
+  searchUlacitCostaRica,
+  searchLasallistaColombia,
+  searchUdbElSalvador,
+  searchFenerbahceTurquia,
+  searchUnacColombia,
+  searchUamericaColombia,
+  searchMissouriEua,
+  searchAcuAustralia,
+  searchIicaAmericas,
+  searchTuDarmstadtAlemanha,
+  searchRadboudThesesHolanda,
+  searchCimmytInternacional,
+  searchViuCanada,
+  searchOucChipre,
+  searchLakeheadCanada,
+  searchUopGrecia,
+  searchUnimetaColombia,
+  searchKapadokyaTurquia,
+  searchTicaretTurquia,
+  searchUminhoPortugalDataverse,
+  searchEpflSuica,
+  searchAaltoFinlandia,
+  searchUtbEquador,
+  searchUtcEquador,
+  searchUpseEquador,
+  searchUclvCuba,
+  searchUebEquador,
+  searchUnitecHonduras,
+  searchFucColombia,
+  searchHsuAlemanha,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -1418,7 +1466,55 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'sua_tz' ||
     dataSource === 'ege_tr' ||
     dataSource === 'baskent_tr' ||
-    dataSource === 'karabuk_tr';
+    dataSource === 'karabuk_tr' ||
+    dataSource === 'up_br' ||
+    dataSource === 'cgspace_global' ||
+    dataSource === 'necmettin_tr' ||
+    dataSource === 'une_pe' ||
+    dataSource === 'ufs_za' ||
+    dataSource === 'utadeo_co' ||
+    dataSource === 'uan_co' ||
+    dataSource === 'ugc_co' ||
+    dataSource === 'poligran_co' ||
+    dataSource === 'kent_tr' ||
+    dataSource === 'unimayor_co' ||
+    dataSource === 'ucn_cl' ||
+    dataSource === 'ufv_locus_br' ||
+    dataSource === 'sibdi_ucr_cr' ||
+    dataSource === 'uja_es' ||
+    dataSource === 'nu_kz' ||
+    dataSource === 'gelisim_tr' ||
+    dataSource === 'umecit_pa' ||
+    dataSource === 'ulacit_cr' ||
+    dataSource === 'lasallista_co' ||
+    dataSource === 'udb_sv' ||
+    dataSource === 'fenerbahce_tr' ||
+    dataSource === 'unac_co' ||
+    dataSource === 'uamerica_co' ||
+    dataSource === 'missouri_us' ||
+    dataSource === 'acu_au' ||
+    dataSource === 'iica_org' ||
+    dataSource === 'tu_darmstadt_de' ||
+    dataSource === 'radboud_theses_nl' ||
+    dataSource === 'cimmyt_org' ||
+    dataSource === 'viu_ca' ||
+    dataSource === 'ouc_cy' ||
+    dataSource === 'lakehead_ca' ||
+    dataSource === 'uop_gr' ||
+    dataSource === 'unimeta_co' ||
+    dataSource === 'kapadokya_tr' ||
+    dataSource === 'ticaret_tr' ||
+    dataSource === 'uminho_pt_dv' ||
+    dataSource === 'epfl_ch' ||
+    dataSource === 'aalto_fi' ||
+    dataSource === 'utb_ec' ||
+    dataSource === 'utc_ec' ||
+    dataSource === 'upse_ec' ||
+    dataSource === 'uclv_cu' ||
+    dataSource === 'ueb_ec' ||
+    dataSource === 'unitec_hn' ||
+    dataSource === 'fuc_co' ||
+    dataSource === 'hsu_de';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -6176,6 +6272,438 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'up_br') {
+        return searchUpPositivoBrasil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'cgspace_global') {
+        return searchCgspaceCgiar({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'necmettin_tr') {
+        return searchNecmettinTurquia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'une_pe') {
+        return searchUnePeru({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ufs_za') {
+        return searchUfsAfricaDoSul({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'utadeo_co') {
+        return searchUtadeoColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uan_co') {
+        return searchUanColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ugc_co') {
+        return searchUgcColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'poligran_co') {
+        return searchPoligranColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'kent_tr') {
+        return searchKentTurquia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unimayor_co') {
+        return searchUnimayorColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ucn_cl') {
+        return searchUcnChile({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ufv_locus_br') {
+        return searchUfvLocusBrasil({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'sibdi_ucr_cr') {
+        return searchSibdiUcrCostaRica({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uja_es') {
+        return searchUjaEspanha({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nu_kz') {
+        return searchNuCazaquistao({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'gelisim_tr') {
+        return searchGelisimTurquia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'umecit_pa') {
+        return searchUmecitPanama({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ulacit_cr') {
+        return searchUlacitCostaRica({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'lasallista_co') {
+        return searchLasallistaColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'udb_sv') {
+        return searchUdbElSalvador({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'fenerbahce_tr') {
+        return searchFenerbahceTurquia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unac_co') {
+        return searchUnacColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uamerica_co') {
+        return searchUamericaColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'missouri_us') {
+        return searchMissouriEua({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'acu_au') {
+        return searchAcuAustralia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'iica_org') {
+        return searchIicaAmericas({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'tu_darmstadt_de') {
+        return searchTuDarmstadtAlemanha({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'radboud_theses_nl') {
+        return searchRadboudThesesHolanda({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'cimmyt_org') {
+        return searchCimmytInternacional({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'viu_ca') {
+        return searchViuCanada({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ouc_cy') {
+        return searchOucChipre({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'lakehead_ca') {
+        return searchLakeheadCanada({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uop_gr') {
+        return searchUopGrecia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unimeta_co') {
+        return searchUnimetaColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'kapadokya_tr') {
+        return searchKapadokyaTurquia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ticaret_tr') {
+        return searchTicaretTurquia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uminho_pt_dv') {
+        return searchUminhoPortugalDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'epfl_ch') {
+        return searchEpflSuica({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'aalto_fi') {
+        return searchAaltoFinlandia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'utb_ec') {
+        return searchUtbEquador({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'utc_ec') {
+        return searchUtcEquador({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'upse_ec') {
+        return searchUpseEquador({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uclv_cu') {
+        return searchUclvCuba({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ueb_ec') {
+        return searchUebEquador({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unitec_hn') {
+        return searchUnitecHonduras({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'fuc_co') {
+        return searchFucColombia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'hsu_de') {
+        return searchHsuAlemanha({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -6946,6 +7474,54 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'ege_tr' ||
       dataSource === 'baskent_tr' ||
       dataSource === 'karabuk_tr' ||
+      dataSource === 'up_br' ||
+      dataSource === 'cgspace_global' ||
+      dataSource === 'necmettin_tr' ||
+      dataSource === 'une_pe' ||
+      dataSource === 'ufs_za' ||
+      dataSource === 'utadeo_co' ||
+      dataSource === 'uan_co' ||
+      dataSource === 'ugc_co' ||
+      dataSource === 'poligran_co' ||
+      dataSource === 'kent_tr' ||
+      dataSource === 'unimayor_co' ||
+      dataSource === 'ucn_cl' ||
+      dataSource === 'ufv_locus_br' ||
+      dataSource === 'sibdi_ucr_cr' ||
+      dataSource === 'uja_es' ||
+      dataSource === 'nu_kz' ||
+      dataSource === 'gelisim_tr' ||
+      dataSource === 'umecit_pa' ||
+      dataSource === 'ulacit_cr' ||
+      dataSource === 'lasallista_co' ||
+      dataSource === 'udb_sv' ||
+      dataSource === 'fenerbahce_tr' ||
+      dataSource === 'unac_co' ||
+      dataSource === 'uamerica_co' ||
+      dataSource === 'missouri_us' ||
+      dataSource === 'acu_au' ||
+      dataSource === 'iica_org' ||
+      dataSource === 'tu_darmstadt_de' ||
+      dataSource === 'radboud_theses_nl' ||
+      dataSource === 'cimmyt_org' ||
+      dataSource === 'viu_ca' ||
+      dataSource === 'ouc_cy' ||
+      dataSource === 'lakehead_ca' ||
+      dataSource === 'uop_gr' ||
+      dataSource === 'unimeta_co' ||
+      dataSource === 'kapadokya_tr' ||
+      dataSource === 'ticaret_tr' ||
+      dataSource === 'uminho_pt_dv' ||
+      dataSource === 'epfl_ch' ||
+      dataSource === 'aalto_fi' ||
+      dataSource === 'utb_ec' ||
+      dataSource === 'utc_ec' ||
+      dataSource === 'upse_ec' ||
+      dataSource === 'uclv_cu' ||
+      dataSource === 'ueb_ec' ||
+      dataSource === 'unitec_hn' ||
+      dataSource === 'fuc_co' ||
+      dataSource === 'hsu_de' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -7772,6 +8348,54 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'ege_tr', label: 'Ege Open Access (Turquia)', icon: GraduationCap },
                 { id: 'baskent_tr', label: 'Başkent Open Access (Turquia)', icon: GraduationCap },
                 { id: 'karabuk_tr', label: 'Karabük Open Access (Turquia)', icon: Building2 },
+                { id: 'up_br', label: 'RI Universidade Positivo (Brasil)', icon: GraduationCap },
+                { id: 'cgspace_global', label: 'CGSpace CGIAR (Internacional)', icon: Leaf },
+                { id: 'necmettin_tr', label: 'Necmettin Erbakan Open Access (Turquia)', icon: GraduationCap },
+                { id: 'une_pe', label: 'RI UNE La Cantuta (Peru)', icon: GraduationCap },
+                { id: 'ufs_za', label: 'KovsieScholar UFS (África do Sul)', icon: GraduationCap },
+                { id: 'utadeo_co', label: 'Expeditio UTadeo (Colômbia)', icon: BookOpen },
+                { id: 'uan_co', label: 'RI UAN (Colômbia)', icon: GraduationCap },
+                { id: 'ugc_co', label: 'RI UGC (Colômbia)', icon: School },
+                { id: 'poligran_co', label: 'Alejandría PoliGran (Colômbia)', icon: GraduationCap },
+                { id: 'kent_tr', label: 'İstanbul Kent Open Access (Turquia)', icon: GraduationCap },
+                { id: 'unimayor_co', label: 'RI Unimayor Cauca (Colômbia)', icon: GraduationCap },
+                { id: 'ucn_cl', label: 'RI UCN (Chile)', icon: Building2 },
+                { id: 'ufv_locus_br', label: 'LOCUS UFV (Brasil)', icon: GraduationCap },
+                { id: 'sibdi_ucr_cr', label: 'SIBDI UCR (Costa Rica)', icon: BookOpen },
+                { id: 'uja_es', label: 'CREA UJA (Espanha)', icon: GraduationCap },
+                { id: 'nu_kz', label: 'NUR Nazarbayev Univ. (Cazaquistão)', icon: Building2 },
+                { id: 'gelisim_tr', label: 'İstanbul Gelişim Open Access (Turquia)', icon: GraduationCap },
+                { id: 'umecit_pa', label: 'RI UMECIT (Panamá)', icon: School },
+                { id: 'ulacit_cr', label: 'RI ULACIT (Costa Rica)', icon: GraduationCap },
+                { id: 'lasallista_co', label: 'RI Unilasallista (Colômbia)', icon: GraduationCap },
+                { id: 'udb_sv', label: 'RD UDB (El Salvador)', icon: Building2 },
+                { id: 'fenerbahce_tr', label: 'Fenerbahçe Univ. Open Access (Turquia)', icon: GraduationCap },
+                { id: 'unac_co', label: 'RI UNAC (Colômbia)', icon: BookOpen },
+                { id: 'uamerica_co', label: 'RI UAmérica (Colômbia)', icon: Building2 },
+                { id: 'missouri_us', label: 'MOspace Univ. of Missouri (EUA)', icon: GraduationCap },
+                { id: 'acu_au', label: 'ACU Research Bank (Austrália)', icon: GraduationCap },
+                { id: 'iica_org', label: 'RI IICA (Américas)', icon: Leaf },
+                { id: 'tu_darmstadt_de', label: 'TUprints TU Darmstadt (Alemanha)', icon: Building2 },
+                { id: 'radboud_theses_nl', label: 'Radboud Univ. Theses (Países Baixos)', icon: BookOpen },
+                { id: 'cimmyt_org', label: 'CIMMYT Repository (Internacional)', icon: Leaf },
+                { id: 'viu_ca', label: 'VIURRSpace (Canadá)', icon: GraduationCap },
+                { id: 'ouc_cy', label: 'Kypseli OUC (Chipre)', icon: School },
+                { id: 'lakehead_ca', label: 'Knowledge Commons Lakehead (Canadá)', icon: GraduationCap },
+                { id: 'uop_gr', label: 'Amitos UoP (Grécia)', icon: Building2 },
+                { id: 'unimeta_co', label: 'RI Unimeta (Colômbia)', icon: GraduationCap },
+                { id: 'kapadokya_tr', label: 'Kapadokya Open Access (Turquia)', icon: BookOpen },
+                { id: 'ticaret_tr', label: 'İstanbul Ticaret Open Access (Turquia)', icon: GraduationCap },
+                { id: 'uminho_pt_dv', label: 'DataRepositorium UMinho (Portugal)', icon: Layers },
+                { id: 'epfl_ch', label: 'Infoscience EPFL (Suíça)', icon: Building2 },
+                { id: 'aalto_fi', label: 'Aaltodoc Aalto (Finlândia)', icon: Building2 },
+                { id: 'utb_ec', label: 'DSpace UTB (Equador)', icon: School },
+                { id: 'utc_ec', label: 'RI UTC (Equador)', icon: GraduationCap },
+                { id: 'upse_ec', label: 'RI UPSE (Equador)', icon: School },
+                { id: 'uclv_cu', label: 'DSpace UCLV (Cuba)', icon: BookOpen },
+                { id: 'ueb_ec', label: 'DSpace UEB (Equador)', icon: School },
+                { id: 'unitec_hn', label: 'RI UNITEC (Honduras)', icon: GraduationCap },
+                { id: 'fuc_co', label: 'RI FUCS (Colômbia)', icon: Building2 },
+                { id: 'hsu_de', label: 'OpenHSU (Alemanha)', icon: BookOpen },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>

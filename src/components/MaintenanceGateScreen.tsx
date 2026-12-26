@@ -118,7 +118,7 @@ export function MaintenanceGateScreen() {
                 type="button"
                 disabled={loadingGoogle}
                 onClick={() => void handleGoogleAdminLogin()}
-                className="flex-1 min-w-[220px] inline-flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-sm font-bold shadow-sm disabled:opacity-60 cursor-pointer transition-colors"
+                className="flex-1 min-w-[220px] inline-flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-sm font-bold shadow-sm disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer transition-colors"
               >
                 <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                   <path

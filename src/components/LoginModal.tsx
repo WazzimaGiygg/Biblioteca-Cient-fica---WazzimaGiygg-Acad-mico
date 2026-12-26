@@ -18,6 +18,10 @@ export function LoginModal() {
 
   if (!loginModalOpen) return null;
 
+  const handleClose = () => {
+    closeLoginModal();
+  };
+
   const handleGoogle = async () => {
     setErrorMsg(null);
     setSubmitting(true);
@@ -68,7 +72,7 @@ export function LoginModal() {
     <div
       className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-2 sm:p-4 no-print"
       onClick={(e) => {
-        if (e.target === e.currentTarget) closeLoginModal();
+        if (e.target === e.currentTarget) handleClose();
       }}
       role="dialog"
       aria-modal="true"
@@ -82,7 +86,7 @@ export function LoginModal() {
           </h3>
           <button
             type="button"
-            onClick={closeLoginModal}
+            onClick={handleClose}
             className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer shrink-0"
             aria-label={t.actions.close}
           >
@@ -95,7 +99,7 @@ export function LoginModal() {
             type="button"
             onClick={() => void handleGoogle()}
             disabled={submitting}
-            className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#4285F4] hover:bg-[#3367d6] text-white font-semibold text-sm flex items-center justify-center gap-3 transition-colors cursor-pointer disabled:opacity-60"
+            className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#4285F4] hover:bg-[#3367d6] text-white font-semibold text-sm flex items-center justify-center gap-3 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <svg className="w-5 h-5 bg-white rounded-full p-0.5" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -164,7 +168,7 @@ export function LoginModal() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white font-semibold text-sm transition-colors cursor-pointer disabled:opacity-60"
+              className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white font-semibold text-sm transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {mode === 'login' ? t.modals.login.submit : t.modals.login.registerSubmit}
             </button>

@@ -304,6 +304,54 @@ import {
   searchEgeTurquia,
   searchBaskentTurquia,
   searchKarabukTurquia,
+  searchUpPositivoBrasil,
+  searchCgspaceCgiar,
+  searchNecmettinTurquia,
+  searchUnePeru,
+  searchUfsAfricaDoSul,
+  searchUtadeoColombia,
+  searchUanColombia,
+  searchUgcColombia,
+  searchPoligranColombia,
+  searchKentTurquia,
+  searchUnimayorColombia,
+  searchUcnChile,
+  searchUfvLocusBrasil,
+  searchSibdiUcrCostaRica,
+  searchUjaEspanha,
+  searchNuCazaquistao,
+  searchGelisimTurquia,
+  searchUmecitPanama,
+  searchUlacitCostaRica,
+  searchLasallistaColombia,
+  searchUdbElSalvador,
+  searchFenerbahceTurquia,
+  searchUnacColombia,
+  searchUamericaColombia,
+  searchMissouriEua,
+  searchAcuAustralia,
+  searchIicaAmericas,
+  searchTuDarmstadtAlemanha,
+  searchRadboudThesesHolanda,
+  searchCimmytInternacional,
+  searchViuCanada,
+  searchOucChipre,
+  searchLakeheadCanada,
+  searchUopGrecia,
+  searchUnimetaColombia,
+  searchKapadokyaTurquia,
+  searchTicaretTurquia,
+  searchUminhoPortugalDataverse,
+  searchEpflSuica,
+  searchAaltoFinlandia,
+  searchUtbEquador,
+  searchUtcEquador,
+  searchUpseEquador,
+  searchUclvCuba,
+  searchUebEquador,
+  searchUnitecHonduras,
+  searchFucColombia,
+  searchHsuAlemanha,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -3134,6 +3182,246 @@ function verifySingleExtensionRuntime(
       return typeof searchKarabukTurquia === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo Karabük Open Access indisponível' };
+
+    case 'ext_search_up_br':
+      return typeof searchUpPositivoBrasil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI Universidade Positivo indisponível' };
+
+    case 'ext_search_cgspace_global':
+      return typeof searchCgspaceCgiar === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo CGSpace CGIAR indisponível' };
+
+    case 'ext_search_necmettin_tr':
+      return typeof searchNecmettinTurquia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Necmettin Erbakan Open Access indisponível' };
+
+    case 'ext_search_une_pe':
+      return typeof searchUnePeru === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNE La Cantuta indisponível' };
+
+    case 'ext_search_ufs_za':
+      return typeof searchUfsAfricaDoSul === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo KovsieScholar UFS indisponível' };
+
+    case 'ext_search_utadeo_co':
+      return typeof searchUtadeoColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Expeditio UTadeo indisponível' };
+
+    case 'ext_search_uan_co':
+      return typeof searchUanColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UAN indisponível' };
+
+    case 'ext_search_ugc_co':
+      return typeof searchUgcColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UGC indisponível' };
+
+    case 'ext_search_poligran_co':
+      return typeof searchPoligranColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Alejandría PoliGran indisponível' };
+
+    case 'ext_search_kent_tr':
+      return typeof searchKentTurquia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo İstanbul Kent Open Access indisponível' };
+
+    case 'ext_search_unimayor_co':
+      return typeof searchUnimayorColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI Unimayor Cauca indisponível' };
+
+    case 'ext_search_ucn_cl':
+      return typeof searchUcnChile === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UCN Chile indisponível' };
+
+    case 'ext_search_ufv_locus_br':
+      return typeof searchUfvLocusBrasil === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo LOCUS UFV indisponível' };
+
+    case 'ext_search_sibdi_ucr_cr':
+      return typeof searchSibdiUcrCostaRica === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo SIBDI UCR indisponível' };
+
+    case 'ext_search_uja_es':
+      return typeof searchUjaEspanha === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo CREA UJA indisponível' };
+
+    case 'ext_search_nu_kz':
+      return typeof searchNuCazaquistao === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NUR Nazarbayev Univ. indisponível' };
+
+    case 'ext_search_gelisim_tr':
+      return typeof searchGelisimTurquia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo İstanbul Gelişim Open Access indisponível' };
+
+    case 'ext_search_umecit_pa':
+      return typeof searchUmecitPanama === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UMECIT indisponível' };
+
+    case 'ext_search_ulacit_cr':
+      return typeof searchUlacitCostaRica === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI ULACIT indisponível' };
+
+    case 'ext_search_lasallista_co':
+      return typeof searchLasallistaColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI Unilasallista indisponível' };
+
+    case 'ext_search_udb_sv':
+      return typeof searchUdbElSalvador === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RD UDB indisponível' };
+
+    case 'ext_search_fenerbahce_tr':
+      return typeof searchFenerbahceTurquia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Fenerbahçe Univ. Open Access indisponível' };
+
+    case 'ext_search_unac_co':
+      return typeof searchUnacColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNAC indisponível' };
+
+    case 'ext_search_uamerica_co':
+      return typeof searchUamericaColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UAmérica indisponível' };
+
+    case 'ext_search_missouri_us':
+      return typeof searchMissouriEua === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo MOspace Univ. of Missouri indisponível' };
+
+    case 'ext_search_acu_au':
+      return typeof searchAcuAustralia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ACU Research Bank indisponível' };
+
+    case 'ext_search_iica_org':
+      return typeof searchIicaAmericas === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI IICA indisponível' };
+
+    case 'ext_search_tu_darmstadt_de':
+      return typeof searchTuDarmstadtAlemanha === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo TUprints TU Darmstadt indisponível' };
+
+    case 'ext_search_radboud_theses_nl':
+      return typeof searchRadboudThesesHolanda === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Radboud Univ. Theses indisponível' };
+
+    case 'ext_search_cimmyt_org':
+      return typeof searchCimmytInternacional === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo CIMMYT Repository indisponível' };
+
+    case 'ext_search_viu_ca':
+      return typeof searchViuCanada === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo VIURRSpace indisponível' };
+
+    case 'ext_search_ouc_cy':
+      return typeof searchOucChipre === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Kypseli OUC indisponível' };
+
+    case 'ext_search_lakehead_ca':
+      return typeof searchLakeheadCanada === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Knowledge Commons Lakehead indisponível' };
+
+    case 'ext_search_uop_gr':
+      return typeof searchUopGrecia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Amitos UoP indisponível' };
+
+    case 'ext_search_unimeta_co':
+      return typeof searchUnimetaColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI Unimeta indisponível' };
+
+    case 'ext_search_kapadokya_tr':
+      return typeof searchKapadokyaTurquia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Kapadokya Open Access indisponível' };
+
+    case 'ext_search_ticaret_tr':
+      return typeof searchTicaretTurquia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo İstanbul Ticaret Open Access indisponível' };
+
+    case 'ext_search_uminho_pt_dv':
+      return typeof searchUminhoPortugalDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DataRepositorium UMinho indisponível' };
+
+    case 'ext_search_epfl_ch':
+      return typeof searchEpflSuica === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Infoscience EPFL indisponível' };
+
+    case 'ext_search_aalto_fi':
+      return typeof searchAaltoFinlandia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Aaltodoc Aalto indisponível' };
+
+    case 'ext_search_utb_ec':
+      return typeof searchUtbEquador === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DSpace UTB indisponível' };
+
+    case 'ext_search_utc_ec':
+      return typeof searchUtcEquador === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UTC indisponível' };
+
+    case 'ext_search_upse_ec':
+      return typeof searchUpseEquador === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UPSE indisponível' };
+
+    case 'ext_search_uclv_cu':
+      return typeof searchUclvCuba === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DSpace UCLV indisponível' };
+
+    case 'ext_search_ueb_ec':
+      return typeof searchUebEquador === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DSpace UEB indisponível' };
+
+    case 'ext_search_unitec_hn':
+      return typeof searchUnitecHonduras === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI UNITEC indisponível' };
+
+    case 'ext_search_fuc_co':
+      return typeof searchFucColombia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RI FUCS indisponível' };
+
+    case 'ext_search_hsu_de':
+      return typeof searchHsuAlemanha === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OpenHSU indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {
