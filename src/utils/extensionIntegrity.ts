@@ -400,6 +400,18 @@ import {
   searchJaverianaDatosDataverse,
   searchClarinDinamarca,
   searchUdistritalDatosDataverse,
+  searchIstexCnrs,
+  searchObisMarine,
+  searchNihReporter,
+  searchReactomePathways,
+  searchEuropePmcPreprints,
+  searchDataEuropaEu,
+  searchOpenReviewMl,
+  searchHuggingFacePapers,
+  searchNsfAwards,
+  searchUniprotLiterature,
+  searchRcsbPdb,
+  searchGutendexBooks,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -3710,6 +3722,66 @@ function verifySingleExtensionRuntime(
       return typeof searchUdistritalDatosDataverse === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo UDistrital Datos Investigación indisponível' };
+
+    case 'ext_search_istex_fr':
+      return typeof searchIstexCnrs === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ISTEX CNRS indisponível' };
+
+    case 'ext_search_obis_marine':
+      return typeof searchObisMarine === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OBIS indisponível' };
+
+    case 'ext_search_nih_reporter_us':
+      return typeof searchNihReporter === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NIH RePORTER indisponível' };
+
+    case 'ext_search_reactome_pw':
+      return typeof searchReactomePathways === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Reactome indisponível' };
+
+    case 'ext_search_europe_pmc_ppr':
+      return typeof searchEuropePmcPreprints === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Preprints indisponível' };
+
+    case 'ext_search_data_europa_eu':
+      return typeof searchDataEuropaEu === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo data.europa.eu indisponível' };
+
+    case 'ext_search_openreview_ml':
+      return typeof searchOpenReviewMl === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OpenReview indisponível' };
+
+    case 'ext_search_hf_papers_ai':
+      return typeof searchHuggingFacePapers === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Hugging Face Papers indisponível' };
+
+    case 'ext_search_nsf_awards_us':
+      return typeof searchNsfAwards === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NSF Awards indisponível' };
+
+    case 'ext_search_uniprot_lit_eu':
+      return typeof searchUniprotLiterature === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UniProt Literature indisponível' };
+
+    case 'ext_search_rcsb_pdb':
+      return typeof searchRcsbPdb === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RCSB PDB indisponível' };
+
+    case 'ext_search_gutendex_books':
+      return typeof searchGutendexBooks === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Gutendex indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

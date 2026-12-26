@@ -3,6 +3,7 @@ import { parseScholarQuery } from '../utils/scholarQuery';
 import { generateUID, stripHtml } from '../utils/formatters';
 import { deduplicateArticleBatch } from '../utils/duplicateChecker';
 import { searchGlobalScholarWorks } from './scholarApiService';
+import { reportClientRepoError } from './repoErrorLogService';
 
 export interface RepoSearchParams {
   queryText: string;
@@ -11497,6 +11498,162 @@ export async function searchUdistritalDatosDataverse(params: RepoSearchParams): 
   });
 }
 
+export async function searchIstexCnrs(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/istex_fr',
+    idPrefix: 'istex_fr',
+    sourceRepo: 'ISTEX CNRS',
+    defaultJournal: 'ISTEX CNRS (França)',
+    defaultDesc: 'Acervo científico multidisciplinar do CNRS com milhões de artigos e livros acadêmicos.',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://api.istex.fr/document/?q=${encodeURIComponent(q)}&size=10`,
+  });
+}
+
+export async function searchObisMarine(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/obis_marine',
+    idPrefix: 'obis_marine',
+    sourceRepo: 'OBIS (UNESCO/IOC)',
+    defaultJournal: 'OBIS Ocean Biodiversity (UNESCO/IOC)',
+    defaultDesc: 'Sistema global de informações sobre biodiversidade marinha e conjuntos de dados oceânicos.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://obis.org/datasets?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchNihReporter(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nih_reporter_us',
+    idPrefix: 'nih_reporter_us',
+    sourceRepo: 'NIH RePORTER',
+    defaultJournal: 'NIH RePORTER (EUA)',
+    defaultDesc: 'Base oficial de projetos de pesquisa biomédica financiados pelo National Institutes of Health.',
+    defaultLanguage: 'en',
+    defaultType: 'report',
+    portalUrlBuilder: (q) => `https://reporter.nih.gov/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchReactomePathways(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/reactome_pw',
+    idPrefix: 'reactome_pw',
+    sourceRepo: 'Reactome Pathway Database',
+    defaultJournal: 'Reactome (EMBL-EBI / OICR / NYU)',
+    defaultDesc: 'Base curada e revisada por pares de vias biológicas e moleculares (EMBL-EBI / OICR / NYU).',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://reactome.org/content/query?q=${encodeURIComponent(q)}&types=Pathway`,
+  });
+}
+
+export async function searchEuropePmcPreprints(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/europe_pmc_ppr',
+    idPrefix: 'europe_pmc_ppr',
+    sourceRepo: 'Europe PMC Preprints',
+    defaultJournal: 'Europe PMC Preprints',
+    defaultDesc: 'Preprints biomédicos e interdisciplinares indexados no Europe PMC (SRC:PPR).',
+    defaultLanguage: 'en',
+    defaultType: 'preprint',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND SRC:PPR`)}`,
+  });
+}
+
+export async function searchDataEuropaEu(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/data_europa_eu',
+    idPrefix: 'data_europa_eu',
+    sourceRepo: 'data.europa.eu',
+    defaultJournal: 'data.europa.eu (União Europeia)',
+    defaultDesc: 'Portal oficial europeu de dados abertos com títulos multilíngues incluindo português.',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://data.europa.eu/data/datasets?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchOpenReviewMl(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/openreview_ml',
+    idPrefix: 'openreview_ml',
+    sourceRepo: 'OpenReview',
+    defaultJournal: 'OpenReview (IA / ML)',
+    defaultDesc: 'Artigos revisados por pares de conferências e periódicos de aprendizado de máquina e IA.',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://openreview.net/search?term=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchHuggingFacePapers(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hf_papers_ai',
+    idPrefix: 'hf_papers_ai',
+    sourceRepo: 'Hugging Face Papers',
+    defaultJournal: 'Hugging Face Papers (IA)',
+    defaultDesc: 'Artigos científicos recentes de inteligência artificial indexados no Hugging Face Papers.',
+    defaultLanguage: 'en',
+    defaultType: 'preprint',
+    portalUrlBuilder: (q) => `https://huggingface.co/papers?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchNsfAwards(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nsf_awards_us',
+    idPrefix: 'nsf_awards_us',
+    sourceRepo: 'NSF Awards',
+    defaultJournal: 'National Science Foundation (EUA)',
+    defaultDesc: 'Projetos e bolsas científicas financiadas pela National Science Foundation (EUA).',
+    defaultLanguage: 'en',
+    defaultType: 'report',
+    portalUrlBuilder: (q) => `https://www.nsf.gov/awardsearch/simpleSearchResult?queryText=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUniprotLiterature(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uniprot_lit_eu',
+    idPrefix: 'uniprot_lit_eu',
+    sourceRepo: 'UniProt Literature',
+    defaultJournal: 'UniProt (EMBL-EBI / SIB)',
+    defaultDesc: 'Citações científicas curadas em biologia molecular e proteômica do UniProt.',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://www.uniprot.org/citations?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchRcsbPdb(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/rcsb_pdb',
+    idPrefix: 'rcsb_pdb',
+    sourceRepo: 'RCSB PDB',
+    defaultJournal: 'RCSB Protein Data Bank',
+    defaultDesc: 'Publicações primárias e estruturas macromoleculares do Protein Data Bank.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://www.rcsb.org/search?request=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchGutendexBooks(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/gutendex_books',
+    idPrefix: 'gutendex_books',
+    sourceRepo: 'Project Gutenberg (Gutendex)',
+    defaultJournal: 'Project Gutenberg (Gutendex)',
+    defaultDesc: 'Obras científicas clássicas e livros de domínio público em acesso aberto.',
+    defaultLanguage: 'en',
+    defaultType: 'book',
+    portalUrlBuilder: (q) => `https://www.gutenberg.org/ebooks/search/?query=${encodeURIComponent(q)}`,
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -13951,11 +14108,65 @@ export async function searchAllActiveReposStreaming(
       label: 'UDistrital Datos Investigación',
       fn: () => searchUdistritalDatosDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
+    istex_fr: {
+      label: 'ISTEX CNRS',
+      fn: () => searchIstexCnrs({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    obis_marine: {
+      label: 'OBIS (UNESCO/IOC)',
+      fn: () => searchObisMarine({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nih_reporter_us: {
+      label: 'NIH RePORTER',
+      fn: () => searchNihReporter({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    reactome_pw: {
+      label: 'Reactome Pathway Database',
+      fn: () => searchReactomePathways({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    europe_pmc_ppr: {
+      label: 'Europe PMC Preprints',
+      fn: () => searchEuropePmcPreprints({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    data_europa_eu: {
+      label: 'data.europa.eu',
+      fn: () => searchDataEuropaEu({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    openreview_ml: {
+      label: 'OpenReview',
+      fn: () => searchOpenReviewMl({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hf_papers_ai: {
+      label: 'Hugging Face Papers',
+      fn: () => searchHuggingFacePapers({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nsf_awards_us: {
+      label: 'NSF Awards',
+      fn: () => searchNsfAwards({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uniprot_lit_eu: {
+      label: 'UniProt Literature',
+      fn: () => searchUniprotLiterature({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    rcsb_pdb: {
+      label: 'RCSB PDB',
+      fn: () => searchRcsbPdb({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    gutendex_books: {
+      label: 'Project Gutenberg (Gutendex)',
+      fn: () => searchGutendexBooks({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
   };
 
   const activeTasks = enabledModes
-    .map((m) => runnerMap[m])
-    .filter((entry): entry is { label: string; fn: () => Promise<RepoSearchResult> } => Boolean(entry));
+    .map((m) => {
+      const entry = runnerMap[m];
+      return entry ? { id: m, ...entry } : null;
+    })
+    .filter(
+      (entry): entry is { id: DataSourceMode; label: string; fn: () => Promise<RepoSearchResult> } =>
+        Boolean(entry),
+    );
 
   if (activeTasks.length === 0) {
     const empty: StreamingUnifiedChunk = {
@@ -13975,14 +14186,26 @@ export async function searchAllActiveReposStreaming(
 
   await Promise.all(
     activeTasks.map(async (task) => {
+      const startedAt = Date.now();
       try {
         const res = await task.fn();
         if (shouldCancel?.()) return;
         totalCount += res.totalCount || 0;
         const { uniqueItems } = deduplicateArticleBatch([...accumulated, ...res.items]);
         accumulated = uniqueItems;
-      } catch {
-        // Ignore single repo transient failure so remaining search engines keep streaming
+      } catch (err) {
+        if (!shouldCancel?.()) {
+          void reportClientRepoError({
+            repoId: task.id,
+            repoLabel: task.label,
+            queryText: params.queryText,
+            scope: params.scope,
+            page: params.page,
+            durationMs: Date.now() - startedAt,
+            error: err,
+            method: 'unified-stream',
+          });
+        }
       } finally {
         completedRepos.push(task.label);
         if (!shouldCancel?.()) {

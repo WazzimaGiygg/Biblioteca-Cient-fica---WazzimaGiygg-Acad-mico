@@ -621,6 +621,18 @@ export type ExtensionId =
   | 'ext_search_javeriana_co_dv'
   | 'ext_search_clarin_dk_ds'
   | 'ext_search_udistrital_co_dv'
+  | 'ext_search_istex_fr'
+  | 'ext_search_obis_marine'
+  | 'ext_search_nih_reporter_us'
+  | 'ext_search_reactome_pw'
+  | 'ext_search_europe_pmc_ppr'
+  | 'ext_search_data_europa_eu'
+  | 'ext_search_openreview_ml'
+  | 'ext_search_hf_papers_ai'
+  | 'ext_search_nsf_awards_us'
+  | 'ext_search_uniprot_lit_eu'
+  | 'ext_search_rcsb_pdb'
+  | 'ext_search_gutendex_books'
   | 'ext_realtime_unified'
   | 'ext_duplicate_bots'
   | 'ext_scholar_importer'
@@ -6920,6 +6932,126 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
     required: false,
     defaultEnabled: true,
     repoMode: 'udistrital_co_dv',
+  },
+  {
+    id: 'ext_search_istex_fr',
+    name: 'Buscador ISTEX CNRS (França)',
+    description: 'Acervo científico multidisciplinar do CNRS com dezenas de milhões de artigos e livros acadêmicos.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'istex_fr',
+  },
+  {
+    id: 'ext_search_obis_marine',
+    name: 'Buscador OBIS Ocean Biodiversity (UNESCO/IOC)',
+    description: 'Sistema global de informações sobre biodiversidade marinha e conjuntos de dados oceânicos.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'obis_marine',
+  },
+  {
+    id: 'ext_search_nih_reporter_us',
+    name: 'Buscador NIH RePORTER (EUA)',
+    description: 'Base oficial de projetos de pesquisa biomédica financiados pelo National Institutes of Health.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'nih_reporter_us',
+  },
+  {
+    id: 'ext_search_reactome_pw',
+    name: 'Buscador Reactome Pathway Database',
+    description: 'Base curada e revisada por pares de vias biológicas e moleculares (EMBL-EBI / OICR / NYU).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'reactome_pw',
+  },
+  {
+    id: 'ext_search_europe_pmc_ppr',
+    name: 'Buscador Europe PMC Preprints (Europa)',
+    description: 'Preprints biomédicos e interdisciplinares indexados no Europe PMC (SRC:PPR).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'europe_pmc_ppr',
+  },
+  {
+    id: 'ext_search_data_europa_eu',
+    name: 'Buscador data.europa.eu (União Europeia)',
+    description: 'Portal oficial europeu de dados abertos com títulos multilíngues incluindo português.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'data_europa_eu',
+  },
+  {
+    id: 'ext_search_openreview_ml',
+    name: 'Buscador OpenReview (IA / ML)',
+    description: 'Artigos revisados por pares de conferências e periódicos de aprendizado de máquina e IA.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'openreview_ml',
+  },
+  {
+    id: 'ext_search_hf_papers_ai',
+    name: 'Buscador Hugging Face Papers (IA)',
+    description: 'Artigos científicos recentes de inteligência artificial indexados no Hugging Face Papers.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'hf_papers_ai',
+  },
+  {
+    id: 'ext_search_nsf_awards_us',
+    name: 'Buscador NSF Awards (EUA)',
+    description: 'Projetos e bolsas científicas financiadas pela National Science Foundation (EUA).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'nsf_awards_us',
+  },
+  {
+    id: 'ext_search_uniprot_lit_eu',
+    name: 'Buscador UniProt Literature (EMBL-EBI / SIB)',
+    description: 'Citações científicas curadas em biologia molecular e proteômica do UniProt.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'uniprot_lit_eu',
+  },
+  {
+    id: 'ext_search_rcsb_pdb',
+    name: 'Buscador RCSB Protein Data Bank',
+    description: 'Publicações primárias e estruturas macromoleculares do Protein Data Bank.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'rcsb_pdb',
+  },
+  {
+    id: 'ext_search_gutendex_books',
+    name: 'Buscador Gutendex / Project Gutenberg',
+    description: 'Obras científicas clássicas e livros de domínio público em acesso aberto.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'gutendex_books',
   },
   {
     id: 'ext_realtime_unified',

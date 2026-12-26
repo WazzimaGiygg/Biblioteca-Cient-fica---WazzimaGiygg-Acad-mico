@@ -630,7 +630,19 @@ export type DataSourceMode =
   | 'usc_us_dv'
   | 'javeriana_co_dv'
   | 'clarin_dk_ds'
-  | 'udistrital_co_dv';
+  | 'udistrital_co_dv'
+  | 'istex_fr'
+  | 'obis_marine'
+  | 'nih_reporter_us'
+  | 'reactome_pw'
+  | 'europe_pmc_ppr'
+  | 'data_europa_eu'
+  | 'openreview_ml'
+  | 'hf_papers_ai'
+  | 'nsf_awards_us'
+  | 'uniprot_lit_eu'
+  | 'rcsb_pdb'
+  | 'gutendex_books';
 
 export type AppRoute =
   | { page: 'home'; initialQuery?: string }

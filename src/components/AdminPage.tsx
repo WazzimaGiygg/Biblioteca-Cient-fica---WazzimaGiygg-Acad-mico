@@ -59,12 +59,22 @@ import { useToast } from './ToastContainer';
 import { FirebaseFileExplorer } from './FirebaseFileExplorer';
 import { UserManagementPanel } from './UserManagementPanel';
 import { UntrustedArticlesPanel } from './UntrustedArticlesPanel';
+import { RepoErrorLogsPanel } from './RepoErrorLogsPanel';
+import { fetchAdminRepoErrorLogs } from '../services/repoErrorLogService';
 
 interface AdminPageProps {
   onNavigate: (route: AppRoute) => void;
 }
 
-type AdminTab = 'extensions' | 'database' | 'users' | 'bots' | 'untrusted' | 'settings' | 'changelog';
+type AdminTab =
+  | 'extensions'
+  | 'database'
+  | 'users'
+  | 'bots'
+  | 'error-logs'
+  | 'untrusted'
+  | 'settings'
+  | 'changelog';
 
 export function AdminPage({ onNavigate }: AdminPageProps) {
   const { user, isAdmin, openLoginModal } = useAuth();
@@ -92,6 +102,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
   const [scanningBots, setScanningBots] = useState(false);
   const [cleaningId, setCleaningId] = useState<string | null>(null);
   const [botReport, setBotReport] = useState<DuplicateBotReport | null>(null);
+  const [errorLogsCount, setErrorLogsCount] = useState<number>(0);
 
   // Centralized Importer & Tools modals (WAD.08.H0.01)
   const [importerOpen, setImporterOpen] = useState(false);
@@ -146,6 +157,11 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
   useEffect(() => {
     if (isAdmin) {
       void loadArticles();
+      void fetchAdminRepoErrorLogs({ limit: 1 })
+        .then((res) => setErrorLogsCount(res.summary.total))
+        .catch(() => {
+          // Non-blocking badge fetch
+        });
       if (settings.autoRunDuplicateBotsOnLoad && isExtensionEnabled('ext_duplicate_bots')) {
         void handleRunDuplicateBots();
       }
@@ -393,6 +409,11 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 id: 'bots',
                 label: `Robôs Anti-Duplicatas (${botReport?.totalRedundantDocs ?? 0})`,
                 icon: Bot,
+              },
+              {
+                id: 'error-logs',
+                label: `Logs de Erros (${errorLogsCount})`,
+                icon: AlertTriangle,
               },
               {
                 id: 'untrusted',
@@ -1415,6 +1436,18 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="javeriana_co_dv">Javeriana Datos Investigación (Colômbia)</option>
                 <option value="clarin_dk_ds">CLARIN-DK-UCPH (Dinamarca)</option>
                 <option value="udistrital_co_dv">UDistrital Datos Investigación (Colômbia)</option>
+                <option value="istex_fr">ISTEX CNRS (França)</option>
+                <option value="obis_marine">OBIS Ocean Biodiversity (UNESCO/IOC)</option>
+                <option value="nih_reporter_us">NIH RePORTER (EUA)</option>
+                <option value="reactome_pw">Reactome Pathway Database</option>
+                <option value="europe_pmc_ppr">Europe PMC Preprints (Europa)</option>
+                <option value="data_europa_eu">data.europa.eu (União Europeia)</option>
+                <option value="openreview_ml">OpenReview (IA / ML)</option>
+                <option value="hf_papers_ai">Hugging Face Papers (IA)</option>
+                <option value="nsf_awards_us">NSF Awards (EUA)</option>
+                <option value="uniprot_lit_eu">UniProt Literature (EMBL-EBI / SIB)</option>
+                <option value="rcsb_pdb">RCSB Protein Data Bank</option>
+                <option value="gutendex_books">Project Gutenberg (Gutendex)</option>
               </select>
             </div>
 
@@ -1536,6 +1569,11 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
             </div>
           </div>
         </div>
+      )}
+
+      {/* TAB: REPO ERROR LOGS (ADMIN ONLY) */}
+      {activeTab === 'error-logs' && (
+        <RepoErrorLogsPanel onTotalChange={setErrorLogsCount} />
       )}
 
       {/* TAB: UNTRUSTED ARTICLES */}

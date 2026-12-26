@@ -434,6 +434,151 @@ async function startServer() {
     }
   }
 
+  interface RepoErrorLogEntry {
+    id: string;
+    timestamp: string;
+    repoId: string;
+    repoLabel?: string;
+    source: 'server' | 'client';
+    queryText: string;
+    statusCode?: number;
+    errorMessage: string;
+    durationMs?: number;
+    page?: number;
+    scope?: string;
+    method?: string;
+  }
+
+  const REPO_ERROR_LOGS_FILE_PATH = path.resolve(SETTINGS_DIR, 'repo-error-logs.json');
+  const MAX_REPO_ERROR_LOGS = 500;
+  let cachedRepoErrorLogs: RepoErrorLogEntry[] | null = null;
+  let repoErrorLogsWriteQueue: Promise<void> = Promise.resolve();
+  let repoErrorLogsFlushTimer: ReturnType<typeof setTimeout> | null = null;
+  const repoReportRateMap = new Map<string, { count: number; resetAt: number }>();
+
+  function sanitizeLogText(value: unknown, maxLen: number): string {
+    if (typeof value !== 'string') return '';
+    return value
+      .replace(/[\u0000-\u001F\u007F]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, maxLen);
+  }
+
+  async function loadRepoErrorLogs(): Promise<RepoErrorLogEntry[]> {
+    if (cachedRepoErrorLogs) return cachedRepoErrorLogs;
+    try {
+      const raw = await fs.readFile(REPO_ERROR_LOGS_FILE_PATH, 'utf8');
+      const parsed = JSON.parse(raw) as unknown;
+      if (Array.isArray(parsed)) {
+        cachedRepoErrorLogs = parsed
+          .filter(
+            (item): item is RepoErrorLogEntry =>
+              Boolean(
+                item &&
+                  typeof item === 'object' &&
+                  typeof (item as RepoErrorLogEntry).id === 'string' &&
+                  typeof (item as RepoErrorLogEntry).repoId === 'string',
+              ),
+          )
+          .slice(0, MAX_REPO_ERROR_LOGS);
+        return cachedRepoErrorLogs;
+      }
+    } catch {
+      // Log file not yet created
+    }
+    cachedRepoErrorLogs = [];
+    return cachedRepoErrorLogs;
+  }
+
+  function flushRepoErrorLogsToDisk(immediate = false): void {
+    const performWrite = async () => {
+      const snapshot = cachedRepoErrorLogs ? [...cachedRepoErrorLogs] : [];
+      try {
+        await fs.mkdir(SETTINGS_DIR, { recursive: true });
+        const tmpPath = `${REPO_ERROR_LOGS_FILE_PATH}.tmp`;
+        await fs.writeFile(tmpPath, JSON.stringify(snapshot, null, 2), 'utf8');
+        await fs.rename(tmpPath, REPO_ERROR_LOGS_FILE_PATH);
+      } catch {
+        // Keep in memory if filesystem is read-only
+      }
+    };
+
+    if (repoErrorLogsFlushTimer) {
+      clearTimeout(repoErrorLogsFlushTimer);
+      repoErrorLogsFlushTimer = null;
+    }
+
+    if (immediate) {
+      repoErrorLogsWriteQueue = repoErrorLogsWriteQueue.then(performWrite, performWrite);
+      return;
+    }
+
+    repoErrorLogsFlushTimer = setTimeout(() => {
+      repoErrorLogsFlushTimer = null;
+      repoErrorLogsWriteQueue = repoErrorLogsWriteQueue.then(performWrite, performWrite);
+    }, 300);
+  }
+
+  async function recordRepoErrorLog(input: {
+    repoId: string;
+    repoLabel?: string;
+    source: 'server' | 'client';
+    queryText?: string;
+    statusCode?: number;
+    errorMessage: string;
+    durationMs?: number;
+    page?: number;
+    scope?: string;
+    method?: string;
+  }): Promise<RepoErrorLogEntry | null> {
+    const cleanRepoId = sanitizeLogText(input.repoId, 80).replace(/[^a-zA-Z0-9_.-]/g, '');
+    const cleanError = sanitizeLogText(input.errorMessage, 500);
+    if (!cleanRepoId || !cleanError) return null;
+
+    const list = await loadRepoErrorLogs();
+    if (input.source === 'client') {
+      const nowMs = Date.now();
+      const recentServerMatch = list.slice(0, 30).find(
+        (existing) =>
+          existing.source === 'server' &&
+          existing.repoId.toLowerCase() === cleanRepoId.toLowerCase() &&
+          nowMs - Date.parse(existing.timestamp) < 4000,
+      );
+      if (recentServerMatch) {
+        return recentServerMatch;
+      }
+    }
+
+    const entry: RepoErrorLogEntry = {
+      id: `${Date.now().toString(36)}-${crypto.randomBytes(4).toString('hex')}`,
+      timestamp: new Date().toISOString(),
+      repoId: cleanRepoId,
+      ...(input.repoLabel ? { repoLabel: sanitizeLogText(input.repoLabel, 120) } : {}),
+      source: input.source === 'client' ? 'client' : 'server',
+      queryText: sanitizeLogText(input.queryText || '', 240),
+      ...(typeof input.statusCode === 'number' && Number.isFinite(input.statusCode)
+        ? { statusCode: Math.max(0, Math.min(599, Math.round(input.statusCode))) }
+        : {}),
+      errorMessage: cleanError,
+      ...(typeof input.durationMs === 'number' && Number.isFinite(input.durationMs)
+        ? { durationMs: Math.max(0, Math.round(input.durationMs)) }
+        : {}),
+      ...(typeof input.page === 'number' && Number.isInteger(input.page) && input.page >= 1
+        ? { page: Math.min(1000, input.page) }
+        : {}),
+      ...(input.scope ? { scope: sanitizeLogText(input.scope, 32) } : {}),
+      ...(input.method ? { method: sanitizeLogText(input.method, 120) } : {}),
+    };
+
+    list.unshift(entry);
+    if (list.length > MAX_REPO_ERROR_LOGS) {
+      list.length = MAX_REPO_ERROR_LOGS;
+    }
+    flushRepoErrorLogsToDisk(false);
+    return entry;
+  }
+
   function isServerExtEnabled(
     settingsObj: Record<string, unknown> | null,
     extId: string,
@@ -575,11 +720,13 @@ async function startServer() {
       res.setHeader('X-Wikimedia-Protection', 'enforced');
     }
 
-    // Permitir leitura de /robots.txt, /sitemap.xml e endpoints administrativos de configuração
+    // Permitir leitura de /robots.txt, /sitemap.xml e endpoints administrativos de configuração/logs
     if (
       reqPath === '/robots.txt' ||
       reqPath === '/sitemap.xml' ||
-      reqPath === '/api/system/settings'
+      reqPath === '/api/system/settings' ||
+      reqPath === '/api/repo-errors/report' ||
+      reqPath.startsWith('/api/admin/repo-errors')
     ) {
       next();
       return;
@@ -779,6 +926,52 @@ async function startServer() {
         items: [],
       });
     }
+  });
+
+  // Middleware automático: registra qualquer erro (HTTP >= 400) em consultas /api/repos/*
+  app.use((req: Request, res: Response, next) => {
+    if (req.method !== 'POST' || !req.path.startsWith('/api/repos/')) {
+      next();
+      return;
+    }
+
+    const startTime = Date.now();
+    const repoId = req.path.slice('/api/repos/'.length).replace(/\/+$/, '').slice(0, 80);
+    let logged = false;
+    let capturedErrorMsg = '';
+
+    const originalJson = res.json.bind(res);
+    res.json = ((body: unknown) => {
+      if (res.statusCode >= 400 && body && typeof body === 'object') {
+        const obj = body as Record<string, unknown>;
+        if (typeof obj.error === 'string' && obj.error.trim()) {
+          capturedErrorMsg = obj.error.trim();
+        } else if (typeof obj.message === 'string' && obj.message.trim()) {
+          capturedErrorMsg = obj.message.trim();
+        }
+      }
+      return originalJson(body);
+    }) as typeof res.json;
+
+    res.on('finish', () => {
+      if (logged || res.statusCode < 400) return;
+      logged = true;
+      const bodyObj = req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : {};
+      const pageNum = Number(bodyObj.page);
+      void recordRepoErrorLog({
+        repoId: repoId || 'unknown',
+        source: 'server',
+        queryText: typeof bodyObj.queryText === 'string' ? bodyObj.queryText : '',
+        statusCode: res.statusCode,
+        errorMessage: capturedErrorMsg || `Falha na consulta ao repositório (HTTP ${res.statusCode}).`,
+        durationMs: Date.now() - startTime,
+        page: Number.isInteger(pageNum) && pageNum >= 1 ? pageNum : undefined,
+        scope: typeof bodyObj.scope === 'string' ? bodyObj.scope : undefined,
+        method: `POST ${req.path}`,
+      });
+    });
+
+    next();
   });
 
   app.post('/api/repos/arxiv', async (req: Request, res: Response) => {
@@ -7280,6 +7473,761 @@ async function startServer() {
     });
   });
 
+  app.post('/api/repos/istex_fr', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const q = rawQuery || 'biology';
+    const from = (page - 1) * perPage;
+    const targetUrl = new URL('https://api.istex.fr/document/');
+    targetUrl.searchParams.set('q', q);
+    targetUrl.searchParams.set('size', String(perPage));
+    targetUrl.searchParams.set('from', String(from));
+    targetUrl.searchParams.set('output', 'id,title,author,publicationDate,doi,abstract,host,arkIstex,subject');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `ISTEX CNRS HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        total?: number;
+        hits?: Array<{
+          id?: string;
+          title?: string;
+          author?: Array<{ name?: string }>;
+          publicationDate?: string;
+          doi?: string[];
+          abstract?: string;
+          host?: { title?: string };
+          arkIstex?: string;
+          subject?: Array<{ value?: string }>;
+        }>;
+      };
+      const items = (data.hits || [])
+        .filter((h) => Boolean(h?.title?.trim()))
+        .map((h) => {
+          const doi = Array.isArray(h.doi) ? h.doi[0] : undefined;
+          const landingUrl = doi
+            ? `https://doi.org/${doi}`
+            : h.arkIstex
+              ? `https://api.istex.fr/${h.arkIstex}`
+              : `https://api.istex.fr/document/${encodeURIComponent(h.id || '')}`;
+          return {
+            id: h.id || h.arkIstex || doi || '',
+            title: String(h.title || '').trim(),
+            summary: String(h.abstract || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+            authors: (h.author || []).map((a) => String(a?.name || '').trim()).filter(Boolean).slice(0, 8),
+            published: String(h.publicationDate || ''),
+            doi,
+            landingUrl,
+            keywords: (h.subject || []).map((s) => String(s?.value || '').trim()).filter(Boolean).slice(0, 6),
+            journal: h.host?.title || 'ISTEX CNRS',
+          };
+        });
+      res.json({ totalCount: Number(data.total || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar ISTEX CNRS.' });
+    }
+  });
+
+  app.post('/api/repos/obis_marine', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const q = rawQuery || 'coral';
+    const targetUrl = new URL('https://api.obis.org/v3/dataset');
+    targetUrl.searchParams.set('q', q);
+    targetUrl.searchParams.set('size', String(perPage));
+    targetUrl.searchParams.set('after', String((page - 1) * perPage));
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `OBIS HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        total?: number;
+        results?: Array<{
+          id?: string;
+          url?: string;
+          published?: string;
+          title?: string;
+          abstract?: string;
+          institute?: string;
+          citation?: string;
+        }>;
+      };
+      const items = (data.results || [])
+        .filter((d) => Boolean(d?.title?.trim()))
+        .map((d) => ({
+          id: d.id || '',
+          title: String(d.title || '').trim(),
+          summary: String(d.abstract || d.citation || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+          authors: d.institute ? [d.institute] : ['OBIS (UNESCO/IOC)'],
+          published: String(d.published || '').slice(0, 10),
+          landingUrl: d.url && /^https?:\/\//i.test(d.url) ? d.url : `https://obis.org/dataset/${encodeURIComponent(d.id || '')}`,
+          keywords: ['OBIS', 'Biodiversidade Marinha'],
+          journal: d.institute || 'OBIS Ocean Biodiversity (UNESCO/IOC)',
+        }));
+      res.json({ totalCount: Number(data.total || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar OBIS.' });
+    }
+  });
+
+  app.post('/api/repos/nih_reporter_us', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const searchText = rawQuery || 'cancer';
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://api.reporter.nih.gov/v2/projects/search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        body: JSON.stringify({
+          criteria: { advanced_text_search: { search_text: searchText, search_field: 'all' } },
+          offset: (page - 1) * perPage,
+          limit: perPage,
+        }),
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NIH RePORTER HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        meta?: { total?: number };
+        results?: Array<{
+          appl_id?: number;
+          project_num?: string;
+          project_title?: string;
+          abstract_text?: string;
+          fiscal_year?: number;
+          project_detail_url?: string;
+          organization?: { org_name?: string };
+          principal_investigators?: Array<{ full_name?: string }>;
+        }>;
+      };
+      const items = (data.results || [])
+        .filter((r) => Boolean(r?.project_title?.trim()))
+        .map((r) => ({
+          id: String(r.appl_id || r.project_num || ''),
+          title: String(r.project_title || '').trim(),
+          summary: String(r.abstract_text || '').replace(/\s+/g, ' ').trim(),
+          authors: (r.principal_investigators || []).map((p) => String(p?.full_name || '').replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 8),
+          published: r.fiscal_year ? String(r.fiscal_year) : '',
+          landingUrl: r.project_detail_url || `https://reporter.nih.gov/project-details/${encodeURIComponent(String(r.appl_id || ''))}`,
+          keywords: r.project_num ? ['NIH Grant', r.project_num] : ['NIH Grant'],
+          journal: r.organization?.org_name || 'NIH RePORTER (EUA)',
+        }));
+      res.json({ totalCount: Number(data.meta?.total || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NIH RePORTER.' });
+    }
+  });
+
+  app.post('/api/repos/reactome_pw', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const query = rawQuery || 'cancer';
+    const targetUrl = new URL('https://reactome.org/ContentService/search/query');
+    targetUrl.searchParams.set('query', query);
+    targetUrl.searchParams.set('types', 'Pathway');
+    targetUrl.searchParams.set('Start row', String((page - 1) * perPage));
+    targetUrl.searchParams.set('rows', String(perPage));
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `Reactome HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        numberOfMatches?: number;
+        results?: Array<{
+          entries?: Array<{
+            stId?: string;
+            name?: string;
+            summation?: string;
+            species?: string[];
+            exactType?: string;
+          }>;
+        }>;
+      };
+      const entries = (data.results || []).flatMap((g) => g.entries || []);
+      const items = entries
+        .filter((e) => Boolean(e?.name?.trim()))
+        .slice(0, perPage)
+        .map((e) => {
+          const cleanName = String(e.name || '').replace(/<[^>]+>/g, '').trim();
+          const stId = e.stId || '';
+          return {
+            id: stId || cleanName,
+            title: cleanName,
+            summary: String(e.summation || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+            authors: ['Reactome Consortium (EMBL-EBI / OICR / NYU)'],
+            published: '',
+            landingUrl: `https://reactome.org/PathwayBrowser/#/${encodeURIComponent(stId)}`,
+            keywords: ['Reactome', 'Pathway', ...(e.species || []).slice(0, 2)],
+            journal: 'Reactome Pathway Database',
+          };
+        });
+      res.json({ totalCount: Number(data.numberOfMatches || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Reactome.' });
+    }
+  });
+
+  app.post('/api/repos/europe_pmc_ppr', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const term = rawQuery || 'climate';
+    const targetUrl = new URL('https://www.ebi.ac.uk/europepmc/webservices/rest/search');
+    targetUrl.searchParams.set('query', `(${term}) AND SRC:PPR`);
+    targetUrl.searchParams.set('format', 'json');
+    targetUrl.searchParams.set('pageSize', String(perPage));
+    targetUrl.searchParams.set('page', String(page));
+    targetUrl.searchParams.set('resultType', 'core');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `Europe PMC Preprints HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        hitCount?: number;
+        resultList?: {
+          result?: Array<{
+            id?: string;
+            doi?: string;
+            title?: string;
+            abstractText?: string;
+            authorString?: string;
+            firstPublicationDate?: string;
+            pubYear?: string;
+            bookOrReportDetails?: { publisher?: string };
+          }>;
+        };
+      };
+      const items = (data.resultList?.result || [])
+        .filter((r) => Boolean(r?.title?.trim()))
+        .map((r) => ({
+          id: r.id || r.doi || '',
+          title: String(r.title || '').replace(/<[^>]+>/g, '').trim(),
+          summary: String(r.abstractText || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+          authors: String(r.authorString || '').split(',').map((s) => s.trim().replace(/\.$/, '')).filter(Boolean).slice(0, 8),
+          published: String(r.firstPublicationDate || r.pubYear || ''),
+          doi: r.doi,
+          landingUrl: r.doi
+            ? `https://doi.org/${r.doi}`
+            : `https://europepmc.org/article/PPR/${encodeURIComponent(r.id || '')}`,
+          keywords: ['Preprint', r.bookOrReportDetails?.publisher || 'Europe PMC'].filter(Boolean),
+          journal: r.bookOrReportDetails?.publisher || 'Europe PMC Preprints',
+        }));
+      res.json({ totalCount: Number(data.hitCount || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Europe PMC Preprints.' });
+    }
+  });
+
+  app.post('/api/repos/data_europa_eu', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const q = rawQuery || 'climate';
+    const targetUrl = new URL('https://data.europa.eu/api/hub/search/search');
+    targetUrl.searchParams.set('q', q);
+    targetUrl.searchParams.set('filter', 'dataset');
+    targetUrl.searchParams.set('limit', String(perPage));
+    targetUrl.searchParams.set('page', String(page - 1));
+    const pickLocalized = (obj: unknown): string => {
+      if (typeof obj === 'string') return obj;
+      if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+        const map = obj as Record<string, unknown>;
+        for (const k of ['pt', 'en', 'es', 'fr', 'de', 'it']) {
+          if (typeof map[k] === 'string' && String(map[k]).trim()) return String(map[k]).trim();
+        }
+        const first = Object.values(map).find((v) => typeof v === 'string' && String(v).trim());
+        if (typeof first === 'string') return first.trim();
+      }
+      return '';
+    };
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `data.europa.eu HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        result?: {
+          count?: number;
+          results?: Array<{
+            id?: string;
+            title?: unknown;
+            description?: unknown;
+            modified?: string;
+            issued?: string;
+            landing_page?: string[];
+            publisher?: { name?: string };
+            keywords?: Array<{ label?: string }>;
+          }>;
+        };
+      };
+      const items = (data.result?.results || [])
+        .map((r) => {
+          const title = pickLocalized(r.title);
+          if (!title) return null;
+          const landingUrl =
+            Array.isArray(r.landing_page) && r.landing_page.find((u) => /^https?:\/\//i.test(u))
+              ? r.landing_page.find((u) => /^https?:\/\//i.test(u))!
+              : `https://data.europa.eu/data/datasets/${encodeURIComponent(r.id || '')}`;
+          return {
+            id: r.id || title,
+            title,
+            summary: pickLocalized(r.description).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+            authors: r.publisher?.name ? [r.publisher.name] : ['União Europeia'],
+            published: String(r.issued || r.modified || '').slice(0, 10),
+            landingUrl,
+            keywords: (r.keywords || []).map((k) => String(k?.label || '').trim()).filter(Boolean).slice(0, 6),
+            journal: r.publisher?.name || 'data.europa.eu',
+          };
+        })
+        .filter((x): x is NonNullable<typeof x> => Boolean(x));
+      res.json({ totalCount: Number(data.result?.count || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar data.europa.eu.' });
+    }
+  });
+
+  app.post('/api/repos/openreview_ml', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const term = rawQuery || 'transformer';
+    const targetUrl = new URL('https://api2.openreview.net/notes/search');
+    targetUrl.searchParams.set('term', term);
+    targetUrl.searchParams.set('limit', String(perPage));
+    targetUrl.searchParams.set('offset', String((page - 1) * perPage));
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `OpenReview HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        count?: number;
+        notes?: Array<{
+          id?: string;
+          cdate?: number;
+          content?: {
+            title?: { value?: string };
+            abstract?: { value?: string };
+            authors?: { value?: string[] };
+            venue?: { value?: string };
+            pdf?: { value?: string };
+            html?: { value?: string };
+            keywords?: { value?: string[] };
+          };
+        }>;
+      };
+      const items = (data.notes || [])
+        .filter((n) => Boolean(n?.content?.title?.value?.trim()))
+        .map((n) => {
+          const pdfVal = n.content?.pdf?.value;
+          const htmlVal = n.content?.html?.value;
+          const landingUrl =
+            htmlVal && /^https?:\/\//i.test(htmlVal)
+              ? htmlVal
+              : pdfVal && /^https?:\/\//i.test(pdfVal)
+                ? pdfVal
+                : `https://openreview.net/forum?id=${encodeURIComponent(n.id || '')}`;
+          return {
+            id: n.id || '',
+            title: String(n.content?.title?.value || '').trim(),
+            summary: String(n.content?.abstract?.value || '').replace(/\s+/g, ' ').trim(),
+            authors: (n.content?.authors?.value || []).filter(Boolean).slice(0, 8),
+            published: n.cdate ? new Date(n.cdate).toISOString().slice(0, 10) : '',
+            landingUrl,
+            keywords: (n.content?.keywords?.value || []).filter(Boolean).slice(0, 6),
+            journal: n.content?.venue?.value || 'OpenReview',
+          };
+        });
+      res.json({ totalCount: Number(data.count || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar OpenReview.' });
+    }
+  });
+
+  app.post('/api/repos/hf_papers_ai', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const q = rawQuery || 'diffusion';
+    const targetUrl = new URL('https://huggingface.co/api/papers/search');
+    targetUrl.searchParams.set('q', q);
+    targetUrl.searchParams.set('limit', String(perPage));
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `Hugging Face Papers HTTP ${upstream.status}` });
+        return;
+      }
+      const rows = (await upstream.json()) as Array<{
+        paper?: {
+          id?: string;
+          title?: string;
+          summary?: string;
+          publishedAt?: string;
+          authors?: Array<{ name?: string }>;
+        };
+      }>;
+      const items = (Array.isArray(rows) ? rows : [])
+        .filter((r) => Boolean(r?.paper?.title?.trim()))
+        .map((r) => {
+          const p = r.paper!;
+          return {
+            id: p.id || '',
+            title: String(p.title || '').trim(),
+            summary: String(p.summary || '').replace(/\s+/g, ' ').trim(),
+            authors: (p.authors || []).map((a) => String(a?.name || '').trim()).filter(Boolean).slice(0, 8),
+            published: String(p.publishedAt || '').slice(0, 10),
+            landingUrl: `https://huggingface.co/papers/${encodeURIComponent(p.id || '')}`,
+            keywords: ['AI', 'arXiv', 'Hugging Face'],
+            journal: 'Hugging Face Papers',
+          };
+        });
+      res.json({ totalCount: items.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Hugging Face Papers.' });
+    }
+  });
+
+  app.post('/api/repos/nsf_awards_us', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const keyword = rawQuery || 'quantum';
+    const targetUrl = new URL('https://api.nsf.gov/services/v1/awards.json');
+    targetUrl.searchParams.set('keyword', keyword);
+    targetUrl.searchParams.set('rpp', String(perPage));
+    targetUrl.searchParams.set('offset', String((page - 1) * perPage + 1));
+    targetUrl.searchParams.set('printFields', 'id,title,abstractText,piFirstName,piLastName,awardeeName,date,startDate');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NSF Awards HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        response?: {
+          award?: Array<{
+            id?: string;
+            title?: string;
+            abstractText?: string;
+            piFirstName?: string;
+            piLastName?: string;
+            awardeeName?: string;
+            date?: string;
+            startDate?: string;
+          }>;
+        };
+      };
+      const items = (data.response?.award || [])
+        .filter((a) => Boolean(a?.title?.trim()))
+        .map((a) => {
+          const pi = [a.piFirstName, a.piLastName].filter(Boolean).join(' ').trim();
+          return {
+            id: a.id || '',
+            title: String(a.title || '').trim(),
+            summary: String(a.abstractText || '').replace(/\s+/g, ' ').trim(),
+            authors: pi ? [pi] : ['NSF'],
+            published: String(a.startDate || a.date || ''),
+            landingUrl: `https://www.nsf.gov/awardsearch/showAward?AWD_ID=${encodeURIComponent(a.id || '')}`,
+            keywords: ['NSF Award', 'Projeto de Pesquisa'],
+            journal: a.awardeeName || 'National Science Foundation (EUA)',
+          };
+        });
+      res.json({ totalCount: items.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NSF Awards.' });
+    }
+  });
+
+  app.post('/api/repos/uniprot_lit_eu', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const query = rawQuery || 'cancer';
+    const targetUrl = new URL('https://rest.uniprot.org/citations/search');
+    targetUrl.searchParams.set('query', query);
+    targetUrl.searchParams.set('size', String(perPage));
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `UniProt Literature HTTP ${upstream.status}` });
+        return;
+      }
+      const totalHeader = Number(upstream.headers.get('x-total-results') || 0);
+      const data = (await upstream.json()) as {
+        results?: Array<{
+          citation?: {
+            id?: string;
+            title?: string;
+            authors?: string[];
+            publicationDate?: string;
+            journal?: string;
+            literatureAbstract?: string;
+            citationCrossReferences?: Array<{ database?: string; id?: string }>;
+          };
+        }>;
+      };
+      const items = (data.results || [])
+        .map((r) => r.citation)
+        .filter((c): c is NonNullable<typeof c> => Boolean(c?.title?.trim()))
+        .map((c) => {
+          const doi = c.citationCrossReferences?.find((x) => x.database === 'DOI')?.id;
+          const pmid = c.citationCrossReferences?.find((x) => x.database === 'PubMed')?.id;
+          return {
+            id: c.id || doi || pmid || '',
+            title: String(c.title || '').trim(),
+            summary: String(c.literatureAbstract || '').replace(/\s+/g, ' ').trim(),
+            authors: (c.authors || []).filter(Boolean).slice(0, 8),
+            published: String(c.publicationDate || ''),
+            doi,
+            landingUrl: doi
+              ? `https://doi.org/${doi}`
+              : pmid
+                ? `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(pmid)}/`
+                : `https://www.uniprot.org/citations/${encodeURIComponent(c.id || '')}`,
+            keywords: ['UniProt', 'Biologia Molecular'],
+            journal: c.journal || 'UniProt Literature (EMBL-EBI / SIB)',
+          };
+        });
+      res.json({ totalCount: totalHeader || items.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar UniProt Literature.' });
+    }
+  });
+
+  app.post('/api/repos/rcsb_pdb', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 15 ? rawPerPage : 10;
+    const value = rawQuery || 'insulin';
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const r1 = await fetch('https://search.rcsb.org/rcsbsearch/v2/query', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        body: JSON.stringify({
+          query: { type: 'terminal', service: 'full_text', parameters: { value } },
+          return_type: 'entry',
+          request_options: { paginate: { start: (page - 1) * perPage, rows: perPage } },
+        }),
+        signal: controller.signal,
+      });
+      if (!r1.ok) {
+        clearTimeout(timeout);
+        res.status(502).json({ totalCount: 0, items: [], error: `RCSB PDB HTTP ${r1.status}` });
+        return;
+      }
+      const j1 = (await r1.json()) as { total_count?: number; result_set?: Array<{ identifier?: string }> };
+      const ids = (j1.result_set || []).map((x) => x.identifier).filter((x): x is string => Boolean(x));
+      const details = await Promise.all(
+        ids.slice(0, 10).map(async (id) => {
+          try {
+            const r2 = await fetch(`https://data.rcsb.org/rest/v1/core/entry/${encodeURIComponent(id)}`, { signal: controller.signal });
+            if (!r2.ok) return null;
+            const d = (await r2.json()) as {
+              struct?: { title?: string };
+              rcsb_accession_info?: { initial_release_date?: string };
+              rcsb_primary_citation?: {
+                title?: string;
+                rcsb_authors?: string[];
+                rcsb_journal_abbrev?: string;
+                pdbx_database_id_DOI?: string;
+                year?: number;
+              };
+            };
+            const cit = d.rcsb_primary_citation;
+            const doi = cit?.pdbx_database_id_DOI;
+            return {
+              id,
+              title: String(cit?.title || d.struct?.title || id).trim(),
+              summary: d.struct?.title ? `Estrutura PDB ${id}: ${d.struct.title}` : '',
+              authors: (cit?.rcsb_authors || []).filter(Boolean).slice(0, 8),
+              published: cit?.year ? String(cit.year) : String(d.rcsb_accession_info?.initial_release_date || '').slice(0, 10),
+              doi,
+              landingUrl: doi ? `https://doi.org/${doi}` : `https://www.rcsb.org/structure/${encodeURIComponent(id)}`,
+              keywords: ['PDB', 'Biologia Estrutural', id],
+              journal: cit?.rcsb_journal_abbrev || 'RCSB Protein Data Bank',
+            };
+          } catch {
+            return null;
+          }
+        }),
+      );
+      clearTimeout(timeout);
+      const items = details.filter((x): x is NonNullable<typeof x> => Boolean(x));
+      res.json({ totalCount: Number(j1.total_count || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar RCSB PDB.' });
+    }
+  });
+
+  app.post('/api/repos/gutendex_books', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
+    const rawPage = Number(req.body?.page);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 20 ? rawPage : 1;
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const search = rawQuery || 'science';
+    const startIndex = (page - 1) * 25 + 1;
+    const decodeXml = (val: string) =>
+      val
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;|&apos;/g, "'")
+        .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+        .trim();
+
+    const opdsUrl = new URL('https://www.gutenberg.org/ebooks/search/');
+    opdsUrl.searchParams.set('query', search);
+    opdsUrl.searchParams.set('format', 'opds');
+    opdsUrl.searchParams.set('start_index', String(startIndex));
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 9000);
+      const upstream = await fetch(opdsUrl.toString(), {
+        headers: {
+          Accept: 'application/atom+xml, application/xml, text/xml',
+          'User-Agent': 'WazzimaGiyggAcademico/1.0',
+        },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `Project Gutenberg HTTP ${upstream.status}` });
+        return;
+      }
+      const xml = (await upstream.text()).replace(/href="data:image[^"]*"/g, '');
+      const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map((m) => m[1]);
+      const items = entries
+        .map((entry) => {
+          const idMatch = entry.match(/<id>[^<]*\/ebooks\/(\d+)\.opds<\/id>/);
+          const titleMatch = entry.match(/<title>([\s\S]*?)<\/title>/);
+          const authorMatch = entry.match(/<content[^>]*>([\s\S]*?)<\/content>/);
+          const id = idMatch ? idMatch[1] : '';
+          const title = titleMatch ? decodeXml(titleMatch[1]) : '';
+          const authorRaw = authorMatch ? decodeXml(authorMatch[1]) : '';
+          if (!id || !title) return null;
+          return {
+            id,
+            title,
+            summary: authorRaw ? `Obra de domínio público por ${authorRaw} no Project Gutenberg.` : 'Obra de domínio público no Project Gutenberg.',
+            authors: authorRaw
+              ? authorRaw
+                  .split(/;\s*|\s+and\s+/i)
+                  .map((a) => a.trim())
+                  .filter(Boolean)
+                  .slice(0, 8)
+              : [],
+            published: '',
+            landingUrl: `https://www.gutenberg.org/ebooks/${encodeURIComponent(id)}`,
+            keywords: ['Domínio Público', 'Project Gutenberg', 'OPDS'],
+            journal: 'Project Gutenberg (OPDS)',
+          };
+        })
+        .filter((x): x is NonNullable<typeof x> => Boolean(x))
+        .slice(0, perPage);
+      const totalMatch = xml.match(/<opensearch:totalResults>(\d+)<\/opensearch:totalResults>/);
+      const totalCount = totalMatch ? Number(totalMatch[1]) : items.length === perPage ? page * 25 + 25 : (page - 1) * 25 + items.length;
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Project Gutenberg.' });
+    }
+  });
+
   interface RobotsGroup {
     userAgents: string[];
     allow: string[];
@@ -7792,6 +8740,174 @@ async function startServer() {
     } catch (err) {
       res.status(400).json({ error: err instanceof Error ? err.message : 'Erro ao salvar configurações.' });
     }
+  });
+
+  // Registro limitado por taxa de erros ocorridos em consultas diretas do navegador (sem leitura de logs)
+  app.post('/api/repo-errors/report', async (req: Request, res: Response) => {
+    const clientIp = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown')
+      .split(',')[0]
+      .trim();
+    const now = Date.now();
+    const bucket = repoReportRateMap.get(clientIp);
+    if (!bucket || now >= bucket.resetAt) {
+      repoReportRateMap.set(clientIp, { count: 1, resetAt: now + 60_000 });
+    } else if (bucket.count >= 25) {
+      res.status(429).json({ ok: false, error: 'Limite de relatos de erro excedido.' });
+      return;
+    } else {
+      bucket.count += 1;
+    }
+    if (repoReportRateMap.size > 2000) {
+      for (const [ip, b] of repoReportRateMap.entries()) {
+        if (now >= b.resetAt) repoReportRateMap.delete(ip);
+      }
+    }
+
+    const body = req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : null;
+    if (!body) {
+      res.status(400).json({ ok: false, error: 'Payload inválido.' });
+      return;
+    }
+
+    const repoId = typeof body.repoId === 'string' ? body.repoId.trim() : '';
+    const errorMessage = typeof body.errorMessage === 'string' ? body.errorMessage.trim() : '';
+    if (!/^[a-zA-Z0-9_.-]{2,80}$/.test(repoId) || !errorMessage) {
+      res.status(400).json({ ok: false, error: 'Dados de erro inválidos.' });
+      return;
+    }
+
+    const statusCode = typeof body.statusCode === 'number' && Number.isFinite(body.statusCode) ? body.statusCode : undefined;
+    const durationMs = typeof body.durationMs === 'number' && Number.isFinite(body.durationMs) ? body.durationMs : undefined;
+    const pageNum = Number(body.page);
+
+    await recordRepoErrorLog({
+      repoId,
+      repoLabel: typeof body.repoLabel === 'string' ? body.repoLabel : undefined,
+      source: 'client',
+      queryText: typeof body.queryText === 'string' ? body.queryText : '',
+      statusCode,
+      errorMessage,
+      durationMs,
+      page: Number.isInteger(pageNum) && pageNum >= 1 ? pageNum : undefined,
+      scope: typeof body.scope === 'string' ? body.scope : undefined,
+      method: typeof body.method === 'string' ? body.method : 'direct',
+    });
+
+    res.json({ ok: true });
+  });
+
+  // Leitura e gestão de logs de erro — ESTRITAMENTE restrito a administradores autenticados
+  app.get('/api/admin/repo-errors', async (req: Request, res: Response) => {
+    try {
+      await verifyFirebaseAdminBearer(req.headers.authorization);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Não autorizado.';
+      const status = msg.includes('restrito') ? 403 : 401;
+      res.status(status).json({ error: msg });
+      return;
+    }
+
+    const allLogs = await loadRepoErrorLogs();
+    const repoFilter = sanitizeLogText(req.query.repoId, 80).toLowerCase();
+    const sourceFilter = req.query.source === 'server' || req.query.source === 'client' ? req.query.source : '';
+    const statusFilter = typeof req.query.statusCode === 'string' && req.query.statusCode.trim() ? Number(req.query.statusCode) : NaN;
+    const textFilter = sanitizeLogText(req.query.q, 120).toLowerCase();
+    const rawLimit = Number(req.query.limit);
+    const limit = Number.isInteger(rawLimit) && rawLimit >= 1 && rawLimit <= MAX_REPO_ERROR_LOGS ? rawLimit : 200;
+
+    const filtered = allLogs.filter((entry) => {
+      if (repoFilter && entry.repoId.toLowerCase() !== repoFilter) return false;
+      if (sourceFilter && entry.source !== sourceFilter) return false;
+      if (!Number.isNaN(statusFilter) && entry.statusCode !== statusFilter) return false;
+      if (textFilter) {
+        const hay = `${entry.repoId} ${entry.repoLabel || ''} ${entry.queryText} ${entry.errorMessage} ${entry.method || ''}`.toLowerCase();
+        if (!hay.includes(textFilter)) return false;
+      }
+      return true;
+    });
+
+    const nowMs = Date.now();
+    const dayAgoMs = nowMs - 86_400_000;
+    const repoCounts = new Map<string, { repoId: string; repoLabel?: string; count: number; lastAt: string }>();
+    let serverCount = 0;
+    let clientCount = 0;
+    let last24hCount = 0;
+
+    for (const entry of allLogs) {
+      if (entry.source === 'client') clientCount += 1;
+      else serverCount += 1;
+      const tMs = Date.parse(entry.timestamp);
+      if (Number.isFinite(tMs) && tMs >= dayAgoMs) last24hCount += 1;
+      const existing = repoCounts.get(entry.repoId);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        repoCounts.set(entry.repoId, {
+          repoId: entry.repoId,
+          repoLabel: entry.repoLabel,
+          count: 1,
+          lastAt: entry.timestamp,
+        });
+      }
+    }
+
+    const topRepos = [...repoCounts.values()]
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 10);
+
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      logs: filtered.slice(0, limit),
+      totalCount: filtered.length,
+      totalStored: allLogs.length,
+      summary: {
+        total: allLogs.length,
+        serverCount,
+        clientCount,
+        last24hCount,
+        uniqueRepos: repoCounts.size,
+        topRepos,
+      },
+    });
+  });
+
+  app.delete('/api/admin/repo-errors', async (req: Request, res: Response) => {
+    try {
+      await verifyFirebaseAdminBearer(req.headers.authorization);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Não autorizado.';
+      const status = msg.includes('restrito') ? 403 : 401;
+      res.status(status).json({ error: msg });
+      return;
+    }
+
+    const list = await loadRepoErrorLogs();
+    const removedCount = list.length;
+    cachedRepoErrorLogs = [];
+    flushRepoErrorLogsToDisk(true);
+    res.json({ ok: true, removedCount });
+  });
+
+  app.delete('/api/admin/repo-errors/:id', async (req: Request, res: Response) => {
+    try {
+      await verifyFirebaseAdminBearer(req.headers.authorization);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Não autorizado.';
+      const status = msg.includes('restrito') ? 403 : 401;
+      res.status(status).json({ error: msg });
+      return;
+    }
+
+    const targetId = sanitizeLogText(req.params.id, 80);
+    const list = await loadRepoErrorLogs();
+    const next = list.filter((item) => item.id !== targetId);
+    if (next.length === list.length) {
+      res.status(404).json({ ok: false, error: 'Registro de erro não encontrado.' });
+      return;
+    }
+    cachedRepoErrorLogs = next;
+    flushRepoErrorLogsToDisk(true);
+    res.json({ ok: true });
   });
 
   if (process.env.NODE_ENV !== 'production') {

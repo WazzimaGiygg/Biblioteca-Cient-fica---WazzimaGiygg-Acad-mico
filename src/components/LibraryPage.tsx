@@ -477,6 +477,18 @@ import {
   searchJaverianaDatosDataverse,
   searchClarinDinamarca,
   searchUdistritalDatosDataverse,
+  searchIstexCnrs,
+  searchObisMarine,
+  searchNihReporter,
+  searchReactomePathways,
+  searchEuropePmcPreprints,
+  searchDataEuropaEu,
+  searchOpenReviewMl,
+  searchHuggingFacePapers,
+  searchNsfAwards,
+  searchUniprotLiterature,
+  searchRcsbPdb,
+  searchGutendexBooks,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -774,6 +786,7 @@ import { DatabaseImporterModal } from './DatabaseImporterModal';
 import { GoogleScholarModal } from './GoogleScholarModal';
 import { UntrustedArticleModal, UntrustedWarningBanner } from './UntrustedArticleModal';
 import { findUntrustedArticle } from '../utils/untrustedArticles';
+import { reportClientRepoError } from '../services/repoErrorLogService';
 import { useToast } from './ToastContainer';
 
 interface LibraryPageProps {
@@ -1610,7 +1623,19 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'usc_us_dv' ||
     dataSource === 'javeriana_co_dv' ||
     dataSource === 'clarin_dk_ds' ||
-    dataSource === 'udistrital_co_dv';
+    dataSource === 'udistrital_co_dv' ||
+    dataSource === 'istex_fr' ||
+    dataSource === 'obis_marine' ||
+    dataSource === 'nih_reporter_us' ||
+    dataSource === 'reactome_pw' ||
+    dataSource === 'europe_pmc_ppr' ||
+    dataSource === 'data_europa_eu' ||
+    dataSource === 'openreview_ml' ||
+    dataSource === 'hf_papers_ai' ||
+    dataSource === 'nsf_awards_us' ||
+    dataSource === 'uniprot_lit_eu' ||
+    dataSource === 'rcsb_pdb' ||
+    dataSource === 'gutendex_books';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -1702,6 +1727,15 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         })
         .catch((err) => {
           if (!active) return;
+          void reportClientRepoError({
+            repoId: 'unified',
+            repoLabel: 'Busca Unificada',
+            queryText: debouncedSearch,
+            scope: searchField,
+            page: targetPage,
+            error: err,
+            method: 'unified',
+          });
           setGlobalError(err instanceof Error ? err.message : 'Erro ao consultar repositórios externos.');
           setGlobalArticles([]);
         })
@@ -7232,6 +7266,114 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'istex_fr') {
+        return searchIstexCnrs({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'obis_marine') {
+        return searchObisMarine({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nih_reporter_us') {
+        return searchNihReporter({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'reactome_pw') {
+        return searchReactomePathways({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'europe_pmc_ppr') {
+        return searchEuropePmcPreprints({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'data_europa_eu') {
+        return searchDataEuropaEu({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openreview_ml') {
+        return searchOpenReviewMl({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'hf_papers_ai') {
+        return searchHuggingFacePapers({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nsf_awards_us') {
+        return searchNsfAwards({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uniprot_lit_eu') {
+        return searchUniprotLiterature({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'rcsb_pdb') {
+        return searchRcsbPdb({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'gutendex_books') {
+        return searchGutendexBooks({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -7251,6 +7393,14 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       })
       .catch((err) => {
         if (!active) return;
+        void reportClientRepoError({
+          repoId: dataSource,
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          error: err,
+          method: 'single-repo',
+        });
         setGlobalError(err instanceof Error ? err.message : 'Erro ao consultar repositórios externos.');
         setGlobalArticles([]);
         setRepoPortalUrl('');
@@ -8098,6 +8248,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'javeriana_co_dv' ||
       dataSource === 'clarin_dk_ds' ||
       dataSource === 'udistrital_co_dv' ||
+      dataSource === 'istex_fr' ||
+      dataSource === 'obis_marine' ||
+      dataSource === 'nih_reporter_us' ||
+      dataSource === 'reactome_pw' ||
+      dataSource === 'europe_pmc_ppr' ||
+      dataSource === 'data_europa_eu' ||
+      dataSource === 'openreview_ml' ||
+      dataSource === 'hf_papers_ai' ||
+      dataSource === 'nsf_awards_us' ||
+      dataSource === 'uniprot_lit_eu' ||
+      dataSource === 'rcsb_pdb' ||
+      dataSource === 'gutendex_books' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -9020,6 +9182,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'javeriana_co_dv', label: 'Javeriana Datos Investigación (Colômbia)', icon: Layers },
                 { id: 'clarin_dk_ds', label: 'CLARIN-DK-UCPH (Dinamarca)', icon: BookOpen },
                 { id: 'udistrital_co_dv', label: 'UDistrital Datos Investigación (Colômbia)', icon: Layers },
+                { id: 'istex_fr', label: 'ISTEX CNRS (França)', icon: Building2 },
+                { id: 'obis_marine', label: 'OBIS Ocean Biodiversity (UNESCO/IOC)', icon: Layers },
+                { id: 'nih_reporter_us', label: 'NIH RePORTER (EUA)', icon: Building2 },
+                { id: 'reactome_pw', label: 'Reactome Pathway Database', icon: BookOpen },
+                { id: 'europe_pmc_ppr', label: 'Europe PMC Preprints (Europa)', icon: BookOpen },
+                { id: 'data_europa_eu', label: 'data.europa.eu (União Europeia)', icon: Layers },
+                { id: 'openreview_ml', label: 'OpenReview (IA / ML)', icon: GraduationCap },
+                { id: 'hf_papers_ai', label: 'Hugging Face Papers (IA)', icon: Layers },
+                { id: 'nsf_awards_us', label: 'NSF Awards (EUA)', icon: Building2 },
+                { id: 'uniprot_lit_eu', label: 'UniProt Literature (EMBL-EBI / SIB)', icon: BookOpen },
+                { id: 'rcsb_pdb', label: 'RCSB Protein Data Bank', icon: Layers },
+                { id: 'gutendex_books', label: 'Project Gutenberg (Gutendex)', icon: BookOpen },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>
