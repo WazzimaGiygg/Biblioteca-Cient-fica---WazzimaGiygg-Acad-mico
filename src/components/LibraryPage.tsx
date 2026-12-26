@@ -429,6 +429,54 @@ import {
   searchUnitecHonduras,
   searchFucColombia,
   searchHsuAlemanha,
+  searchIbictPesquisasBrasilDataverse,
+  searchRedcolColombiaVufind,
+  searchArpHungriaDataverse,
+  searchCaltechAuthorsInvenio,
+  searchUchicagoInvenio,
+  searchTudodataDortmundDataverse,
+  searchBerkeleyDataverse,
+  searchTrr170PlanetaryDataverse,
+  searchUliegeDataverse,
+  searchMuensterInvenio,
+  searchUniveVeneziaDataverse,
+  searchCesaColombiaDataverse,
+  searchOasisbrBrasilVufind,
+  searchRogueScholarInvenio,
+  searchCernRepositoryInvenio,
+  searchIcimodHimaldocInvenio,
+  searchHcommonsWorksInvenio,
+  searchUnescoOpenScienceInvenio,
+  searchMaterialsCloudInvenio,
+  searchTaltechEstoniaInvenio,
+  searchBollandianumBelgicaInvenio,
+  searchMsdliveDoeInvenio,
+  searchBambergAlemanhaInvenio,
+  searchKthSueciaInvenio,
+  searchGriffithAustralia,
+  searchApertaTurquiaInvenio,
+  searchLoarDinamarca,
+  searchIochemBdEspanha,
+  searchBerdNfdiAlemanhaInvenio,
+  searchEbpInpPolonia,
+  searchEoscCzInvenio,
+  searchUibkAustriaInvenio,
+  searchOpenDataUsmMalasia,
+  searchClarinPolonia,
+  searchUvciCostaMarfimInvenio,
+  searchUistMacedonia,
+  searchClarinItalia,
+  searchHhuResearchData,
+  searchOeDataRepIngv,
+  searchFreiDataFreiburg,
+  searchClarinLituania,
+  searchNuResearchDataKz,
+  searchNfdi4PlantsArchive,
+  searchUdecChileDataverse,
+  searchUscDataverse,
+  searchJaverianaDatosDataverse,
+  searchClarinDinamarca,
+  searchUdistritalDatosDataverse,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -1514,7 +1562,55 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'ueb_ec' ||
     dataSource === 'unitec_hn' ||
     dataSource === 'fuc_co' ||
-    dataSource === 'hsu_de';
+    dataSource === 'hsu_de' ||
+    dataSource === 'ibict_pesq_br_dv' ||
+    dataSource === 'redcol_co_vf' ||
+    dataSource === 'arp_hu_dv' ||
+    dataSource === 'caltech_authors_us_inv' ||
+    dataSource === 'uchicago_us_inv' ||
+    dataSource === 'tudodata_de_dv' ||
+    dataSource === 'berkeley_us_dv' ||
+    dataSource === 'trr170_de_dv' ||
+    dataSource === 'uliege_be_dv' ||
+    dataSource === 'muenster_de_inv' ||
+    dataSource === 'unive_it_dv' ||
+    dataSource === 'cesa_co_dv' ||
+    dataSource === 'oasisbr_vf' ||
+    dataSource === 'rogue_scholar_inv' ||
+    dataSource === 'cern_repo_inv' ||
+    dataSource === 'icimod_himaldoc_inv' ||
+    dataSource === 'hcommons_works_inv' ||
+    dataSource === 'unesco_openscience_inv' ||
+    dataSource === 'materialscloud_ch_inv' ||
+    dataSource === 'taltech_ee_inv' ||
+    dataSource === 'bollandianum_be_inv' ||
+    dataSource === 'msdlive_us_inv' ||
+    dataSource === 'bamberg_de_inv' ||
+    dataSource === 'kth_se_inv' ||
+    dataSource === 'griffith_au' ||
+    dataSource === 'aperta_tr_inv' ||
+    dataSource === 'loar_dk' ||
+    dataSource === 'iochem_es' ||
+    dataSource === 'berd_nfdi_de_inv' ||
+    dataSource === 'ebp_inp_pl' ||
+    dataSource === 'eosc_cz_inv' ||
+    dataSource === 'uibk_at_inv' ||
+    dataSource === 'usm_data_my' ||
+    dataSource === 'clarin_pl_ds' ||
+    dataSource === 'uvci_ci_inv' ||
+    dataSource === 'uist_mk_ds' ||
+    dataSource === 'clarin_it_ds' ||
+    dataSource === 'hhu_data_de_ds' ||
+    dataSource === 'oedatarep_it_inv' ||
+    dataSource === 'freidata_de_inv' ||
+    dataSource === 'clarin_lt_ds' ||
+    dataSource === 'nurdata_kz_ds' ||
+    dataSource === 'nfdi4plants_de_inv' ||
+    dataSource === 'udec_cl_dv' ||
+    dataSource === 'usc_us_dv' ||
+    dataSource === 'javeriana_co_dv' ||
+    dataSource === 'clarin_dk_ds' ||
+    dataSource === 'udistrital_co_dv';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -6704,6 +6800,438 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'ibict_pesq_br_dv') {
+        return searchIbictPesquisasBrasilDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'redcol_co_vf') {
+        return searchRedcolColombiaVufind({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'arp_hu_dv') {
+        return searchArpHungriaDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'caltech_authors_us_inv') {
+        return searchCaltechAuthorsInvenio({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uchicago_us_inv') {
+        return searchUchicagoInvenio({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'tudodata_de_dv') {
+        return searchTudodataDortmundDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'berkeley_us_dv') {
+        return searchBerkeleyDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'trr170_de_dv') {
+        return searchTrr170PlanetaryDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uliege_be_dv') {
+        return searchUliegeDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'muenster_de_inv') {
+        return searchMuensterInvenio({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unive_it_dv') {
+        return searchUniveVeneziaDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'cesa_co_dv') {
+        return searchCesaColombiaDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'oasisbr_vf') {
+        return searchOasisbrBrasilVufind({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'rogue_scholar_inv') {
+        return searchRogueScholarInvenio({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'cern_repo_inv') {
+        return searchCernRepositoryInvenio({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'icimod_himaldoc_inv') {
+        return searchIcimodHimaldocInvenio({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'hcommons_works_inv') {
+        return searchHcommonsWorksInvenio({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'unesco_openscience_inv') {
+        return searchUnescoOpenScienceInvenio({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'materialscloud_ch_inv') {
+        return searchMaterialsCloudInvenio({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'taltech_ee_inv') {
+        return searchTaltechEstoniaInvenio({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'bollandianum_be_inv') {
+        return searchBollandianumBelgicaInvenio({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'msdlive_us_inv') {
+        return searchMsdliveDoeInvenio({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'bamberg_de_inv') {
+        return searchBambergAlemanhaInvenio({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'kth_se_inv') {
+        return searchKthSueciaInvenio({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'griffith_au') {
+        return searchGriffithAustralia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'aperta_tr_inv') {
+        return searchApertaTurquiaInvenio({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'loar_dk') {
+        return searchLoarDinamarca({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'iochem_es') {
+        return searchIochemBdEspanha({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'berd_nfdi_de_inv') {
+        return searchBerdNfdiAlemanhaInvenio({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebp_inp_pl') {
+        return searchEbpInpPolonia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'eosc_cz_inv') {
+        return searchEoscCzInvenio({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uibk_at_inv') {
+        return searchUibkAustriaInvenio({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'usm_data_my') {
+        return searchOpenDataUsmMalasia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'clarin_pl_ds') {
+        return searchClarinPolonia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uvci_ci_inv') {
+        return searchUvciCostaMarfimInvenio({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uist_mk_ds') {
+        return searchUistMacedonia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'clarin_it_ds') {
+        return searchClarinItalia({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'hhu_data_de_ds') {
+        return searchHhuResearchData({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'oedatarep_it_inv') {
+        return searchOeDataRepIngv({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'freidata_de_inv') {
+        return searchFreiDataFreiburg({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'clarin_lt_ds') {
+        return searchClarinLituania({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nurdata_kz_ds') {
+        return searchNuResearchDataKz({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nfdi4plants_de_inv') {
+        return searchNfdi4PlantsArchive({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'udec_cl_dv') {
+        return searchUdecChileDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'usc_us_dv') {
+        return searchUscDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'javeriana_co_dv') {
+        return searchJaverianaDatosDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'clarin_dk_ds') {
+        return searchClarinDinamarca({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'udistrital_co_dv') {
+        return searchUdistritalDatosDataverse({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -7522,6 +8050,54 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'unitec_hn' ||
       dataSource === 'fuc_co' ||
       dataSource === 'hsu_de' ||
+      dataSource === 'ibict_pesq_br_dv' ||
+      dataSource === 'redcol_co_vf' ||
+      dataSource === 'arp_hu_dv' ||
+      dataSource === 'caltech_authors_us_inv' ||
+      dataSource === 'uchicago_us_inv' ||
+      dataSource === 'tudodata_de_dv' ||
+      dataSource === 'berkeley_us_dv' ||
+      dataSource === 'trr170_de_dv' ||
+      dataSource === 'uliege_be_dv' ||
+      dataSource === 'muenster_de_inv' ||
+      dataSource === 'unive_it_dv' ||
+      dataSource === 'cesa_co_dv' ||
+      dataSource === 'oasisbr_vf' ||
+      dataSource === 'rogue_scholar_inv' ||
+      dataSource === 'cern_repo_inv' ||
+      dataSource === 'icimod_himaldoc_inv' ||
+      dataSource === 'hcommons_works_inv' ||
+      dataSource === 'unesco_openscience_inv' ||
+      dataSource === 'materialscloud_ch_inv' ||
+      dataSource === 'taltech_ee_inv' ||
+      dataSource === 'bollandianum_be_inv' ||
+      dataSource === 'msdlive_us_inv' ||
+      dataSource === 'bamberg_de_inv' ||
+      dataSource === 'kth_se_inv' ||
+      dataSource === 'griffith_au' ||
+      dataSource === 'aperta_tr_inv' ||
+      dataSource === 'loar_dk' ||
+      dataSource === 'iochem_es' ||
+      dataSource === 'berd_nfdi_de_inv' ||
+      dataSource === 'ebp_inp_pl' ||
+      dataSource === 'eosc_cz_inv' ||
+      dataSource === 'uibk_at_inv' ||
+      dataSource === 'usm_data_my' ||
+      dataSource === 'clarin_pl_ds' ||
+      dataSource === 'uvci_ci_inv' ||
+      dataSource === 'uist_mk_ds' ||
+      dataSource === 'clarin_it_ds' ||
+      dataSource === 'hhu_data_de_ds' ||
+      dataSource === 'oedatarep_it_inv' ||
+      dataSource === 'freidata_de_inv' ||
+      dataSource === 'clarin_lt_ds' ||
+      dataSource === 'nurdata_kz_ds' ||
+      dataSource === 'nfdi4plants_de_inv' ||
+      dataSource === 'udec_cl_dv' ||
+      dataSource === 'usc_us_dv' ||
+      dataSource === 'javeriana_co_dv' ||
+      dataSource === 'clarin_dk_ds' ||
+      dataSource === 'udistrital_co_dv' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -8396,6 +8972,54 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'unitec_hn', label: 'RI UNITEC (Honduras)', icon: GraduationCap },
                 { id: 'fuc_co', label: 'RI FUCS (Colômbia)', icon: Building2 },
                 { id: 'hsu_de', label: 'OpenHSU (Alemanha)', icon: BookOpen },
+                { id: 'ibict_pesq_br_dv', label: 'IBICT Repositório de Pesquisas (Brasil)', icon: Layers },
+                { id: 'redcol_co_vf', label: 'RedCol Minciencias (Colômbia)', icon: Building2 },
+                { id: 'arp_hu_dv', label: 'ARP Research Data (Hungria)', icon: Layers },
+                { id: 'caltech_authors_us_inv', label: 'CaltechAUTHORS (EUA)', icon: GraduationCap },
+                { id: 'uchicago_us_inv', label: 'Knowledge@UChicago (EUA)', icon: GraduationCap },
+                { id: 'tudodata_de_dv', label: 'TUDOdata TU Dortmund (Alemanha)', icon: Layers },
+                { id: 'berkeley_us_dv', label: 'UC Berkeley Library Dataverse (EUA)', icon: Layers },
+                { id: 'trr170_de_dv', label: 'TRR170-DB Planetary Data (Alemanha)', icon: Layers },
+                { id: 'uliege_be_dv', label: 'ULiège Open Data (Bélgica)', icon: Layers },
+                { id: 'muenster_de_inv', label: 'DataStore Münster (Alemanha)', icon: Layers },
+                { id: 'unive_it_dv', label: 'Ca’ Foscari Venezia Datarepository (Itália)', icon: Layers },
+                { id: 'cesa_co_dv', label: 'CESA Datos Académicos (Colômbia)', icon: School },
+                { id: 'oasisbr_vf', label: 'Oasisbr IBICT (Brasil)', icon: Building2 },
+                { id: 'rogue_scholar_inv', label: 'Rogue Scholar (Internacional)', icon: BookOpen },
+                { id: 'cern_repo_inv', label: 'CERN Scientific Repository (Suíça)', icon: Building2 },
+                { id: 'icimod_himaldoc_inv', label: 'HIMALDOC ICIMOD (Internacional)', icon: Leaf },
+                { id: 'hcommons_works_inv', label: 'Knowledge Commons Works (Internacional)', icon: GraduationCap },
+                { id: 'unesco_openscience_inv', label: 'UNESCO Open Science (Internacional)', icon: Building2 },
+                { id: 'materialscloud_ch_inv', label: 'Materials Cloud Archive (Suíça)', icon: Layers },
+                { id: 'taltech_ee_inv', label: 'TalTech Data Repository (Estônia)', icon: Layers },
+                { id: 'bollandianum_be_inv', label: 'Museum Bollandianum (Bélgica)', icon: BookOpen },
+                { id: 'msdlive_us_inv', label: 'MSD-LIVE DOE (EUA)', icon: Layers },
+                { id: 'bamberg_de_inv', label: 'FD-Repo Uni Bamberg (Alemanha)', icon: Layers },
+                { id: 'kth_se_inv', label: 'KTH Data Repository (Suécia)', icon: Layers },
+                { id: 'griffith_au', label: 'Griffith Research Repository (Austrália)', icon: GraduationCap },
+                { id: 'aperta_tr_inv', label: 'Aperta Turkey Open Archive (Turquia)', icon: Building2 },
+                { id: 'loar_dk', label: 'LOAR Royal Danish Library (Dinamarca)', icon: BookOpen },
+                { id: 'iochem_es', label: 'ioChem-BD (Espanha)', icon: Layers },
+                { id: 'berd_nfdi_de_inv', label: 'BERD@NFDI Data Portal (Alemanha)', icon: Layers },
+                { id: 'ebp_inp_pl', label: 'e-Biblioteka Prawnicza PAN (Polônia)', icon: BookOpen },
+                { id: 'eosc_cz_inv', label: 'EOSC CZ Data Repository (Tchéquia)', icon: Layers },
+                { id: 'uibk_at_inv', label: 'Universität Innsbruck Research Data (Áustria)', icon: GraduationCap },
+                { id: 'usm_data_my', label: 'OpenData@USM (Malásia)', icon: Layers },
+                { id: 'clarin_pl_ds', label: 'CLARIN-PL (Polônia)', icon: BookOpen },
+                { id: 'uvci_ci_inv', label: 'UVCI Côte d’Ivoire (Costa do Marfim)', icon: GraduationCap },
+                { id: 'uist_mk_ds', label: 'UIST Digital Repository (Macedônia do Norte)', icon: GraduationCap },
+                { id: 'clarin_it_ds', label: 'ILC-CNR CLARIN-IT (Itália)', icon: BookOpen },
+                { id: 'hhu_data_de_ds', label: 'HHU ResearchData (Alemanha)', icon: Layers },
+                { id: 'oedatarep_it_inv', label: 'OEDataRep INGV (Itália)', icon: Layers },
+                { id: 'freidata_de_inv', label: 'FreiData Uni Freiburg (Alemanha)', icon: GraduationCap },
+                { id: 'clarin_lt_ds', label: 'CLARIN-LT (Lituânia)', icon: BookOpen },
+                { id: 'nurdata_kz_ds', label: 'NU Research Data Repository (Cazaquistão)', icon: Layers },
+                { id: 'nfdi4plants_de_inv', label: 'ARChive NFDI4Plants (Alemanha)', icon: Leaf },
+                { id: 'udec_cl_dv', label: 'UdeC Datos Investigación (Chile)', icon: Layers },
+                { id: 'usc_us_dv', label: 'USC Dataverse (EUA)', icon: Layers },
+                { id: 'javeriana_co_dv', label: 'Javeriana Datos Investigación (Colômbia)', icon: Layers },
+                { id: 'clarin_dk_ds', label: 'CLARIN-DK-UCPH (Dinamarca)', icon: BookOpen },
+                { id: 'udistrital_co_dv', label: 'UDistrital Datos Investigación (Colômbia)', icon: Layers },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>

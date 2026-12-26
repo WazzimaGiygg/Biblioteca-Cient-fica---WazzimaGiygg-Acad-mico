@@ -352,6 +352,54 @@ import {
   searchUnitecHonduras,
   searchFucColombia,
   searchHsuAlemanha,
+  searchIbictPesquisasBrasilDataverse,
+  searchRedcolColombiaVufind,
+  searchArpHungriaDataverse,
+  searchCaltechAuthorsInvenio,
+  searchUchicagoInvenio,
+  searchTudodataDortmundDataverse,
+  searchBerkeleyDataverse,
+  searchTrr170PlanetaryDataverse,
+  searchUliegeDataverse,
+  searchMuensterInvenio,
+  searchUniveVeneziaDataverse,
+  searchCesaColombiaDataverse,
+  searchOasisbrBrasilVufind,
+  searchRogueScholarInvenio,
+  searchCernRepositoryInvenio,
+  searchIcimodHimaldocInvenio,
+  searchHcommonsWorksInvenio,
+  searchUnescoOpenScienceInvenio,
+  searchMaterialsCloudInvenio,
+  searchTaltechEstoniaInvenio,
+  searchBollandianumBelgicaInvenio,
+  searchMsdliveDoeInvenio,
+  searchBambergAlemanhaInvenio,
+  searchKthSueciaInvenio,
+  searchGriffithAustralia,
+  searchApertaTurquiaInvenio,
+  searchLoarDinamarca,
+  searchIochemBdEspanha,
+  searchBerdNfdiAlemanhaInvenio,
+  searchEbpInpPolonia,
+  searchEoscCzInvenio,
+  searchUibkAustriaInvenio,
+  searchOpenDataUsmMalasia,
+  searchClarinPolonia,
+  searchUvciCostaMarfimInvenio,
+  searchUistMacedonia,
+  searchClarinItalia,
+  searchHhuResearchData,
+  searchOeDataRepIngv,
+  searchFreiDataFreiburg,
+  searchClarinLituania,
+  searchNuResearchDataKz,
+  searchNfdi4PlantsArchive,
+  searchUdecChileDataverse,
+  searchUscDataverse,
+  searchJaverianaDatosDataverse,
+  searchClarinDinamarca,
+  searchUdistritalDatosDataverse,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -3422,6 +3470,246 @@ function verifySingleExtensionRuntime(
       return typeof searchHsuAlemanha === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo OpenHSU indisponível' };
+
+    case 'ext_search_ibict_pesq_br_dv':
+      return typeof searchIbictPesquisasBrasilDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IBICT Repositório de Pesquisas indisponível' };
+
+    case 'ext_search_redcol_co_vf':
+      return typeof searchRedcolColombiaVufind === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo RedCol Minciencias indisponível' };
+
+    case 'ext_search_arp_hu_dv':
+      return typeof searchArpHungriaDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ARP Research Data indisponível' };
+
+    case 'ext_search_caltech_authors_us_inv':
+      return typeof searchCaltechAuthorsInvenio === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo CaltechAUTHORS indisponível' };
+
+    case 'ext_search_uchicago_us_inv':
+      return typeof searchUchicagoInvenio === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Knowledge@UChicago indisponível' };
+
+    case 'ext_search_tudodata_de_dv':
+      return typeof searchTudodataDortmundDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo TUDOdata TU Dortmund indisponível' };
+
+    case 'ext_search_berkeley_us_dv':
+      return typeof searchBerkeleyDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UC Berkeley Library Dataverse indisponível' };
+
+    case 'ext_search_trr170_de_dv':
+      return typeof searchTrr170PlanetaryDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo TRR170-DB Planetary Data indisponível' };
+
+    case 'ext_search_uliege_be_dv':
+      return typeof searchUliegeDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ULiège Open Data indisponível' };
+
+    case 'ext_search_muenster_de_inv':
+      return typeof searchMuensterInvenio === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DataStore Münster indisponível' };
+
+    case 'ext_search_unive_it_dv':
+      return typeof searchUniveVeneziaDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Ca’ Foscari Venezia Datarepository indisponível' };
+
+    case 'ext_search_cesa_co_dv':
+      return typeof searchCesaColombiaDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo CESA Datos Académicos indisponível' };
+
+    case 'ext_search_oasisbr_vf':
+      return typeof searchOasisbrBrasilVufind === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Oasisbr IBICT indisponível' };
+
+    case 'ext_search_rogue_scholar_inv':
+      return typeof searchRogueScholarInvenio === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Rogue Scholar indisponível' };
+
+    case 'ext_search_cern_repo_inv':
+      return typeof searchCernRepositoryInvenio === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo CERN Scientific Repository indisponível' };
+
+    case 'ext_search_icimod_himaldoc_inv':
+      return typeof searchIcimodHimaldocInvenio === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HIMALDOC ICIMOD indisponível' };
+
+    case 'ext_search_hcommons_works_inv':
+      return typeof searchHcommonsWorksInvenio === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Knowledge Commons Works indisponível' };
+
+    case 'ext_search_unesco_openscience_inv':
+      return typeof searchUnescoOpenScienceInvenio === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESCO Open Science indisponível' };
+
+    case 'ext_search_materialscloud_ch_inv':
+      return typeof searchMaterialsCloudInvenio === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Materials Cloud Archive indisponível' };
+
+    case 'ext_search_taltech_ee_inv':
+      return typeof searchTaltechEstoniaInvenio === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo TalTech Data Repository indisponível' };
+
+    case 'ext_search_bollandianum_be_inv':
+      return typeof searchBollandianumBelgicaInvenio === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Museum Bollandianum indisponível' };
+
+    case 'ext_search_msdlive_us_inv':
+      return typeof searchMsdliveDoeInvenio === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo MSD-LIVE DOE indisponível' };
+
+    case 'ext_search_bamberg_de_inv':
+      return typeof searchBambergAlemanhaInvenio === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FD-Repo Uni Bamberg indisponível' };
+
+    case 'ext_search_kth_se_inv':
+      return typeof searchKthSueciaInvenio === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo KTH Data Repository indisponível' };
+
+    case 'ext_search_griffith_au':
+      return typeof searchGriffithAustralia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Griffith Research Repository indisponível' };
+
+    case 'ext_search_aperta_tr_inv':
+      return typeof searchApertaTurquiaInvenio === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Aperta Turkey Open Archive indisponível' };
+
+    case 'ext_search_loar_dk':
+      return typeof searchLoarDinamarca === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo LOAR Royal Danish Library indisponível' };
+
+    case 'ext_search_iochem_es':
+      return typeof searchIochemBdEspanha === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ioChem-BD indisponível' };
+
+    case 'ext_search_berd_nfdi_de_inv':
+      return typeof searchBerdNfdiAlemanhaInvenio === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo BERD@NFDI Data Portal indisponível' };
+
+    case 'ext_search_ebp_inp_pl':
+      return typeof searchEbpInpPolonia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo e-Biblioteka Prawnicza PAN indisponível' };
+
+    case 'ext_search_eosc_cz_inv':
+      return typeof searchEoscCzInvenio === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo EOSC CZ Data Repository indisponível' };
+
+    case 'ext_search_uibk_at_inv':
+      return typeof searchUibkAustriaInvenio === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Universität Innsbruck Research Data indisponível' };
+
+    case 'ext_search_usm_data_my':
+      return typeof searchOpenDataUsmMalasia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OpenData@USM indisponível' };
+
+    case 'ext_search_clarin_pl_ds':
+      return typeof searchClarinPolonia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo CLARIN-PL indisponível' };
+
+    case 'ext_search_uvci_ci_inv':
+      return typeof searchUvciCostaMarfimInvenio === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UVCI Côte d’Ivoire indisponível' };
+
+    case 'ext_search_uist_mk_ds':
+      return typeof searchUistMacedonia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UIST Digital Repository indisponível' };
+
+    case 'ext_search_clarin_it_ds':
+      return typeof searchClarinItalia === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ILC-CNR CLARIN-IT indisponível' };
+
+    case 'ext_search_hhu_data_de_ds':
+      return typeof searchHhuResearchData === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HHU ResearchData indisponível' };
+
+    case 'ext_search_oedatarep_it_inv':
+      return typeof searchOeDataRepIngv === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OEDataRep INGV indisponível' };
+
+    case 'ext_search_freidata_de_inv':
+      return typeof searchFreiDataFreiburg === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FreiData Uni Freiburg indisponível' };
+
+    case 'ext_search_clarin_lt_ds':
+      return typeof searchClarinLituania === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo CLARIN-LT indisponível' };
+
+    case 'ext_search_nurdata_kz_ds':
+      return typeof searchNuResearchDataKz === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NU Research Data Repository indisponível' };
+
+    case 'ext_search_nfdi4plants_de_inv':
+      return typeof searchNfdi4PlantsArchive === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ARChive NFDI4Plants indisponível' };
+
+    case 'ext_search_udec_cl_dv':
+      return typeof searchUdecChileDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UdeC Datos Investigación indisponível' };
+
+    case 'ext_search_usc_us_dv':
+      return typeof searchUscDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo USC Dataverse indisponível' };
+
+    case 'ext_search_javeriana_co_dv':
+      return typeof searchJaverianaDatosDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Javeriana Datos Investigación indisponível' };
+
+    case 'ext_search_clarin_dk_ds':
+      return typeof searchClarinDinamarca === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo CLARIN-DK-UCPH indisponível' };
+
+    case 'ext_search_udistrital_co_dv':
+      return typeof searchUdistritalDatosDataverse === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UDistrital Datos Investigación indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

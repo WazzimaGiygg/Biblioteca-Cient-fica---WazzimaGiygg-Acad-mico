@@ -10873,6 +10873,630 @@ export async function searchHsuAlemanha(params: RepoSearchParams): Promise<RepoS
   });
 }
 
+export async function searchIbictPesquisasBrasilDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ibict_pesq_br_dv',
+    idPrefix: 'ibict_pesq_br_dv',
+    sourceRepo: 'IBICT Repositório de Pesquisas',
+    defaultJournal: 'IBICT Repositório de Pesquisas (Brasil)',
+    defaultDesc: 'Repositório Dataverse de dados de pesquisas científicas do IBICT (Brasil).',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://repositoriopesquisas.ibict.br/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchRedcolColombiaVufind(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/redcol_co_vf',
+    idPrefix: 'redcol_co_vf',
+    sourceRepo: 'RedCol Minciencias',
+    defaultJournal: 'RedCol Minciencias (Colômbia)',
+    defaultDesc: 'Agregador nacional VuFind da Red Colombiana de Información Científica (Minciencias, Colômbia).',
+    defaultLanguage: 'es',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://redcol.minciencias.gov.co/vufind/Search/Results?lookfor=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchArpHungriaDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/arp_hu_dv',
+    idPrefix: 'arp_hu_dv',
+    sourceRepo: 'ARP Research Data',
+    defaultJournal: 'ARP Research Data (Hungria)',
+    defaultDesc: 'Repositório Dataverse nacional ARP (HUN-REN / Hungria) com dezenas de milhares de conjuntos de dados.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://repo.researchdata.hu/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchCaltechAuthorsInvenio(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/caltech_authors_us_inv',
+    idPrefix: 'caltech_authors_us_inv',
+    sourceRepo: 'CaltechAUTHORS',
+    defaultJournal: 'CaltechAUTHORS (EUA)',
+    defaultDesc: 'Repositório institucional InvenioRDM do California Institute of Technology (EUA).',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://authors.library.caltech.edu/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUchicagoInvenio(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uchicago_us_inv',
+    idPrefix: 'uchicago_us_inv',
+    sourceRepo: 'Knowledge@UChicago',
+    defaultJournal: 'Knowledge@UChicago (EUA)',
+    defaultDesc: 'Repositório institucional InvenioRDM da University of Chicago (EUA).',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://knowledge.uchicago.edu/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchTudodataDortmundDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/tudodata_de_dv',
+    idPrefix: 'tudodata_de_dv',
+    sourceRepo: 'TUDOdata TU Dortmund',
+    defaultJournal: 'TUDOdata TU Dortmund (Alemanha)',
+    defaultDesc: 'Repositório Dataverse de dados de pesquisa da Technische Universität Dortmund (Alemanha).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://data.tu-dortmund.de/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchBerkeleyDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/berkeley_us_dv',
+    idPrefix: 'berkeley_us_dv',
+    sourceRepo: 'UC Berkeley Library Dataverse',
+    defaultJournal: 'UC Berkeley Library Dataverse (EUA)',
+    defaultDesc: 'Repositório Dataverse de dados de pesquisa da University of California, Berkeley (EUA).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://datasets.lib.berkeley.edu/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchTrr170PlanetaryDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/trr170_de_dv',
+    idPrefix: 'trr170_de_dv',
+    sourceRepo: 'TRR170-DB Planetary Data',
+    defaultJournal: 'TRR170-DB Planetary Data (Alemanha)',
+    defaultDesc: 'Repositório Dataverse de dados planetários e geofísicos TRR170-DB (Alemanha).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://planetary-data-portal.org/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUliegeDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uliege_be_dv',
+    idPrefix: 'uliege_be_dv',
+    sourceRepo: 'ULiège Open Data',
+    defaultJournal: 'ULiège Open Data (Bélgica)',
+    defaultDesc: 'Repositório Dataverse de dados abertos da Université de Liège (Bélgica).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://dataverse.uliege.be/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchMuensterInvenio(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/muenster_de_inv',
+    idPrefix: 'muenster_de_inv',
+    sourceRepo: 'DataStore Münster',
+    defaultJournal: 'DataStore Münster (Alemanha)',
+    defaultDesc: 'Repositório InvenioRDM de dados de pesquisa da Universität Münster (Alemanha).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://datastore.uni-muenster.de/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUniveVeneziaDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unive_it_dv',
+    idPrefix: 'unive_it_dv',
+    sourceRepo: 'Ca’ Foscari Venezia Datarepository',
+    defaultJournal: 'Ca’ Foscari Venezia Datarepository (Itália)',
+    defaultDesc: 'Repositório Dataverse da Università Ca’ Foscari Venezia (Itália).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://datarepository.unive.it/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchCesaColombiaDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/cesa_co_dv',
+    idPrefix: 'cesa_co_dv',
+    sourceRepo: 'CESA Datos Académicos',
+    defaultJournal: 'CESA Datos Académicos (Colômbia)',
+    defaultDesc: 'Repositório Dataverse de dados acadêmicos do Colegio de Estudios Superiores de Administración (Colômbia).',
+    defaultLanguage: 'es',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://opendata.cesa.edu.co/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchOasisbrBrasilVufind(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/oasisbr_vf',
+    idPrefix: 'oasisbr_vf',
+    sourceRepo: 'Oasisbr IBICT',
+    defaultJournal: 'Oasisbr IBICT (Brasil)',
+    defaultDesc: 'Portal brasileiro de publicações e dados científicos em acesso aberto (VuFind nacional, IBICT).',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://oasisbr.ibict.br/vufind/Search/Results?lookfor=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchRogueScholarInvenio(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/rogue_scholar_inv',
+    idPrefix: 'rogue_scholar_inv',
+    sourceRepo: 'Rogue Scholar',
+    defaultJournal: 'Rogue Scholar (Internacional)',
+    defaultDesc: 'Arquivo científico InvenioRDM de blogs e comunicações acadêmicas em acesso aberto com DOI.',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://rogue-scholar.org/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchCernRepositoryInvenio(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/cern_repo_inv',
+    idPrefix: 'cern_repo_inv',
+    sourceRepo: 'CERN Scientific Repository',
+    defaultJournal: 'CERN Scientific Repository (Suíça)',
+    defaultDesc: 'Repositório institucional InvenioRDM do CERN com artigos, relatórios e publicações científicas.',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repository.cern/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchIcimodHimaldocInvenio(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/icimod_himaldoc_inv',
+    idPrefix: 'icimod_himaldoc_inv',
+    sourceRepo: 'HIMALDOC ICIMOD',
+    defaultJournal: 'HIMALDOC ICIMOD (Internacional)',
+    defaultDesc: 'Repositório InvenioRDM do ICIMOD (clima e desenvolvimento sustentável).',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://lib.icimod.org/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchHcommonsWorksInvenio(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hcommons_works_inv',
+    idPrefix: 'hcommons_works_inv',
+    sourceRepo: 'Knowledge Commons Works',
+    defaultJournal: 'Knowledge Commons Works (Internacional)',
+    defaultDesc: 'Repositório multidisciplinar InvenioRDM de comunicação acadêmica aberta.',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://works.hcommons.org/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUnescoOpenScienceInvenio(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesco_openscience_inv',
+    idPrefix: 'unesco_openscience_inv',
+    sourceRepo: 'UNESCO Open Science',
+    defaultJournal: 'UNESCO Open Science (Internacional)',
+    defaultDesc: 'Repositório InvenioRDM de publicações e recursos da iniciativa de Ciência Aberta da UNESCO.',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://open-science.unesco.org/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchMaterialsCloudInvenio(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/materialscloud_ch_inv',
+    idPrefix: 'materialscloud_ch_inv',
+    sourceRepo: 'Materials Cloud Archive',
+    defaultJournal: 'Materials Cloud Archive (Suíça)',
+    defaultDesc: 'Repositório InvenioRDM moderado de dados de ciência computacional dos materiais (Suíça).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://archive.materialscloud.org/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchTaltechEstoniaInvenio(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/taltech_ee_inv',
+    idPrefix: 'taltech_ee_inv',
+    sourceRepo: 'TalTech Data Repository',
+    defaultJournal: 'TalTech Data Repository (Estônia)',
+    defaultDesc: 'Repositório InvenioRDM de dados de pesquisa da Tallinn University of Technology (Estônia).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://data.taltech.ee/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchBollandianumBelgicaInvenio(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/bollandianum_be_inv',
+    idPrefix: 'bollandianum_be_inv',
+    sourceRepo: 'Museum Bollandianum',
+    defaultJournal: 'Museum Bollandianum (Bélgica)',
+    defaultDesc: 'Repositório InvenioRDM de estudos históricos e humanidades do Museum Bollandianum (Bélgica).',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://museumbollandianum.be/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchMsdliveDoeInvenio(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/msdlive_us_inv',
+    idPrefix: 'msdlive_us_inv',
+    sourceRepo: 'MSD-LIVE DOE',
+    defaultJournal: 'MSD-LIVE DOE (EUA)',
+    defaultDesc: 'Repositório InvenioRDM de dados multissetoriais e ambientais do U.S. Department of Energy.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://data.msdlive.org/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchBambergAlemanhaInvenio(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/bamberg_de_inv',
+    idPrefix: 'bamberg_de_inv',
+    sourceRepo: 'FD-Repo Uni Bamberg',
+    defaultJournal: 'FD-Repo Uni Bamberg (Alemanha)',
+    defaultDesc: 'Repositório InvenioRDM de dados de pesquisa da Universität Bamberg (Alemanha).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://fd-repo.uni-bamberg.de/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchKthSueciaInvenio(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/kth_se_inv',
+    idPrefix: 'kth_se_inv',
+    sourceRepo: 'KTH Data Repository',
+    defaultJournal: 'KTH Data Repository (Suécia)',
+    defaultDesc: 'Repositório InvenioRDM de dados de pesquisa do KTH Royal Institute of Technology (Suécia).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://datarepository.kth.se/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchGriffithAustralia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/griffith_au',
+    idPrefix: 'griffith_au',
+    sourceRepo: 'Griffith Research Repository',
+    defaultJournal: 'Griffith University (Austrália)',
+    defaultDesc: 'Repositório DSpace de artigos, teses e dados da Griffith University (Austrália).',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://research-repository.griffith.edu.au/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchApertaTurquiaInvenio(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/aperta_tr_inv',
+    idPrefix: 'aperta_tr_inv',
+    sourceRepo: 'Aperta Turkey Open Archive',
+    defaultJournal: 'TÜBİTAK ULAKBİM Aperta (Turquia)',
+    defaultDesc: 'Repositório nacional aberto InvenioRDM do TÜBİTAK ULAKBİM (Turquia).',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://aperta.ulakbim.gov.tr/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchLoarDinamarca(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/loar_dk',
+    idPrefix: 'loar_dk',
+    sourceRepo: 'LOAR Royal Danish Library',
+    defaultJournal: 'LOAR Biblioteca Real (Dinamarca)',
+    defaultDesc: 'Arquivo aberto institucional DSpace da Biblioteca Real Dinamarquesa (Dinamarca).',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://loar.kb.dk/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchIochemBdEspanha(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/iochem_es',
+    idPrefix: 'iochem_es',
+    sourceRepo: 'ioChem-BD',
+    defaultJournal: 'ioChem-BD ICIQ (Espanha)',
+    defaultDesc: 'Repositório DSpace de química computacional e dados moleculares (ICIQ/Espanha).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://www.iochem-bd.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchBerdNfdiAlemanhaInvenio(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/berd_nfdi_de_inv',
+    idPrefix: 'berd_nfdi_de_inv',
+    sourceRepo: 'BERD@NFDI Data Portal',
+    defaultJournal: 'BERD@NFDI (Alemanha)',
+    defaultDesc: 'Portal InvenioRDM de dados em negócios, economia e ciências relacionadas (Alemanha).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://berd-platform.de/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEbpInpPolonia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ebp_inp_pl',
+    idPrefix: 'ebp_inp_pl',
+    sourceRepo: 'e-Biblioteka Prawnicza PAN',
+    defaultJournal: 'INP PAN (Polônia)',
+    defaultDesc: 'Biblioteca jurídica digital DSpace do Instituto de Ciências Jurídicas da PAN (Polônia).',
+    defaultLanguage: 'pl',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://e-bp.inp.pan.pl/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEoscCzInvenio(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/eosc_cz_inv',
+    idPrefix: 'eosc_cz_inv',
+    sourceRepo: 'EOSC CZ Data Repository',
+    defaultJournal: 'EOSC CZ (Tchéquia)',
+    defaultDesc: 'Repositório nacional InvenioRDM de dados científicos da iniciativa EOSC CZ (Tchéquia).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://datarepo.eosc.cz/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUibkAustriaInvenio(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uibk_at_inv',
+    idPrefix: 'uibk_at_inv',
+    sourceRepo: 'Universität Innsbruck Research Data',
+    defaultJournal: 'Universität Innsbruck (Áustria)',
+    defaultDesc: 'Repositório InvenioRDM de dados de pesquisa da Universidade de Innsbruck (Áustria).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://researchdata.uibk.ac.at/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchOpenDataUsmMalasia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/usm_data_my',
+    idPrefix: 'usm_data_my',
+    sourceRepo: 'OpenData@USM',
+    defaultJournal: 'Universiti Sains Malaysia (Malásia)',
+    defaultDesc: 'Repositório DSpace de dados abertos de pesquisa da Universiti Sains Malaysia (Malásia).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://opendata.usm.my/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchClarinPolonia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/clarin_pl_ds',
+    idPrefix: 'clarin_pl_ds',
+    sourceRepo: 'CLARIN-PL Repository',
+    defaultJournal: 'CLARIN-PL (Polônia)',
+    defaultDesc: 'Repositório DSpace de recursos linguísticos e humanidades digitais da Polônia.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://clarin-pl.eu/repository/xmlui/discover?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUvciCostaMarfimInvenio(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uvci_ci_inv',
+    idPrefix: 'uvci_ci_inv',
+    sourceRepo: 'UVCI Côte d’Ivoire',
+    defaultJournal: 'UVCI (Costa do Marfim)',
+    defaultDesc: 'Biblioteca digital InvenioRDM da Université Virtuelle de Côte d’Ivoire.',
+    defaultLanguage: 'fr',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://biblio.uvci.edu.ci/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUistMacedonia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uist_mk_ds',
+    idPrefix: 'uist_mk_ds',
+    sourceRepo: 'UIST Digital Repository',
+    defaultJournal: 'UIST Ohrid (Macedônia do Norte)',
+    defaultDesc: 'Repositório institucional DSpace da University of Information Science and Technology (Ohrid).',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: (q) => `https://repository.uist.edu.mk/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchClarinItalia(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/clarin_it_ds',
+    idPrefix: 'clarin_it_ds',
+    sourceRepo: 'ILC-CNR CLARIN-IT',
+    defaultJournal: 'ILC-CNR CLARIN-IT (Itália)',
+    defaultDesc: 'Repositório DSpace de recursos linguísticos e humanidades digitais do CNR-ILC (Itália).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://dspace-clarin-it.ilc.cnr.it/repository/xmlui/discover?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchHhuResearchData(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hhu_data_de_ds',
+    idPrefix: 'hhu_data_de_ds',
+    sourceRepo: 'HHU ResearchData',
+    defaultJournal: 'HHU Düsseldorf (Alemanha)',
+    defaultDesc: 'Repositório DSpace de dados de pesquisa da Heinrich Heine University Düsseldorf (Alemanha).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://researchdata.hhu.de/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchOeDataRepIngv(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/oedatarep_it_inv',
+    idPrefix: 'oedatarep_it_inv',
+    sourceRepo: 'OEDataRep INGV',
+    defaultJournal: 'INGV Osservatorio Etneo (Itália)',
+    defaultDesc: 'Repositório InvenioRDM de dados geofísicos e vulcanológicos do INGV Osservatorio Etneo (Itália).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://oedatarep.ct.ingv.it/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchFreiDataFreiburg(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/freidata_de_inv',
+    idPrefix: 'freidata_de_inv',
+    sourceRepo: 'FreiData Uni Freiburg',
+    defaultJournal: 'Universität Freiburg (Alemanha)',
+    defaultDesc: 'Repositório InvenioRDM de dados científicos da Universidade de Freiburg (Alemanha).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://freidata.uni-freiburg.de/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchClarinLituania(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/clarin_lt_ds',
+    idPrefix: 'clarin_lt_ds',
+    sourceRepo: 'CLARIN-LT',
+    defaultJournal: 'CLARIN-LT (Lituânia)',
+    defaultDesc: 'Repositório DSpace de recursos linguísticos e corpora digitais da Lituânia.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://clarin-repo.lt/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchNuResearchDataKz(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nurdata_kz_ds',
+    idPrefix: 'nurdata_kz_ds',
+    sourceRepo: 'NU Research Data Repository',
+    defaultJournal: 'Nazarbayev University (Cazaquistão)',
+    defaultDesc: 'Repositório DSpace de dados de pesquisa da Nazarbayev University (Cazaquistão).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://nurdata.nu.edu.kz/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchNfdi4PlantsArchive(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nfdi4plants_de_inv',
+    idPrefix: 'nfdi4plants_de_inv',
+    sourceRepo: 'ARChive NFDI4Plants',
+    defaultJournal: 'NFDI4Plants (Alemanha)',
+    defaultDesc: 'Repositório InvenioRDM de dados de biologia vegetal do consórcio NFDI4Plants (Alemanha).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://archive.nfdi4plants.org/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUdecChileDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/udec_cl_dv',
+    idPrefix: 'udec_cl_dv',
+    sourceRepo: 'UdeC Datos Investigación',
+    defaultJournal: 'Universidad de Concepción (Chile)',
+    defaultDesc: 'Portal Dataverse de dados científicos da Universidad de Concepción (Chile).',
+    defaultLanguage: 'es',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://datav.udec.cl/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUscDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/usc_us_dv',
+    idPrefix: 'usc_us_dv',
+    sourceRepo: 'USC Dataverse',
+    defaultJournal: 'USC Dataverse (EUA)',
+    defaultDesc: 'Repositório Dataverse de dados de pesquisa da University of Southern California (EUA).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://dataverse.carc.usc.edu/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchJaverianaDatosDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/javeriana_co_dv',
+    idPrefix: 'javeriana_co_dv',
+    sourceRepo: 'Javeriana Datos Investigación',
+    defaultJournal: 'PUJ Javeriana (Colômbia)',
+    defaultDesc: 'Portal Dataverse de dados de pesquisa da Pontificia Universidad Javeriana (Colômbia).',
+    defaultLanguage: 'es',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://dataverse.javeriana.edu.co/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchClarinDinamarca(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/clarin_dk_ds',
+    idPrefix: 'clarin_dk_ds',
+    sourceRepo: 'CLARIN-DK-UCPH Repository',
+    defaultJournal: 'CLARIN-DK UCPH (Dinamarca)',
+    defaultDesc: 'Repositório DSpace de recursos linguísticos da Universidade de Copenhague (Dinamarca).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://repository.clarin.dk/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUdistritalDatosDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/udistrital_co_dv',
+    idPrefix: 'udistrital_co_dv',
+    sourceRepo: 'UDistrital Datos Investigación',
+    defaultJournal: 'UDistrital (Colômbia)',
+    defaultDesc: 'Portal Dataverse de dados de pesquisa da Universidad Distrital Francisco José de Caldas (Colômbia).',
+    defaultLanguage: 'es',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://datosinvestigacion.udistrital.edu.co/dataverse/root?q=${encodeURIComponent(q)}`,
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -13134,6 +13758,198 @@ export async function searchAllActiveReposStreaming(
     hsu_de: {
       label: 'OpenHSU',
       fn: () => searchHsuAlemanha({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ibict_pesq_br_dv: {
+      label: 'IBICT Repositório de Pesquisas',
+      fn: () => searchIbictPesquisasBrasilDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    redcol_co_vf: {
+      label: 'RedCol Minciencias',
+      fn: () => searchRedcolColombiaVufind({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    arp_hu_dv: {
+      label: 'ARP Research Data',
+      fn: () => searchArpHungriaDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    caltech_authors_us_inv: {
+      label: 'CaltechAUTHORS',
+      fn: () => searchCaltechAuthorsInvenio({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uchicago_us_inv: {
+      label: 'Knowledge@UChicago',
+      fn: () => searchUchicagoInvenio({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    tudodata_de_dv: {
+      label: 'TUDOdata TU Dortmund',
+      fn: () => searchTudodataDortmundDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    berkeley_us_dv: {
+      label: 'UC Berkeley Library Dataverse',
+      fn: () => searchBerkeleyDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    trr170_de_dv: {
+      label: 'TRR170-DB Planetary Data',
+      fn: () => searchTrr170PlanetaryDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uliege_be_dv: {
+      label: 'ULiège Open Data',
+      fn: () => searchUliegeDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    muenster_de_inv: {
+      label: 'DataStore Münster',
+      fn: () => searchMuensterInvenio({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unive_it_dv: {
+      label: 'Ca’ Foscari Venezia Datarepository',
+      fn: () => searchUniveVeneziaDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    cesa_co_dv: {
+      label: 'CESA Datos Académicos',
+      fn: () => searchCesaColombiaDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    oasisbr_vf: {
+      label: 'Oasisbr IBICT',
+      fn: () => searchOasisbrBrasilVufind({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    rogue_scholar_inv: {
+      label: 'Rogue Scholar',
+      fn: () => searchRogueScholarInvenio({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    cern_repo_inv: {
+      label: 'CERN Scientific Repository',
+      fn: () => searchCernRepositoryInvenio({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    icimod_himaldoc_inv: {
+      label: 'HIMALDOC ICIMOD',
+      fn: () => searchIcimodHimaldocInvenio({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hcommons_works_inv: {
+      label: 'Knowledge Commons Works',
+      fn: () => searchHcommonsWorksInvenio({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesco_openscience_inv: {
+      label: 'UNESCO Open Science',
+      fn: () => searchUnescoOpenScienceInvenio({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    materialscloud_ch_inv: {
+      label: 'Materials Cloud Archive',
+      fn: () => searchMaterialsCloudInvenio({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    taltech_ee_inv: {
+      label: 'TalTech Data Repository',
+      fn: () => searchTaltechEstoniaInvenio({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    bollandianum_be_inv: {
+      label: 'Museum Bollandianum',
+      fn: () => searchBollandianumBelgicaInvenio({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    msdlive_us_inv: {
+      label: 'MSD-LIVE DOE',
+      fn: () => searchMsdliveDoeInvenio({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    bamberg_de_inv: {
+      label: 'FD-Repo Uni Bamberg',
+      fn: () => searchBambergAlemanhaInvenio({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    kth_se_inv: {
+      label: 'KTH Data Repository',
+      fn: () => searchKthSueciaInvenio({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    griffith_au: {
+      label: 'Griffith Research Repository',
+      fn: () => searchGriffithAustralia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    aperta_tr_inv: {
+      label: 'Aperta Turkey Open Archive',
+      fn: () => searchApertaTurquiaInvenio({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    loar_dk: {
+      label: 'LOAR Royal Danish Library',
+      fn: () => searchLoarDinamarca({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    iochem_es: {
+      label: 'ioChem-BD',
+      fn: () => searchIochemBdEspanha({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    berd_nfdi_de_inv: {
+      label: 'BERD@NFDI Data Portal',
+      fn: () => searchBerdNfdiAlemanhaInvenio({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ebp_inp_pl: {
+      label: 'e-Biblioteka Prawnicza PAN',
+      fn: () => searchEbpInpPolonia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    eosc_cz_inv: {
+      label: 'EOSC CZ Data Repository',
+      fn: () => searchEoscCzInvenio({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uibk_at_inv: {
+      label: 'Universität Innsbruck Research Data',
+      fn: () => searchUibkAustriaInvenio({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    usm_data_my: {
+      label: 'OpenData@USM',
+      fn: () => searchOpenDataUsmMalasia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    clarin_pl_ds: {
+      label: 'CLARIN-PL Repository',
+      fn: () => searchClarinPolonia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uvci_ci_inv: {
+      label: 'UVCI Côte d’Ivoire',
+      fn: () => searchUvciCostaMarfimInvenio({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uist_mk_ds: {
+      label: 'UIST Digital Repository',
+      fn: () => searchUistMacedonia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    clarin_it_ds: {
+      label: 'ILC-CNR CLARIN-IT',
+      fn: () => searchClarinItalia({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hhu_data_de_ds: {
+      label: 'HHU ResearchData',
+      fn: () => searchHhuResearchData({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    oedatarep_it_inv: {
+      label: 'OEDataRep INGV',
+      fn: () => searchOeDataRepIngv({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    freidata_de_inv: {
+      label: 'FreiData Uni Freiburg',
+      fn: () => searchFreiDataFreiburg({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    clarin_lt_ds: {
+      label: 'CLARIN-LT',
+      fn: () => searchClarinLituania({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nurdata_kz_ds: {
+      label: 'NU Research Data Repository',
+      fn: () => searchNuResearchDataKz({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nfdi4plants_de_inv: {
+      label: 'ARChive NFDI4Plants',
+      fn: () => searchNfdi4PlantsArchive({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    udec_cl_dv: {
+      label: 'UdeC Datos Investigación',
+      fn: () => searchUdecChileDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    usc_us_dv: {
+      label: 'USC Dataverse',
+      fn: () => searchUscDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    javeriana_co_dv: {
+      label: 'Javeriana Datos Investigación',
+      fn: () => searchJaverianaDatosDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    clarin_dk_ds: {
+      label: 'CLARIN-DK-UCPH Repository',
+      fn: () => searchClarinDinamarca({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    udistrital_co_dv: {
+      label: 'UDistrital Datos Investigación',
+      fn: () => searchUdistritalDatosDataverse({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 

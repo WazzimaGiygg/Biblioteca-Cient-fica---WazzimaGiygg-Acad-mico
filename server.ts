@@ -6251,7 +6251,7 @@ async function startServer() {
   async function handleVuFindProxy(
     req: Request,
     res: Response,
-    config: { apiUrl: string; recordBaseUrl: string; defaultTerm: string; label: string },
+    config: { apiUrl: string; recordBaseUrl: string; defaultTerm: string; label: string; timeoutMs?: number },
   ) {
     const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 240) : '';
     const rawPage = Number(req.body?.page);
@@ -6269,7 +6269,7 @@ async function startServer() {
 
     try {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 9000);
+      const timeout = setTimeout(() => controller.abort(), config.timeoutMs ?? 9000);
       const upstream = await fetch(targetUrl.toString(), {
         headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
         signal: controller.signal,
@@ -6856,6 +6856,427 @@ async function startServer() {
       fallbackHandleOrigin: 'https://openhsu.ub.hsu-hh.de/handle',
       defaultTerm: 'energy',
       label: 'OpenHSU',
+    });
+  });
+
+  app.post('/api/repos/ibict_pesq_br_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://repositoriopesquisas.ibict.br',
+      defaultTerm: 'dados',
+      label: 'IBICT Repositório de Pesquisas',
+    });
+  });
+
+  app.post('/api/repos/redcol_co_vf', async (req: Request, res: Response) => {
+    await handleVuFindProxy(req, res, {
+      apiUrl: 'https://redcol.minciencias.gov.co/vufind/api/v1/search',
+      recordBaseUrl: 'https://redcol.minciencias.gov.co/vufind/Record/',
+      defaultTerm: 'educacion',
+      label: 'RedCol Minciencias Colômbia',
+    });
+  });
+
+  app.post('/api/repos/arp_hu_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://repo.researchdata.hu',
+      defaultTerm: 'data',
+      label: 'ARP Research Data Hungria',
+    });
+  });
+
+  app.post('/api/repos/caltech_authors_us_inv', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://authors.library.caltech.edu/api',
+      defaultTerm: 'physics',
+      label: 'CaltechAUTHORS',
+      fallbackOrigin: 'https://authors.library.caltech.edu',
+    });
+  });
+
+  app.post('/api/repos/uchicago_us_inv', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://knowledge.uchicago.edu/api',
+      defaultTerm: 'data',
+      label: 'Knowledge@UChicago',
+      fallbackOrigin: 'https://knowledge.uchicago.edu',
+    });
+  });
+
+  app.post('/api/repos/tudodata_de_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://data.tu-dortmund.de',
+      defaultTerm: 'data',
+      label: 'TUDOdata TU Dortmund',
+    });
+  });
+
+  app.post('/api/repos/berkeley_us_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://datasets.lib.berkeley.edu',
+      defaultTerm: 'data',
+      label: 'UC Berkeley Library Dataverse',
+    });
+  });
+
+  app.post('/api/repos/trr170_de_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://planetary-data-portal.org',
+      defaultTerm: 'data',
+      label: 'TRR170-DB Planetary Data',
+    });
+  });
+
+  app.post('/api/repos/uliege_be_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataverse.uliege.be',
+      defaultTerm: 'data',
+      label: 'ULiège Open Data',
+    });
+  });
+
+  app.post('/api/repos/muenster_de_inv', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://datastore.uni-muenster.de/api',
+      defaultTerm: 'data',
+      label: 'DataStore Münster',
+      fallbackOrigin: 'https://datastore.uni-muenster.de',
+    });
+  });
+
+  app.post('/api/repos/unive_it_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://datarepository.unive.it',
+      defaultTerm: 'data',
+      label: 'Ca’ Foscari Venezia Datarepository',
+    });
+  });
+
+  app.post('/api/repos/cesa_co_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://opendata.cesa.edu.co',
+      defaultTerm: 'data',
+      label: 'CESA Datos Académicos',
+    });
+  });
+
+  app.post('/api/repos/oasisbr_vf', async (req: Request, res: Response) => {
+    await handleVuFindProxy(req, res, {
+      apiUrl: 'https://oasisbr.ibict.br/vufind/api/v1/search',
+      recordBaseUrl: 'https://oasisbr.ibict.br/vufind/Record/',
+      defaultTerm: 'ciência',
+      label: 'Oasisbr IBICT Brasil',
+      timeoutMs: 18000,
+    });
+  });
+
+  app.post('/api/repos/rogue_scholar_inv', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://rogue-scholar.org/api',
+      defaultTerm: 'data',
+      label: 'Rogue Scholar',
+      fallbackOrigin: 'https://rogue-scholar.org',
+    });
+  });
+
+  app.post('/api/repos/cern_repo_inv', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://repository.cern/api',
+      defaultTerm: 'physics',
+      label: 'CERN Scientific Repository',
+      fallbackOrigin: 'https://repository.cern',
+    });
+  });
+
+  app.post('/api/repos/icimod_himaldoc_inv', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://lib.icimod.org/api',
+      defaultTerm: 'climate',
+      label: 'HIMALDOC ICIMOD',
+      fallbackOrigin: 'https://lib.icimod.org',
+    });
+  });
+
+  app.post('/api/repos/hcommons_works_inv', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://works.hcommons.org/api',
+      defaultTerm: 'data',
+      label: 'Knowledge Commons Works',
+      fallbackOrigin: 'https://works.hcommons.org',
+    });
+  });
+
+  app.post('/api/repos/unesco_openscience_inv', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://open-science.unesco.org/api',
+      defaultTerm: 'data',
+      label: 'UNESCO Open Science',
+      fallbackOrigin: 'https://open-science.unesco.org',
+    });
+  });
+
+  app.post('/api/repos/materialscloud_ch_inv', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://archive.materialscloud.org/api',
+      defaultTerm: 'data',
+      label: 'Materials Cloud Archive',
+      fallbackOrigin: 'https://archive.materialscloud.org',
+    });
+  });
+
+  app.post('/api/repos/taltech_ee_inv', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://data.taltech.ee/api',
+      defaultTerm: 'data',
+      label: 'TalTech Data Repository',
+      fallbackOrigin: 'https://data.taltech.ee',
+    });
+  });
+
+  app.post('/api/repos/bollandianum_be_inv', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://museumbollandianum.be/api',
+      defaultTerm: 'data',
+      label: 'Museum Bollandianum',
+      fallbackOrigin: 'https://museumbollandianum.be',
+    });
+  });
+
+  app.post('/api/repos/msdlive_us_inv', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://data.msdlive.org/api',
+      defaultTerm: 'data',
+      label: 'MSD-LIVE DOE',
+      fallbackOrigin: 'https://data.msdlive.org',
+    });
+  });
+
+  app.post('/api/repos/bamberg_de_inv', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://fd-repo.uni-bamberg.de/api',
+      defaultTerm: 'data',
+      label: 'FD-Repo Uni Bamberg',
+      fallbackOrigin: 'https://fd-repo.uni-bamberg.de',
+    });
+  });
+
+  app.post('/api/repos/kth_se_inv', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://datarepository.kth.se/api',
+      defaultTerm: 'data',
+      label: 'KTH Data Repository',
+      fallbackOrigin: 'https://datarepository.kth.se',
+    });
+  });
+
+  app.post('/api/repos/griffith_au', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://research-repository.griffith.edu.au',
+      fallbackHandleOrigin: 'https://research-repository.griffith.edu.au/handle',
+      defaultTerm: 'data',
+      label: 'Griffith Research Repository',
+    });
+  });
+
+  app.post('/api/repos/aperta_tr_inv', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://aperta.ulakbim.gov.tr/api',
+      defaultTerm: 'data',
+      label: 'Aperta Turkey Open Archive',
+      fallbackOrigin: 'https://aperta.ulakbim.gov.tr',
+    });
+  });
+
+  app.post('/api/repos/loar_dk', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://loar.kb.dk',
+      fallbackHandleOrigin: 'https://loar.kb.dk/handle',
+      defaultTerm: 'data',
+      label: 'LOAR Royal Danish Library',
+    });
+  });
+
+  app.post('/api/repos/iochem_es', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://www.iochem-bd.org',
+      fallbackHandleOrigin: 'https://www.iochem-bd.org/handle',
+      defaultTerm: 'data',
+      label: 'ioChem-BD',
+    });
+  });
+
+  app.post('/api/repos/berd_nfdi_de_inv', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://berd-platform.de/api',
+      defaultTerm: 'data',
+      label: 'BERD@NFDI Data Portal',
+      fallbackOrigin: 'https://berd-platform.de',
+    });
+  });
+
+  app.post('/api/repos/ebp_inp_pl', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://e-bp.inp.pan.pl',
+      fallbackHandleOrigin: 'https://e-bp.inp.pan.pl/handle',
+      defaultTerm: 'data',
+      label: 'e-Biblioteka Prawnicza PAN',
+    });
+  });
+
+  app.post('/api/repos/eosc_cz_inv', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://datarepo.eosc.cz/api',
+      defaultTerm: 'data',
+      label: 'EOSC CZ Data Repository',
+      fallbackOrigin: 'https://datarepo.eosc.cz',
+    });
+  });
+
+  app.post('/api/repos/uibk_at_inv', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://researchdata.uibk.ac.at/api',
+      defaultTerm: 'data',
+      label: 'Universität Innsbruck Research Data',
+      fallbackOrigin: 'https://researchdata.uibk.ac.at',
+    });
+  });
+
+  app.post('/api/repos/usm_data_my', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://opendata.usm.my',
+      fallbackHandleOrigin: 'https://opendata.usm.my/handle',
+      defaultTerm: 'data',
+      label: 'OpenData@USM',
+    });
+  });
+
+  app.post('/api/repos/clarin_pl_ds', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://clarin-pl.eu',
+      fallbackHandleOrigin: 'https://clarin-pl.eu/repository/xmlui/handle',
+      defaultTerm: 'data',
+      label: 'CLARIN-PL Repository',
+    });
+  });
+
+  app.post('/api/repos/uvci_ci_inv', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://biblio.uvci.edu.ci/api',
+      defaultTerm: 'data',
+      label: 'UVCI Côte d’Ivoire',
+      fallbackOrigin: 'https://biblio.uvci.edu.ci',
+    });
+  });
+
+  app.post('/api/repos/uist_mk_ds', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repository.uist.edu.mk',
+      fallbackHandleOrigin: 'https://repository.uist.edu.mk/handle',
+      defaultTerm: 'data',
+      label: 'UIST Digital Repository',
+    });
+  });
+
+  app.post('/api/repos/clarin_it_ds', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://dspace-clarin-it.ilc.cnr.it',
+      fallbackHandleOrigin: 'https://dspace-clarin-it.ilc.cnr.it/repository/xmlui/handle',
+      defaultTerm: 'data',
+      label: 'ILC-CNR CLARIN-IT',
+    });
+  });
+
+  app.post('/api/repos/hhu_data_de_ds', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://researchdata.hhu.de',
+      fallbackHandleOrigin: 'https://researchdata.hhu.de/handle',
+      defaultTerm: 'data',
+      label: 'HHU ResearchData',
+    });
+  });
+
+  app.post('/api/repos/oedatarep_it_inv', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://oedatarep.ct.ingv.it/api',
+      defaultTerm: 'data',
+      label: 'OEDataRep INGV',
+      fallbackOrigin: 'https://oedatarep.ct.ingv.it',
+    });
+  });
+
+  app.post('/api/repos/freidata_de_inv', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://freidata.uni-freiburg.de/api',
+      defaultTerm: 'data',
+      label: 'FreiData Uni Freiburg',
+      fallbackOrigin: 'https://freidata.uni-freiburg.de',
+    });
+  });
+
+  app.post('/api/repos/clarin_lt_ds', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://clarin-repo.lt',
+      fallbackHandleOrigin: 'https://clarin-repo.lt/handle',
+      defaultTerm: 'data',
+      label: 'CLARIN-LT',
+    });
+  });
+
+  app.post('/api/repos/nurdata_kz_ds', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://nurdata.nu.edu.kz',
+      fallbackHandleOrigin: 'https://nurdata.nu.edu.kz/handle',
+      defaultTerm: 'data',
+      label: 'NU Research Data Repository',
+    });
+  });
+
+  app.post('/api/repos/nfdi4plants_de_inv', async (req: Request, res: Response) => {
+    await handleInvenioRdmProxy(req, res, {
+      apiBaseUrl: 'https://archive.nfdi4plants.org/api',
+      defaultTerm: 'data',
+      label: 'ARChive NFDI4Plants',
+      fallbackOrigin: 'https://archive.nfdi4plants.org',
+    });
+  });
+
+  app.post('/api/repos/udec_cl_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://datav.udec.cl',
+      defaultTerm: '*',
+      label: 'UdeC Datos Investigación',
+    });
+  });
+
+  app.post('/api/repos/usc_us_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataverse.carc.usc.edu',
+      defaultTerm: '*',
+      label: 'USC Dataverse',
+    });
+  });
+
+  app.post('/api/repos/javeriana_co_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://dataverse.javeriana.edu.co',
+      defaultTerm: '*',
+      label: 'Javeriana Datos Investigación',
+    });
+  });
+
+  app.post('/api/repos/clarin_dk_ds', async (req: Request, res: Response) => {
+    await handleDspace7Proxy(req, res, {
+      baseUrl: 'https://repository.clarin.dk',
+      fallbackHandleOrigin: 'https://repository.clarin.dk/handle',
+      defaultTerm: 'data',
+      label: 'CLARIN-DK-UCPH Repository',
+    });
+  });
+
+  app.post('/api/repos/udistrital_co_dv', async (req: Request, res: Response) => {
+    await handleDataverseProxy(req, res, {
+      apiOrigin: 'https://datosinvestigacion.udistrital.edu.co',
+      defaultTerm: '*',
+      label: 'UDistrital Datos Investigación',
     });
   });
 
