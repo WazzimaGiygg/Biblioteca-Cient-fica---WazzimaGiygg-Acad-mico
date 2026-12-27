@@ -12902,6 +12902,162 @@ export async function searchEbiChemblTarget(params: RepoSearchParams): Promise<R
   });
 }
 
+export async function searchNlmIcd10(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nlm_icd10',
+    idPrefix: 'nlm_icd10',
+    sourceRepo: 'NLM ICD-10-CM Diagnoses',
+    defaultJournal: 'NIH / NLM ICD-10-CM',
+    defaultDesc: 'Classificação internacional de diagnósticos clínicos ICD-10-CM (NIH/NLM).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://icd10cmtool.cdc.gov/?fy=FY2025&query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchNlmConditions(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nlm_conditions',
+    idPrefix: 'nlm_conditions',
+    sourceRepo: 'NLM Medical Conditions',
+    defaultJournal: 'NIH / NLM Medical Conditions',
+    defaultDesc: 'Catálogo de condições médicas e sinônimos clínicos com códigos ICD-10-CM (NIH/NLM).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://medlineplus.gov/search/?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchNlmRxterms(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nlm_rxterms',
+    idPrefix: 'nlm_rxterms',
+    sourceRepo: 'NLM RxTerms Medications',
+    defaultJournal: 'NIH / NLM RxTerms',
+    defaultDesc: 'Vocabulário clínico de medicamentos, concentrações, formas farmacêuticas e códigos RxCUI (NIH/NLM).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://clinicaltables.nlm.nih.gov/apidoc/rxterms/v3/doc.html',
+  });
+}
+
+export async function searchNlmGenes(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nlm_genes',
+    idPrefix: 'nlm_genes',
+    sourceRepo: 'NLM NCBI Genes',
+    defaultJournal: 'NCBI / NLM Genes',
+    defaultDesc: 'Base de genes humanos e símbolos HGNC/NCBI com localização cromossômica (NIH/NLM).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://www.ncbi.nlm.nih.gov/gene/?term=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchNlmHpo(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nlm_hpo',
+    idPrefix: 'nlm_hpo',
+    sourceRepo: 'NLM Human Phenotype Ontology (HPO)',
+    defaultJournal: 'NLM HPO Ontology',
+    defaultDesc: 'Ontologia padronizada de anormalidades fenotípicas humanas (HPO/NIH/NLM).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://hpo.jax.org/browse/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchNlmLoinc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nlm_loinc',
+    idPrefix: 'nlm_loinc',
+    sourceRepo: 'NLM LOINC Clinical Tests',
+    defaultJournal: 'NLM LOINC',
+    defaultDesc: 'Códigos e descrições padronizadas de exames laboratoriais e observações clínicas (LOINC/NIH/NLM).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://loinc.org/search/?t=1&s=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchNasaDonkiFlr(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nasa_donki_flr',
+    idPrefix: 'nasa_donki_flr',
+    sourceRepo: 'NASA DONKI Solar Flares',
+    defaultJournal: 'NASA DONKI FLR',
+    defaultDesc: 'Registros de erupções solares (classes C/M/X) e regiões ativas do NASA CCMC DONKI.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://ccmc.gsfc.nasa.gov/tools/DONKI/',
+  });
+}
+
+export async function searchNasaDonkiSep(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nasa_donki_sep',
+    idPrefix: 'nasa_donki_sep',
+    sourceRepo: 'NASA DONKI Solar Energetic Particles',
+    defaultJournal: 'NASA DONKI SEP',
+    defaultDesc: 'Eventos de partículas energéticas solares (SEP) do NASA CCMC DONKI.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://ccmc.gsfc.nasa.gov/tools/DONKI/',
+  });
+}
+
+export async function searchNasaDonkiIps(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nasa_donki_ips',
+    idPrefix: 'nasa_donki_ips',
+    sourceRepo: 'NASA DONKI Interplanetary Shocks',
+    defaultJournal: 'NASA DONKI IPS',
+    defaultDesc: 'Choques interplanetários registrados pelo catálogo NASA CCMC DONKI.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://ccmc.gsfc.nasa.gov/tools/DONKI/',
+  });
+}
+
+export async function searchNoaaSwpcAlerts(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/noaa_swpc_alerts',
+    idPrefix: 'noaa_swpc_alerts',
+    sourceRepo: 'NOAA SWPC Space Weather Alerts',
+    defaultJournal: 'NOAA SWPC Alerts',
+    defaultDesc: 'Alertas e avisos oficiais de clima espacial emitidos pelo NOAA SWPC.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.swpc.noaa.gov/products/alerts-watches-and-warnings',
+  });
+}
+
+export async function searchNoaaSolarCycle(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/noaa_solar_cycle',
+    idPrefix: 'noaa_solar_cycle',
+    sourceRepo: 'NOAA Solar Cycle Indices',
+    defaultJournal: 'NOAA Solar Cycle',
+    defaultDesc: 'Série histórica mensal de manchas solares (SSN) e fluxo F10.7 desde 1749 (NOAA SWPC / SILSO).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.swpc.noaa.gov/products/solar-cycle-progression',
+  });
+}
+
+export async function searchEbiAlphafold(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ebi_alphafold',
+    idPrefix: 'ebi_alphafold',
+    sourceRepo: 'AlphaFold Protein Structures (EMBL-EBI)',
+    defaultJournal: 'EMBL-EBI AlphaFold DB',
+    defaultDesc: 'Modelos estruturais 3D de proteínas previstos pelo banco AlphaFold DB (EMBL-EBI).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://alphafold.ebi.ac.uk/search/text/${encodeURIComponent(q)}`,
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -15787,6 +15943,54 @@ export async function searchAllActiveReposStreaming(
     ebi_chembl_target: {
       label: 'EMBL-EBI ChEMBL Targets',
       fn: () => searchEbiChemblTarget({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nlm_icd10: {
+      label: 'NLM ICD-10-CM',
+      fn: () => searchNlmIcd10({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nlm_conditions: {
+      label: 'NLM Conditions',
+      fn: () => searchNlmConditions({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nlm_rxterms: {
+      label: 'NLM RxTerms',
+      fn: () => searchNlmRxterms({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nlm_genes: {
+      label: 'NLM NCBI Genes',
+      fn: () => searchNlmGenes({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nlm_hpo: {
+      label: 'NLM HPO Ontology',
+      fn: () => searchNlmHpo({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nlm_loinc: {
+      label: 'NLM LOINC',
+      fn: () => searchNlmLoinc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nasa_donki_flr: {
+      label: 'NASA DONKI FLR',
+      fn: () => searchNasaDonkiFlr({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nasa_donki_sep: {
+      label: 'NASA DONKI SEP',
+      fn: () => searchNasaDonkiSep({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nasa_donki_ips: {
+      label: 'NASA DONKI IPS',
+      fn: () => searchNasaDonkiIps({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    noaa_swpc_alerts: {
+      label: 'NOAA SWPC Alerts',
+      fn: () => searchNoaaSwpcAlerts({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    noaa_solar_cycle: {
+      label: 'NOAA Solar Cycle',
+      fn: () => searchNoaaSolarCycle({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ebi_alphafold: {
+      label: 'AlphaFold DB',
+      fn: () => searchEbiAlphafold({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 

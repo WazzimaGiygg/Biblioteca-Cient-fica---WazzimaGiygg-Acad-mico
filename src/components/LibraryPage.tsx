@@ -585,6 +585,18 @@ import {
   searchEbiUniref90,
   searchEbiUniref50,
   searchEbiChemblTarget,
+  searchNlmIcd10,
+  searchNlmConditions,
+  searchNlmRxterms,
+  searchNlmGenes,
+  searchNlmHpo,
+  searchNlmLoinc,
+  searchNasaDonkiFlr,
+  searchNasaDonkiSep,
+  searchNasaDonkiIps,
+  searchNoaaSwpcAlerts,
+  searchNoaaSolarCycle,
+  searchEbiAlphafold,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -1827,7 +1839,19 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'ebi_rhea' ||
     dataSource === 'ebi_uniref90' ||
     dataSource === 'ebi_uniref50' ||
-    dataSource === 'ebi_chembl_target';
+    dataSource === 'ebi_chembl_target' ||
+    dataSource === 'nlm_icd10' ||
+    dataSource === 'nlm_conditions' ||
+    dataSource === 'nlm_rxterms' ||
+    dataSource === 'nlm_genes' ||
+    dataSource === 'nlm_hpo' ||
+    dataSource === 'nlm_loinc' ||
+    dataSource === 'nasa_donki_flr' ||
+    dataSource === 'nasa_donki_sep' ||
+    dataSource === 'nasa_donki_ips' ||
+    dataSource === 'noaa_swpc_alerts' ||
+    dataSource === 'noaa_solar_cycle' ||
+    dataSource === 'ebi_alphafold';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -8430,6 +8454,114 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'nlm_icd10') {
+        return searchNlmIcd10({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nlm_conditions') {
+        return searchNlmConditions({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nlm_rxterms') {
+        return searchNlmRxterms({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nlm_genes') {
+        return searchNlmGenes({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nlm_hpo') {
+        return searchNlmHpo({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nlm_loinc') {
+        return searchNlmLoinc({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nasa_donki_flr') {
+        return searchNasaDonkiFlr({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nasa_donki_sep') {
+        return searchNasaDonkiSep({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nasa_donki_ips') {
+        return searchNasaDonkiIps({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'noaa_swpc_alerts') {
+        return searchNoaaSwpcAlerts({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'noaa_solar_cycle') {
+        return searchNoaaSolarCycle({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_alphafold') {
+        return searchEbiAlphafold({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -9412,6 +9544,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'ebi_uniref90' ||
       dataSource === 'ebi_uniref50' ||
       dataSource === 'ebi_chembl_target' ||
+      dataSource === 'nlm_icd10' ||
+      dataSource === 'nlm_conditions' ||
+      dataSource === 'nlm_rxterms' ||
+      dataSource === 'nlm_genes' ||
+      dataSource === 'nlm_hpo' ||
+      dataSource === 'nlm_loinc' ||
+      dataSource === 'nasa_donki_flr' ||
+      dataSource === 'nasa_donki_sep' ||
+      dataSource === 'nasa_donki_ips' ||
+      dataSource === 'noaa_swpc_alerts' ||
+      dataSource === 'noaa_solar_cycle' ||
+      dataSource === 'ebi_alphafold' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -10442,6 +10586,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'ebi_uniref90', label: 'EMBL-EBI UniRef90 Protein Clusters', icon: Layers },
                 { id: 'ebi_uniref50', label: 'EMBL-EBI UniRef50 Protein Clusters', icon: Layers },
                 { id: 'ebi_chembl_target', label: 'EMBL-EBI ChEMBL Drug Targets', icon: Layers },
+                { id: 'nlm_icd10', label: 'NLM ICD-10-CM Diagnoses', icon: Building2 },
+                { id: 'nlm_conditions', label: 'NLM Medical Conditions', icon: Building2 },
+                { id: 'nlm_rxterms', label: 'NLM RxTerms Medications', icon: Building2 },
+                { id: 'nlm_genes', label: 'NLM NCBI Genes', icon: Building2 },
+                { id: 'nlm_hpo', label: 'NLM Human Phenotype Ontology (HPO)', icon: Building2 },
+                { id: 'nlm_loinc', label: 'NLM LOINC Clinical Tests', icon: Building2 },
+                { id: 'nasa_donki_flr', label: 'NASA DONKI Solar Flares', icon: Globe },
+                { id: 'nasa_donki_sep', label: 'NASA DONKI Solar Energetic Particles', icon: Globe },
+                { id: 'nasa_donki_ips', label: 'NASA DONKI Interplanetary Shocks', icon: Globe },
+                { id: 'noaa_swpc_alerts', label: 'NOAA SWPC Space Weather Alerts', icon: Globe },
+                { id: 'noaa_solar_cycle', label: 'NOAA Solar Cycle Indices', icon: Globe },
+                { id: 'ebi_alphafold', label: 'AlphaFold Protein Structures (EMBL-EBI)', icon: Layers },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>

@@ -729,6 +729,18 @@ export type ExtensionId =
   | 'ext_search_ebi_uniref90'
   | 'ext_search_ebi_uniref50'
   | 'ext_search_ebi_chembl_target'
+  | 'ext_search_nlm_icd10'
+  | 'ext_search_nlm_conditions'
+  | 'ext_search_nlm_rxterms'
+  | 'ext_search_nlm_genes'
+  | 'ext_search_nlm_hpo'
+  | 'ext_search_nlm_loinc'
+  | 'ext_search_nasa_donki_flr'
+  | 'ext_search_nasa_donki_sep'
+  | 'ext_search_nasa_donki_ips'
+  | 'ext_search_noaa_swpc_alerts'
+  | 'ext_search_noaa_solar_cycle'
+  | 'ext_search_ebi_alphafold'
   | 'ext_realtime_unified'
   | 'ext_duplicate_bots'
   | 'ext_scholar_importer'
@@ -8108,6 +8120,126 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
     required: false,
     defaultEnabled: true,
     repoMode: 'ebi_chembl_target',
+  },
+  {
+    id: 'ext_search_nlm_icd10',
+    name: 'Buscador NLM ICD-10-CM Diagnoses',
+    description: 'Classificação internacional de diagnósticos clínicos ICD-10-CM mantida pela NIH/National Library of Medicine.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'nlm_icd10',
+  },
+  {
+    id: 'ext_search_nlm_conditions',
+    name: 'Buscador NLM Medical Conditions',
+    description: 'Catálogo de condições médicas e sinônimos clínicos com códigos ICD-10-CM da NIH/NLM.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'nlm_conditions',
+  },
+  {
+    id: 'ext_search_nlm_rxterms',
+    name: 'Buscador NLM RxTerms Medications',
+    description: 'Vocabulário clínico de medicamentos, concentrações, formas farmacêuticas e códigos RxCUI da NIH/NLM.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'nlm_rxterms',
+  },
+  {
+    id: 'ext_search_nlm_genes',
+    name: 'Buscador NLM NCBI Genes',
+    description: 'Base de genes humanos e símbolos HGNC/NCBI com localização cromossômica e tipo gênico (NIH/NLM).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'nlm_genes',
+  },
+  {
+    id: 'ext_search_nlm_hpo',
+    name: 'Buscador NLM Human Phenotype Ontology (HPO)',
+    description: 'Ontologia padronizada de anormalidades fenotípicas humanas (HPO) via NIH/NLM Clinical Tables.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'nlm_hpo',
+  },
+  {
+    id: 'ext_search_nlm_loinc',
+    name: 'Buscador NLM LOINC Clinical Tests',
+    description: 'Códigos e descrições padronizadas de exames laboratoriais e observações clínicas (LOINC/NIH/NLM).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'nlm_loinc',
+  },
+  {
+    id: 'ext_search_nasa_donki_flr',
+    name: 'Buscador NASA DONKI Solar Flares',
+    description: 'Registros de erupções solares (classes C/M/X), regiões ativas e picos de fluxo no NASA CCMC DONKI.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'nasa_donki_flr',
+  },
+  {
+    id: 'ext_search_nasa_donki_sep',
+    name: 'Buscador NASA DONKI Solar Energetic Particles',
+    description: 'Eventos de partículas energéticas solares (SEP) e instrumentos de detecção do NASA CCMC DONKI.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'nasa_donki_sep',
+  },
+  {
+    id: 'ext_search_nasa_donki_ips',
+    name: 'Buscador NASA DONKI Interplanetary Shocks',
+    description: 'Choques interplanetários detectados por satélites heliofísicos no catálogo NASA CCMC DONKI.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'nasa_donki_ips',
+  },
+  {
+    id: 'ext_search_noaa_swpc_alerts',
+    name: 'Buscador NOAA SWPC Space Weather Alerts',
+    description: 'Alertas, vigílias e avisos oficiais de clima espacial emitidos pelo NOAA Space Weather Prediction Center.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'noaa_swpc_alerts',
+  },
+  {
+    id: 'ext_search_noaa_solar_cycle',
+    name: 'Buscador NOAA Solar Cycle Indices',
+    description: 'Série histórica mensal de manchas solares (SSN) e fluxo solar F10.7 desde 1749 (NOAA SWPC / SILSO).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'noaa_solar_cycle',
+  },
+  {
+    id: 'ext_search_ebi_alphafold',
+    name: 'Buscador AlphaFold Protein Structures (EMBL-EBI)',
+    description: 'Modelos estruturais 3D de proteínas previstos pelo banco AlphaFold DB mantido pelo EMBL-EBI.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ebi_alphafold',
   },
   {
     id: 'ext_realtime_unified',

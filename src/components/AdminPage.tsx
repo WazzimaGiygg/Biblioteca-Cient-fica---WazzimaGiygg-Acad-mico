@@ -1544,6 +1544,18 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="ebi_uniref90">EMBL-EBI UniRef90 Protein Clusters</option>
                 <option value="ebi_uniref50">EMBL-EBI UniRef50 Protein Clusters</option>
                 <option value="ebi_chembl_target">EMBL-EBI ChEMBL Drug Targets</option>
+                <option value="nlm_icd10">NLM ICD-10-CM Diagnoses</option>
+                <option value="nlm_conditions">NLM Medical Conditions</option>
+                <option value="nlm_rxterms">NLM RxTerms Medications</option>
+                <option value="nlm_genes">NLM NCBI Genes</option>
+                <option value="nlm_hpo">NLM Human Phenotype Ontology (HPO)</option>
+                <option value="nlm_loinc">NLM LOINC Clinical Tests</option>
+                <option value="nasa_donki_flr">NASA DONKI Solar Flares</option>
+                <option value="nasa_donki_sep">NASA DONKI Solar Energetic Particles</option>
+                <option value="nasa_donki_ips">NASA DONKI Interplanetary Shocks</option>
+                <option value="noaa_swpc_alerts">NOAA SWPC Space Weather Alerts</option>
+                <option value="noaa_solar_cycle">NOAA Solar Cycle Indices</option>
+                <option value="ebi_alphafold">AlphaFold Protein Structures (EMBL-EBI)</option>
               </select>
             </div>
 

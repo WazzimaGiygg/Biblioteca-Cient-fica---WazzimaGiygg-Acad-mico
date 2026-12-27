@@ -508,6 +508,18 @@ import {
   searchEbiUniref90,
   searchEbiUniref50,
   searchEbiChemblTarget,
+  searchNlmIcd10,
+  searchNlmConditions,
+  searchNlmRxterms,
+  searchNlmGenes,
+  searchNlmHpo,
+  searchNlmLoinc,
+  searchNasaDonkiFlr,
+  searchNasaDonkiSep,
+  searchNasaDonkiIps,
+  searchNoaaSwpcAlerts,
+  searchNoaaSolarCycle,
+  searchEbiAlphafold,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -4358,6 +4370,66 @@ function verifySingleExtensionRuntime(
       return typeof searchEbiChemblTarget === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo EMBL-EBI ChEMBL Targets indisponível' };
+
+    case 'ext_search_nlm_icd10':
+      return typeof searchNlmIcd10 === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NLM ICD-10-CM indisponível' };
+
+    case 'ext_search_nlm_conditions':
+      return typeof searchNlmConditions === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NLM Medical Conditions indisponível' };
+
+    case 'ext_search_nlm_rxterms':
+      return typeof searchNlmRxterms === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NLM RxTerms indisponível' };
+
+    case 'ext_search_nlm_genes':
+      return typeof searchNlmGenes === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NLM NCBI Genes indisponível' };
+
+    case 'ext_search_nlm_hpo':
+      return typeof searchNlmHpo === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NLM HPO indisponível' };
+
+    case 'ext_search_nlm_loinc':
+      return typeof searchNlmLoinc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NLM LOINC indisponível' };
+
+    case 'ext_search_nasa_donki_flr':
+      return typeof searchNasaDonkiFlr === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NASA DONKI FLR indisponível' };
+
+    case 'ext_search_nasa_donki_sep':
+      return typeof searchNasaDonkiSep === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NASA DONKI SEP indisponível' };
+
+    case 'ext_search_nasa_donki_ips':
+      return typeof searchNasaDonkiIps === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NASA DONKI IPS indisponível' };
+
+    case 'ext_search_noaa_swpc_alerts':
+      return typeof searchNoaaSwpcAlerts === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NOAA SWPC Alerts indisponível' };
+
+    case 'ext_search_noaa_solar_cycle':
+      return typeof searchNoaaSolarCycle === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NOAA Solar Cycle indisponível' };
+
+    case 'ext_search_ebi_alphafold':
+      return typeof searchEbiAlphafold === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo AlphaFold DB indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

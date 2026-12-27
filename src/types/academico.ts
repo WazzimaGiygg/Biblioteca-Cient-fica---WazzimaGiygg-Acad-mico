@@ -738,7 +738,19 @@ export type DataSourceMode =
   | 'ebi_rhea'
   | 'ebi_uniref90'
   | 'ebi_uniref50'
-  | 'ebi_chembl_target';
+  | 'ebi_chembl_target'
+  | 'nlm_icd10'
+  | 'nlm_conditions'
+  | 'nlm_rxterms'
+  | 'nlm_genes'
+  | 'nlm_hpo'
+  | 'nlm_loinc'
+  | 'nasa_donki_flr'
+  | 'nasa_donki_sep'
+  | 'nasa_donki_ips'
+  | 'noaa_swpc_alerts'
+  | 'noaa_solar_cycle'
+  | 'ebi_alphafold';
 
 export type AppRoute =
   | { page: 'home'; initialQuery?: string }
