@@ -726,7 +726,19 @@ export type DataSourceMode =
   | 'worldbank_indicators'
   | 'ebi_merops'
   | 'ebi_uniref100'
-  | 'ebi_chembl_assay';
+  | 'ebi_chembl_assay'
+  | 'nobel_prizes'
+  | 'worldbank_countries'
+  | 'gbif_occurrences'
+  | 'nasa_donki_cme'
+  | 'nasa_donki_gst'
+  | 'openfda_drugsfda'
+  | 'openfda_device_reg'
+  | 'ebi_sra_study'
+  | 'ebi_rhea'
+  | 'ebi_uniref90'
+  | 'ebi_uniref50'
+  | 'ebi_chembl_target';
 
 export type AppRoute =
   | { page: 'home'; initialQuery?: string }

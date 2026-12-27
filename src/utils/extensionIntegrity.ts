@@ -496,6 +496,18 @@ import {
   searchEbiMerops,
   searchEbiUniref100,
   searchEbiChemblAssay,
+  searchNobelPrizes,
+  searchWorldbankCountries,
+  searchGbifOccurrences,
+  searchNasaDonkiCme,
+  searchNasaDonkiGst,
+  searchOpenfdaDrugsfda,
+  searchOpenfdaDeviceReg,
+  searchEbiSraStudy,
+  searchEbiRhea,
+  searchEbiUniref90,
+  searchEbiUniref50,
+  searchEbiChemblTarget,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -4286,6 +4298,66 @@ function verifySingleExtensionRuntime(
       return typeof searchEbiChemblAssay === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo EMBL-EBI ChEMBL Bioassays indisponível' };
+
+    case 'ext_search_nobel_prizes':
+      return typeof searchNobelPrizes === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Nobel Prize Awards indisponível' };
+
+    case 'ext_search_worldbank_countries':
+      return typeof searchWorldbankCountries === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo World Bank Countries indisponível' };
+
+    case 'ext_search_gbif_occurrences':
+      return typeof searchGbifOccurrences === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo GBIF Occurrences indisponível' };
+
+    case 'ext_search_nasa_donki_cme':
+      return typeof searchNasaDonkiCme === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NASA DONKI CME indisponível' };
+
+    case 'ext_search_nasa_donki_gst':
+      return typeof searchNasaDonkiGst === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NASA DONKI GST indisponível' };
+
+    case 'ext_search_openfda_drugsfda':
+      return typeof searchOpenfdaDrugsfda === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo openFDA Drugs@FDA indisponível' };
+
+    case 'ext_search_openfda_device_reg':
+      return typeof searchOpenfdaDeviceReg === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo openFDA Device Registrations indisponível' };
+
+    case 'ext_search_ebi_sra_study':
+      return typeof searchEbiSraStudy === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo EMBL-EBI SRA Study indisponível' };
+
+    case 'ext_search_ebi_rhea':
+      return typeof searchEbiRhea === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo EMBL-EBI Rhea indisponível' };
+
+    case 'ext_search_ebi_uniref90':
+      return typeof searchEbiUniref90 === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo EMBL-EBI UniRef90 indisponível' };
+
+    case 'ext_search_ebi_uniref50':
+      return typeof searchEbiUniref50 === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo EMBL-EBI UniRef50 indisponível' };
+
+    case 'ext_search_ebi_chembl_target':
+      return typeof searchEbiChemblTarget === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo EMBL-EBI ChEMBL Targets indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

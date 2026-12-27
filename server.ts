@@ -13517,6 +13517,785 @@ async function startServer() {
     }
   });
 
+  app.post('/api/repos/nobel_prizes', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 100).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const categoryMap: Record<string, string> = {
+      physics: 'phy',
+      fisica: 'phy',
+      chemistry: 'che',
+      quimica: 'che',
+      medicine: 'med',
+      medicina: 'med',
+      physiology: 'med',
+      literature: 'lit',
+      literatura: 'lit',
+      peace: 'pea',
+      paz: 'pea',
+      economics: 'eco',
+      economia: 'eco',
+    };
+    const catCode = categoryMap[rawQuery] || '';
+    const yearMatch = /^\d{4}$/.test(rawQuery) ? rawQuery : '';
+    const targetUrl = new URL('https://api.nobelprize.org/2.1/nobelPrizes');
+    targetUrl.searchParams.set('limit', String(rawQuery && !catCode && !yearMatch ? 200 : perPage));
+    targetUrl.searchParams.set('offset', String(rawQuery && !catCode && !yearMatch ? 0 : (page - 1) * perPage));
+    if (catCode) targetUrl.searchParams.set('nobelPrizeCategory', catCode);
+    if (yearMatch) targetUrl.searchParams.set('nobelPrizeYear', yearMatch);
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `Nobel Prizes HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        meta?: { count?: number };
+        nobelPrizes?: Array<{
+          awardYear?: string;
+          category?: { en?: string };
+          categoryFullName?: { en?: string };
+          dateAwarded?: string;
+          laureates?: Array<{
+            id?: string;
+            knownName?: { en?: string };
+            orgName?: { en?: string };
+            motivation?: { en?: string };
+          }>;
+        }>;
+      };
+      const all = data.nobelPrizes || [];
+      const filtered =
+        rawQuery && !catCode && !yearMatch
+          ? all.filter((p) => {
+              const hay = [
+                p.awardYear || '',
+                p.categoryFullName?.en || '',
+                ...(p.laureates || []).map((l) => `${l.knownName?.en || ''} ${l.orgName?.en || ''} ${l.motivation?.en || ''}`),
+              ].join(' ').toLowerCase();
+              return hay.includes(rawQuery);
+            })
+          : all;
+      const start = rawQuery && !catCode && !yearMatch ? (page - 1) * perPage : 0;
+      const items = filtered.slice(start, start + perPage).map((p, idx) => {
+        const year = String(p.awardYear || '').trim();
+        const cat = String(p.category?.en || 'Nobel').trim();
+        const fullCat = String(p.categoryFullName?.en || `Nobel Prize in ${cat}`).trim();
+        const authors = (p.laureates || [])
+          .map((l) => String(l.knownName?.en || l.orgName?.en || '').trim())
+          .filter(Boolean)
+          .slice(0, 6);
+        const motivation = (p.laureates || [])
+          .map((l) => String(l.motivation?.en || '').trim())
+          .filter(Boolean)
+          .slice(0, 3)
+          .join(' | ');
+        return {
+          id: `${cat.toLowerCase()}-${year}-${idx}`,
+          title: `${fullCat} (${year})`,
+          summary: motivation.slice(0, 900) || `Prêmio Nobel concedido em ${year} (${fullCat}).`,
+          authors: authors.length > 0 ? authors : ['Nobel Foundation'],
+          published: p.dateAwarded || year,
+          landingUrl: `https://www.nobelprize.org/prizes/${encodeURIComponent(cat.toLowerCase())}/${encodeURIComponent(year)}/summary/`,
+          keywords: ['Prêmio Nobel', cat, year].filter(Boolean),
+          journal: 'Nobel Prize Awards',
+        };
+      });
+      res.json({
+        totalCount: rawQuery && !catCode && !yearMatch ? filtered.length : Number(data.meta?.count || items.length),
+        items,
+      });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Nobel Prize Awards.' });
+    }
+  });
+
+  app.post('/api/repos/worldbank_countries', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const targetUrl = new URL('https://api.worldbank.org/v2/country');
+    targetUrl.searchParams.set('format', 'json');
+    targetUrl.searchParams.set('per_page', String(rawQuery ? 300 : perPage));
+    targetUrl.searchParams.set('page', String(rawQuery ? 1 : page));
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `World Bank Countries HTTP ${upstream.status}` });
+        return;
+      }
+      const payload = (await upstream.json()) as [
+        { total?: number },
+        Array<{
+          id?: string;
+          iso2Code?: string;
+          name?: string;
+          region?: { value?: string };
+          incomeLevel?: { value?: string };
+          lendingType?: { value?: string };
+          capitalCity?: string;
+        }>,
+      ];
+      const meta = Array.isArray(payload) ? payload[0] : {};
+      const list = Array.isArray(payload) && Array.isArray(payload[1]) ? payload[1] : [];
+      const filtered = rawQuery
+        ? list.filter((c) => `${c.id || ''} ${c.name || ''} ${c.capitalCity || ''} ${c.region?.value || ''}`.toLowerCase().includes(rawQuery))
+        : list;
+      const start = rawQuery ? (page - 1) * perPage : 0;
+      const items = filtered.slice(start, start + perPage).map((c) => {
+        const id = String(c.id || c.iso2Code || '').trim();
+        return {
+          id,
+          title: c.name ? `${c.name} (${id})` : id,
+          summary: [
+            c.region?.value ? `Região: ${c.region.value}.` : '',
+            c.capitalCity ? `Capital: ${c.capitalCity}.` : '',
+            c.incomeLevel?.value ? `Nível de renda: ${c.incomeLevel.value}.` : '',
+            c.lendingType?.value ? `Categoria: ${c.lendingType.value}.` : '',
+          ].filter(Boolean).join(' ').slice(0, 900),
+          authors: ['World Bank Open Data'],
+          published: '',
+          landingUrl: `https://data.worldbank.org/country/${encodeURIComponent(id.toLowerCase())}`,
+          keywords: ['Banco Mundial', 'Países', 'Economia', c.region?.value || '', id].filter(Boolean),
+          journal: 'World Bank Countries & Economies',
+        };
+      });
+      res.json({ totalCount: rawQuery ? filtered.length : Number(meta?.total || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar World Bank Countries.' });
+    }
+  });
+
+  app.post('/api/repos/gbif_occurrences', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 200) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const offset = (page - 1) * perPage;
+    const targetUrl = new URL('https://api.gbif.org/v1/occurrence/search');
+    if (rawQuery) targetUrl.searchParams.set('q', rawQuery);
+    targetUrl.searchParams.set('limit', String(perPage));
+    targetUrl.searchParams.set('offset', String(offset));
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `GBIF Occurrences HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        count?: number;
+        results?: Array<{
+          key?: number;
+          scientificName?: string;
+          vernacularName?: string;
+          kingdom?: string;
+          family?: string;
+          country?: string;
+          locality?: string;
+          eventDate?: string;
+          basisOfRecord?: string;
+          institutionCode?: string;
+        }>;
+      };
+      const items = (data.results || [])
+        .filter((o) => Boolean(o?.key))
+        .slice(0, perPage)
+        .map((o) => {
+          const key = String(o.key || '').trim();
+          const name = String(o.scientificName || o.vernacularName || `GBIF Occurrence ${key}`).trim();
+          return {
+            id: key,
+            title: name,
+            summary: [
+              o.family ? `Família: ${o.family}.` : '',
+              o.country ? `País: ${o.country}.` : '',
+              o.locality ? `Localidade: ${o.locality}.` : '',
+              o.basisOfRecord ? `Tipo: ${o.basisOfRecord}.` : '',
+            ].filter(Boolean).join(' ').slice(0, 900) || `Registro de ocorrência GBIF ${key}.`,
+            authors: o.institutionCode ? [o.institutionCode] : ['GBIF'],
+            published: o.eventDate ? String(o.eventDate).slice(0, 10) : '',
+            landingUrl: `https://www.gbif.org/occurrence/${encodeURIComponent(key)}`,
+            keywords: ['GBIF', 'Biodiversidade', o.kingdom || '', o.country || ''].filter(Boolean),
+            journal: 'GBIF Biodiversity Occurrences',
+          };
+        });
+      res.json({ totalCount: Number(data.count || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar GBIF Occurrences.' });
+    }
+  });
+
+  app.post('/api/repos/nasa_donki_cme', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const targetUrl = new URL('https://ccmc.gsfc.nasa.gov/DONKI/WS/get/CME');
+    targetUrl.searchParams.set('startDate', '2024-04-01');
+    targetUrl.searchParams.set('endDate', '2024-05-30');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NASA DONKI CME HTTP ${upstream.status}` });
+        return;
+      }
+      const list = (await upstream.json()) as Array<{
+        activityID?: string;
+        startTime?: string;
+        note?: string;
+        sourceLocation?: string;
+        link?: string;
+        instruments?: Array<{ displayName?: string }>;
+      }>;
+      const all = Array.isArray(list) ? list : [];
+      const filtered = rawQuery
+        ? all.filter((e) => `${e.activityID || ''} ${e.note || ''} ${e.sourceLocation || ''}`.toLowerCase().includes(rawQuery))
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((e) => {
+        const id = String(e.activityID || '').trim();
+        const inst = (e.instruments || []).map((i) => String(i?.displayName || '').trim()).filter(Boolean).slice(0, 3);
+        const landingUrl =
+          typeof e.link === 'string' && e.link.startsWith('https://')
+            ? e.link
+            : 'https://ccmc.gsfc.nasa.gov/tools/DONKI/';
+        return {
+          id,
+          title: `CME ${id}`,
+          summary: [
+            e.note ? String(e.note).replace(/\s+/g, ' ').trim() : '',
+            e.sourceLocation ? `Região solar: ${e.sourceLocation}.` : '',
+            inst.length > 0 ? `Instrumentos: ${inst.join(', ')}.` : '',
+          ].filter(Boolean).join(' ').slice(0, 900) || `Ejeção de massa coronal registrada pelo NASA DONKI (${id}).`,
+          authors: ['NASA CCMC DONKI'],
+          published: e.startTime ? String(e.startTime).slice(0, 10) : '',
+          landingUrl,
+          keywords: ['Clima Espacial', 'NASA DONKI', 'CME', e.sourceLocation || ''].filter(Boolean),
+          journal: 'NASA DONKI Coronal Mass Ejections',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NASA DONKI CME.' });
+    }
+  });
+
+  app.post('/api/repos/nasa_donki_gst', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const targetUrl = new URL('https://ccmc.gsfc.nasa.gov/DONKI/WS/get/GST');
+    targetUrl.searchParams.set('startDate', '2024-04-01');
+    targetUrl.searchParams.set('endDate', '2024-05-30');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NASA DONKI GST HTTP ${upstream.status}` });
+        return;
+      }
+      const list = (await upstream.json()) as Array<{
+        gstID?: string;
+        startTime?: string;
+        link?: string;
+        allKpIndex?: Array<{ kpIndex?: number; source?: string }>;
+      }>;
+      const all = Array.isArray(list) ? list : [];
+      const filtered = rawQuery
+        ? all.filter((e) => `${e.gstID || ''} ${e.startTime || ''}`.toLowerCase().includes(rawQuery))
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((e) => {
+        const id = String(e.gstID || '').trim();
+        const kps = (e.allKpIndex || [])
+          .map((k) => (typeof k?.kpIndex === 'number' ? k.kpIndex : null))
+          .filter((v): v is number => v !== null);
+        const maxKp = kps.length > 0 ? Math.max(...kps) : null;
+        const landingUrl =
+          typeof e.link === 'string' && e.link.startsWith('https://')
+            ? e.link
+            : 'https://ccmc.gsfc.nasa.gov/tools/DONKI/';
+        return {
+          id,
+          title: `Tempestade Geomagnética ${id}`,
+          summary: [
+            maxKp !== null ? `Índice Kp máximo: ${maxKp}.` : '',
+            kps.length > 0 ? `Medições Kp registradas: ${kps.length}.` : '',
+            e.startTime ? `Início (UTC): ${e.startTime}.` : '',
+          ].filter(Boolean).join(' ').slice(0, 900),
+          authors: ['NASA CCMC DONKI / NOAA'],
+          published: e.startTime ? String(e.startTime).slice(0, 10) : '',
+          landingUrl,
+          keywords: ['Geomagnética', 'NASA DONKI', 'Clima Espacial'],
+          journal: 'NASA DONKI Geomagnetic Storms',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NASA DONKI GST.' });
+    }
+  });
+
+  app.post('/api/repos/openfda_drugsfda', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 200) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const skip = (page - 1) * perPage;
+    const cleaned = rawQuery.replace(/[^a-zA-Z0-9\s-]/g, ' ').trim() || 'ibuprofen';
+    const targetUrl = new URL('https://api.fda.gov/drug/drugsfda.json');
+    targetUrl.searchParams.set('search', `openfda.generic_name:${cleaned}`);
+    targetUrl.searchParams.set('limit', String(perPage));
+    targetUrl.searchParams.set('skip', String(skip));
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (upstream.status === 404) {
+        res.json({ totalCount: 0, items: [] });
+        return;
+      }
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `openFDA Drugs@FDA HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        meta?: { results?: { total?: number } };
+        results?: Array<{
+          application_number?: string;
+          sponsor_name?: string;
+          products?: Array<{ brand_name?: string; dosage_form?: string; route?: string; marketing_status?: string }>;
+          submissions?: Array<{ submission_status_date?: string }>;
+        }>;
+      };
+      const items = (data.results || [])
+        .filter((d) => Boolean(d?.application_number))
+        .slice(0, perPage)
+        .map((d) => {
+          const id = String(d.application_number || '').trim();
+          const firstProd = d.products?.[0];
+          const rawDate = d.submissions?.[0]?.submission_status_date || '';
+          const published = /^\d{8}$/.test(rawDate)
+            ? `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`
+            : '';
+          return {
+            id,
+            title: firstProd?.brand_name ? `${firstProd.brand_name} (${id})` : `Drugs@FDA ${id}`,
+            summary: [
+              d.sponsor_name ? `Patrocinador: ${d.sponsor_name}.` : '',
+              firstProd?.dosage_form ? `Forma: ${firstProd.dosage_form}.` : '',
+              firstProd?.route ? `Via: ${firstProd.route}.` : '',
+              firstProd?.marketing_status ? `Status: ${firstProd.marketing_status}.` : '',
+            ].filter(Boolean).join(' ').slice(0, 900),
+            authors: d.sponsor_name ? [d.sponsor_name] : ['U.S. Food and Drug Administration (Drugs@FDA)'],
+            published,
+            landingUrl: `https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=${encodeURIComponent(id.replace(/\D+/g, ''))}`,
+            keywords: ['Drugs@FDA', 'openFDA', 'Aprovação', id].filter(Boolean),
+            journal: 'openFDA Drugs@FDA Approvals',
+          };
+        });
+      res.json({ totalCount: Number(data.meta?.results?.total || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar openFDA Drugs@FDA.' });
+    }
+  });
+
+  app.post('/api/repos/openfda_device_reg', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 200) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const skip = (page - 1) * perPage;
+    const cleaned = rawQuery.replace(/[^a-zA-Z0-9\s-]/g, ' ').trim() || 'stent';
+    const targetUrl = new URL('https://api.fda.gov/device/registrationlisting.json');
+    targetUrl.searchParams.set('search', `products.openfda.device_name:${cleaned}`);
+    targetUrl.searchParams.set('limit', String(perPage));
+    targetUrl.searchParams.set('skip', String(skip));
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (upstream.status === 404) {
+        res.json({ totalCount: 0, items: [] });
+        return;
+      }
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `openFDA Device Registration HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        meta?: { results?: { total?: number } };
+        results?: Array<{
+          proprietary_name?: string[];
+          establishment_type?: string[];
+          registration?: {
+            registration_number?: string;
+            name?: string;
+            reg_expiry_date_year?: string;
+          };
+          products?: Array<{ openfda?: { device_name?: string } }>;
+        }>;
+      };
+      const items = (data.results || [])
+        .slice(0, perPage)
+        .map((r, idx) => {
+          const id = String(r.registration?.registration_number || `reg-${skip + idx}`).trim();
+          const prop = Array.isArray(r.proprietary_name) && r.proprietary_name[0] ? r.proprietary_name[0] : '';
+          const devName = r.products?.[0]?.openfda?.device_name || '';
+          const estType = Array.isArray(r.establishment_type) ? r.establishment_type.slice(0, 2).join('; ') : '';
+          return {
+            id,
+            title: prop || devName || r.registration?.name || `Registro FDA ${id}`,
+            summary: [
+              r.registration?.name ? `Estabelecimento: ${r.registration.name}.` : '',
+              devName ? `Dispositivo: ${devName}.` : '',
+              estType ? `Tipo: ${estType}.` : '',
+              r.registration?.reg_expiry_date_year ? `Validade: ${r.registration.reg_expiry_date_year}.` : '',
+            ].filter(Boolean).join(' ').slice(0, 900),
+            authors: r.registration?.name ? [r.registration.name] : ['U.S. Food and Drug Administration (openFDA)'],
+            published: '',
+            landingUrl: `https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRL/rl.cfm?rid=${encodeURIComponent(id)}`,
+            keywords: ['Dispositivos Médicos', 'openFDA', 'Registro', id].filter(Boolean),
+            journal: 'openFDA Device Registrations & Listings',
+          };
+        });
+      res.json({ totalCount: Number(data.meta?.results?.total || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar openFDA Device Registrations.' });
+    }
+  });
+
+  app.post('/api/repos/ebi_sra_study', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 200) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const start = (page - 1) * perPage;
+    const query = rawQuery || 'covid';
+    const targetUrl = new URL('https://www.ebi.ac.uk/ebisearch/ws/rest/sra-study');
+    targetUrl.searchParams.set('query', query);
+    targetUrl.searchParams.set('size', String(perPage));
+    targetUrl.searchParams.set('start', String(start));
+    targetUrl.searchParams.set('format', 'json');
+    targetUrl.searchParams.set('fields', 'name,description');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `EMBL-EBI SRA Study HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        hitCount?: number;
+        entries?: Array<{ acc?: string; id?: string; fields?: { name?: string[]; description?: string[] } }>;
+      };
+      const items = (data.entries || [])
+        .filter((e) => Boolean(e?.acc || e?.id))
+        .slice(0, perPage)
+        .map((e) => {
+          const acc = String(e.acc || e.id || '').trim();
+          const name = Array.isArray(e.fields?.name) ? e.fields!.name.filter(Boolean).join(' ') : '';
+          const desc = Array.isArray(e.fields?.description)
+            ? e.fields!.description.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim()
+            : '';
+          return {
+            id: acc,
+            title: name ? `${name} (${acc})` : desc ? `${desc.slice(0, 72)} (${acc})` : acc,
+            summary: desc.slice(0, 900) || `Estudo de sequenciamento SRA ${acc}.`,
+            authors: ['EMBL-EBI / ENA SRA'],
+            published: '',
+            landingUrl: `https://www.ebi.ac.uk/ena/browser/view/${encodeURIComponent(acc)}`,
+            keywords: ['SRA', 'Sequenciamento', 'EMBL-EBI', acc],
+            journal: 'EMBL-EBI SRA Sequencing Studies',
+          };
+        });
+      res.json({ totalCount: Number(data.hitCount || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar EMBL-EBI SRA Study.' });
+    }
+  });
+
+  app.post('/api/repos/ebi_rhea', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 200) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const start = (page - 1) * perPage;
+    const query = rawQuery || 'glucose';
+    const targetUrl = new URL('https://www.ebi.ac.uk/ebisearch/ws/rest/rhea');
+    targetUrl.searchParams.set('query', query);
+    targetUrl.searchParams.set('size', String(perPage));
+    targetUrl.searchParams.set('start', String(start));
+    targetUrl.searchParams.set('format', 'json');
+    targetUrl.searchParams.set('fields', 'name,description');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `EMBL-EBI Rhea HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        hitCount?: number;
+        entries?: Array<{ acc?: string; id?: string; fields?: { name?: string[]; description?: string[] } }>;
+      };
+      const items = (data.entries || [])
+        .filter((e) => Boolean(e?.id || e?.acc))
+        .slice(0, perPage)
+        .map((e) => {
+          const numId = String(e.id || '').trim();
+          const acc = String(e.acc || `RHEA:${numId}`).trim();
+          const name = Array.isArray(e.fields?.name) ? e.fields!.name.filter(Boolean).join(' ') : '';
+          const desc = Array.isArray(e.fields?.description)
+            ? e.fields!.description.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim()
+            : '';
+          return {
+            id: acc,
+            title: name ? `${name} (${acc})` : acc,
+            summary: desc.slice(0, 900) || `Reação bioquímica curada no banco Rhea (${acc}).`,
+            authors: ['SIB / EMBL-EBI Rhea'],
+            published: '',
+            landingUrl: `https://www.rhea-db.org/rhea/${encodeURIComponent(numId || acc.replace(/\D+/g, ''))}`,
+            keywords: ['Rhea', 'Bioquímica', 'EMBL-EBI', acc],
+            journal: 'EMBL-EBI Rhea Biochemical Reactions',
+          };
+        });
+      res.json({ totalCount: Number(data.hitCount || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar EMBL-EBI Rhea.' });
+    }
+  });
+
+  app.post('/api/repos/ebi_uniref90', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 200) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const start = (page - 1) * perPage;
+    const query = rawQuery || 'insulin';
+    const targetUrl = new URL('https://www.ebi.ac.uk/ebisearch/ws/rest/uniref90');
+    targetUrl.searchParams.set('query', query);
+    targetUrl.searchParams.set('size', String(perPage));
+    targetUrl.searchParams.set('start', String(start));
+    targetUrl.searchParams.set('format', 'json');
+    targetUrl.searchParams.set('fields', 'name,description,length');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `EMBL-EBI UniRef90 HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        hitCount?: number;
+        entries?: Array<{ id?: string; fields?: { name?: string[]; description?: string[]; length?: string[] } }>;
+      };
+      const items = (data.entries || [])
+        .filter((e) => Boolean(e?.id))
+        .slice(0, perPage)
+        .map((e) => {
+          const id = String(e.id || '').trim();
+          const name = Array.isArray(e.fields?.name) ? e.fields!.name.filter(Boolean).join(' ') : '';
+          const desc = Array.isArray(e.fields?.description)
+            ? e.fields!.description.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim()
+            : '';
+          const len = Array.isArray(e.fields?.length) && e.fields!.length[0] ? `Comprimento: ${e.fields!.length[0]} aa.` : '';
+          return {
+            id,
+            title: name ? `${name} (${id})` : id,
+            summary: [desc, len].filter(Boolean).join(' ').slice(0, 900) || `Agrupamento de sequências proteicas (90%) ${id}.`,
+            authors: ['UniProt / EMBL-EBI UniRef90'],
+            published: '',
+            landingUrl: `https://www.uniprot.org/uniref/${encodeURIComponent(id)}`,
+            keywords: ['UniRef90', 'Proteínas', 'EMBL-EBI', id],
+            journal: 'EMBL-EBI UniRef90 Protein Clusters',
+          };
+        });
+      res.json({ totalCount: Number(data.hitCount || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar EMBL-EBI UniRef90.' });
+    }
+  });
+
+  app.post('/api/repos/ebi_uniref50', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 200) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const start = (page - 1) * perPage;
+    const query = rawQuery || 'insulin';
+    const targetUrl = new URL('https://www.ebi.ac.uk/ebisearch/ws/rest/uniref50');
+    targetUrl.searchParams.set('query', query);
+    targetUrl.searchParams.set('size', String(perPage));
+    targetUrl.searchParams.set('start', String(start));
+    targetUrl.searchParams.set('format', 'json');
+    targetUrl.searchParams.set('fields', 'name,description,length');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `EMBL-EBI UniRef50 HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        hitCount?: number;
+        entries?: Array<{ id?: string; fields?: { name?: string[]; description?: string[]; length?: string[] } }>;
+      };
+      const items = (data.entries || [])
+        .filter((e) => Boolean(e?.id))
+        .slice(0, perPage)
+        .map((e) => {
+          const id = String(e.id || '').trim();
+          const name = Array.isArray(e.fields?.name) ? e.fields!.name.filter(Boolean).join(' ') : '';
+          const desc = Array.isArray(e.fields?.description)
+            ? e.fields!.description.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim()
+            : '';
+          const len = Array.isArray(e.fields?.length) && e.fields!.length[0] ? `Comprimento: ${e.fields!.length[0]} aa.` : '';
+          return {
+            id,
+            title: name ? `${name} (${id})` : id,
+            summary: [desc, len].filter(Boolean).join(' ').slice(0, 900) || `Agrupamento de sequências proteicas (50%) ${id}.`,
+            authors: ['UniProt / EMBL-EBI UniRef50'],
+            published: '',
+            landingUrl: `https://www.uniprot.org/uniref/${encodeURIComponent(id)}`,
+            keywords: ['UniRef50', 'Proteínas', 'EMBL-EBI', id],
+            journal: 'EMBL-EBI UniRef50 Protein Clusters',
+          };
+        });
+      res.json({ totalCount: Number(data.hitCount || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar EMBL-EBI UniRef50.' });
+    }
+  });
+
+  app.post('/api/repos/ebi_chembl_target', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 200) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const start = (page - 1) * perPage;
+    const query = rawQuery || 'kinase';
+    const targetUrl = new URL('https://www.ebi.ac.uk/ebisearch/ws/rest/chembl-target');
+    targetUrl.searchParams.set('query', query);
+    targetUrl.searchParams.set('size', String(perPage));
+    targetUrl.searchParams.set('start', String(start));
+    targetUrl.searchParams.set('format', 'json');
+    targetUrl.searchParams.set('fields', 'name,description,organism');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `EMBL-EBI ChEMBL Target HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        hitCount?: number;
+        entries?: Array<{ id?: string; fields?: { name?: string[]; description?: string[]; organism?: string[] } }>;
+      };
+      const items = (data.entries || [])
+        .filter((e) => Boolean(e?.id))
+        .slice(0, perPage)
+        .map((e) => {
+          const id = String(e.id || '').trim();
+          const name = Array.isArray(e.fields?.name) ? e.fields!.name.filter(Boolean).join(' ') : '';
+          const desc = Array.isArray(e.fields?.description)
+            ? e.fields!.description.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim()
+            : '';
+          const org = Array.isArray(e.fields?.organism) ? e.fields!.organism.filter(Boolean).join(', ') : '';
+          return {
+            id,
+            title: name ? `${name} (${id})` : org ? `ChEMBL Target ${id} (${org})` : `ChEMBL Target ${id}`,
+            summary: [desc, org ? `Organismo: ${org}.` : ''].filter(Boolean).join(' ').slice(0, 900) || `Alvo farmacológico ChEMBL ${id}.`,
+            authors: ['EMBL-EBI ChEMBL'],
+            published: '',
+            landingUrl: `https://www.ebi.ac.uk/chembl/target_report_card/${encodeURIComponent(id)}/`,
+            keywords: ['ChEMBL', 'Alvos Terapêuticos', 'EMBL-EBI', org, id].filter(Boolean),
+            journal: 'EMBL-EBI ChEMBL Drug Targets',
+          };
+        });
+      res.json({ totalCount: Number(data.hitCount || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar EMBL-EBI ChEMBL Targets.' });
+    }
+  });
+
   interface RobotsGroup {
     userAgents: string[];
     allow: string[];

@@ -717,6 +717,18 @@ export type ExtensionId =
   | 'ext_search_ebi_merops'
   | 'ext_search_ebi_uniref100'
   | 'ext_search_ebi_chembl_assay'
+  | 'ext_search_nobel_prizes'
+  | 'ext_search_worldbank_countries'
+  | 'ext_search_gbif_occurrences'
+  | 'ext_search_nasa_donki_cme'
+  | 'ext_search_nasa_donki_gst'
+  | 'ext_search_openfda_drugsfda'
+  | 'ext_search_openfda_device_reg'
+  | 'ext_search_ebi_sra_study'
+  | 'ext_search_ebi_rhea'
+  | 'ext_search_ebi_uniref90'
+  | 'ext_search_ebi_uniref50'
+  | 'ext_search_ebi_chembl_target'
   | 'ext_realtime_unified'
   | 'ext_duplicate_bots'
   | 'ext_scholar_importer'
@@ -7976,6 +7988,126 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
     required: false,
     defaultEnabled: true,
     repoMode: 'ebi_chembl_assay',
+  },
+  {
+    id: 'ext_search_nobel_prizes',
+    name: 'Buscador Nobel Prize Awards',
+    description: 'Prêmios Nobel por categoria, ano e motivação oficial desde 1901 (Nobel Foundation API).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'nobel_prizes',
+  },
+  {
+    id: 'ext_search_worldbank_countries',
+    name: 'Buscador World Bank Countries & Economies',
+    description: 'Perfis de países, regiões e níveis de renda do Banco Mundial.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'worldbank_countries',
+  },
+  {
+    id: 'ext_search_gbif_occurrences',
+    name: 'Buscador GBIF Biodiversity Occurrences',
+    description: 'Registros georreferenciados globais de ocorrência de espécies do GBIF.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'gbif_occurrences',
+  },
+  {
+    id: 'ext_search_nasa_donki_cme',
+    name: 'Buscador NASA DONKI Coronal Mass Ejections',
+    description: 'Ejeções de massa coronal e eventos solares catalogados pelo sistema DONKI da NASA.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'nasa_donki_cme',
+  },
+  {
+    id: 'ext_search_nasa_donki_gst',
+    name: 'Buscador NASA DONKI Geomagnetic Storms',
+    description: 'Tempestades geomagnéticas e índices Kp monitorados pela NASA e NOAA.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'nasa_donki_gst',
+  },
+  {
+    id: 'ext_search_openfda_drugsfda',
+    name: 'Buscador openFDA Drugs@FDA Approvals',
+    description: 'Histórico oficial de aprovações e submissões farmacêuticas no Drugs@FDA.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'openfda_drugsfda',
+  },
+  {
+    id: 'ext_search_openfda_device_reg',
+    name: 'Buscador openFDA Device Registrations',
+    description: 'Registro oficial de estabelecimentos e listagens de dispositivos médicos na FDA.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'openfda_device_reg',
+  },
+  {
+    id: 'ext_search_ebi_sra_study',
+    name: 'Buscador EMBL-EBI SRA Sequencing Studies',
+    description: 'Estudos de sequenciamento de nucleotídeos do Sequence Read Archive via EMBL-EBI.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ebi_sra_study',
+  },
+  {
+    id: 'ext_search_ebi_rhea',
+    name: 'Buscador EMBL-EBI Rhea Biochemical Reactions',
+    description: 'Banco curado de reações bioquímicas e enzimáticas do SIB/EMBL-EBI Rhea.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ebi_rhea',
+  },
+  {
+    id: 'ext_search_ebi_uniref90',
+    name: 'Buscador EMBL-EBI UniRef90 Protein Clusters',
+    description: 'Agrupamentos de sequências proteicas com 90% de identidade (UniProt/EMBL-EBI).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ebi_uniref90',
+  },
+  {
+    id: 'ext_search_ebi_uniref50',
+    name: 'Buscador EMBL-EBI UniRef50 Protein Clusters',
+    description: 'Agrupamentos de sequências proteicas com 50% de identidade (UniProt/EMBL-EBI).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ebi_uniref50',
+  },
+  {
+    id: 'ext_search_ebi_chembl_target',
+    name: 'Buscador EMBL-EBI ChEMBL Drug Targets',
+    description: 'Alvos terapêuticos e moleculares curados no banco farmacológico ChEMBL (EMBL-EBI).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ebi_chembl_target',
   },
   {
     id: 'ext_realtime_unified',

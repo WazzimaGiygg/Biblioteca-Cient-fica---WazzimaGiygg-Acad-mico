@@ -573,6 +573,18 @@ import {
   searchEbiMerops,
   searchEbiUniref100,
   searchEbiChemblAssay,
+  searchNobelPrizes,
+  searchWorldbankCountries,
+  searchGbifOccurrences,
+  searchNasaDonkiCme,
+  searchNasaDonkiGst,
+  searchOpenfdaDrugsfda,
+  searchOpenfdaDeviceReg,
+  searchEbiSraStudy,
+  searchEbiRhea,
+  searchEbiUniref90,
+  searchEbiUniref50,
+  searchEbiChemblTarget,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -1803,7 +1815,19 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'worldbank_indicators' ||
     dataSource === 'ebi_merops' ||
     dataSource === 'ebi_uniref100' ||
-    dataSource === 'ebi_chembl_assay';
+    dataSource === 'ebi_chembl_assay' ||
+    dataSource === 'nobel_prizes' ||
+    dataSource === 'worldbank_countries' ||
+    dataSource === 'gbif_occurrences' ||
+    dataSource === 'nasa_donki_cme' ||
+    dataSource === 'nasa_donki_gst' ||
+    dataSource === 'openfda_drugsfda' ||
+    dataSource === 'openfda_device_reg' ||
+    dataSource === 'ebi_sra_study' ||
+    dataSource === 'ebi_rhea' ||
+    dataSource === 'ebi_uniref90' ||
+    dataSource === 'ebi_uniref50' ||
+    dataSource === 'ebi_chembl_target';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -8298,6 +8322,114 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'nobel_prizes') {
+        return searchNobelPrizes({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'worldbank_countries') {
+        return searchWorldbankCountries({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'gbif_occurrences') {
+        return searchGbifOccurrences({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nasa_donki_cme') {
+        return searchNasaDonkiCme({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nasa_donki_gst') {
+        return searchNasaDonkiGst({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openfda_drugsfda') {
+        return searchOpenfdaDrugsfda({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openfda_device_reg') {
+        return searchOpenfdaDeviceReg({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_sra_study') {
+        return searchEbiSraStudy({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_rhea') {
+        return searchEbiRhea({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_uniref90') {
+        return searchEbiUniref90({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_uniref50') {
+        return searchEbiUniref50({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_chembl_target') {
+        return searchEbiChemblTarget({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -9268,6 +9400,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'ebi_merops' ||
       dataSource === 'ebi_uniref100' ||
       dataSource === 'ebi_chembl_assay' ||
+      dataSource === 'nobel_prizes' ||
+      dataSource === 'worldbank_countries' ||
+      dataSource === 'gbif_occurrences' ||
+      dataSource === 'nasa_donki_cme' ||
+      dataSource === 'nasa_donki_gst' ||
+      dataSource === 'openfda_drugsfda' ||
+      dataSource === 'openfda_device_reg' ||
+      dataSource === 'ebi_sra_study' ||
+      dataSource === 'ebi_rhea' ||
+      dataSource === 'ebi_uniref90' ||
+      dataSource === 'ebi_uniref50' ||
+      dataSource === 'ebi_chembl_target' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -10286,6 +10430,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'ebi_merops', label: 'EMBL-EBI MEROPS Peptidases', icon: Layers },
                 { id: 'ebi_uniref100', label: 'EMBL-EBI UniRef100 Protein Clusters', icon: Layers },
                 { id: 'ebi_chembl_assay', label: 'EMBL-EBI ChEMBL Bioassays', icon: Layers },
+                { id: 'nobel_prizes', label: 'Nobel Prize Awards', icon: BookOpen },
+                { id: 'worldbank_countries', label: 'World Bank Countries & Economies', icon: Building2 },
+                { id: 'gbif_occurrences', label: 'GBIF Biodiversity Occurrences', icon: Layers },
+                { id: 'nasa_donki_cme', label: 'NASA DONKI Coronal Mass Ejections', icon: Layers },
+                { id: 'nasa_donki_gst', label: 'NASA DONKI Geomagnetic Storms', icon: Layers },
+                { id: 'openfda_drugsfda', label: 'openFDA Drugs@FDA Approvals', icon: Building2 },
+                { id: 'openfda_device_reg', label: 'openFDA Device Registrations', icon: Building2 },
+                { id: 'ebi_sra_study', label: 'EMBL-EBI SRA Sequencing Studies', icon: Layers },
+                { id: 'ebi_rhea', label: 'EMBL-EBI Rhea Biochemical Reactions', icon: Layers },
+                { id: 'ebi_uniref90', label: 'EMBL-EBI UniRef90 Protein Clusters', icon: Layers },
+                { id: 'ebi_uniref50', label: 'EMBL-EBI UniRef50 Protein Clusters', icon: Layers },
+                { id: 'ebi_chembl_target', label: 'EMBL-EBI ChEMBL Drug Targets', icon: Layers },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>

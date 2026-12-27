@@ -12746,6 +12746,162 @@ export async function searchEbiChemblAssay(params: RepoSearchParams): Promise<Re
   });
 }
 
+export async function searchNobelPrizes(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nobel_prizes',
+    idPrefix: 'nobel_prizes',
+    sourceRepo: 'Nobel Prize Awards',
+    defaultJournal: 'Nobel Prize Awards',
+    defaultDesc: 'Prêmios Nobel por categoria, ano e motivação oficial desde 1901 (Nobel Foundation API).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.nobelprize.org/prizes/',
+  });
+}
+
+export async function searchWorldbankCountries(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/worldbank_countries',
+    idPrefix: 'worldbank_countries',
+    sourceRepo: 'World Bank Countries & Economies',
+    defaultJournal: 'World Bank Countries',
+    defaultDesc: 'Perfis de países, regiões e níveis de renda do Banco Mundial.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://data.worldbank.org/country',
+  });
+}
+
+export async function searchGbifOccurrences(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/gbif_occurrences',
+    idPrefix: 'gbif_occurrences',
+    sourceRepo: 'GBIF Biodiversity Occurrences',
+    defaultJournal: 'GBIF Occurrences',
+    defaultDesc: 'Registros georreferenciados globais de ocorrência de espécies do GBIF.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://www.gbif.org/occurrence/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchNasaDonkiCme(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nasa_donki_cme',
+    idPrefix: 'nasa_donki_cme',
+    sourceRepo: 'NASA DONKI Coronal Mass Ejections',
+    defaultJournal: 'NASA DONKI CME',
+    defaultDesc: 'Ejeções de massa coronal e eventos solares catalogados pelo sistema DONKI da NASA.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://kauai.ccmc.gsfc.nasa.gov/DONKI/',
+  });
+}
+
+export async function searchNasaDonkiGst(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nasa_donki_gst',
+    idPrefix: 'nasa_donki_gst',
+    sourceRepo: 'NASA DONKI Geomagnetic Storms',
+    defaultJournal: 'NASA DONKI GST',
+    defaultDesc: 'Tempestades geomagnéticas e índices Kp monitorados pela NASA e NOAA.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://kauai.ccmc.gsfc.nasa.gov/DONKI/',
+  });
+}
+
+export async function searchOpenfdaDrugsfda(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/openfda_drugsfda',
+    idPrefix: 'openfda_drugsfda',
+    sourceRepo: 'openFDA Drugs@FDA Approvals',
+    defaultJournal: 'openFDA Drugs@FDA',
+    defaultDesc: 'Histórico oficial de aprovações e submissões farmacêuticas no Drugs@FDA.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.accessdata.fda.gov/scripts/cder/daf/',
+  });
+}
+
+export async function searchOpenfdaDeviceReg(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/openfda_device_reg',
+    idPrefix: 'openfda_device_reg',
+    sourceRepo: 'openFDA Device Registrations',
+    defaultJournal: 'openFDA Device Registrations',
+    defaultDesc: 'Registro oficial de estabelecimentos e listagens de dispositivos médicos na FDA.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRL/rl.cfm',
+  });
+}
+
+export async function searchEbiSraStudy(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ebi_sra_study',
+    idPrefix: 'ebi_sra_study',
+    sourceRepo: 'EMBL-EBI SRA Sequencing Studies',
+    defaultJournal: 'EMBL-EBI SRA Study',
+    defaultDesc: 'Estudos de sequenciamento de nucleotídeos do Sequence Read Archive via EMBL-EBI.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://www.ebi.ac.uk/ebisearch/search?db=sra-study&query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEbiRhea(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ebi_rhea',
+    idPrefix: 'ebi_rhea',
+    sourceRepo: 'EMBL-EBI Rhea Biochemical Reactions',
+    defaultJournal: 'EMBL-EBI Rhea',
+    defaultDesc: 'Banco curado de reações bioquímicas e enzimáticas do SIB/EMBL-EBI Rhea.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://www.rhea-db.org/rhea?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEbiUniref90(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ebi_uniref90',
+    idPrefix: 'ebi_uniref90',
+    sourceRepo: 'EMBL-EBI UniRef90 Protein Clusters',
+    defaultJournal: 'EMBL-EBI UniRef90',
+    defaultDesc: 'Agrupamentos de sequências proteicas com 90% de identidade (UniProt/EMBL-EBI).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://www.uniprot.org/uniref?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEbiUniref50(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ebi_uniref50',
+    idPrefix: 'ebi_uniref50',
+    sourceRepo: 'EMBL-EBI UniRef50 Protein Clusters',
+    defaultJournal: 'EMBL-EBI UniRef50',
+    defaultDesc: 'Agrupamentos de sequências proteicas com 50% de identidade (UniProt/EMBL-EBI).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://www.uniprot.org/uniref?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEbiChemblTarget(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ebi_chembl_target',
+    idPrefix: 'ebi_chembl_target',
+    sourceRepo: 'EMBL-EBI ChEMBL Drug Targets',
+    defaultJournal: 'EMBL-EBI ChEMBL Targets',
+    defaultDesc: 'Alvos terapêuticos e moleculares curados no banco farmacológico ChEMBL (EMBL-EBI).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://www.ebi.ac.uk/chembl/g/#search_results/targets/query=${encodeURIComponent(q)}`,
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -15583,6 +15739,54 @@ export async function searchAllActiveReposStreaming(
     ebi_chembl_assay: {
       label: 'EMBL-EBI ChEMBL Bioassays',
       fn: () => searchEbiChemblAssay({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nobel_prizes: {
+      label: 'Nobel Prize Awards',
+      fn: () => searchNobelPrizes({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    worldbank_countries: {
+      label: 'World Bank Countries',
+      fn: () => searchWorldbankCountries({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    gbif_occurrences: {
+      label: 'GBIF Occurrences',
+      fn: () => searchGbifOccurrences({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nasa_donki_cme: {
+      label: 'NASA DONKI CME',
+      fn: () => searchNasaDonkiCme({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nasa_donki_gst: {
+      label: 'NASA DONKI GST',
+      fn: () => searchNasaDonkiGst({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    openfda_drugsfda: {
+      label: 'openFDA Drugs@FDA',
+      fn: () => searchOpenfdaDrugsfda({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    openfda_device_reg: {
+      label: 'openFDA Device Registrations',
+      fn: () => searchOpenfdaDeviceReg({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ebi_sra_study: {
+      label: 'EMBL-EBI SRA Study',
+      fn: () => searchEbiSraStudy({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ebi_rhea: {
+      label: 'EMBL-EBI Rhea',
+      fn: () => searchEbiRhea({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ebi_uniref90: {
+      label: 'EMBL-EBI UniRef90',
+      fn: () => searchEbiUniref90({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ebi_uniref50: {
+      label: 'EMBL-EBI UniRef50',
+      fn: () => searchEbiUniref50({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ebi_chembl_target: {
+      label: 'EMBL-EBI ChEMBL Targets',
+      fn: () => searchEbiChemblTarget({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 

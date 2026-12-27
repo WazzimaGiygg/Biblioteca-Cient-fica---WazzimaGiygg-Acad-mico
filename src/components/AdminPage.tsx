@@ -1532,6 +1532,18 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="ebi_merops">EMBL-EBI MEROPS Peptidases</option>
                 <option value="ebi_uniref100">EMBL-EBI UniRef100 Protein Clusters</option>
                 <option value="ebi_chembl_assay">EMBL-EBI ChEMBL Bioassays</option>
+                <option value="nobel_prizes">Nobel Prize Awards</option>
+                <option value="worldbank_countries">World Bank Countries &amp; Economies</option>
+                <option value="gbif_occurrences">GBIF Biodiversity Occurrences</option>
+                <option value="nasa_donki_cme">NASA DONKI Coronal Mass Ejections</option>
+                <option value="nasa_donki_gst">NASA DONKI Geomagnetic Storms</option>
+                <option value="openfda_drugsfda">openFDA Drugs@FDA Approvals</option>
+                <option value="openfda_device_reg">openFDA Device Registrations</option>
+                <option value="ebi_sra_study">EMBL-EBI SRA Sequencing Studies</option>
+                <option value="ebi_rhea">EMBL-EBI Rhea Biochemical Reactions</option>
+                <option value="ebi_uniref90">EMBL-EBI UniRef90 Protein Clusters</option>
+                <option value="ebi_uniref50">EMBL-EBI UniRef50 Protein Clusters</option>
+                <option value="ebi_chembl_target">EMBL-EBI ChEMBL Drug Targets</option>
               </select>
             </div>
 
