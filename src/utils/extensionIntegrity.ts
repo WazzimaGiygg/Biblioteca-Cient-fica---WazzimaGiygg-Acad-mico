@@ -412,6 +412,90 @@ import {
   searchUniprotLiterature,
   searchRcsbPdb,
   searchGutendexBooks,
+  searchEbiPride,
+  searchEbiOls4,
+  searchEbiInterpro,
+  searchEuropePmcPatents,
+  searchUniprotKb,
+  searchDoajJournals,
+  searchRorOrgs,
+  searchPubchemNcbi,
+  searchChecklistbankCol,
+  searchInaturalistTaxa,
+  searchWormsMarine,
+  searchRe3dataRepos,
+  searchOrcidResearchers,
+  searchCrossrefJournals,
+  searchCrossrefFunders,
+  searchOsfRegistrations,
+  searchOsfProjects,
+  searchGbifDatasets,
+  searchNasaCmr,
+  searchNasaImages,
+  searchEuropePmcAgricola,
+  searchOpenfdaDrugs,
+  searchWhoGho,
+  searchUniprotDiseases,
+  searchEuropePmcTheses,
+  searchNobelLaureates,
+  searchEbiBiostudies,
+  searchEbiMetabolights,
+  searchEbiRnacentral,
+  searchEbiBiosamples,
+  searchUniprotProteomes,
+  searchUniprotTaxonomy,
+  searchUniprotKeywords,
+  searchGbifSpecies,
+  searchOpenlibraryAuthors,
+  searchOpenfdaDevices,
+  searchEnaPortalStudies,
+  searchEuropePmcCtx,
+  searchEuropePmcHir,
+  searchEbiBiomodels,
+  searchEbiAtlas,
+  searchEbiEva,
+  searchEbiIntact,
+  searchUniprotSubcell,
+  searchUniprotDatabases,
+  searchGbifOrgs,
+  searchOpenfdaFoodRecalls,
+  searchArticArtworks,
+  searchWellcomeWorks,
+  searchSmithsonianOpen,
+  searchClevelandArt,
+  searchUsdaFdc,
+  searchEbiOmim,
+  searchEbiChebi,
+  searchEbiGo,
+  searchEbiEmdb,
+  searchEbiEfo,
+  searchEbiPdbe,
+  searchOpenfdaDrugRecalls,
+  searchOpenfdaDevice510k,
+  searchFederalRegister,
+  searchEbiMesh,
+  searchEbiPfam,
+  searchEbiRfam,
+  searchEbiMetabolomicsWb,
+  searchEbiEnsemblGenomes,
+  searchEbiTaxonomy,
+  searchGbifCollections,
+  searchGbifInstitutions,
+  searchOpenlibrarySubjects,
+  searchOpenfdaDrugNdc,
+  searchOpenfdaDeviceRecalls,
+  searchOpenfdaDrugEvents,
+  searchOpenfdaAnimalEvents,
+  searchOpenfdaDevicePma,
+  searchOpenfdaFoodEvent,
+  searchOpenfdaDeviceUdi,
+  searchOpenfdaCosmeticEvent,
+  searchNasaNeo,
+  searchUsgsEarthquakes,
+  searchWorldbankIndicators,
+  searchEbiMerops,
+  searchEbiUniref100,
+  searchEbiChemblAssay,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -3782,6 +3866,426 @@ function verifySingleExtensionRuntime(
       return typeof searchGutendexBooks === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo Gutendex indisponível' };
+
+    case 'ext_search_ebi_pride':
+      return typeof searchEbiPride === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo PRIDE indisponível' };
+
+    case 'ext_search_ebi_ols4':
+      return typeof searchEbiOls4 === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OLS4 indisponível' };
+
+    case 'ext_search_ebi_interpro':
+      return typeof searchEbiInterpro === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo InterPro indisponível' };
+
+    case 'ext_search_europe_pmc_pat':
+      return typeof searchEuropePmcPatents === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Patents indisponível' };
+
+    case 'ext_search_uniprot_kb':
+      return typeof searchUniprotKb === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UniProtKB indisponível' };
+
+    case 'ext_search_doaj_journals':
+      return typeof searchDoajJournals === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DOAJ Journals indisponível' };
+
+    case 'ext_search_ror_orgs':
+      return typeof searchRorOrgs === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ROR indisponível' };
+
+    case 'ext_search_pubchem_ncbi':
+      return typeof searchPubchemNcbi === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo PubChem indisponível' };
+
+    case 'ext_search_checklistbank_col':
+      return typeof searchChecklistbankCol === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Catalogue of Life indisponível' };
+
+    case 'ext_search_inaturalist_taxa':
+      return typeof searchInaturalistTaxa === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo iNaturalist indisponível' };
+
+    case 'ext_search_worms_marine':
+      return typeof searchWormsMarine === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo WoRMS indisponível' };
+
+    case 'ext_search_re3data_repos':
+      return typeof searchRe3dataRepos === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo re3data.org indisponível' };
+
+    case 'ext_search_orcid_researchers':
+      return typeof searchOrcidResearchers === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ORCID indisponível' };
+
+    case 'ext_search_crossref_journals':
+      return typeof searchCrossrefJournals === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Crossref Journals indisponível' };
+
+    case 'ext_search_crossref_funders':
+      return typeof searchCrossrefFunders === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Crossref Funders indisponível' };
+
+    case 'ext_search_osf_registrations':
+      return typeof searchOsfRegistrations === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OSF Preregistrations indisponível' };
+
+    case 'ext_search_osf_projects':
+      return typeof searchOsfProjects === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OSF Projects indisponível' };
+
+    case 'ext_search_gbif_datasets':
+      return typeof searchGbifDatasets === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo GBIF Datasets indisponível' };
+
+    case 'ext_search_nasa_cmr':
+      return typeof searchNasaCmr === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NASA CMR indisponível' };
+
+    case 'ext_search_nasa_images':
+      return typeof searchNasaImages === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NASA Images indisponível' };
+
+    case 'ext_search_europe_pmc_agr':
+      return typeof searchEuropePmcAgricola === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Agricola indisponível' };
+
+    case 'ext_search_openfda_drugs':
+      return typeof searchOpenfdaDrugs === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo openFDA indisponível' };
+
+    case 'ext_search_who_gho':
+      return typeof searchWhoGho === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo WHO GHO indisponível' };
+
+    case 'ext_search_uniprot_diseases':
+      return typeof searchUniprotDiseases === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UniProt Diseases indisponível' };
+
+    case 'ext_search_europe_pmc_eth':
+      return typeof searchEuropePmcTheses === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Theses indisponível' };
+
+    case 'ext_search_nobel_laureates':
+      return typeof searchNobelLaureates === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Nobel Prize Laureates indisponível' };
+
+    case 'ext_search_ebi_biostudies':
+      return typeof searchEbiBiostudies === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo EMBL-EBI BioStudies indisponível' };
+
+    case 'ext_search_ebi_metabolights':
+      return typeof searchEbiMetabolights === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo EMBL-EBI MetaboLights indisponível' };
+
+    case 'ext_search_ebi_rnacentral':
+      return typeof searchEbiRnacentral === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo EMBL-EBI RNAcentral indisponível' };
+
+    case 'ext_search_ebi_biosamples':
+      return typeof searchEbiBiosamples === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo EMBL-EBI BioSamples indisponível' };
+
+    case 'ext_search_uniprot_proteomes':
+      return typeof searchUniprotProteomes === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UniProt Proteomes indisponível' };
+
+    case 'ext_search_uniprot_taxonomy':
+      return typeof searchUniprotTaxonomy === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UniProt Taxonomy indisponível' };
+
+    case 'ext_search_uniprot_keywords':
+      return typeof searchUniprotKeywords === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UniProt Keywords indisponível' };
+
+    case 'ext_search_gbif_species':
+      return typeof searchGbifSpecies === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo GBIF Species indisponível' };
+
+    case 'ext_search_openlibrary_authors':
+      return typeof searchOpenlibraryAuthors === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Open Library Authors indisponível' };
+
+    case 'ext_search_openfda_devices':
+      return typeof searchOpenfdaDevices === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo openFDA Devices indisponível' };
+
+    case 'ext_search_ena_portal_studies':
+      return typeof searchEnaPortalStudies === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ENA Portal indisponível' };
+
+    case 'ext_search_europe_pmc_ctx':
+      return typeof searchEuropePmcCtx === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC CiteXplore indisponível' };
+
+    case 'ext_search_europe_pmc_hir':
+      return typeof searchEuropePmcHir === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC NHS Evidence indisponível' };
+
+    case 'ext_search_ebi_biomodels':
+      return typeof searchEbiBiomodels === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo EMBL-EBI BioModels indisponível' };
+
+    case 'ext_search_ebi_atlas':
+      return typeof searchEbiAtlas === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo EMBL-EBI Expression Atlas indisponível' };
+
+    case 'ext_search_ebi_eva':
+      return typeof searchEbiEva === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo EMBL-EBI EVA indisponível' };
+
+    case 'ext_search_ebi_intact':
+      return typeof searchEbiIntact === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo EMBL-EBI IntAct indisponível' };
+
+    case 'ext_search_uniprot_subcell':
+      return typeof searchUniprotSubcell === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UniProt Locations indisponível' };
+
+    case 'ext_search_uniprot_databases':
+      return typeof searchUniprotDatabases === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UniProt Databases indisponível' };
+
+    case 'ext_search_gbif_orgs':
+      return typeof searchGbifOrgs === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo GBIF Organizations indisponível' };
+
+    case 'ext_search_openfda_food_recalls':
+      return typeof searchOpenfdaFoodRecalls === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo openFDA Food Safety indisponível' };
+
+    case 'ext_search_artic_artworks':
+      return typeof searchArticArtworks === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Art Institute of Chicago indisponível' };
+
+    case 'ext_search_wellcome_works':
+      return typeof searchWellcomeWorks === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Wellcome Collection indisponível' };
+
+    case 'ext_search_smithsonian_open':
+      return typeof searchSmithsonianOpen === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Smithsonian Open Access indisponível' };
+
+    case 'ext_search_cleveland_art':
+      return typeof searchClevelandArt === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Cleveland Museum of Art indisponível' };
+
+    case 'ext_search_usda_fdc':
+      return typeof searchUsdaFdc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo USDA FoodData Central indisponível' };
+
+    case 'ext_search_ebi_omim':
+      return typeof searchEbiOmim === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OMIM indisponível' };
+
+    case 'ext_search_ebi_chebi':
+      return typeof searchEbiChebi === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo EMBL-EBI ChEBI indisponível' };
+
+    case 'ext_search_ebi_go':
+      return typeof searchEbiGo === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Gene Ontology indisponível' };
+
+    case 'ext_search_ebi_emdb':
+      return typeof searchEbiEmdb === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo EMBL-EBI EMDB indisponível' };
+
+    case 'ext_search_ebi_efo':
+      return typeof searchEbiEfo === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo EMBL-EBI EFO indisponível' };
+
+    case 'ext_search_ebi_pdbe':
+      return typeof searchEbiPdbe === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo PDBe indisponível' };
+
+    case 'ext_search_openfda_drug_recalls':
+      return typeof searchOpenfdaDrugRecalls === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo openFDA Drug Enforcement indisponível' };
+
+    case 'ext_search_openfda_device_510k':
+      return typeof searchOpenfdaDevice510k === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo openFDA 510(k) indisponível' };
+
+    case 'ext_search_federal_register':
+      return typeof searchFederalRegister === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo U.S. Federal Register indisponível' };
+
+    case 'ext_search_ebi_mesh':
+      return typeof searchEbiMesh === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo MeSH (EMBL-EBI) indisponível' };
+
+    case 'ext_search_ebi_pfam':
+      return typeof searchEbiPfam === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo EMBL-EBI Pfam indisponível' };
+
+    case 'ext_search_ebi_rfam':
+      return typeof searchEbiRfam === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo EMBL-EBI Rfam indisponível' };
+
+    case 'ext_search_ebi_metabolomics_wb':
+      return typeof searchEbiMetabolomicsWb === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Metabolomics Workbench indisponível' };
+
+    case 'ext_search_ebi_ensembl_genomes':
+      return typeof searchEbiEnsemblGenomes === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Ensembl Genomes indisponível' };
+
+    case 'ext_search_ebi_taxonomy':
+      return typeof searchEbiTaxonomy === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo EMBL-EBI Taxonomy indisponível' };
+
+    case 'ext_search_gbif_collections':
+      return typeof searchGbifCollections === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo GBIF GRSciColl Collections indisponível' };
+
+    case 'ext_search_gbif_institutions':
+      return typeof searchGbifInstitutions === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo GBIF GRSciColl Institutions indisponível' };
+
+    case 'ext_search_openlibrary_subjects':
+      return typeof searchOpenlibrarySubjects === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Open Library Subjects indisponível' };
+
+    case 'ext_search_openfda_drug_ndc':
+      return typeof searchOpenfdaDrugNdc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo openFDA Drug NDC indisponível' };
+
+    case 'ext_search_openfda_device_recalls':
+      return typeof searchOpenfdaDeviceRecalls === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo openFDA Device Enforcement indisponível' };
+
+    case 'ext_search_openfda_drug_events':
+      return typeof searchOpenfdaDrugEvents === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo openFDA FAERS indisponível' };
+
+    case 'ext_search_openfda_animal_events':
+      return typeof searchOpenfdaAnimalEvents === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo openFDA Animal Events indisponível' };
+
+    case 'ext_search_openfda_device_pma':
+      return typeof searchOpenfdaDevicePma === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo openFDA Device PMA indisponível' };
+
+    case 'ext_search_openfda_food_event':
+      return typeof searchOpenfdaFoodEvent === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo openFDA CAERS indisponível' };
+
+    case 'ext_search_openfda_device_udi':
+      return typeof searchOpenfdaDeviceUdi === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo openFDA Device UDI indisponível' };
+
+    case 'ext_search_openfda_cosmetic_event':
+      return typeof searchOpenfdaCosmeticEvent === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo openFDA Cosmetic Events indisponível' };
+
+    case 'ext_search_nasa_neo':
+      return typeof searchNasaNeo === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NASA NeoWs indisponível' };
+
+    case 'ext_search_usgs_earthquakes':
+      return typeof searchUsgsEarthquakes === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo USGS Earthquake Catalog indisponível' };
+
+    case 'ext_search_worldbank_indicators':
+      return typeof searchWorldbankIndicators === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo World Bank Indicators indisponível' };
+
+    case 'ext_search_ebi_merops':
+      return typeof searchEbiMerops === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo EMBL-EBI MEROPS indisponível' };
+
+    case 'ext_search_ebi_uniref100':
+      return typeof searchEbiUniref100 === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo EMBL-EBI UniRef100 indisponível' };
+
+    case 'ext_search_ebi_chembl_assay':
+      return typeof searchEbiChemblAssay === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo EMBL-EBI ChEMBL Bioassays indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

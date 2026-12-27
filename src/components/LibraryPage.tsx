@@ -489,6 +489,90 @@ import {
   searchUniprotLiterature,
   searchRcsbPdb,
   searchGutendexBooks,
+  searchEbiPride,
+  searchEbiOls4,
+  searchEbiInterpro,
+  searchEuropePmcPatents,
+  searchUniprotKb,
+  searchDoajJournals,
+  searchRorOrgs,
+  searchPubchemNcbi,
+  searchChecklistbankCol,
+  searchInaturalistTaxa,
+  searchWormsMarine,
+  searchRe3dataRepos,
+  searchOrcidResearchers,
+  searchCrossrefJournals,
+  searchCrossrefFunders,
+  searchOsfRegistrations,
+  searchOsfProjects,
+  searchGbifDatasets,
+  searchNasaCmr,
+  searchNasaImages,
+  searchEuropePmcAgricola,
+  searchOpenfdaDrugs,
+  searchWhoGho,
+  searchUniprotDiseases,
+  searchEuropePmcTheses,
+  searchNobelLaureates,
+  searchEbiBiostudies,
+  searchEbiMetabolights,
+  searchEbiRnacentral,
+  searchEbiBiosamples,
+  searchUniprotProteomes,
+  searchUniprotTaxonomy,
+  searchUniprotKeywords,
+  searchGbifSpecies,
+  searchOpenlibraryAuthors,
+  searchOpenfdaDevices,
+  searchEnaPortalStudies,
+  searchEuropePmcCtx,
+  searchEuropePmcHir,
+  searchEbiBiomodels,
+  searchEbiAtlas,
+  searchEbiEva,
+  searchEbiIntact,
+  searchUniprotSubcell,
+  searchUniprotDatabases,
+  searchGbifOrgs,
+  searchOpenfdaFoodRecalls,
+  searchArticArtworks,
+  searchWellcomeWorks,
+  searchSmithsonianOpen,
+  searchClevelandArt,
+  searchUsdaFdc,
+  searchEbiOmim,
+  searchEbiChebi,
+  searchEbiGo,
+  searchEbiEmdb,
+  searchEbiEfo,
+  searchEbiPdbe,
+  searchOpenfdaDrugRecalls,
+  searchOpenfdaDevice510k,
+  searchFederalRegister,
+  searchEbiMesh,
+  searchEbiPfam,
+  searchEbiRfam,
+  searchEbiMetabolomicsWb,
+  searchEbiEnsemblGenomes,
+  searchEbiTaxonomy,
+  searchGbifCollections,
+  searchGbifInstitutions,
+  searchOpenlibrarySubjects,
+  searchOpenfdaDrugNdc,
+  searchOpenfdaDeviceRecalls,
+  searchOpenfdaDrugEvents,
+  searchOpenfdaAnimalEvents,
+  searchOpenfdaDevicePma,
+  searchOpenfdaFoodEvent,
+  searchOpenfdaDeviceUdi,
+  searchOpenfdaCosmeticEvent,
+  searchNasaNeo,
+  searchUsgsEarthquakes,
+  searchWorldbankIndicators,
+  searchEbiMerops,
+  searchEbiUniref100,
+  searchEbiChemblAssay,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -1635,7 +1719,91 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'nsf_awards_us' ||
     dataSource === 'uniprot_lit_eu' ||
     dataSource === 'rcsb_pdb' ||
-    dataSource === 'gutendex_books';
+    dataSource === 'gutendex_books' ||
+    dataSource === 'ebi_pride' ||
+    dataSource === 'ebi_ols4' ||
+    dataSource === 'ebi_interpro' ||
+    dataSource === 'europe_pmc_pat' ||
+    dataSource === 'uniprot_kb' ||
+    dataSource === 'doaj_journals' ||
+    dataSource === 'ror_orgs' ||
+    dataSource === 'pubchem_ncbi' ||
+    dataSource === 'checklistbank_col' ||
+    dataSource === 'inaturalist_taxa' ||
+    dataSource === 'worms_marine' ||
+    dataSource === 're3data_repos' ||
+    dataSource === 'orcid_researchers' ||
+    dataSource === 'crossref_journals' ||
+    dataSource === 'crossref_funders' ||
+    dataSource === 'osf_registrations' ||
+    dataSource === 'osf_projects' ||
+    dataSource === 'gbif_datasets' ||
+    dataSource === 'nasa_cmr' ||
+    dataSource === 'nasa_images' ||
+    dataSource === 'europe_pmc_agr' ||
+    dataSource === 'openfda_drugs' ||
+    dataSource === 'who_gho' ||
+    dataSource === 'uniprot_diseases' ||
+    dataSource === 'europe_pmc_eth' ||
+    dataSource === 'nobel_laureates' ||
+    dataSource === 'ebi_biostudies' ||
+    dataSource === 'ebi_metabolights' ||
+    dataSource === 'ebi_rnacentral' ||
+    dataSource === 'ebi_biosamples' ||
+    dataSource === 'uniprot_proteomes' ||
+    dataSource === 'uniprot_taxonomy' ||
+    dataSource === 'uniprot_keywords' ||
+    dataSource === 'gbif_species' ||
+    dataSource === 'openlibrary_authors' ||
+    dataSource === 'openfda_devices' ||
+    dataSource === 'ena_portal_studies' ||
+    dataSource === 'europe_pmc_ctx' ||
+    dataSource === 'europe_pmc_hir' ||
+    dataSource === 'ebi_biomodels' ||
+    dataSource === 'ebi_atlas' ||
+    dataSource === 'ebi_eva' ||
+    dataSource === 'ebi_intact' ||
+    dataSource === 'uniprot_subcell' ||
+    dataSource === 'uniprot_databases' ||
+    dataSource === 'gbif_orgs' ||
+    dataSource === 'openfda_food_recalls' ||
+    dataSource === 'artic_artworks' ||
+    dataSource === 'wellcome_works' ||
+    dataSource === 'smithsonian_open' ||
+    dataSource === 'cleveland_art' ||
+    dataSource === 'usda_fdc' ||
+    dataSource === 'ebi_omim' ||
+    dataSource === 'ebi_chebi' ||
+    dataSource === 'ebi_go' ||
+    dataSource === 'ebi_emdb' ||
+    dataSource === 'ebi_efo' ||
+    dataSource === 'ebi_pdbe' ||
+    dataSource === 'openfda_drug_recalls' ||
+    dataSource === 'openfda_device_510k' ||
+    dataSource === 'federal_register' ||
+    dataSource === 'ebi_mesh' ||
+    dataSource === 'ebi_pfam' ||
+    dataSource === 'ebi_rfam' ||
+    dataSource === 'ebi_metabolomics_wb' ||
+    dataSource === 'ebi_ensembl_genomes' ||
+    dataSource === 'ebi_taxonomy' ||
+    dataSource === 'gbif_collections' ||
+    dataSource === 'gbif_institutions' ||
+    dataSource === 'openlibrary_subjects' ||
+    dataSource === 'openfda_drug_ndc' ||
+    dataSource === 'openfda_device_recalls' ||
+    dataSource === 'openfda_drug_events' ||
+    dataSource === 'openfda_animal_events' ||
+    dataSource === 'openfda_device_pma' ||
+    dataSource === 'openfda_food_event' ||
+    dataSource === 'openfda_device_udi' ||
+    dataSource === 'openfda_cosmetic_event' ||
+    dataSource === 'nasa_neo' ||
+    dataSource === 'usgs_earthquakes' ||
+    dataSource === 'worldbank_indicators' ||
+    dataSource === 'ebi_merops' ||
+    dataSource === 'ebi_uniref100' ||
+    dataSource === 'ebi_chembl_assay';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -7374,6 +7542,762 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'ebi_pride') {
+        return searchEbiPride({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_ols4') {
+        return searchEbiOls4({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_interpro') {
+        return searchEbiInterpro({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'europe_pmc_pat') {
+        return searchEuropePmcPatents({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uniprot_kb') {
+        return searchUniprotKb({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'doaj_journals') {
+        return searchDoajJournals({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ror_orgs') {
+        return searchRorOrgs({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'pubchem_ncbi') {
+        return searchPubchemNcbi({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'checklistbank_col') {
+        return searchChecklistbankCol({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'inaturalist_taxa') {
+        return searchInaturalistTaxa({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'worms_marine') {
+        return searchWormsMarine({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 're3data_repos') {
+        return searchRe3dataRepos({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'orcid_researchers') {
+        return searchOrcidResearchers({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'crossref_journals') {
+        return searchCrossrefJournals({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'crossref_funders') {
+        return searchCrossrefFunders({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'osf_registrations') {
+        return searchOsfRegistrations({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'osf_projects') {
+        return searchOsfProjects({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'gbif_datasets') {
+        return searchGbifDatasets({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nasa_cmr') {
+        return searchNasaCmr({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nasa_images') {
+        return searchNasaImages({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'europe_pmc_agr') {
+        return searchEuropePmcAgricola({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openfda_drugs') {
+        return searchOpenfdaDrugs({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'who_gho') {
+        return searchWhoGho({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uniprot_diseases') {
+        return searchUniprotDiseases({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'europe_pmc_eth') {
+        return searchEuropePmcTheses({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nobel_laureates') {
+        return searchNobelLaureates({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_biostudies') {
+        return searchEbiBiostudies({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_metabolights') {
+        return searchEbiMetabolights({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_rnacentral') {
+        return searchEbiRnacentral({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_biosamples') {
+        return searchEbiBiosamples({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uniprot_proteomes') {
+        return searchUniprotProteomes({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uniprot_taxonomy') {
+        return searchUniprotTaxonomy({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uniprot_keywords') {
+        return searchUniprotKeywords({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'gbif_species') {
+        return searchGbifSpecies({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openlibrary_authors') {
+        return searchOpenlibraryAuthors({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openfda_devices') {
+        return searchOpenfdaDevices({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ena_portal_studies') {
+        return searchEnaPortalStudies({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'europe_pmc_ctx') {
+        return searchEuropePmcCtx({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'europe_pmc_hir') {
+        return searchEuropePmcHir({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_biomodels') {
+        return searchEbiBiomodels({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_atlas') {
+        return searchEbiAtlas({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_eva') {
+        return searchEbiEva({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_intact') {
+        return searchEbiIntact({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uniprot_subcell') {
+        return searchUniprotSubcell({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'uniprot_databases') {
+        return searchUniprotDatabases({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'gbif_orgs') {
+        return searchGbifOrgs({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openfda_food_recalls') {
+        return searchOpenfdaFoodRecalls({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'artic_artworks') {
+        return searchArticArtworks({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'wellcome_works') {
+        return searchWellcomeWorks({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'smithsonian_open') {
+        return searchSmithsonianOpen({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'cleveland_art') {
+        return searchClevelandArt({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'usda_fdc') {
+        return searchUsdaFdc({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_omim') {
+        return searchEbiOmim({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_chebi') {
+        return searchEbiChebi({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_go') {
+        return searchEbiGo({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_emdb') {
+        return searchEbiEmdb({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_efo') {
+        return searchEbiEfo({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_pdbe') {
+        return searchEbiPdbe({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openfda_drug_recalls') {
+        return searchOpenfdaDrugRecalls({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openfda_device_510k') {
+        return searchOpenfdaDevice510k({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'federal_register') {
+        return searchFederalRegister({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_mesh') {
+        return searchEbiMesh({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_pfam') {
+        return searchEbiPfam({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_rfam') {
+        return searchEbiRfam({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_metabolomics_wb') {
+        return searchEbiMetabolomicsWb({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_ensembl_genomes') {
+        return searchEbiEnsemblGenomes({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_taxonomy') {
+        return searchEbiTaxonomy({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'gbif_collections') {
+        return searchGbifCollections({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'gbif_institutions') {
+        return searchGbifInstitutions({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openlibrary_subjects') {
+        return searchOpenlibrarySubjects({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openfda_drug_ndc') {
+        return searchOpenfdaDrugNdc({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openfda_device_recalls') {
+        return searchOpenfdaDeviceRecalls({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openfda_drug_events') {
+        return searchOpenfdaDrugEvents({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openfda_animal_events') {
+        return searchOpenfdaAnimalEvents({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openfda_device_pma') {
+        return searchOpenfdaDevicePma({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openfda_food_event') {
+        return searchOpenfdaFoodEvent({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openfda_device_udi') {
+        return searchOpenfdaDeviceUdi({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openfda_cosmetic_event') {
+        return searchOpenfdaCosmeticEvent({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nasa_neo') {
+        return searchNasaNeo({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'usgs_earthquakes') {
+        return searchUsgsEarthquakes({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'worldbank_indicators') {
+        return searchWorldbankIndicators({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_merops') {
+        return searchEbiMerops({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_uniref100') {
+        return searchEbiUniref100({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_chembl_assay') {
+        return searchEbiChemblAssay({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -8260,6 +9184,90 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'uniprot_lit_eu' ||
       dataSource === 'rcsb_pdb' ||
       dataSource === 'gutendex_books' ||
+      dataSource === 'ebi_pride' ||
+      dataSource === 'ebi_ols4' ||
+      dataSource === 'ebi_interpro' ||
+      dataSource === 'europe_pmc_pat' ||
+      dataSource === 'uniprot_kb' ||
+      dataSource === 'doaj_journals' ||
+      dataSource === 'ror_orgs' ||
+      dataSource === 'pubchem_ncbi' ||
+      dataSource === 'checklistbank_col' ||
+      dataSource === 'inaturalist_taxa' ||
+      dataSource === 'worms_marine' ||
+      dataSource === 're3data_repos' ||
+      dataSource === 'orcid_researchers' ||
+      dataSource === 'crossref_journals' ||
+      dataSource === 'crossref_funders' ||
+      dataSource === 'osf_registrations' ||
+      dataSource === 'osf_projects' ||
+      dataSource === 'gbif_datasets' ||
+      dataSource === 'nasa_cmr' ||
+      dataSource === 'nasa_images' ||
+      dataSource === 'europe_pmc_agr' ||
+      dataSource === 'openfda_drugs' ||
+      dataSource === 'who_gho' ||
+      dataSource === 'uniprot_diseases' ||
+      dataSource === 'europe_pmc_eth' ||
+      dataSource === 'nobel_laureates' ||
+      dataSource === 'ebi_biostudies' ||
+      dataSource === 'ebi_metabolights' ||
+      dataSource === 'ebi_rnacentral' ||
+      dataSource === 'ebi_biosamples' ||
+      dataSource === 'uniprot_proteomes' ||
+      dataSource === 'uniprot_taxonomy' ||
+      dataSource === 'uniprot_keywords' ||
+      dataSource === 'gbif_species' ||
+      dataSource === 'openlibrary_authors' ||
+      dataSource === 'openfda_devices' ||
+      dataSource === 'ena_portal_studies' ||
+      dataSource === 'europe_pmc_ctx' ||
+      dataSource === 'europe_pmc_hir' ||
+      dataSource === 'ebi_biomodels' ||
+      dataSource === 'ebi_atlas' ||
+      dataSource === 'ebi_eva' ||
+      dataSource === 'ebi_intact' ||
+      dataSource === 'uniprot_subcell' ||
+      dataSource === 'uniprot_databases' ||
+      dataSource === 'gbif_orgs' ||
+      dataSource === 'openfda_food_recalls' ||
+      dataSource === 'artic_artworks' ||
+      dataSource === 'wellcome_works' ||
+      dataSource === 'smithsonian_open' ||
+      dataSource === 'cleveland_art' ||
+      dataSource === 'usda_fdc' ||
+      dataSource === 'ebi_omim' ||
+      dataSource === 'ebi_chebi' ||
+      dataSource === 'ebi_go' ||
+      dataSource === 'ebi_emdb' ||
+      dataSource === 'ebi_efo' ||
+      dataSource === 'ebi_pdbe' ||
+      dataSource === 'openfda_drug_recalls' ||
+      dataSource === 'openfda_device_510k' ||
+      dataSource === 'federal_register' ||
+      dataSource === 'ebi_mesh' ||
+      dataSource === 'ebi_pfam' ||
+      dataSource === 'ebi_rfam' ||
+      dataSource === 'ebi_metabolomics_wb' ||
+      dataSource === 'ebi_ensembl_genomes' ||
+      dataSource === 'ebi_taxonomy' ||
+      dataSource === 'gbif_collections' ||
+      dataSource === 'gbif_institutions' ||
+      dataSource === 'openlibrary_subjects' ||
+      dataSource === 'openfda_drug_ndc' ||
+      dataSource === 'openfda_device_recalls' ||
+      dataSource === 'openfda_drug_events' ||
+      dataSource === 'openfda_animal_events' ||
+      dataSource === 'openfda_device_pma' ||
+      dataSource === 'openfda_food_event' ||
+      dataSource === 'openfda_device_udi' ||
+      dataSource === 'openfda_cosmetic_event' ||
+      dataSource === 'nasa_neo' ||
+      dataSource === 'usgs_earthquakes' ||
+      dataSource === 'worldbank_indicators' ||
+      dataSource === 'ebi_merops' ||
+      dataSource === 'ebi_uniref100' ||
+      dataSource === 'ebi_chembl_assay' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -9194,6 +10202,90 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'uniprot_lit_eu', label: 'UniProt Literature (EMBL-EBI / SIB)', icon: BookOpen },
                 { id: 'rcsb_pdb', label: 'RCSB Protein Data Bank', icon: Layers },
                 { id: 'gutendex_books', label: 'Project Gutenberg (Gutendex)', icon: BookOpen },
+                { id: 'ebi_pride', label: 'PRIDE Proteomics Archive (EMBL-EBI)', icon: Layers },
+                { id: 'ebi_ols4', label: 'EMBL-EBI Ontology Lookup Service (OLS4)', icon: BookOpen },
+                { id: 'ebi_interpro', label: 'InterPro Protein Families (EMBL-EBI)', icon: Layers },
+                { id: 'europe_pmc_pat', label: 'Europe PMC Patents (EPO / USPTO)', icon: BookOpen },
+                { id: 'uniprot_kb', label: 'UniProtKB Swiss-Prot / TrEMBL', icon: Layers },
+                { id: 'doaj_journals', label: 'DOAJ Open Access Journals', icon: BookOpen },
+                { id: 'ror_orgs', label: 'ROR Research Organization Registry', icon: Building2 },
+                { id: 'pubchem_ncbi', label: 'PubChem Compounds (NCBI / NIH)', icon: Layers },
+                { id: 'checklistbank_col', label: 'Catalogue of Life (ChecklistBank)', icon: BookOpen },
+                { id: 'inaturalist_taxa', label: 'iNaturalist Biodiversity Taxa', icon: Layers },
+                { id: 'worms_marine', label: 'WoRMS Marine Species', icon: Layers },
+                { id: 're3data_repos', label: 're3data.org Data Repositories', icon: Building2 },
+                { id: 'orcid_researchers', label: 'ORCID Researcher Registry', icon: GraduationCap },
+                { id: 'crossref_journals', label: 'Crossref Journals Directory', icon: BookOpen },
+                { id: 'crossref_funders', label: 'Crossref Funder Registry', icon: Building2 },
+                { id: 'osf_registrations', label: 'OSF Preregistrations', icon: BookOpen },
+                { id: 'osf_projects', label: 'OSF Research Projects', icon: Layers },
+                { id: 'gbif_datasets', label: 'GBIF Biodiversity Datasets', icon: Layers },
+                { id: 'nasa_cmr', label: 'NASA Earthdata CMR', icon: Layers },
+                { id: 'nasa_images', label: 'NASA Image & Video Library', icon: Layers },
+                { id: 'europe_pmc_agr', label: 'Europe PMC Agricola (USDA / NAL)', icon: BookOpen },
+                { id: 'openfda_drugs', label: 'openFDA Drug Labels (FDA / EUA)', icon: BookOpen },
+                { id: 'who_gho', label: 'WHO Global Health Observatory (OMS)', icon: Building2 },
+                { id: 'uniprot_diseases', label: 'UniProt Human Diseases', icon: BookOpen },
+                { id: 'europe_pmc_eth', label: 'Europe PMC Theses (EThOS)', icon: GraduationCap },
+                { id: 'nobel_laureates', label: 'Nobel Prize Laureates', icon: GraduationCap },
+                { id: 'ebi_biostudies', label: 'EMBL-EBI BioStudies', icon: Layers },
+                { id: 'ebi_metabolights', label: 'EMBL-EBI MetaboLights', icon: Layers },
+                { id: 'ebi_rnacentral', label: 'EMBL-EBI RNAcentral', icon: Layers },
+                { id: 'ebi_biosamples', label: 'EMBL-EBI BioSamples', icon: Layers },
+                { id: 'uniprot_proteomes', label: 'UniProt Proteomes', icon: Layers },
+                { id: 'uniprot_taxonomy', label: 'UniProt Taxonomy', icon: Layers },
+                { id: 'uniprot_keywords', label: 'UniProt Keywords Ontology', icon: BookOpen },
+                { id: 'gbif_species', label: 'GBIF Species Backbone', icon: Layers },
+                { id: 'openlibrary_authors', label: 'Open Library Authors', icon: GraduationCap },
+                { id: 'openfda_devices', label: 'openFDA Device Classification', icon: Building2 },
+                { id: 'ena_portal_studies', label: 'European Nucleotide Archive (ENA)', icon: Layers },
+                { id: 'europe_pmc_ctx', label: 'Europe PMC CiteXplore', icon: BookOpen },
+                { id: 'europe_pmc_hir', label: 'Europe PMC NHS Evidence', icon: BookOpen },
+                { id: 'ebi_biomodels', label: 'EMBL-EBI BioModels', icon: Layers },
+                { id: 'ebi_atlas', label: 'EMBL-EBI Expression Atlas', icon: Layers },
+                { id: 'ebi_eva', label: 'EMBL-EBI European Variation Archive', icon: Layers },
+                { id: 'ebi_intact', label: 'EMBL-EBI IntAct', icon: Layers },
+                { id: 'uniprot_subcell', label: 'UniProt Subcellular Locations', icon: BookOpen },
+                { id: 'uniprot_databases', label: 'UniProt Databases', icon: Building2 },
+                { id: 'gbif_orgs', label: 'GBIF Research Organizations', icon: Building2 },
+                { id: 'openfda_food_recalls', label: 'openFDA Food Safety Recalls', icon: Building2 },
+                { id: 'artic_artworks', label: 'Art Institute of Chicago', icon: BookOpen },
+                { id: 'wellcome_works', label: 'Wellcome Collection', icon: BookOpen },
+                { id: 'smithsonian_open', label: 'Smithsonian Open Access', icon: Building2 },
+                { id: 'cleveland_art', label: 'Cleveland Museum of Art', icon: BookOpen },
+                { id: 'usda_fdc', label: 'USDA FoodData Central', icon: Layers },
+                { id: 'ebi_omim', label: 'OMIM (via EMBL-EBI)', icon: BookOpen },
+                { id: 'ebi_chebi', label: 'EMBL-EBI ChEBI', icon: Layers },
+                { id: 'ebi_go', label: 'EMBL-EBI Gene Ontology (GO)', icon: BookOpen },
+                { id: 'ebi_emdb', label: 'EMBL-EBI EMDB (Cryo-EM)', icon: Layers },
+                { id: 'ebi_efo', label: 'EMBL-EBI EFO Ontology', icon: BookOpen },
+                { id: 'ebi_pdbe', label: 'Protein Data Bank in Europe (PDBe)', icon: Layers },
+                { id: 'openfda_drug_recalls', label: 'openFDA Drug Enforcement', icon: Building2 },
+                { id: 'openfda_device_510k', label: 'openFDA 510(k) Clearances', icon: Building2 },
+                { id: 'federal_register', label: 'U.S. Federal Register', icon: Building2 },
+                { id: 'ebi_mesh', label: 'MeSH Medical Subject Headings', icon: BookOpen },
+                { id: 'ebi_pfam', label: 'EMBL-EBI Pfam Protein Families', icon: Layers },
+                { id: 'ebi_rfam', label: 'EMBL-EBI Rfam RNA Families', icon: Layers },
+                { id: 'ebi_metabolomics_wb', label: 'Metabolomics Workbench (EMBL-EBI)', icon: Layers },
+                { id: 'ebi_ensembl_genomes', label: 'Ensembl Genomes (EMBL-EBI)', icon: Layers },
+                { id: 'ebi_taxonomy', label: 'EMBL-EBI Taxonomy', icon: BookOpen },
+                { id: 'gbif_collections', label: 'GBIF GRSciColl Collections', icon: Building2 },
+                { id: 'gbif_institutions', label: 'GBIF GRSciColl Institutions', icon: Building2 },
+                { id: 'openlibrary_subjects', label: 'Open Library Academic Subjects', icon: BookOpen },
+                { id: 'openfda_drug_ndc', label: 'openFDA Drug NDC Directory', icon: Building2 },
+                { id: 'openfda_device_recalls', label: 'openFDA Device Enforcement', icon: Building2 },
+                { id: 'openfda_drug_events', label: 'openFDA Drug Adverse Events (FAERS)', icon: Building2 },
+                { id: 'openfda_animal_events', label: 'openFDA Animal & Veterinary Events', icon: Building2 },
+                { id: 'openfda_device_pma', label: 'openFDA Device PMA Approvals', icon: Building2 },
+                { id: 'openfda_food_event', label: 'openFDA Food Adverse Events (CAERS)', icon: Building2 },
+                { id: 'openfda_device_udi', label: 'openFDA Device UDI (GUDID)', icon: Building2 },
+                { id: 'openfda_cosmetic_event', label: 'openFDA Cosmetic Adverse Events', icon: Building2 },
+                { id: 'nasa_neo', label: 'NASA Near-Earth Objects (NeoWs)', icon: Layers },
+                { id: 'usgs_earthquakes', label: 'USGS Earthquake Catalog', icon: Layers },
+                { id: 'worldbank_indicators', label: 'World Bank Open Data Indicators', icon: Layers },
+                { id: 'ebi_merops', label: 'EMBL-EBI MEROPS Peptidases', icon: Layers },
+                { id: 'ebi_uniref100', label: 'EMBL-EBI UniRef100 Protein Clusters', icon: Layers },
+                { id: 'ebi_chembl_assay', label: 'EMBL-EBI ChEMBL Bioassays', icon: Layers },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>
