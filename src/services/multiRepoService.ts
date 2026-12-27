@@ -13526,6 +13526,162 @@ export async function searchNoaaGoesFlares(params: RepoSearchParams): Promise<Re
   });
 }
 
+export async function searchNasaDonkiWsa(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nasa_donki_wsa',
+    idPrefix: 'nasa_donki_wsa',
+    sourceRepo: 'NASA DONKI WSA-Enlil Simulations',
+    defaultJournal: 'NASA DONKI WSA-Enlil',
+    defaultDesc: 'Simulações numéricas WSA-Enlil de propagação de vento solar e CMEs (NASA CCMC DONKI).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://ccmc.gsfc.nasa.gov/tools/DONKI/',
+  });
+}
+
+export async function searchNasaDonkiNotif(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nasa_donki_notif',
+    idPrefix: 'nasa_donki_notif',
+    sourceRepo: 'NASA DONKI Space Weather Notifications',
+    defaultJournal: 'NASA DONKI Notifications',
+    defaultDesc: 'Boletins e notificações de clima espacial emitidos pelo NASA CCMC DONKI.',
+    defaultLanguage: 'en',
+    defaultType: 'report',
+    portalUrlBuilder: () => 'https://ccmc.gsfc.nasa.gov/tools/DONKI/',
+  });
+}
+
+export async function searchOpenfdaDeviceEvent(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/openfda_device_event',
+    idPrefix: 'openfda_device_event',
+    sourceRepo: 'openFDA Device Adverse Events (MAUDE)',
+    defaultJournal: 'openFDA MAUDE',
+    defaultDesc: 'Relatórios de eventos adversos com dispositivos médicos registrados na base MAUDE/openFDA.',
+    defaultLanguage: 'en',
+    defaultType: 'report',
+    portalUrlBuilder: () => 'https://open.fda.gov/apis/device/event/',
+  });
+}
+
+export async function searchGdcGenes(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/gdc_genes',
+    idPrefix: 'gdc_genes',
+    sourceRepo: 'NCI GDC Cancer Genes',
+    defaultJournal: 'NCI GDC Genes',
+    defaultDesc: 'Genes associados ao câncer com anotação genômica do NCI Genomic Data Commons.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://portal.gdc.cancer.gov/',
+  });
+}
+
+export async function searchCbioportalCancertypes(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/cbioportal_cancertypes',
+    idPrefix: 'cbioportal_cancertypes',
+    sourceRepo: 'cBioPortal Cancer Types',
+    defaultJournal: 'cBioPortal OncoTree',
+    defaultDesc: 'Taxonomia OncoTree de tipos e subtipos tumorais utilizados no cBioPortal.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.cbioportal.org/',
+  });
+}
+
+export async function searchNlmNpiOrg(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nlm_npi_org',
+    idPrefix: 'nlm_npi_org',
+    sourceRepo: 'NLM NPI Healthcare Organizations',
+    defaultJournal: 'NLM NPI Organizations',
+    defaultDesc: 'Organizações de saúde e hospitais catalogados no registro NPI (NLM Clinical Tables).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://npiregistry.cms.hhs.gov/',
+  });
+}
+
+export async function searchNlmNpiIdv(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nlm_npi_idv',
+    idPrefix: 'nlm_npi_idv',
+    sourceRepo: 'NLM NPI Healthcare Providers',
+    defaultJournal: 'NLM NPI Providers',
+    defaultDesc: 'Profissionais e especialidades de saúde catalogados no registro NPI (NLM Clinical Tables).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://npiregistry.cms.hhs.gov/',
+  });
+}
+
+export async function searchWbRegions(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/wb_regions',
+    idPrefix: 'wb_regions',
+    sourceRepo: 'World Bank Regions',
+    defaultJournal: 'World Bank Regions',
+    defaultDesc: 'Agrupamentos regionais e macrorregiões estatísticas do Banco Mundial.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://data.worldbank.org/',
+  });
+}
+
+export async function searchWbIncome(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/wb_income',
+    idPrefix: 'wb_income',
+    sourceRepo: 'World Bank Income Levels',
+    defaultJournal: 'World Bank Income Levels',
+    defaultDesc: 'Classificações econômicas de faixas de renda de países e economias no Banco Mundial.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups',
+  });
+}
+
+export async function searchNoaaGoesMag(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/noaa_goes_mag',
+    idPrefix: 'noaa_goes_mag',
+    sourceRepo: 'NOAA GOES Magnetometers',
+    defaultJournal: 'NOAA GOES Magnetometer',
+    defaultDesc: 'Leituras recentes do campo magnético espacial dos satélites GOES (NOAA SWPC).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.swpc.noaa.gov/products/goes-magnetometer',
+  });
+}
+
+export async function searchNoaaGoesElectrons(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/noaa_goes_electrons',
+    idPrefix: 'noaa_goes_electrons',
+    sourceRepo: 'NOAA GOES Integral Electrons Flux',
+    defaultJournal: 'NOAA GOES Electrons',
+    defaultDesc: 'Medições recentes do fluxo integral de elétrons energéticos dos satélites GOES (NOAA SWPC).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.swpc.noaa.gov/products/goes-electron-flux',
+  });
+}
+
+export async function searchNoaaSwpcKp1m(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/noaa_swpc_kp1m',
+    idPrefix: 'noaa_swpc_kp1m',
+    sourceRepo: 'NOAA SWPC Planetary K-index (1-Min)',
+    defaultJournal: 'NOAA SWPC Kp 1-Min',
+    defaultDesc: 'Série temporal de 1 minuto do índice geomagnético planetário Kp (NOAA SWPC).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.swpc.noaa.gov/products/planetary-k-index',
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -16603,6 +16759,54 @@ export async function searchAllActiveReposStreaming(
     noaa_goes_flares: {
       label: 'NOAA GOES Flares',
       fn: () => searchNoaaGoesFlares({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nasa_donki_wsa: {
+      label: 'NASA DONKI WSA-Enlil',
+      fn: () => searchNasaDonkiWsa({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nasa_donki_notif: {
+      label: 'NASA DONKI Notifications',
+      fn: () => searchNasaDonkiNotif({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    openfda_device_event: {
+      label: 'openFDA MAUDE',
+      fn: () => searchOpenfdaDeviceEvent({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    gdc_genes: {
+      label: 'NCI GDC Genes',
+      fn: () => searchGdcGenes({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    cbioportal_cancertypes: {
+      label: 'cBioPortal Cancer Types',
+      fn: () => searchCbioportalCancertypes({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nlm_npi_org: {
+      label: 'NLM NPI Organizations',
+      fn: () => searchNlmNpiOrg({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nlm_npi_idv: {
+      label: 'NLM NPI Providers',
+      fn: () => searchNlmNpiIdv({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    wb_regions: {
+      label: 'World Bank Regions',
+      fn: () => searchWbRegions({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    wb_income: {
+      label: 'World Bank Income Levels',
+      fn: () => searchWbIncome({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    noaa_goes_mag: {
+      label: 'NOAA GOES Magnetometer',
+      fn: () => searchNoaaGoesMag({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    noaa_goes_electrons: {
+      label: 'NOAA GOES Electrons',
+      fn: () => searchNoaaGoesElectrons({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    noaa_swpc_kp1m: {
+      label: 'NOAA SWPC Kp (1-Min)',
+      fn: () => searchNoaaSwpcKp1m({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 

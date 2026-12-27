@@ -556,6 +556,18 @@ import {
   searchOpenfdaNsde,
   searchOpenfdaHistorical,
   searchNoaaGoesFlares,
+  searchNasaDonkiWsa,
+  searchNasaDonkiNotif,
+  searchOpenfdaDeviceEvent,
+  searchGdcGenes,
+  searchCbioportalCancertypes,
+  searchNlmNpiOrg,
+  searchNlmNpiIdv,
+  searchWbRegions,
+  searchWbIncome,
+  searchNoaaGoesMag,
+  searchNoaaGoesElectrons,
+  searchNoaaSwpcKp1m,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -4646,6 +4658,66 @@ function verifySingleExtensionRuntime(
       return typeof searchNoaaGoesFlares === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo NOAA GOES Flares indisponível' };
+
+    case 'ext_search_nasa_donki_wsa':
+      return typeof searchNasaDonkiWsa === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NASA DONKI WSA-Enlil indisponível' };
+
+    case 'ext_search_nasa_donki_notif':
+      return typeof searchNasaDonkiNotif === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NASA DONKI Notifications indisponível' };
+
+    case 'ext_search_openfda_device_event':
+      return typeof searchOpenfdaDeviceEvent === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo openFDA MAUDE indisponível' };
+
+    case 'ext_search_gdc_genes':
+      return typeof searchGdcGenes === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NCI GDC Genes indisponível' };
+
+    case 'ext_search_cbioportal_cancertypes':
+      return typeof searchCbioportalCancertypes === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo cBioPortal Cancer Types indisponível' };
+
+    case 'ext_search_nlm_npi_org':
+      return typeof searchNlmNpiOrg === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NLM NPI Organizations indisponível' };
+
+    case 'ext_search_nlm_npi_idv':
+      return typeof searchNlmNpiIdv === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NLM NPI Providers indisponível' };
+
+    case 'ext_search_wb_regions':
+      return typeof searchWbRegions === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo World Bank Regions indisponível' };
+
+    case 'ext_search_wb_income':
+      return typeof searchWbIncome === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo World Bank Income Levels indisponível' };
+
+    case 'ext_search_noaa_goes_mag':
+      return typeof searchNoaaGoesMag === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NOAA GOES Magnetometers indisponível' };
+
+    case 'ext_search_noaa_goes_electrons':
+      return typeof searchNoaaGoesElectrons === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NOAA GOES Electrons indisponível' };
+
+    case 'ext_search_noaa_swpc_kp1m':
+      return typeof searchNoaaSwpcKp1m === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NOAA SWPC Kp (1-Min) indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

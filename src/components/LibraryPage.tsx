@@ -633,6 +633,18 @@ import {
   searchOpenfdaNsde,
   searchOpenfdaHistorical,
   searchNoaaGoesFlares,
+  searchNasaDonkiWsa,
+  searchNasaDonkiNotif,
+  searchOpenfdaDeviceEvent,
+  searchGdcGenes,
+  searchCbioportalCancertypes,
+  searchNlmNpiOrg,
+  searchNlmNpiIdv,
+  searchWbRegions,
+  searchWbIncome,
+  searchNoaaGoesMag,
+  searchNoaaGoesElectrons,
+  searchNoaaSwpcKp1m,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -1923,7 +1935,19 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'openfda_dev_recall' ||
     dataSource === 'openfda_nsde' ||
     dataSource === 'openfda_historical' ||
-    dataSource === 'noaa_goes_flares';
+    dataSource === 'noaa_goes_flares' ||
+    dataSource === 'nasa_donki_wsa' ||
+    dataSource === 'nasa_donki_notif' ||
+    dataSource === 'openfda_device_event' ||
+    dataSource === 'gdc_genes' ||
+    dataSource === 'cbioportal_cancertypes' ||
+    dataSource === 'nlm_npi_org' ||
+    dataSource === 'nlm_npi_idv' ||
+    dataSource === 'wb_regions' ||
+    dataSource === 'wb_income' ||
+    dataSource === 'noaa_goes_mag' ||
+    dataSource === 'noaa_goes_electrons' ||
+    dataSource === 'noaa_swpc_kp1m';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -8958,6 +8982,114 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'nasa_donki_wsa') {
+        return searchNasaDonkiWsa({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nasa_donki_notif') {
+        return searchNasaDonkiNotif({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openfda_device_event') {
+        return searchOpenfdaDeviceEvent({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'gdc_genes') {
+        return searchGdcGenes({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'cbioportal_cancertypes') {
+        return searchCbioportalCancertypes({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nlm_npi_org') {
+        return searchNlmNpiOrg({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nlm_npi_idv') {
+        return searchNlmNpiIdv({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'wb_regions') {
+        return searchWbRegions({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'wb_income') {
+        return searchWbIncome({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'noaa_goes_mag') {
+        return searchNoaaGoesMag({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'noaa_goes_electrons') {
+        return searchNoaaGoesElectrons({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'noaa_swpc_kp1m') {
+        return searchNoaaSwpcKp1m({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -9988,6 +10120,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'openfda_nsde' ||
       dataSource === 'openfda_historical' ||
       dataSource === 'noaa_goes_flares' ||
+      dataSource === 'nasa_donki_wsa' ||
+      dataSource === 'nasa_donki_notif' ||
+      dataSource === 'openfda_device_event' ||
+      dataSource === 'gdc_genes' ||
+      dataSource === 'cbioportal_cancertypes' ||
+      dataSource === 'nlm_npi_org' ||
+      dataSource === 'nlm_npi_idv' ||
+      dataSource === 'wb_regions' ||
+      dataSource === 'wb_income' ||
+      dataSource === 'noaa_goes_mag' ||
+      dataSource === 'noaa_goes_electrons' ||
+      dataSource === 'noaa_swpc_kp1m' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -11066,6 +11210,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'openfda_nsde', label: 'openFDA NDC SPL Data Elements', icon: Building2 },
                 { id: 'openfda_historical', label: 'openFDA Historical Documents', icon: Building2 },
                 { id: 'noaa_goes_flares', label: 'NOAA GOES Solar X-ray Flares', icon: Globe },
+                { id: 'nasa_donki_wsa', label: 'NASA DONKI WSA-Enlil Simulations', icon: Globe },
+                { id: 'nasa_donki_notif', label: 'NASA DONKI Space Weather Notifications', icon: Globe },
+                { id: 'openfda_device_event', label: 'openFDA Device Adverse Events (MAUDE)', icon: Building2 },
+                { id: 'gdc_genes', label: 'NCI GDC Cancer Genes', icon: Building2 },
+                { id: 'cbioportal_cancertypes', label: 'cBioPortal Cancer Types', icon: Building2 },
+                { id: 'nlm_npi_org', label: 'NLM NPI Healthcare Organizations', icon: Building2 },
+                { id: 'nlm_npi_idv', label: 'NLM NPI Healthcare Providers', icon: Building2 },
+                { id: 'wb_regions', label: 'World Bank Regions', icon: Globe },
+                { id: 'wb_income', label: 'World Bank Income Levels', icon: Globe },
+                { id: 'noaa_goes_mag', label: 'NOAA GOES Magnetometers', icon: Globe },
+                { id: 'noaa_goes_electrons', label: 'NOAA GOES Integral Electrons Flux', icon: Globe },
+                { id: 'noaa_swpc_kp1m', label: 'NOAA SWPC Planetary K-index (1-Min)', icon: Globe },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>

@@ -786,7 +786,19 @@ export type DataSourceMode =
   | 'openfda_dev_recall'
   | 'openfda_nsde'
   | 'openfda_historical'
-  | 'noaa_goes_flares';
+  | 'noaa_goes_flares'
+  | 'nasa_donki_wsa'
+  | 'nasa_donki_notif'
+  | 'openfda_device_event'
+  | 'gdc_genes'
+  | 'cbioportal_cancertypes'
+  | 'nlm_npi_org'
+  | 'nlm_npi_idv'
+  | 'wb_regions'
+  | 'wb_income'
+  | 'noaa_goes_mag'
+  | 'noaa_goes_electrons'
+  | 'noaa_swpc_kp1m';
 
 export type AppRoute =
   | { page: 'home'; initialQuery?: string }

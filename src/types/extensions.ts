@@ -777,6 +777,18 @@ export type ExtensionId =
   | 'ext_search_openfda_nsde'
   | 'ext_search_openfda_historical'
   | 'ext_search_noaa_goes_flares'
+  | 'ext_search_nasa_donki_wsa'
+  | 'ext_search_nasa_donki_notif'
+  | 'ext_search_openfda_device_event'
+  | 'ext_search_gdc_genes'
+  | 'ext_search_cbioportal_cancertypes'
+  | 'ext_search_nlm_npi_org'
+  | 'ext_search_nlm_npi_idv'
+  | 'ext_search_wb_regions'
+  | 'ext_search_wb_income'
+  | 'ext_search_noaa_goes_mag'
+  | 'ext_search_noaa_goes_electrons'
+  | 'ext_search_noaa_swpc_kp1m'
   | 'ext_realtime_unified'
   | 'ext_duplicate_bots'
   | 'ext_scholar_importer'
@@ -8636,6 +8648,126 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
     required: false,
     defaultEnabled: true,
     repoMode: 'noaa_goes_flares',
+  },
+  {
+    id: 'ext_search_nasa_donki_wsa',
+    name: 'Buscador NASA DONKI WSA-Enlil Simulations',
+    description: 'Simulações numéricas WSA-Enlil de propagação de vento solar e ejeções de massa coronal (NASA CCMC DONKI).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'nasa_donki_wsa',
+  },
+  {
+    id: 'ext_search_nasa_donki_notif',
+    name: 'Buscador NASA DONKI Space Weather Notifications',
+    description: 'Boletins e notificações oficiais de clima espacial emitidos pelo NASA CCMC DONKI.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'nasa_donki_notif',
+  },
+  {
+    id: 'ext_search_openfda_device_event',
+    name: 'Buscador openFDA Device Adverse Events (MAUDE)',
+    description: 'Relatórios de eventos adversos envolvendo dispositivos médicos registrados na base MAUDE/openFDA.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'openfda_device_event',
+  },
+  {
+    id: 'ext_search_gdc_genes',
+    name: 'Buscador NCI GDC Cancer Genes',
+    description: 'Catálogo de genes associados ao câncer com anotação Ensembl, cromossomo e banda citogenética (NCI GDC).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'gdc_genes',
+  },
+  {
+    id: 'ext_search_cbioportal_cancertypes',
+    name: 'Buscador cBioPortal Cancer Types',
+    description: 'Taxonomia OncoTree de tipos e subtipos tumorais utilizados no cBioPortal.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'cbioportal_cancertypes',
+  },
+  {
+    id: 'ext_search_nlm_npi_org',
+    name: 'Buscador NLM NPI Healthcare Organizations',
+    description: 'Diretório oficial de hospitais, clínicas e organizações de saúde do registro NPI (NLM Clinical Tables).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'nlm_npi_org',
+  },
+  {
+    id: 'ext_search_nlm_npi_idv',
+    name: 'Buscador NLM NPI Healthcare Providers',
+    description: 'Diretório de profissionais e especialidades médicas do registro NPI (NLM Clinical Tables).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'nlm_npi_idv',
+  },
+  {
+    id: 'ext_search_wb_regions',
+    name: 'Buscador World Bank Regions',
+    description: 'Agrupamentos regionais e macrorregiões estatísticas oficiais do Banco Mundial.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'wb_regions',
+  },
+  {
+    id: 'ext_search_wb_income',
+    name: 'Buscador World Bank Income Levels',
+    description: 'Classificações econômicas de faixas de renda de países e economias no Banco Mundial.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'wb_income',
+  },
+  {
+    id: 'ext_search_noaa_goes_mag',
+    name: 'Buscador NOAA GOES Magnetometers',
+    description: 'Leituras recentes do campo magnético espacial medidas pelos magnetômetros dos satélites GOES (NOAA SWPC).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'noaa_goes_mag',
+  },
+  {
+    id: 'ext_search_noaa_goes_electrons',
+    name: 'Buscador NOAA GOES Integral Electrons Flux',
+    description: 'Medições recentes do fluxo integral de elétrons energéticos coletadas pelos satélites GOES (NOAA SWPC).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'noaa_goes_electrons',
+  },
+  {
+    id: 'ext_search_noaa_swpc_kp1m',
+    name: 'Buscador NOAA SWPC Planetary K-index (1-Min)',
+    description: 'Série temporal em resolução de 1 minuto do índice geomagnético planetário Kp (NOAA SWPC).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'noaa_swpc_kp1m',
   },
   {
     id: 'ext_realtime_unified',

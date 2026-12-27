@@ -1592,6 +1592,18 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="openfda_nsde">openFDA NDC SPL Data Elements</option>
                 <option value="openfda_historical">openFDA Historical Documents</option>
                 <option value="noaa_goes_flares">NOAA GOES Solar X-ray Flares</option>
+                <option value="nasa_donki_wsa">NASA DONKI WSA-Enlil Simulations</option>
+                <option value="nasa_donki_notif">NASA DONKI Space Weather Notifications</option>
+                <option value="openfda_device_event">openFDA Device Adverse Events (MAUDE)</option>
+                <option value="gdc_genes">NCI GDC Cancer Genes</option>
+                <option value="cbioportal_cancertypes">cBioPortal Cancer Types</option>
+                <option value="nlm_npi_org">NLM NPI Healthcare Organizations</option>
+                <option value="nlm_npi_idv">NLM NPI Healthcare Providers</option>
+                <option value="wb_regions">World Bank Regions</option>
+                <option value="wb_income">World Bank Income Levels</option>
+                <option value="noaa_goes_mag">NOAA GOES Magnetometers</option>
+                <option value="noaa_goes_electrons">NOAA GOES Integral Electrons Flux</option>
+                <option value="noaa_swpc_kp1m">NOAA SWPC Planetary K-index (1-Min)</option>
               </select>
             </div>
 
