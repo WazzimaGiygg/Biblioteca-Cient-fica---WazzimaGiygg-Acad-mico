@@ -13058,6 +13058,474 @@ export async function searchEbiAlphafold(params: RepoSearchParams): Promise<Repo
   });
 }
 
+export async function searchOpenlibraryBooks(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/openlibrary_books',
+    idPrefix: 'openlibrary_books',
+    sourceRepo: 'Open Library Books',
+    defaultJournal: 'Open Library',
+    defaultDesc: 'Catálogo aberto de livros e edições acadêmicas via Open Library Search API.',
+    defaultLanguage: 'en',
+    defaultType: 'book',
+    portalUrlBuilder: (q) => `https://openlibrary.org/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchNasaExoplanets(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nasa_exoplanets',
+    idPrefix: 'nasa_exoplanets',
+    sourceRepo: 'NASA Exoplanet Archive',
+    defaultJournal: 'NASA Exoplanet Archive',
+    defaultDesc: 'Exoplanetas confirmados e parâmetros orbitais (NASA/Caltech IPAC).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://exoplanetarchive.ipac.caltech.edu/',
+  });
+}
+
+export async function searchNasaEonet(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nasa_eonet',
+    idPrefix: 'nasa_eonet',
+    sourceRepo: 'NASA EONET Natural Events',
+    defaultJournal: 'NASA EONET',
+    defaultDesc: 'Rastreador global de eventos naturais da NASA (ciclones, vulcões, queimadas e gelo marinho).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://eonet.gsfc.nasa.gov/',
+  });
+}
+
+export async function searchOpenfdaDrugShortages(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/openfda_drug_shortages',
+    idPrefix: 'openfda_drug_shortages',
+    sourceRepo: 'openFDA Drug Shortages',
+    defaultJournal: 'openFDA Drug Shortages',
+    defaultDesc: 'Registros oficiais de disponibilidade e desabastecimento de medicamentos (FDA/EUA).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://dps.fda.gov/drugshortages',
+  });
+}
+
+export async function searchNoaaKpIndex(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/noaa_kp_index',
+    idPrefix: 'noaa_kp_index',
+    sourceRepo: 'NOAA Planetary K-index (Kp)',
+    defaultJournal: 'NOAA SWPC Kp',
+    defaultDesc: 'Medições recentes do índice geomagnético planetário Kp (NOAA SWPC).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.swpc.noaa.gov/products/planetary-k-index',
+  });
+}
+
+export async function searchRxnavDrugs(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/rxnav_drugs',
+    idPrefix: 'rxnav_drugs',
+    sourceRepo: 'NIH RxNav / RxNorm Drugs',
+    defaultJournal: 'NIH / NLM RxNorm',
+    defaultDesc: 'Nomenclatura farmacológica normalizada de medicamentos e códigos RxCUI (NIH/NLM).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://mor.nlm.nih.gov/RxNav/',
+  });
+}
+
+export async function searchNlmIcd11(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nlm_icd11',
+    idPrefix: 'nlm_icd11',
+    sourceRepo: 'WHO ICD-11 Codes (NLM)',
+    defaultJournal: 'WHO ICD-11 / NLM',
+    defaultDesc: 'Classificação Internacional de Doenças ICD-11 (OMS) via NIH/NLM Clinical Tables.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://icd.who.int/en',
+  });
+}
+
+export async function searchNlmSnps(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nlm_snps',
+    idPrefix: 'nlm_snps',
+    sourceRepo: 'NCBI dbSNP Variants (NLM)',
+    defaultJournal: 'NCBI dbSNP / NLM',
+    defaultDesc: 'Polimorfismos de nucleotídeo único (SNPs) com cromossomo, posição e gene (NCBI/NLM).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://www.ncbi.nlm.nih.gov/snp/?term=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchNlmDiseases(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nlm_diseases',
+    idPrefix: 'nlm_diseases',
+    sourceRepo: 'NLM Genetic Disease Names',
+    defaultJournal: 'NIH / NLM MedGen',
+    defaultDesc: 'Índice de doenças e condições genéticas do catálogo MedGen/NCBI (NIH/NLM).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://www.ncbi.nlm.nih.gov/medgen/?term=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchNlmIcd9dx(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nlm_icd9dx',
+    idPrefix: 'nlm_icd9dx',
+    sourceRepo: 'NLM ICD-9-CM Diagnoses',
+    defaultJournal: 'NLM ICD-9-CM Dx',
+    defaultDesc: 'Classificação histórica de diagnósticos clínicos ICD-9-CM (NIH/NLM).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://clinicaltables.nlm.nih.gov/apidoc/icd9cm_dx/v3/doc.html',
+  });
+}
+
+export async function searchNlmIcd9sg(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nlm_icd9sg',
+    idPrefix: 'nlm_icd9sg',
+    sourceRepo: 'NLM ICD-9-CM Procedures',
+    defaultJournal: 'NLM ICD-9-CM Procedures',
+    defaultDesc: 'Códigos históricos de procedimentos cirúrgicos e clínicos ICD-9-CM (NIH/NLM).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://clinicaltables.nlm.nih.gov/apidoc/icd9cm_sg/v3/doc.html',
+  });
+}
+
+export async function searchNlmUcum(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nlm_ucum',
+    idPrefix: 'nlm_ucum',
+    sourceRepo: 'NLM UCUM Scientific Units',
+    defaultJournal: 'NLM UCUM',
+    defaultDesc: 'Padrão internacional de unidades científicas e biomédicas UCUM (Regenstrief/NLM).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://ucum.org/ucum',
+  });
+}
+
+export async function searchDataciteClients(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/datacite_clients',
+    idPrefix: 'datacite_clients',
+    sourceRepo: 'DataCite Repositories & Clients',
+    defaultJournal: 'DataCite Registry',
+    defaultDesc: 'Repositórios científicos e clientes emissores de DOI registrados no DataCite.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://commons.datacite.org/repositories?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchWbSources(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/wb_sources',
+    idPrefix: 'wb_sources',
+    sourceRepo: 'World Bank Data Sources',
+    defaultJournal: 'World Bank Open Data',
+    defaultDesc: 'Bases estatísticas e coleções de dados oficiais catalogadas pelo Banco Mundial.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://datacatalog.worldbank.org/',
+  });
+}
+
+export async function searchWbTopics(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/wb_topics',
+    idPrefix: 'wb_topics',
+    sourceRepo: 'World Bank Research Topics',
+    defaultJournal: 'World Bank Topics',
+    defaultDesc: 'Temas macroeconômicos, sociais e de desenvolvimento global do Banco Mundial.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://data.worldbank.org/topic',
+  });
+}
+
+export async function searchNihRxclass(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nih_rxclass',
+    idPrefix: 'nih_rxclass',
+    sourceRepo: 'NIH RxClass Drug Classifications',
+    defaultJournal: 'NIH / NLM RxClass',
+    defaultDesc: 'Classificações terapêuticas e classes farmacológicas por medicamento (NIH/NLM RxClass).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://mor.nlm.nih.gov/RxNav/',
+  });
+}
+
+export async function searchNlmCosmic(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nlm_cosmic',
+    idPrefix: 'nlm_cosmic',
+    sourceRepo: 'COSMIC Cancer Mutations (NLM)',
+    defaultJournal: 'COSMIC / NLM',
+    defaultDesc: 'Catálogo de mutações somáticas em câncer (COSMIC / Wellcome Sanger) via NIH/NLM.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://cancer.sanger.ac.uk/cosmic/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchNlmRefseqs(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nlm_refseqs',
+    idPrefix: 'nlm_refseqs',
+    sourceRepo: 'NCBI RefSeq Transcripts (NLM)',
+    defaultJournal: 'NCBI RefSeq / NLM',
+    defaultDesc: 'Sequências de referência gênicas e transcritos NCBI RefSeq via NIH/NLM.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://www.ncbi.nlm.nih.gov/nuccore/?term=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchNlmHcpcs(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nlm_hcpcs',
+    idPrefix: 'nlm_hcpcs',
+    sourceRepo: 'NLM HCPCS Medical Codes',
+    defaultJournal: 'NLM HCPCS',
+    defaultDesc: 'Códigos padronizados de procedimentos e insumos médicos HCPCS (CMS/NIH/NLM).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://clinicaltables.nlm.nih.gov/apidoc/hcpcs/v3/doc.html',
+  });
+}
+
+export async function searchNlmProcedures(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nlm_procedures',
+    idPrefix: 'nlm_procedures',
+    sourceRepo: 'NLM Clinical Procedures',
+    defaultJournal: 'NIH / NLM Procedures',
+    defaultDesc: 'Índice de procedimentos clínicos e diagnósticos mantido pela NIH/NLM.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://medlineplus.gov/search/?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchNlmCyto(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nlm_cyto',
+    idPrefix: 'nlm_cyto',
+    sourceRepo: 'NLM Cytogenetic Locations',
+    defaultJournal: 'NLM Cytogenetics',
+    defaultDesc: 'Lócus e bandas cromossômicas humanas padronizadas via NIH/NLM.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://www.ncbi.nlm.nih.gov/gene/?term=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchOpenfdaTobaccoProblem(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/openfda_tobacco_problem',
+    idPrefix: 'openfda_tobacco_problem',
+    sourceRepo: 'openFDA Tobacco Problem Reports',
+    defaultJournal: 'openFDA Tobacco',
+    defaultDesc: 'Relatórios oficiais de problemas relacionados a produtos de tabaco (FDA/EUA).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://open.fda.gov/apis/tobacco/problem/',
+  });
+}
+
+export async function searchNoaaGoesXray(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/noaa_goes_xray',
+    idPrefix: 'noaa_goes_xray',
+    sourceRepo: 'NOAA GOES Solar X-ray Flux',
+    defaultJournal: 'NOAA GOES X-ray',
+    defaultDesc: 'Medições recentes do fluxo de raios X solares coletadas pelos satélites GOES (NOAA SWPC).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.swpc.noaa.gov/products/goes-x-ray-flux',
+  });
+}
+
+export async function searchNasaDonkiHss(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nasa_donki_hss',
+    idPrefix: 'nasa_donki_hss',
+    sourceRepo: 'NASA DONKI High-Speed Streams',
+    defaultJournal: 'NASA DONKI HSS',
+    defaultDesc: 'Eventos de correntes solares de alta velocidade (HSS) registrados no NASA CCMC DONKI.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://ccmc.gsfc.nasa.gov/tools/DONKI/',
+  });
+}
+
+export async function searchNoaaGoesProtons(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/noaa_goes_protons',
+    idPrefix: 'noaa_goes_protons',
+    sourceRepo: 'NOAA GOES Integral Protons Flux',
+    defaultJournal: 'NOAA GOES Protons',
+    defaultDesc: 'Medições recentes do fluxo integral de prótons solares coletadas pelos satélites GOES (NOAA SWPC).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.swpc.noaa.gov/products/goes-proton-flux',
+  });
+}
+
+export async function searchGdcProjects(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/gdc_projects',
+    idPrefix: 'gdc_projects',
+    sourceRepo: 'NCI GDC Cancer Projects',
+    defaultJournal: 'NCI GDC',
+    defaultDesc: 'Projetos oficiais de genômica oncológica do NCI Genomic Data Commons.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://portal.gdc.cancer.gov/projects',
+  });
+}
+
+export async function searchCbioportalStudies(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/cbioportal_studies',
+    idPrefix: 'cbioportal_studies',
+    sourceRepo: 'cBioPortal Cancer Genomics Studies',
+    defaultJournal: 'cBioPortal',
+    defaultDesc: 'Estudos de genômica do câncer e coortes moleculares do cBioPortal.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.cbioportal.org/',
+  });
+}
+
+export async function searchJplCad(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/jpl_cad',
+    idPrefix: 'jpl_cad',
+    sourceRepo: 'NASA JPL Close-Approach Data',
+    defaultJournal: 'NASA JPL CAD',
+    defaultDesc: 'Aproximações orbitais de asteroides e cometas monitoradas pelo NASA JPL CNEOS.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://cneos.jpl.nasa.gov/ca/',
+  });
+}
+
+export async function searchJplFireball(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/jpl_fireball',
+    idPrefix: 'jpl_fireball',
+    sourceRepo: 'NASA JPL Fireball & Bolide Data',
+    defaultJournal: 'NASA JPL Fireball',
+    defaultDesc: 'Observações de bólidos e meteoros luminosos catalogadas pelo NASA JPL CNEOS.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://cneos.jpl.nasa.gov/fireballs/',
+  });
+}
+
+export async function searchJplSentry(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/jpl_sentry',
+    idPrefix: 'jpl_sentry',
+    sourceRepo: 'NASA JPL Sentry Impact Risk',
+    defaultJournal: 'NASA JPL Sentry',
+    defaultDesc: 'Catálogo de objetos próximos à Terra com análise de risco de impacto (NASA JPL Sentry).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://cneos.jpl.nasa.gov/sentry/',
+  });
+}
+
+export async function searchLl2Launches(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ll2_launches',
+    idPrefix: 'll2_launches',
+    sourceRepo: 'Spaceflight Launch Library 2',
+    defaultJournal: 'Launch Library 2',
+    defaultDesc: 'Base aberta de lançamentos orbitais e missões espaciais internacionais.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://thespacedevs.com/llapi',
+  });
+}
+
+export async function searchVamObjects(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/vam_objects',
+    idPrefix: 'vam_objects',
+    sourceRepo: 'V&A Museum Collections',
+    defaultJournal: 'V&A Museum',
+    defaultDesc: 'Acervo histórico, artístico e científico do Victoria and Albert Museum.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://collections.vam.ac.uk/',
+  });
+}
+
+export async function searchOpenfdaDevRecall(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/openfda_dev_recall',
+    idPrefix: 'openfda_dev_recall',
+    sourceRepo: 'openFDA Medical Device Recalls',
+    defaultJournal: 'openFDA Device Recall',
+    defaultDesc: 'Recalls oficiais de dispositivos médicos registrados na base openFDA CDRH.',
+    defaultLanguage: 'en',
+    defaultType: 'report',
+    portalUrlBuilder: () => 'https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfres/res.cfm',
+  });
+}
+
+export async function searchOpenfdaNsde(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/openfda_nsde',
+    idPrefix: 'openfda_nsde',
+    sourceRepo: 'openFDA NDC SPL Data Elements',
+    defaultJournal: 'openFDA NSDE',
+    defaultDesc: 'Elementos estruturados de rotulagem e códigos NDC de medicamentos registrados na FDA.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://open.fda.gov/apis/other/nsde/',
+  });
+}
+
+export async function searchOpenfdaHistorical(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/openfda_historical',
+    idPrefix: 'openfda_historical',
+    sourceRepo: 'openFDA Historical Documents',
+    defaultJournal: 'openFDA Historical',
+    defaultDesc: 'Documentos históricos e comunicados regulatórios oficiais da U.S. FDA.',
+    defaultLanguage: 'en',
+    defaultType: 'report',
+    portalUrlBuilder: () => 'https://open.fda.gov/apis/other/historicaldocument/',
+  });
+}
+
+export async function searchNoaaGoesFlares(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/noaa_goes_flares',
+    idPrefix: 'noaa_goes_flares',
+    sourceRepo: 'NOAA GOES Solar X-ray Flares',
+    defaultJournal: 'NOAA GOES Flares',
+    defaultDesc: 'Erupções solares de raios X detectadas nos últimos 7 dias pelos satélites GOES (NOAA SWPC).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.swpc.noaa.gov/products/goes-x-ray-flux',
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -15991,6 +16459,150 @@ export async function searchAllActiveReposStreaming(
     ebi_alphafold: {
       label: 'AlphaFold DB',
       fn: () => searchEbiAlphafold({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    openlibrary_books: {
+      label: 'Open Library Books',
+      fn: () => searchOpenlibraryBooks({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nasa_exoplanets: {
+      label: 'NASA Exoplanets',
+      fn: () => searchNasaExoplanets({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nasa_eonet: {
+      label: 'NASA EONET',
+      fn: () => searchNasaEonet({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    openfda_drug_shortages: {
+      label: 'openFDA Shortages',
+      fn: () => searchOpenfdaDrugShortages({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    noaa_kp_index: {
+      label: 'NOAA Kp Index',
+      fn: () => searchNoaaKpIndex({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    rxnav_drugs: {
+      label: 'NIH RxNav Drugs',
+      fn: () => searchRxnavDrugs({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nlm_icd11: {
+      label: 'WHO ICD-11',
+      fn: () => searchNlmIcd11({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nlm_snps: {
+      label: 'NCBI dbSNP',
+      fn: () => searchNlmSnps({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nlm_diseases: {
+      label: 'NLM Diseases',
+      fn: () => searchNlmDiseases({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nlm_icd9dx: {
+      label: 'NLM ICD-9-CM Dx',
+      fn: () => searchNlmIcd9dx({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nlm_icd9sg: {
+      label: 'NLM ICD-9-CM Proc',
+      fn: () => searchNlmIcd9sg({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nlm_ucum: {
+      label: 'NLM UCUM Units',
+      fn: () => searchNlmUcum({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    datacite_clients: {
+      label: 'DataCite Repositories',
+      fn: () => searchDataciteClients({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    wb_sources: {
+      label: 'World Bank Sources',
+      fn: () => searchWbSources({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    wb_topics: {
+      label: 'World Bank Topics',
+      fn: () => searchWbTopics({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nih_rxclass: {
+      label: 'NIH RxClass',
+      fn: () => searchNihRxclass({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nlm_cosmic: {
+      label: 'COSMIC Mutations',
+      fn: () => searchNlmCosmic({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nlm_refseqs: {
+      label: 'NCBI RefSeqs',
+      fn: () => searchNlmRefseqs({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nlm_hcpcs: {
+      label: 'NLM HCPCS',
+      fn: () => searchNlmHcpcs({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nlm_procedures: {
+      label: 'NLM Procedures',
+      fn: () => searchNlmProcedures({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nlm_cyto: {
+      label: 'NLM Cytogenetics',
+      fn: () => searchNlmCyto({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    openfda_tobacco_problem: {
+      label: 'openFDA Tobacco',
+      fn: () => searchOpenfdaTobaccoProblem({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    noaa_goes_xray: {
+      label: 'NOAA GOES X-ray',
+      fn: () => searchNoaaGoesXray({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nasa_donki_hss: {
+      label: 'NASA DONKI HSS',
+      fn: () => searchNasaDonkiHss({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    noaa_goes_protons: {
+      label: 'NOAA GOES Protons',
+      fn: () => searchNoaaGoesProtons({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    gdc_projects: {
+      label: 'NCI GDC Projects',
+      fn: () => searchGdcProjects({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    cbioportal_studies: {
+      label: 'cBioPortal Studies',
+      fn: () => searchCbioportalStudies({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    jpl_cad: {
+      label: 'NASA JPL CAD',
+      fn: () => searchJplCad({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    jpl_fireball: {
+      label: 'NASA JPL Fireball',
+      fn: () => searchJplFireball({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    jpl_sentry: {
+      label: 'NASA JPL Sentry',
+      fn: () => searchJplSentry({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ll2_launches: {
+      label: 'Launch Library 2',
+      fn: () => searchLl2Launches({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    vam_objects: {
+      label: 'V&A Museum',
+      fn: () => searchVamObjects({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    openfda_dev_recall: {
+      label: 'openFDA Device Recall',
+      fn: () => searchOpenfdaDevRecall({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    openfda_nsde: {
+      label: 'openFDA NSDE',
+      fn: () => searchOpenfdaNsde({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    openfda_historical: {
+      label: 'openFDA Historical',
+      fn: () => searchOpenfdaHistorical({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    noaa_goes_flares: {
+      label: 'NOAA GOES Flares',
+      fn: () => searchNoaaGoesFlares({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 

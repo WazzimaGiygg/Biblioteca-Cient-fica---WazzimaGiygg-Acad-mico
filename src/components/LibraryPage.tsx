@@ -597,6 +597,42 @@ import {
   searchNoaaSwpcAlerts,
   searchNoaaSolarCycle,
   searchEbiAlphafold,
+  searchOpenlibraryBooks,
+  searchNasaExoplanets,
+  searchNasaEonet,
+  searchOpenfdaDrugShortages,
+  searchNoaaKpIndex,
+  searchRxnavDrugs,
+  searchNlmIcd11,
+  searchNlmSnps,
+  searchNlmDiseases,
+  searchNlmIcd9dx,
+  searchNlmIcd9sg,
+  searchNlmUcum,
+  searchDataciteClients,
+  searchWbSources,
+  searchWbTopics,
+  searchNihRxclass,
+  searchNlmCosmic,
+  searchNlmRefseqs,
+  searchNlmHcpcs,
+  searchNlmProcedures,
+  searchNlmCyto,
+  searchOpenfdaTobaccoProblem,
+  searchNoaaGoesXray,
+  searchNasaDonkiHss,
+  searchNoaaGoesProtons,
+  searchGdcProjects,
+  searchCbioportalStudies,
+  searchJplCad,
+  searchJplFireball,
+  searchJplSentry,
+  searchLl2Launches,
+  searchVamObjects,
+  searchOpenfdaDevRecall,
+  searchOpenfdaNsde,
+  searchOpenfdaHistorical,
+  searchNoaaGoesFlares,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -1851,7 +1887,43 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'nasa_donki_ips' ||
     dataSource === 'noaa_swpc_alerts' ||
     dataSource === 'noaa_solar_cycle' ||
-    dataSource === 'ebi_alphafold';
+    dataSource === 'ebi_alphafold' ||
+    dataSource === 'openlibrary_books' ||
+    dataSource === 'nasa_exoplanets' ||
+    dataSource === 'nasa_eonet' ||
+    dataSource === 'openfda_drug_shortages' ||
+    dataSource === 'noaa_kp_index' ||
+    dataSource === 'rxnav_drugs' ||
+    dataSource === 'nlm_icd11' ||
+    dataSource === 'nlm_snps' ||
+    dataSource === 'nlm_diseases' ||
+    dataSource === 'nlm_icd9dx' ||
+    dataSource === 'nlm_icd9sg' ||
+    dataSource === 'nlm_ucum' ||
+    dataSource === 'datacite_clients' ||
+    dataSource === 'wb_sources' ||
+    dataSource === 'wb_topics' ||
+    dataSource === 'nih_rxclass' ||
+    dataSource === 'nlm_cosmic' ||
+    dataSource === 'nlm_refseqs' ||
+    dataSource === 'nlm_hcpcs' ||
+    dataSource === 'nlm_procedures' ||
+    dataSource === 'nlm_cyto' ||
+    dataSource === 'openfda_tobacco_problem' ||
+    dataSource === 'noaa_goes_xray' ||
+    dataSource === 'nasa_donki_hss' ||
+    dataSource === 'noaa_goes_protons' ||
+    dataSource === 'gdc_projects' ||
+    dataSource === 'cbioportal_studies' ||
+    dataSource === 'jpl_cad' ||
+    dataSource === 'jpl_fireball' ||
+    dataSource === 'jpl_sentry' ||
+    dataSource === 'll2_launches' ||
+    dataSource === 'vam_objects' ||
+    dataSource === 'openfda_dev_recall' ||
+    dataSource === 'openfda_nsde' ||
+    dataSource === 'openfda_historical' ||
+    dataSource === 'noaa_goes_flares';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -8562,6 +8634,330 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'openlibrary_books') {
+        return searchOpenlibraryBooks({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nasa_exoplanets') {
+        return searchNasaExoplanets({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nasa_eonet') {
+        return searchNasaEonet({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openfda_drug_shortages') {
+        return searchOpenfdaDrugShortages({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'noaa_kp_index') {
+        return searchNoaaKpIndex({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'rxnav_drugs') {
+        return searchRxnavDrugs({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nlm_icd11') {
+        return searchNlmIcd11({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nlm_snps') {
+        return searchNlmSnps({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nlm_diseases') {
+        return searchNlmDiseases({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nlm_icd9dx') {
+        return searchNlmIcd9dx({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nlm_icd9sg') {
+        return searchNlmIcd9sg({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nlm_ucum') {
+        return searchNlmUcum({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'datacite_clients') {
+        return searchDataciteClients({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'wb_sources') {
+        return searchWbSources({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'wb_topics') {
+        return searchWbTopics({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nih_rxclass') {
+        return searchNihRxclass({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nlm_cosmic') {
+        return searchNlmCosmic({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nlm_refseqs') {
+        return searchNlmRefseqs({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nlm_hcpcs') {
+        return searchNlmHcpcs({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nlm_procedures') {
+        return searchNlmProcedures({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nlm_cyto') {
+        return searchNlmCyto({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openfda_tobacco_problem') {
+        return searchOpenfdaTobaccoProblem({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'noaa_goes_xray') {
+        return searchNoaaGoesXray({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nasa_donki_hss') {
+        return searchNasaDonkiHss({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'noaa_goes_protons') {
+        return searchNoaaGoesProtons({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'gdc_projects') {
+        return searchGdcProjects({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'cbioportal_studies') {
+        return searchCbioportalStudies({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'jpl_cad') {
+        return searchJplCad({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'jpl_fireball') {
+        return searchJplFireball({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'jpl_sentry') {
+        return searchJplSentry({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'll2_launches') {
+        return searchLl2Launches({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'vam_objects') {
+        return searchVamObjects({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openfda_dev_recall') {
+        return searchOpenfdaDevRecall({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openfda_nsde') {
+        return searchOpenfdaNsde({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openfda_historical') {
+        return searchOpenfdaHistorical({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'noaa_goes_flares') {
+        return searchNoaaGoesFlares({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -9556,6 +9952,42 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'noaa_swpc_alerts' ||
       dataSource === 'noaa_solar_cycle' ||
       dataSource === 'ebi_alphafold' ||
+      dataSource === 'openlibrary_books' ||
+      dataSource === 'nasa_exoplanets' ||
+      dataSource === 'nasa_eonet' ||
+      dataSource === 'openfda_drug_shortages' ||
+      dataSource === 'noaa_kp_index' ||
+      dataSource === 'rxnav_drugs' ||
+      dataSource === 'nlm_icd11' ||
+      dataSource === 'nlm_snps' ||
+      dataSource === 'nlm_diseases' ||
+      dataSource === 'nlm_icd9dx' ||
+      dataSource === 'nlm_icd9sg' ||
+      dataSource === 'nlm_ucum' ||
+      dataSource === 'datacite_clients' ||
+      dataSource === 'wb_sources' ||
+      dataSource === 'wb_topics' ||
+      dataSource === 'nih_rxclass' ||
+      dataSource === 'nlm_cosmic' ||
+      dataSource === 'nlm_refseqs' ||
+      dataSource === 'nlm_hcpcs' ||
+      dataSource === 'nlm_procedures' ||
+      dataSource === 'nlm_cyto' ||
+      dataSource === 'openfda_tobacco_problem' ||
+      dataSource === 'noaa_goes_xray' ||
+      dataSource === 'nasa_donki_hss' ||
+      dataSource === 'noaa_goes_protons' ||
+      dataSource === 'gdc_projects' ||
+      dataSource === 'cbioportal_studies' ||
+      dataSource === 'jpl_cad' ||
+      dataSource === 'jpl_fireball' ||
+      dataSource === 'jpl_sentry' ||
+      dataSource === 'll2_launches' ||
+      dataSource === 'vam_objects' ||
+      dataSource === 'openfda_dev_recall' ||
+      dataSource === 'openfda_nsde' ||
+      dataSource === 'openfda_historical' ||
+      dataSource === 'noaa_goes_flares' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -10598,6 +11030,42 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'noaa_swpc_alerts', label: 'NOAA SWPC Space Weather Alerts', icon: Globe },
                 { id: 'noaa_solar_cycle', label: 'NOAA Solar Cycle Indices', icon: Globe },
                 { id: 'ebi_alphafold', label: 'AlphaFold Protein Structures (EMBL-EBI)', icon: Layers },
+                { id: 'openlibrary_books', label: 'Open Library Books', icon: BookOpen },
+                { id: 'nasa_exoplanets', label: 'NASA Exoplanet Archive', icon: Globe },
+                { id: 'nasa_eonet', label: 'NASA EONET Natural Events', icon: Globe },
+                { id: 'openfda_drug_shortages', label: 'openFDA Drug Shortages', icon: Building2 },
+                { id: 'noaa_kp_index', label: 'NOAA Planetary K-index (Kp)', icon: Globe },
+                { id: 'rxnav_drugs', label: 'NIH RxNav / RxNorm Drugs', icon: Building2 },
+                { id: 'nlm_icd11', label: 'WHO ICD-11 Codes (NLM)', icon: Building2 },
+                { id: 'nlm_snps', label: 'NCBI dbSNP Variants (NLM)', icon: Building2 },
+                { id: 'nlm_diseases', label: 'NLM Genetic Disease Names', icon: Building2 },
+                { id: 'nlm_icd9dx', label: 'NLM ICD-9-CM Diagnoses', icon: Building2 },
+                { id: 'nlm_icd9sg', label: 'NLM ICD-9-CM Procedures', icon: Building2 },
+                { id: 'nlm_ucum', label: 'NLM UCUM Scientific Units', icon: Layers },
+                { id: 'datacite_clients', label: 'DataCite Repositories & Clients', icon: Layers },
+                { id: 'wb_sources', label: 'World Bank Data Sources', icon: Building2 },
+                { id: 'wb_topics', label: 'World Bank Research Topics', icon: Building2 },
+                { id: 'nih_rxclass', label: 'NIH RxClass Drug Classifications', icon: Building2 },
+                { id: 'nlm_cosmic', label: 'COSMIC Cancer Mutations (NLM)', icon: Building2 },
+                { id: 'nlm_refseqs', label: 'NCBI RefSeq Transcripts (NLM)', icon: Building2 },
+                { id: 'nlm_hcpcs', label: 'NLM HCPCS Medical Codes', icon: Building2 },
+                { id: 'nlm_procedures', label: 'NLM Clinical Procedures', icon: Building2 },
+                { id: 'nlm_cyto', label: 'NLM Cytogenetic Locations', icon: Building2 },
+                { id: 'openfda_tobacco_problem', label: 'openFDA Tobacco Problem Reports', icon: Building2 },
+                { id: 'noaa_goes_xray', label: 'NOAA GOES Solar X-ray Flux', icon: Globe },
+                { id: 'nasa_donki_hss', label: 'NASA DONKI High-Speed Streams', icon: Globe },
+                { id: 'noaa_goes_protons', label: 'NOAA GOES Integral Protons Flux', icon: Globe },
+                { id: 'gdc_projects', label: 'NCI GDC Cancer Projects', icon: Building2 },
+                { id: 'cbioportal_studies', label: 'cBioPortal Cancer Genomics Studies', icon: Building2 },
+                { id: 'jpl_cad', label: 'NASA JPL Close-Approach Data', icon: Globe },
+                { id: 'jpl_fireball', label: 'NASA JPL Fireball & Bolide Data', icon: Globe },
+                { id: 'jpl_sentry', label: 'NASA JPL Sentry Impact Risk', icon: Globe },
+                { id: 'll2_launches', label: 'Spaceflight Launch Library 2', icon: Globe },
+                { id: 'vam_objects', label: 'V&A Museum Collections', icon: Building2 },
+                { id: 'openfda_dev_recall', label: 'openFDA Medical Device Recalls', icon: Building2 },
+                { id: 'openfda_nsde', label: 'openFDA NDC SPL Data Elements', icon: Building2 },
+                { id: 'openfda_historical', label: 'openFDA Historical Documents', icon: Building2 },
+                { id: 'noaa_goes_flares', label: 'NOAA GOES Solar X-ray Flares', icon: Globe },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>

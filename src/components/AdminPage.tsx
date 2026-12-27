@@ -1556,6 +1556,42 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="noaa_swpc_alerts">NOAA SWPC Space Weather Alerts</option>
                 <option value="noaa_solar_cycle">NOAA Solar Cycle Indices</option>
                 <option value="ebi_alphafold">AlphaFold Protein Structures (EMBL-EBI)</option>
+                <option value="openlibrary_books">Open Library Books</option>
+                <option value="nasa_exoplanets">NASA Exoplanet Archive</option>
+                <option value="nasa_eonet">NASA EONET Natural Events</option>
+                <option value="openfda_drug_shortages">openFDA Drug Shortages</option>
+                <option value="noaa_kp_index">NOAA Planetary K-index (Kp)</option>
+                <option value="rxnav_drugs">NIH RxNav / RxNorm Drugs</option>
+                <option value="nlm_icd11">WHO ICD-11 Codes (NLM)</option>
+                <option value="nlm_snps">NCBI dbSNP Variants (NLM)</option>
+                <option value="nlm_diseases">NLM Genetic Disease Names</option>
+                <option value="nlm_icd9dx">NLM ICD-9-CM Diagnoses</option>
+                <option value="nlm_icd9sg">NLM ICD-9-CM Procedures</option>
+                <option value="nlm_ucum">NLM UCUM Scientific Units</option>
+                <option value="datacite_clients">DataCite Repositories & Clients</option>
+                <option value="wb_sources">World Bank Data Sources</option>
+                <option value="wb_topics">World Bank Research Topics</option>
+                <option value="nih_rxclass">NIH RxClass Drug Classifications</option>
+                <option value="nlm_cosmic">COSMIC Cancer Mutations (NLM)</option>
+                <option value="nlm_refseqs">NCBI RefSeq Transcripts (NLM)</option>
+                <option value="nlm_hcpcs">NLM HCPCS Medical Codes</option>
+                <option value="nlm_procedures">NLM Clinical Procedures</option>
+                <option value="nlm_cyto">NLM Cytogenetic Locations</option>
+                <option value="openfda_tobacco_problem">openFDA Tobacco Problem Reports</option>
+                <option value="noaa_goes_xray">NOAA GOES Solar X-ray Flux</option>
+                <option value="nasa_donki_hss">NASA DONKI High-Speed Streams</option>
+                <option value="noaa_goes_protons">NOAA GOES Integral Protons Flux</option>
+                <option value="gdc_projects">NCI GDC Cancer Projects</option>
+                <option value="cbioportal_studies">cBioPortal Cancer Genomics Studies</option>
+                <option value="jpl_cad">NASA JPL Close-Approach Data</option>
+                <option value="jpl_fireball">NASA JPL Fireball &amp; Bolide Data</option>
+                <option value="jpl_sentry">NASA JPL Sentry Impact Risk</option>
+                <option value="ll2_launches">Spaceflight Launch Library 2</option>
+                <option value="vam_objects">V&amp;A Museum Collections</option>
+                <option value="openfda_dev_recall">openFDA Medical Device Recalls</option>
+                <option value="openfda_nsde">openFDA NDC SPL Data Elements</option>
+                <option value="openfda_historical">openFDA Historical Documents</option>
+                <option value="noaa_goes_flares">NOAA GOES Solar X-ray Flares</option>
               </select>
             </div>
 

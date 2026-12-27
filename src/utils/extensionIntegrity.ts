@@ -520,6 +520,42 @@ import {
   searchNoaaSwpcAlerts,
   searchNoaaSolarCycle,
   searchEbiAlphafold,
+  searchOpenlibraryBooks,
+  searchNasaExoplanets,
+  searchNasaEonet,
+  searchOpenfdaDrugShortages,
+  searchNoaaKpIndex,
+  searchRxnavDrugs,
+  searchNlmIcd11,
+  searchNlmSnps,
+  searchNlmDiseases,
+  searchNlmIcd9dx,
+  searchNlmIcd9sg,
+  searchNlmUcum,
+  searchDataciteClients,
+  searchWbSources,
+  searchWbTopics,
+  searchNihRxclass,
+  searchNlmCosmic,
+  searchNlmRefseqs,
+  searchNlmHcpcs,
+  searchNlmProcedures,
+  searchNlmCyto,
+  searchOpenfdaTobaccoProblem,
+  searchNoaaGoesXray,
+  searchNasaDonkiHss,
+  searchNoaaGoesProtons,
+  searchGdcProjects,
+  searchCbioportalStudies,
+  searchJplCad,
+  searchJplFireball,
+  searchJplSentry,
+  searchLl2Launches,
+  searchVamObjects,
+  searchOpenfdaDevRecall,
+  searchOpenfdaNsde,
+  searchOpenfdaHistorical,
+  searchNoaaGoesFlares,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -4430,6 +4466,186 @@ function verifySingleExtensionRuntime(
       return typeof searchEbiAlphafold === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo AlphaFold DB indisponível' };
+
+    case 'ext_search_openlibrary_books':
+      return typeof searchOpenlibraryBooks === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Open Library Books indisponível' };
+
+    case 'ext_search_nasa_exoplanets':
+      return typeof searchNasaExoplanets === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NASA Exoplanet Archive indisponível' };
+
+    case 'ext_search_nasa_eonet':
+      return typeof searchNasaEonet === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NASA EONET indisponível' };
+
+    case 'ext_search_openfda_drug_shortages':
+      return typeof searchOpenfdaDrugShortages === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo openFDA Drug Shortages indisponível' };
+
+    case 'ext_search_noaa_kp_index':
+      return typeof searchNoaaKpIndex === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NOAA Planetary K-index indisponível' };
+
+    case 'ext_search_rxnav_drugs':
+      return typeof searchRxnavDrugs === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NIH RxNav indisponível' };
+
+    case 'ext_search_nlm_icd11':
+      return typeof searchNlmIcd11 === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo WHO ICD-11 indisponível' };
+
+    case 'ext_search_nlm_snps':
+      return typeof searchNlmSnps === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NCBI dbSNP indisponível' };
+
+    case 'ext_search_nlm_diseases':
+      return typeof searchNlmDiseases === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NLM Genetic Disease Names indisponível' };
+
+    case 'ext_search_nlm_icd9dx':
+      return typeof searchNlmIcd9dx === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NLM ICD-9-CM Diagnoses indisponível' };
+
+    case 'ext_search_nlm_icd9sg':
+      return typeof searchNlmIcd9sg === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NLM ICD-9-CM Procedures indisponível' };
+
+    case 'ext_search_nlm_ucum':
+      return typeof searchNlmUcum === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NLM UCUM indisponível' };
+
+    case 'ext_search_datacite_clients':
+      return typeof searchDataciteClients === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DataCite Repositories indisponível' };
+
+    case 'ext_search_wb_sources':
+      return typeof searchWbSources === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo World Bank Sources indisponível' };
+
+    case 'ext_search_wb_topics':
+      return typeof searchWbTopics === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo World Bank Topics indisponível' };
+
+    case 'ext_search_nih_rxclass':
+      return typeof searchNihRxclass === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NIH RxClass indisponível' };
+
+    case 'ext_search_nlm_cosmic':
+      return typeof searchNlmCosmic === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo COSMIC Mutations indisponível' };
+
+    case 'ext_search_nlm_refseqs':
+      return typeof searchNlmRefseqs === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NCBI RefSeqs indisponível' };
+
+    case 'ext_search_nlm_hcpcs':
+      return typeof searchNlmHcpcs === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NLM HCPCS indisponível' };
+
+    case 'ext_search_nlm_procedures':
+      return typeof searchNlmProcedures === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NLM Clinical Procedures indisponível' };
+
+    case 'ext_search_nlm_cyto':
+      return typeof searchNlmCyto === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NLM Cytogenetics indisponível' };
+
+    case 'ext_search_openfda_tobacco_problem':
+      return typeof searchOpenfdaTobaccoProblem === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo openFDA Tobacco indisponível' };
+
+    case 'ext_search_noaa_goes_xray':
+      return typeof searchNoaaGoesXray === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NOAA GOES X-ray indisponível' };
+
+    case 'ext_search_nasa_donki_hss':
+      return typeof searchNasaDonkiHss === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NASA DONKI HSS indisponível' };
+
+    case 'ext_search_noaa_goes_protons':
+      return typeof searchNoaaGoesProtons === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NOAA GOES Protons indisponível' };
+
+    case 'ext_search_gdc_projects':
+      return typeof searchGdcProjects === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NCI GDC Projects indisponível' };
+
+    case 'ext_search_cbioportal_studies':
+      return typeof searchCbioportalStudies === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo cBioPortal Studies indisponível' };
+
+    case 'ext_search_jpl_cad':
+      return typeof searchJplCad === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NASA JPL CAD indisponível' };
+
+    case 'ext_search_jpl_fireball':
+      return typeof searchJplFireball === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NASA JPL Fireball indisponível' };
+
+    case 'ext_search_jpl_sentry':
+      return typeof searchJplSentry === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NASA JPL Sentry indisponível' };
+
+    case 'ext_search_ll2_launches':
+      return typeof searchLl2Launches === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Launch Library 2 indisponível' };
+
+    case 'ext_search_vam_objects':
+      return typeof searchVamObjects === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo V&A Museum indisponível' };
+
+    case 'ext_search_openfda_dev_recall':
+      return typeof searchOpenfdaDevRecall === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo openFDA Device Recall indisponível' };
+
+    case 'ext_search_openfda_nsde':
+      return typeof searchOpenfdaNsde === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo openFDA NSDE indisponível' };
+
+    case 'ext_search_openfda_historical':
+      return typeof searchOpenfdaHistorical === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo openFDA Historical indisponível' };
+
+    case 'ext_search_noaa_goes_flares':
+      return typeof searchNoaaGoesFlares === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NOAA GOES Flares indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

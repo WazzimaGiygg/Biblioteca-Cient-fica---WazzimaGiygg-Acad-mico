@@ -14981,6 +14981,2087 @@ async function startServer() {
     }
   });
 
+  app.post('/api/repos/openlibrary_books', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 200) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const query = rawQuery || 'quantum physics';
+    const targetUrl = new URL('https://openlibrary.org/search.json');
+    targetUrl.searchParams.set('q', query);
+    targetUrl.searchParams.set('page', String(page));
+    targetUrl.searchParams.set('limit', String(perPage));
+    targetUrl.searchParams.set('fields', 'key,title,author_name,first_publish_year,edition_count,subject,publisher');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `Open Library Books HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        numFound?: number;
+        docs?: Array<{
+          key?: string;
+          title?: string;
+          author_name?: string[];
+          first_publish_year?: number;
+          edition_count?: number;
+          subject?: string[];
+          publisher?: string[];
+        }>;
+      };
+      const items = (data.docs || []).slice(0, perPage).map((doc, idx) => {
+        const key = String(doc.key || '').trim();
+        const safeKey = key.startsWith('/works/') || key.startsWith('/books/') ? key : '';
+        const authors = Array.isArray(doc.author_name) && doc.author_name.length > 0
+          ? doc.author_name.slice(0, 5).map((a) => String(a).trim()).filter(Boolean)
+          : ['Open Library'];
+        const pubs = Array.isArray(doc.publisher) ? doc.publisher.slice(0, 2).join(', ') : '';
+        const subjects = Array.isArray(doc.subject) ? doc.subject.slice(0, 4).map((s) => String(s).trim()).filter(Boolean) : [];
+        return {
+          id: safeKey || `ol_${page}_${idx}`,
+          title: String(doc.title || 'Sem título').trim(),
+          summary: [
+            doc.first_publish_year ? `Primeira publicação: ${doc.first_publish_year}.` : '',
+            doc.edition_count ? `Edições catalogadas: ${doc.edition_count}.` : '',
+            pubs ? `Editora(s): ${pubs}.` : '',
+            subjects.length > 0 ? `Assuntos: ${subjects.join(', ')}.` : '',
+          ].filter(Boolean).join(' ').slice(0, 900) || 'Obra catalogada no Open Library.',
+          authors,
+          published: doc.first_publish_year ? `${doc.first_publish_year}-01-01` : '',
+          landingUrl: safeKey ? `https://openlibrary.org${safeKey}` : `https://openlibrary.org/search?q=${encodeURIComponent(query)}`,
+          keywords: ['Livros', 'Open Library', ...subjects.slice(0, 3)],
+          journal: 'Open Library Books',
+        };
+      });
+      res.json({ totalCount: Number(data.numFound || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Open Library Books.' });
+    }
+  });
+
+  app.post('/api/repos/nasa_exoplanets', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 80) : '';
+    const safeQuery = rawQuery.replace(/[^A-Za-z0-9 -]/g, '').trim();
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const fetchLimit = Math.min(page * perPage, 200);
+    const whereClause = safeQuery
+      ? `where upper(pl_name) like upper('%${safeQuery}%') or upper(hostname) like upper('%${safeQuery}%') or upper(discoverymethod) like upper('%${safeQuery}%')`
+      : 'where disc_year is not null';
+    const adql = `select top ${fetchLimit} pl_name,hostname,discoverymethod,disc_year,sy_dist,pl_orbper,pl_rade from ps ${whereClause} order by disc_year desc`;
+    const targetUrl = new URL('https://exoplanetarchive.ipac.caltech.edu/TAP/sync');
+    targetUrl.searchParams.set('query', adql);
+    targetUrl.searchParams.set('format', 'json');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 14000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NASA Exoplanet Archive HTTP ${upstream.status}` });
+        return;
+      }
+      const rows = (await upstream.json()) as Array<{
+        pl_name?: string;
+        hostname?: string;
+        discoverymethod?: string;
+        disc_year?: number;
+        sy_dist?: number | null;
+        pl_orbper?: number | null;
+        pl_rade?: number | null;
+      }>;
+      const all = Array.isArray(rows) ? rows : [];
+      const start = (page - 1) * perPage;
+      const items = all.slice(start, start + perPage).map((p) => {
+        const name = String(p.pl_name || '').trim();
+        const host = String(p.hostname || '').trim();
+        const method = String(p.discoverymethod || '').trim();
+        return {
+          id: name,
+          title: host ? `${name} (Estrela: ${host})` : name,
+          summary: [
+            method ? `Método de descoberta: ${method}.` : '',
+            p.disc_year ? `Ano: ${p.disc_year}.` : '',
+            typeof p.sy_dist === 'number' ? `Distância: ${p.sy_dist.toFixed(1)} pc.` : '',
+            typeof p.pl_orbper === 'number' ? `Período orbital: ${p.pl_orbper.toFixed(2)} dias.` : '',
+            typeof p.pl_rade === 'number' ? `Raio: ${p.pl_rade.toFixed(2)} R⊕.` : '',
+          ].filter(Boolean).join(' ').slice(0, 900),
+          authors: ['NASA Exoplanet Archive / Caltech IPAC'],
+          published: p.disc_year ? `${p.disc_year}-01-01` : '',
+          landingUrl: `https://exoplanetarchive.ipac.caltech.edu/overview/${encodeURIComponent(name)}`,
+          keywords: ['Exoplanetas', 'Astrofísica', 'NASA', method].filter(Boolean),
+          journal: 'NASA Exoplanet Archive',
+        };
+      });
+      res.json({ totalCount: all.length === fetchLimit ? fetchLimit + perPage : all.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NASA Exoplanet Archive.' });
+    }
+  });
+
+  app.post('/api/repos/nasa_eonet', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const targetUrl = new URL('https://eonet.gsfc.nasa.gov/api/v3/events');
+    targetUrl.searchParams.set('limit', '150');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NASA EONET HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        events?: Array<{
+          id?: string;
+          title?: string;
+          description?: string | null;
+          categories?: Array<{ id?: string; title?: string }>;
+          sources?: Array<{ id?: string; url?: string }>;
+          geometry?: Array<{ date?: string; magnitudeValue?: number; magnitudeUnit?: string }>;
+        }>;
+      };
+      const all = Array.isArray(data.events) ? data.events : [];
+      const filtered = rawQuery
+        ? all.filter((e) => {
+            const cats = (e.categories || []).map((c) => c?.title || '').join(' ');
+            return `${e.id || ''} ${e.title || ''} ${e.description || ''} ${cats}`.toLowerCase().includes(rawQuery);
+          })
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((e) => {
+        const id = String(e.id || '').trim();
+        const cats = (e.categories || []).map((c) => String(c?.title || '').trim()).filter(Boolean);
+        const latestGeo = Array.isArray(e.geometry) && e.geometry.length > 0 ? e.geometry[e.geometry.length - 1] : null;
+        const firstSourceUrl = e.sources?.find((s) => typeof s?.url === 'string' && s.url.startsWith('https://'))?.url;
+        return {
+          id,
+          title: String(e.title || id).trim(),
+          summary: [
+            cats.length > 0 ? `Categoria: ${cats.join(', ')}.` : '',
+            e.description ? String(e.description).replace(/\s+/g, ' ').trim() : '',
+            latestGeo?.date ? `Última observação: ${latestGeo.date.slice(0, 10)}.` : '',
+            typeof latestGeo?.magnitudeValue === 'number'
+              ? `Magnitude: ${latestGeo.magnitudeValue} ${latestGeo.magnitudeUnit || ''}.`
+              : '',
+          ].filter(Boolean).join(' ').slice(0, 900) || `Evento natural monitorado pelo NASA EONET (${id}).`,
+          authors: ['NASA Earth Observatory (EONET)'],
+          published: latestGeo?.date ? String(latestGeo.date).slice(0, 10) : '',
+          landingUrl: firstSourceUrl || 'https://eonet.gsfc.nasa.gov/',
+          keywords: ['NASA EONET', 'Eventos Naturais', 'Ciências da Terra', ...cats].filter(Boolean),
+          journal: 'NASA EONET Natural Events',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NASA EONET.' });
+    }
+  });
+
+  app.post('/api/repos/openfda_drug_shortages', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const skip = (page - 1) * perPage;
+    const targetUrl = new URL('https://api.fda.gov/drug/shortages.json');
+    if (rawQuery) {
+      targetUrl.searchParams.set('search', rawQuery);
+    }
+    targetUrl.searchParams.set('limit', String(perPage));
+    targetUrl.searchParams.set('skip', String(skip));
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (upstream.status === 404) {
+        res.json({ totalCount: 0, items: [] });
+        return;
+      }
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `openFDA Drug Shortages HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        meta?: { results?: { total?: number } };
+        results?: Array<{
+          package_ndc?: string;
+          generic_name?: string;
+          availability?: string;
+          status?: string;
+          initial_posting_date?: string;
+          update_type?: string;
+          therapeutic_category?: string[];
+          openfda?: { brand_name?: string[]; manufacturer_name?: string[]; application_number?: string[] };
+        }>;
+      };
+      const items = (data.results || []).slice(0, perPage).map((r, idx) => {
+        const ndc = String(r.package_ndc || `sh_${skip + idx}`).trim();
+        const name = String(r.generic_name || r.openfda?.brand_name?.[0] || ndc).trim();
+        const mfg = r.openfda?.manufacturer_name?.[0] || '';
+        const cats = Array.isArray(r.therapeutic_category) ? r.therapeutic_category.join(', ') : '';
+        return {
+          id: ndc,
+          title: `${name} (NDC ${ndc})`,
+          summary: [
+            r.availability ? `Disponibilidade: ${r.availability}.` : '',
+            r.status ? `Status: ${r.status}.` : '',
+            r.update_type ? `Atualização: ${r.update_type}.` : '',
+            mfg ? `Fabricante: ${mfg}.` : '',
+            cats ? `Categoria: ${cats}.` : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[contato omitido]')
+            .slice(0, 900),
+          authors: mfg ? [mfg] : ['U.S. FDA'],
+          published: r.initial_posting_date ? String(r.initial_posting_date).slice(0, 10) : '',
+          landingUrl: 'https://dps.fda.gov/drugshortages',
+          keywords: ['openFDA', 'Desabastecimento', 'Medicamentos', r.status || ''].filter(Boolean),
+          journal: 'openFDA Drug Shortages',
+        };
+      });
+      res.json({ totalCount: Number(data.meta?.results?.total || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar openFDA Drug Shortages.' });
+    }
+  });
+
+  app.post('/api/repos/noaa_kp_index', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 60).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json', {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NOAA Planetary K-index HTTP ${upstream.status}` });
+        return;
+      }
+      const list = (await upstream.json()) as Array<{
+        time_tag?: string;
+        Kp?: number;
+        a_running?: number;
+        station_count?: number;
+      }>;
+      const all = Array.isArray(list) ? [...list].reverse() : [];
+      const filtered = rawQuery
+        ? all.filter((e) => `${e.time_tag || ''} ${e.Kp ?? ''}`.toLowerCase().includes(rawQuery))
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((e) => {
+        const tag = String(e.time_tag || '').trim();
+        return {
+          id: tag,
+          title: `Índice Planetário Kp ${typeof e.Kp === 'number' ? e.Kp.toFixed(2) : 'N/D'} — ${tag.slice(0, 16).replace('T', ' ')} UTC`,
+          summary: [
+            typeof e.Kp === 'number' ? `Índice geomagnético Kp: ${e.Kp}.` : '',
+            typeof e.a_running === 'number' ? `Índice A móvel: ${e.a_running}.` : '',
+            typeof e.station_count === 'number' ? `Estações observadoras: ${e.station_count}.` : '',
+          ].filter(Boolean).join(' ').slice(0, 900),
+          authors: ['NOAA SWPC'],
+          published: tag ? tag.slice(0, 10) : '',
+          landingUrl: 'https://www.swpc.noaa.gov/products/planetary-k-index',
+          keywords: ['Kp Index', 'Geomagnético', 'NOAA', 'Clima Espacial'],
+          journal: 'NOAA Planetary K-index (Kp)',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NOAA Planetary K-index.' });
+    }
+  });
+
+  app.post('/api/repos/rxnav_drugs', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const query = rawQuery || 'aspirin';
+    const targetUrl = new URL('https://rxnav.nlm.nih.gov/REST/drugs.json');
+    targetUrl.searchParams.set('name', query);
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NIH RxNav HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        drugGroup?: {
+          conceptGroup?: Array<{
+            tty?: string;
+            conceptProperties?: Array<{ rxcui?: string; name?: string; synonym?: string; tty?: string }>;
+          }>;
+        };
+      };
+      const all = (data.drugGroup?.conceptGroup || []).flatMap((g) =>
+        (g.conceptProperties || []).map((cp) => ({
+          rxcui: String(cp.rxcui || '').trim(),
+          name: String(cp.name || '').trim(),
+          synonym: String(cp.synonym || '').trim(),
+          tty: String(cp.tty || g.tty || '').trim(),
+        })),
+      );
+      const start = (page - 1) * perPage;
+      const items = all.slice(start, start + perPage).map((cp) => ({
+        id: cp.rxcui,
+        title: cp.name ? `${cp.name} (RxCUI ${cp.rxcui})` : `RxCUI ${cp.rxcui}`,
+        summary: [
+          cp.synonym && cp.synonym !== cp.name ? `Sinônimo: ${cp.synonym}.` : '',
+          cp.tty ? `Tipo de conceito RxNorm (TTY): ${cp.tty}.` : '',
+          'Nomenclatura farmacológica normalizada mantida pela NIH/NLM.',
+        ].filter(Boolean).join(' ').slice(0, 900),
+        authors: ['NIH / NLM RxNorm (RxNav)'],
+        published: '',
+        landingUrl: `https://mor.nlm.nih.gov/RxNav/search?searchBy=RXCUI&searchTerm=${encodeURIComponent(cp.rxcui)}`,
+        keywords: ['RxNorm', 'RxNav', 'Medicamentos', 'NIH', 'NLM', cp.tty].filter(Boolean),
+        journal: 'NIH RxNav / RxNorm Drugs',
+      }));
+      res.json({ totalCount: all.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NIH RxNav.' });
+    }
+  });
+
+  app.post('/api/repos/nlm_icd11', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const query = rawQuery || 'diabetes';
+    const targetUrl = new URL('https://clinicaltables.nlm.nih.gov/api/icd11_codes/v3/search');
+    targetUrl.searchParams.set('terms', query);
+    targetUrl.searchParams.set('maxList', '200');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NLM ICD-11 HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as [number, string[], unknown, string[][]];
+      const totalCount = Number(data?.[0] || 0);
+      const rows = Array.isArray(data?.[3]) ? data[3] : [];
+      const start = (page - 1) * perPage;
+      const items = rows.slice(start, start + perPage).map((row) => {
+        const code = String(row?.[0] || '').trim();
+        const title = String(row?.[1] || '').trim();
+        const kind = String(row?.[2] || '').trim();
+        return {
+          id: code,
+          title: code && title ? `${title} (ICD-11 ${code})` : code || title,
+          summary: [
+            `Classificação Internacional de Doenças ICD-11 (OMS): ${title} (${code}).`,
+            kind ? `Tipo: ${kind}.` : '',
+          ].filter(Boolean).join(' ').slice(0, 900),
+          authors: ['OMS / NIH NLM Clinical Tables'],
+          published: '',
+          landingUrl: `https://icd.who.int/browse/2024-01/mms/en#search=${encodeURIComponent(code || title)}`,
+          keywords: ['ICD-11', 'CID-11', 'OMS', 'NLM', code].filter(Boolean),
+          journal: 'WHO ICD-11 Codes (NLM)',
+        };
+      });
+      res.json({ totalCount: totalCount || rows.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NLM ICD-11.' });
+    }
+  });
+
+  app.post('/api/repos/nlm_snps', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const query = rawQuery || 'rs1234';
+    const targetUrl = new URL('https://clinicaltables.nlm.nih.gov/api/snps/v3/search');
+    targetUrl.searchParams.set('terms', query);
+    targetUrl.searchParams.set('maxList', '200');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NLM dbSNP HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as [number, string[], unknown, string[][]];
+      const totalCount = Number(data?.[0] || 0);
+      const rows = Array.isArray(data?.[3]) ? data[3] : [];
+      const start = (page - 1) * perPage;
+      const items = rows.slice(start, start + perPage).map((row) => {
+        const rsId = String(row?.[0] || '').trim();
+        const chr = String(row?.[1] || '').trim();
+        const pos = String(row?.[2] || '').trim();
+        const alleles = String(row?.[3] || '').trim();
+        const gene = String(row?.[4] || '').trim();
+        return {
+          id: rsId,
+          title: gene ? `${rsId} — Gene ${gene}` : rsId,
+          summary: [
+            chr ? `Cromossomo: ${chr}.` : '',
+            pos ? `Posição: ${pos}.` : '',
+            alleles ? `Alelos: ${alleles}.` : '',
+            gene ? `Gene associado: ${gene}.` : '',
+          ].filter(Boolean).join(' ').slice(0, 900) || `Variante genética ${rsId} (NCBI dbSNP).`,
+          authors: ['NCBI dbSNP / NLM'],
+          published: '',
+          landingUrl: `https://www.ncbi.nlm.nih.gov/snp/${encodeURIComponent(rsId)}`,
+          keywords: ['dbSNP', 'Genética', 'Variantes', 'SNP', gene, chr].filter(Boolean),
+          journal: 'NCBI dbSNP Variants (NLM)',
+        };
+      });
+      res.json({ totalCount: totalCount || rows.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NLM dbSNP.' });
+    }
+  });
+
+  app.post('/api/repos/nlm_diseases', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const query = rawQuery || 'cancer';
+    const targetUrl = new URL('https://clinicaltables.nlm.nih.gov/api/disease_names/v3/search');
+    targetUrl.searchParams.set('terms', query);
+    targetUrl.searchParams.set('maxList', '200');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NLM Disease Names HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as [number, string[], unknown, string[][]];
+      const totalCount = Number(data?.[0] || 0);
+      const ids = Array.isArray(data?.[1]) ? data[1] : [];
+      const rows = Array.isArray(data?.[3]) ? data[3] : [];
+      const start = (page - 1) * perPage;
+      const items = rows.slice(start, start + perPage).map((row, idx) => {
+        const id = String(ids[start + idx] || idx).trim();
+        const name = String(row?.[0] || '').trim();
+        return {
+          id,
+          title: name ? `${name} (${id})` : id,
+          summary: `Condição/doença genética indexada no MedGen/NCBI (${id}): ${name}.`.slice(0, 900),
+          authors: ['NIH / NLM MedGen'],
+          published: '',
+          landingUrl: `https://www.ncbi.nlm.nih.gov/medgen/${encodeURIComponent(id)}`,
+          keywords: ['Doenças Genéticas', 'MedGen', 'NLM', 'NIH', id].filter(Boolean),
+          journal: 'NLM Genetic Disease Names',
+        };
+      });
+      res.json({ totalCount: totalCount || rows.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NLM Genetic Disease Names.' });
+    }
+  });
+
+  app.post('/api/repos/nlm_icd9dx', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const query = rawQuery || 'diabetes';
+    const targetUrl = new URL('https://clinicaltables.nlm.nih.gov/api/icd9cm_dx/v3/search');
+    targetUrl.searchParams.set('terms', query);
+    targetUrl.searchParams.set('maxList', '200');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NLM ICD-9-CM Dx HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as [number, string[], unknown, string[][]];
+      const totalCount = Number(data?.[0] || 0);
+      const rows = Array.isArray(data?.[3]) ? data[3] : [];
+      const start = (page - 1) * perPage;
+      const items = rows.slice(start, start + perPage).map((row) => {
+        const code = String(row?.[0] || '').trim();
+        const name = String(row?.[1] || '').trim();
+        return {
+          id: code,
+          title: code && name ? `${name} (ICD-9-CM ${code})` : code || name,
+          summary: `Classificação diagnóstica histórica ICD-9-CM ${code}: ${name}.`.slice(0, 900),
+          authors: ['NIH / NLM Clinical Tables'],
+          published: '',
+          landingUrl: `https://clinicaltables.nlm.nih.gov/apidoc/icd9cm_dx/v3/doc.html`,
+          keywords: ['ICD-9-CM', 'Diagnósticos', 'NLM', code].filter(Boolean),
+          journal: 'NLM ICD-9-CM Diagnoses',
+        };
+      });
+      res.json({ totalCount: totalCount || rows.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NLM ICD-9-CM Diagnoses.' });
+    }
+  });
+
+  app.post('/api/repos/nlm_icd9sg', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const query = rawQuery || 'heart';
+    const targetUrl = new URL('https://clinicaltables.nlm.nih.gov/api/icd9cm_sg/v3/search');
+    targetUrl.searchParams.set('terms', query);
+    targetUrl.searchParams.set('maxList', '200');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NLM ICD-9-CM Procedures HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as [number, string[], unknown, string[][]];
+      const totalCount = Number(data?.[0] || 0);
+      const rows = Array.isArray(data?.[3]) ? data[3] : [];
+      const start = (page - 1) * perPage;
+      const items = rows.slice(start, start + perPage).map((row) => {
+        const code = String(row?.[0] || '').trim();
+        const name = String(row?.[1] || '').trim();
+        return {
+          id: code,
+          title: code && name ? `${name} (ICD-9-CM ${code})` : code || name,
+          summary: `Procedimento cirúrgico/clínico codificado em ICD-9-CM ${code}: ${name}.`.slice(0, 900),
+          authors: ['NIH / NLM Clinical Tables'],
+          published: '',
+          landingUrl: `https://clinicaltables.nlm.nih.gov/apidoc/icd9cm_sg/v3/doc.html`,
+          keywords: ['ICD-9-CM', 'Procedimentos', 'NLM', code].filter(Boolean),
+          journal: 'NLM ICD-9-CM Procedures',
+        };
+      });
+      res.json({ totalCount: totalCount || rows.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NLM ICD-9-CM Procedures.' });
+    }
+  });
+
+  app.post('/api/repos/nlm_ucum', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const query = rawQuery || 'meter';
+    const targetUrl = new URL('https://clinicaltables.nlm.nih.gov/api/ucum/v3/search');
+    targetUrl.searchParams.set('terms', query);
+    targetUrl.searchParams.set('maxList', '200');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NLM UCUM HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as [number, string[], unknown, string[][]];
+      const totalCount = Number(data?.[0] || 0);
+      const rows = Array.isArray(data?.[3]) ? data[3] : [];
+      const start = (page - 1) * perPage;
+      const items = rows.slice(start, start + perPage).map((row) => {
+        const code = String(row?.[0] || '').trim();
+        const name = String(row?.[1] || '').trim();
+        return {
+          id: code,
+          title: name ? `${name} (${code})` : code,
+          summary: `Unidade científica padronizada no sistema UCUM (Unified Code for Units of Measure): ${code} — ${name}.`.slice(0, 900),
+          authors: ['Regenstrief / NLM UCUM'],
+          published: '',
+          landingUrl: 'https://ucum.org/ucum',
+          keywords: ['UCUM', 'Unidades Científicas', 'Metrologia', 'NLM', code].filter(Boolean),
+          journal: 'NLM UCUM Scientific Units',
+        };
+      });
+      res.json({ totalCount: totalCount || rows.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NLM UCUM.' });
+    }
+  });
+
+  app.post('/api/repos/datacite_clients', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 160) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const query = rawQuery || 'university';
+    const targetUrl = new URL('https://api.datacite.org/clients');
+    targetUrl.searchParams.set('query', query);
+    targetUrl.searchParams.set('page[number]', String(page));
+    targetUrl.searchParams.set('page[size]', String(perPage));
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `DataCite Clients HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        meta?: { total?: number };
+        data?: Array<{
+          id?: string;
+          attributes?: {
+            name?: string;
+            symbol?: string;
+            url?: string | null;
+            description?: string | null;
+            clientType?: string | null;
+            created?: string | null;
+          };
+        }>;
+      };
+      const items = (data.data || []).slice(0, perPage).map((c) => {
+        const id = String(c.id || '').trim();
+        const attr = c.attributes || {};
+        const name = String(attr.name || attr.symbol || id).trim();
+        const rawUrl = typeof attr.url === 'string' && attr.url.startsWith('https://') ? attr.url : '';
+        const desc = attr.description
+          ? String(attr.description)
+              .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[contato omitido]')
+              .replace(/\s+/g, ' ')
+              .trim()
+          : '';
+        return {
+          id,
+          title: attr.symbol ? `${name} (${attr.symbol})` : name,
+          summary: [
+            desc,
+            attr.clientType ? `Tipo: ${attr.clientType}.` : '',
+            'Repositório/cliente registrado no DataCite.',
+          ].filter(Boolean).join(' ').slice(0, 900),
+          authors: ['DataCite Repository Registry'],
+          published: attr.created ? String(attr.created).slice(0, 10) : '',
+          landingUrl: rawUrl || `https://commons.datacite.org/repositories/${encodeURIComponent(id)}`,
+          keywords: ['DataCite', 'Repositórios', 'DOI', attr.clientType || ''].filter(Boolean),
+          journal: 'DataCite Repositories & Clients',
+        };
+      });
+      res.json({ totalCount: Number(data.meta?.total || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar DataCite Repositories.' });
+    }
+  });
+
+  app.post('/api/repos/wb_sources', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const targetUrl = new URL('https://api.worldbank.org/v2/source');
+    targetUrl.searchParams.set('format', 'json');
+    targetUrl.searchParams.set('per_page', '150');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `World Bank Sources HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as [
+        unknown,
+        Array<{ id?: string; name?: string; code?: string; description?: string; lastupdated?: string; url?: string }>,
+      ];
+      const all = Array.isArray(data?.[1]) ? data[1] : [];
+      const filtered = rawQuery
+        ? all.filter((s) => `${s.name || ''} ${s.code || ''} ${s.description || ''}`.toLowerCase().includes(rawQuery))
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((s) => {
+        const id = String(s.id || '').trim();
+        const code = String(s.code || '').trim();
+        const name = String(s.name || id).trim();
+        const landing = typeof s.url === 'string' && s.url.startsWith('https://')
+          ? s.url
+          : 'https://datacatalog.worldbank.org/';
+        return {
+          id,
+          title: code ? `${name} (${code})` : name,
+          summary: [
+            s.description ? String(s.description).replace(/\s+/g, ' ').trim() : '',
+            s.lastupdated ? `Última atualização: ${s.lastupdated}.` : '',
+          ].filter(Boolean).join(' ').slice(0, 900) || `Base estatística oficial do Banco Mundial (${name}).`,
+          authors: ['World Bank Open Data'],
+          published: s.lastupdated ? String(s.lastupdated).slice(0, 10) : '',
+          landingUrl: landing,
+          keywords: ['Banco Mundial', 'World Bank', 'Estatísticas', code].filter(Boolean),
+          journal: 'World Bank Data Sources',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar World Bank Data Sources.' });
+    }
+  });
+
+  app.post('/api/repos/wb_topics', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const targetUrl = new URL('https://api.worldbank.org/v2/topic');
+    targetUrl.searchParams.set('format', 'json');
+    targetUrl.searchParams.set('per_page', '50');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `World Bank Topics HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as [
+        unknown,
+        Array<{ id?: string; value?: string; sourceNote?: string }>,
+      ];
+      const all = Array.isArray(data?.[1]) ? data[1] : [];
+      const filtered = rawQuery
+        ? all.filter((t) => `${t.value || ''} ${t.sourceNote || ''}`.toLowerCase().includes(rawQuery))
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((t) => {
+        const id = String(t.id || '').trim();
+        const title = String(t.value || id).trim();
+        return {
+          id,
+          title,
+          summary: String(t.sourceNote || `Tema de pesquisa econômica e desenvolvimento do Banco Mundial: ${title}.`)
+            .replace(/\s+/g, ' ')
+            .trim()
+            .slice(0, 900),
+          authors: ['World Bank Open Data'],
+          published: '',
+          landingUrl: `https://data.worldbank.org/topic/${encodeURIComponent(id)}`,
+          keywords: ['Banco Mundial', 'Temas de Pesquisa', 'Economia', title].filter(Boolean),
+          journal: 'World Bank Research Topics',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar World Bank Topics.' });
+    }
+  });
+
+  app.post('/api/repos/nih_rxclass', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const query = rawQuery || 'aspirin';
+    const targetUrl = new URL('https://rxnav.nlm.nih.gov/REST/rxclass/class/byDrugName.json');
+    targetUrl.searchParams.set('drugName', query);
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NIH RxClass HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        rxclassDrugInfoList?: {
+          rxclassDrugInfo?: Array<{
+            minConcept?: { rxcui?: string; name?: string };
+            rxclassMinConceptItem?: { classId?: string; className?: string; classType?: string };
+            rela?: string;
+            relaSource?: string;
+          }>;
+        };
+      };
+      const rawList = data.rxclassDrugInfoList?.rxclassDrugInfo || [];
+      const seen = new Set<string>();
+      const deduped = rawList.filter((entry) => {
+        const cid = entry.rxclassMinConceptItem?.classId || '';
+        const key = `${cid}:${entry.rxclassMinConceptItem?.className || ''}`;
+        if (!key || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      const start = (page - 1) * perPage;
+      const items = deduped.slice(start, start + perPage).map((entry) => {
+        const cid = String(entry.rxclassMinConceptItem?.classId || '').trim();
+        const cname = String(entry.rxclassMinConceptItem?.className || cid).trim();
+        const ctype = String(entry.rxclassMinConceptItem?.classType || '').trim();
+        const drug = String(entry.minConcept?.name || query).trim();
+        return {
+          id: cid || cname,
+          title: cid ? `${cname} (${cid})` : cname,
+          summary: [
+            `Classe farmacológica relacionada a "${drug}".`,
+            ctype ? `Tipo de classe: ${ctype}.` : '',
+            entry.rela ? `Relação: ${entry.rela}.` : '',
+            entry.relaSource ? `Fonte: ${entry.relaSource}.` : '',
+          ].filter(Boolean).join(' ').slice(0, 900),
+          authors: ['NIH / NLM RxClass'],
+          published: '',
+          landingUrl: `https://mor.nlm.nih.gov/RxNav/search?searchBy=RXCLASS&searchTerm=${encodeURIComponent(cid || cname)}`,
+          keywords: ['RxClass', 'Farmacologia', 'NIH', 'NLM', ctype].filter(Boolean),
+          journal: 'NIH RxClass Drug Classifications',
+        };
+      });
+      res.json({ totalCount: deduped.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NIH RxClass.' });
+    }
+  });
+
+  app.post('/api/repos/nlm_cosmic', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const query = rawQuery || 'BRAF';
+    const targetUrl = new URL('https://clinicaltables.nlm.nih.gov/api/cosmic/v3/search');
+    targetUrl.searchParams.set('terms', query);
+    targetUrl.searchParams.set('maxList', '200');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NLM COSMIC HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as [number, string[], unknown, string[][]];
+      const totalCount = Number(data?.[0] || 0);
+      const rows = Array.isArray(data?.[3]) ? data[3] : [];
+      const start = (page - 1) * perPage;
+      const items = rows.slice(start, start + perPage).map((row) => {
+        const id = String(row?.[0] || '').trim();
+        const gene = String(row?.[1] || '').trim();
+        const cds = String(row?.[2] || '').trim();
+        const aa = String(row?.[3] || '').trim();
+        return {
+          id,
+          title: gene ? `${gene} — ${id}` : id,
+          summary: [
+            `Mutação somática catalogada no COSMIC (${id}).`,
+            gene ? `Gene: ${gene}.` : '',
+            cds && cds !== 'c.?' ? `Alteração CDS: ${cds}.` : '',
+            aa && aa !== 'p.?' ? `Alteração proteica: ${aa}.` : '',
+          ].filter(Boolean).join(' ').slice(0, 900),
+          authors: ['Wellcome Sanger COSMIC / NLM'],
+          published: '',
+          landingUrl: `https://cancer.sanger.ac.uk/cosmic/search?q=${encodeURIComponent(id || gene)}`,
+          keywords: ['COSMIC', 'Oncologia', 'Mutações', 'Genômica', gene].filter(Boolean),
+          journal: 'COSMIC Cancer Mutations (NLM)',
+        };
+      });
+      res.json({ totalCount: totalCount || rows.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar COSMIC (NLM).' });
+    }
+  });
+
+  app.post('/api/repos/nlm_refseqs', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const query = rawQuery || 'NM_000';
+    const targetUrl = new URL('https://clinicaltables.nlm.nih.gov/api/refseqs/v3/search');
+    targetUrl.searchParams.set('terms', query);
+    targetUrl.searchParams.set('maxList', '200');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NLM RefSeqs HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as [number, string[], unknown, string[][]];
+      const totalCount = Number(data?.[0] || 0);
+      const rows = Array.isArray(data?.[3]) ? data[3] : [];
+      const start = (page - 1) * perPage;
+      const items = rows.slice(start, start + perPage).map((row) => {
+        const mrna = String(row?.[0] || '').trim();
+        const gene = String(row?.[1] || '').trim();
+        const prot = String(row?.[2] || '').trim();
+        const chr = String(row?.[3] || '').trim();
+        return {
+          id: mrna,
+          title: gene ? `${mrna} — Gene ${gene}` : mrna,
+          summary: [
+            `Sequência de referência NCBI RefSeq: ${mrna}.`,
+            gene ? `Gene: ${gene}.` : '',
+            prot ? `Proteína correspondente: ${prot}.` : '',
+            chr ? `Cromossomo (RefSeq): ${chr}.` : '',
+          ].filter(Boolean).join(' ').slice(0, 900),
+          authors: ['NCBI RefSeq / NLM'],
+          published: '',
+          landingUrl: `https://www.ncbi.nlm.nih.gov/nuccore/${encodeURIComponent(mrna)}`,
+          keywords: ['RefSeq', 'Transcritos', 'NCBI', 'NLM', gene].filter(Boolean),
+          journal: 'NCBI RefSeq Transcripts (NLM)',
+        };
+      });
+      res.json({ totalCount: totalCount || rows.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NCBI RefSeqs (NLM).' });
+    }
+  });
+
+  app.post('/api/repos/nlm_hcpcs', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const query = rawQuery || 'wheelchair';
+    const targetUrl = new URL('https://clinicaltables.nlm.nih.gov/api/hcpcs/v3/search');
+    targetUrl.searchParams.set('terms', query);
+    targetUrl.searchParams.set('maxList', '200');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NLM HCPCS HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as [number, string[], unknown, string[][]];
+      const totalCount = Number(data?.[0] || 0);
+      const rows = Array.isArray(data?.[3]) ? data[3] : [];
+      const start = (page - 1) * perPage;
+      const items = rows.slice(start, start + perPage).map((row) => {
+        const code = String(row?.[0] || '').trim();
+        const desc = String(row?.[1] || '').trim();
+        return {
+          id: code,
+          title: desc ? `${desc} (HCPCS ${code})` : `HCPCS ${code}`,
+          summary: `Código padronizado de procedimentos e insumos médicos HCPCS ${code}: ${desc}.`.slice(0, 900),
+          authors: ['CMS / NIH NLM Clinical Tables'],
+          published: '',
+          landingUrl: 'https://clinicaltables.nlm.nih.gov/apidoc/hcpcs/v3/doc.html',
+          keywords: ['HCPCS', 'Códigos Médicos', 'NLM', code].filter(Boolean),
+          journal: 'NLM HCPCS Medical Codes',
+        };
+      });
+      res.json({ totalCount: totalCount || rows.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NLM HCPCS.' });
+    }
+  });
+
+  app.post('/api/repos/nlm_procedures', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const query = rawQuery || 'biopsy';
+    const targetUrl = new URL('https://clinicaltables.nlm.nih.gov/api/procedures/v3/search');
+    targetUrl.searchParams.set('terms', query);
+    targetUrl.searchParams.set('maxList', '200');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NLM Procedures HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as [number, string[], unknown, string[][]];
+      const totalCount = Number(data?.[0] || 0);
+      const ids = Array.isArray(data?.[1]) ? data[1] : [];
+      const rows = Array.isArray(data?.[3]) ? data[3] : [];
+      const start = (page - 1) * perPage;
+      const items = rows.slice(start, start + perPage).map((row, idx) => {
+        const id = String(ids[start + idx] || idx).trim();
+        const name = String(row?.[0] || '').trim();
+        return {
+          id,
+          title: name ? `${name} (${id})` : id,
+          summary: `Procedimento médico catalogado pela National Library of Medicine (NIH/NLM): ${name}.`.slice(0, 900),
+          authors: ['NIH / NLM Clinical Tables'],
+          published: '',
+          landingUrl: `https://medlineplus.gov/search/?query=${encodeURIComponent(name || query)}`,
+          keywords: ['Procedimentos Médicos', 'NLM', 'NIH', id].filter(Boolean),
+          journal: 'NLM Clinical Procedures',
+        };
+      });
+      res.json({ totalCount: totalCount || rows.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NLM Clinical Procedures.' });
+    }
+  });
+
+  app.post('/api/repos/nlm_cyto', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const query = rawQuery || '17q21';
+    const targetUrl = new URL('https://clinicaltables.nlm.nih.gov/api/cytogenetic_locs/v3/search');
+    targetUrl.searchParams.set('terms', query);
+    targetUrl.searchParams.set('maxList', '200');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NLM Cytogenetic HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as [number, string[], unknown, string[][]];
+      const totalCount = Number(data?.[0] || 0);
+      const rows = Array.isArray(data?.[3]) ? data[3] : [];
+      const start = (page - 1) * perPage;
+      const items = rows.slice(start, start + perPage).map((row) => {
+        const loc = String(row?.[0] || '').trim();
+        return {
+          id: loc,
+          title: `Lócus Citogenético ${loc}`,
+          summary: `Banda/localização cromossômica humana padronizada (${loc}) catalogada na base NIH/NLM Cytogenetic Locations.`.slice(0, 900),
+          authors: ['NIH / NLM Clinical Tables'],
+          published: '',
+          landingUrl: `https://www.ncbi.nlm.nih.gov/gene/?term=${encodeURIComponent(`${loc}[map]`)}`,
+          keywords: ['Citogenética', 'Cromossomos', 'Genética', 'NLM', loc].filter(Boolean),
+          journal: 'NLM Cytogenetic Locations',
+        };
+      });
+      res.json({ totalCount: totalCount || rows.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NLM Cytogenetic Locations.' });
+    }
+  });
+
+  app.post('/api/repos/openfda_tobacco_problem', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const skip = (page - 1) * perPage;
+    const targetUrl = new URL('https://api.fda.gov/tobacco/problem.json');
+    if (rawQuery) {
+      targetUrl.searchParams.set('search', rawQuery);
+    }
+    targetUrl.searchParams.set('limit', String(perPage));
+    targetUrl.searchParams.set('skip', String(skip));
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (upstream.status === 404) {
+        res.json({ totalCount: 0, items: [] });
+        return;
+      }
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `openFDA Tobacco Problem HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        meta?: { results?: { total?: number } };
+        results?: Array<{
+          report_id?: number | string;
+          date_submitted?: string;
+          reported_health_problems?: string[];
+          reported_product_problems?: string[];
+          tobacco_products?: string[];
+        }>;
+      };
+      const items = (data.results || []).slice(0, perPage).map((r, idx) => {
+        const id = String(r.report_id ?? `tob_${skip + idx}`).trim();
+        const products = Array.isArray(r.tobacco_products) ? r.tobacco_products.slice(0, 2).join('; ') : '';
+        const health = Array.isArray(r.reported_health_problems) ? r.reported_health_problems.slice(0, 4).join(', ') : '';
+        const prodProb = Array.isArray(r.reported_product_problems) ? r.reported_product_problems.slice(0, 4).join(', ') : '';
+        return {
+          id,
+          title: `Relatório de Tabaco openFDA #${id}`,
+          summary: [
+            products ? `Produto(s): ${products.slice(0, 240)}.` : '',
+            health ? `Problemas de saúde relatados: ${health}.` : '',
+            prodProb ? `Problemas no produto: ${prodProb}.` : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[contato omitido]')
+            .slice(0, 900),
+          authors: ['U.S. FDA Center for Tobacco Products'],
+          published: r.date_submitted ? String(r.date_submitted).slice(0, 10) : '',
+          landingUrl: 'https://open.fda.gov/apis/tobacco/problem/',
+          keywords: ['openFDA', 'Tabaco', 'Saúde Pública', 'FDA'],
+          journal: 'openFDA Tobacco Problem Reports',
+        };
+      });
+      res.json({ totalCount: Number(data.meta?.results?.total || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar openFDA Tobacco Problem Reports.' });
+    }
+  });
+
+  app.post('/api/repos/noaa_goes_xray', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 60).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://services.swpc.noaa.gov/json/goes/primary/xrays-6-hour.json', {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NOAA GOES X-ray HTTP ${upstream.status}` });
+        return;
+      }
+      const list = (await upstream.json()) as Array<{
+        time_tag?: string;
+        satellite?: number;
+        flux?: number;
+        observed_flux?: number;
+        energy?: string;
+      }>;
+      const all = Array.isArray(list) ? [...list].reverse() : [];
+      const filtered = rawQuery
+        ? all.filter((e) => `${e.time_tag || ''} ${e.energy || ''} GOES-${e.satellite ?? ''}`.toLowerCase().includes(rawQuery))
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((e, idx) => {
+        const tag = String(e.time_tag || '').trim();
+        const energy = String(e.energy || '').trim();
+        const sat = e.satellite ? `GOES-${e.satellite}` : 'GOES';
+        return {
+          id: `${sat}_${tag}_${energy}_${start + idx}`,
+          title: `Fluxo de Raios X Solares (${sat}) — ${tag.slice(0, 16).replace('T', ' ')} UTC`,
+          summary: [
+            energy ? `Faixa de energia: ${energy}.` : '',
+            typeof e.flux === 'number' ? `Fluxo corrigido: ${e.flux.toExponential(2)} W/m².` : '',
+            typeof e.observed_flux === 'number' ? `Fluxo observado: ${e.observed_flux.toExponential(2)} W/m².` : '',
+          ].filter(Boolean).join(' ').slice(0, 900),
+          authors: [`NOAA SWPC (${sat})`],
+          published: tag ? tag.slice(0, 10) : '',
+          landingUrl: 'https://www.swpc.noaa.gov/products/goes-x-ray-flux',
+          keywords: ['GOES', 'Raios X Solares', 'NOAA', 'Clima Espacial', sat],
+          journal: 'NOAA GOES Solar X-ray Flux',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NOAA GOES X-ray Flux.' });
+    }
+  });
+
+  app.post('/api/repos/nasa_donki_hss', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const targetUrl = new URL('https://ccmc.gsfc.nasa.gov/DONKI/WS/get/HSS');
+    targetUrl.searchParams.set('startDate', '2024-04-01');
+    targetUrl.searchParams.set('endDate', '2024-05-30');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NASA DONKI HSS HTTP ${upstream.status}` });
+        return;
+      }
+      const list = (await upstream.json()) as Array<{
+        hssID?: string;
+        eventTime?: string;
+        link?: string;
+        instruments?: Array<{ displayName?: string }>;
+        linkedEvents?: Array<{ activityID?: string }>;
+      }>;
+      const all = Array.isArray(list) ? list : [];
+      const filtered = rawQuery
+        ? all.filter((e) => {
+            const inst = (e.instruments || []).map((i) => i?.displayName || '').join(' ');
+            return `${e.hssID || ''} ${e.eventTime || ''} ${inst}`.toLowerCase().includes(rawQuery);
+          })
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((e) => {
+        const id = String(e.hssID || '').trim();
+        const inst = (e.instruments || []).map((i) => String(i?.displayName || '').trim()).filter(Boolean).slice(0, 3);
+        const linked = (e.linkedEvents || []).map((l) => String(l?.activityID || '').trim()).filter(Boolean).slice(0, 3);
+        const landingUrl =
+          typeof e.link === 'string' && e.link.startsWith('https://')
+            ? e.link
+            : 'https://ccmc.gsfc.nasa.gov/tools/DONKI/';
+        return {
+          id,
+          title: `Corrente Solar de Alta Velocidade ${id}`,
+          summary: [
+            e.eventTime ? `Evento (UTC): ${e.eventTime}.` : '',
+            inst.length > 0 ? `Instrumentos: ${inst.join(', ')}.` : '',
+            linked.length > 0 ? `Eventos associados: ${linked.join(', ')}.` : '',
+          ].filter(Boolean).join(' ').slice(0, 900),
+          authors: ['NASA CCMC DONKI'],
+          published: e.eventTime ? String(e.eventTime).slice(0, 10) : '',
+          landingUrl,
+          keywords: ['HSS', 'Vento Solar', 'NASA DONKI', 'Clima Espacial'],
+          journal: 'NASA DONKI High-Speed Streams',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NASA DONKI HSS.' });
+    }
+  });
+
+  app.post('/api/repos/noaa_goes_protons', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://services.swpc.noaa.gov/json/goes/primary/integral-protons-6-hour.json', {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NOAA GOES Protons HTTP ${upstream.status}` });
+        return;
+      }
+      const list = (await upstream.json()) as Array<{
+        time_tag?: string;
+        satellite?: number;
+        flux?: number;
+        energy?: string;
+      }>;
+      const all = Array.isArray(list) ? [...list].reverse() : [];
+      const filtered = rawQuery
+        ? all.filter((p) => `${p.energy || ''} ${p.time_tag || ''} goes-${p.satellite || ''}`.toLowerCase().includes(rawQuery))
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((p) => {
+        const ts = String(p.time_tag || '').trim();
+        const energy = String(p.energy || '').trim();
+        return {
+          id: `${p.satellite || 'goes'}_${energy.replace(/[^0-9A-Za-z]/g, '')}_${ts.replace(/[^0-9]/g, '')}`,
+          title: `Fluxo de Prótons Solares GOES-${p.satellite || '?'} (${energy || 'N/A'}) — ${ts.slice(0, 16).replace('T', ' ')}`,
+          summary: [
+            ts ? `Medição (UTC): ${ts}.` : '',
+            energy ? `Faixa de energia: ${energy}.` : '',
+            typeof p.flux === 'number' ? `Fluxo integral: ${p.flux.toExponential(3)} p/cm²·s·sr.` : '',
+          ].filter(Boolean).join(' ').slice(0, 900),
+          authors: ['NOAA SWPC'],
+          published: ts ? ts.slice(0, 10) : '',
+          landingUrl: 'https://www.swpc.noaa.gov/products/goes-proton-flux',
+          keywords: ['Prótons Solares', 'GOES', 'Radiação Espacial', 'NOAA SWPC'],
+          journal: 'NOAA GOES Integral Protons Flux',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NOAA GOES Protons.' });
+    }
+  });
+
+  app.post('/api/repos/gdc_projects', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const targetUrl = new URL('https://api.gdc.cancer.gov/projects');
+    targetUrl.searchParams.set('size', '200');
+    targetUrl.searchParams.set('format', 'json');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NCI GDC HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        data?: {
+          hits?: Array<{
+            id?: string;
+            project_id?: string;
+            name?: string;
+            primary_site?: string[];
+            disease_type?: string[];
+            state?: string;
+          }>;
+        };
+      };
+      const all = Array.isArray(data.data?.hits) ? data.data.hits : [];
+      const filtered = rawQuery
+        ? all.filter((p) => {
+            const sites = (p.primary_site || []).join(' ');
+            const diseases = (p.disease_type || []).join(' ');
+            return `${p.project_id || ''} ${p.name || ''} ${sites} ${diseases}`.toLowerCase().includes(rawQuery);
+          })
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((p) => {
+        const id = String(p.project_id || p.id || '').trim();
+        const sites = (Array.isArray(p.primary_site) ? p.primary_site : []).filter(Boolean).slice(0, 4);
+        const diseases = (Array.isArray(p.disease_type) ? p.disease_type : []).filter(Boolean).slice(0, 4);
+        return {
+          id,
+          title: `${id} — ${String(p.name || 'Projeto Oncológico GDC').trim()}`,
+          summary: [
+            sites.length > 0 ? `Sítio primário: ${sites.join(', ')}.` : '',
+            diseases.length > 0 ? `Tipos de doença: ${diseases.join(', ')}.` : '',
+            p.state ? `Status: ${p.state}.` : '',
+          ].filter(Boolean).join(' ').slice(0, 900) || 'Projeto de genômica do câncer no NCI Genomic Data Commons.',
+          authors: ['NCI Genomic Data Commons'],
+          published: '',
+          landingUrl: `https://portal.gdc.cancer.gov/projects/${encodeURIComponent(id)}`,
+          keywords: ['Genômica do Câncer', 'NCI GDC', 'Oncologia', ...sites.slice(0, 2)],
+          journal: 'NCI Genomic Data Commons',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NCI GDC Projects.' });
+    }
+  });
+
+  app.post('/api/repos/cbioportal_studies', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const targetUrl = new URL('https://www.cbioportal.org/api/studies');
+    targetUrl.searchParams.set('projection', 'SUMMARY');
+    targetUrl.searchParams.set('pageSize', '600');
+    if (rawQuery) targetUrl.searchParams.set('keyword', rawQuery);
+    const stripHtml = (s: string) => s.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `cBioPortal HTTP ${upstream.status}` });
+        return;
+      }
+      const list = (await upstream.json()) as Array<{
+        studyId?: string;
+        name?: string;
+        description?: string;
+        cancerTypeId?: string;
+        allSampleCount?: number;
+        referenceGenome?: string;
+        importDate?: string;
+      }>;
+      const all = Array.isArray(list) ? list : [];
+      const start = (page - 1) * perPage;
+      const items = all.slice(start, start + perPage).map((s) => {
+        const id = String(s.studyId || '').trim();
+        const desc = s.description ? stripHtml(String(s.description)) : '';
+        return {
+          id,
+          title: stripHtml(String(s.name || id || 'Estudo cBioPortal')),
+          summary: [
+            desc,
+            s.cancerTypeId ? `Tipo de câncer: ${s.cancerTypeId}.` : '',
+            typeof s.allSampleCount === 'number' ? `Amostras: ${s.allSampleCount}.` : '',
+            s.referenceGenome ? `Genoma de referência: ${s.referenceGenome}.` : '',
+          ].filter(Boolean).join(' ').slice(0, 900),
+          authors: ['cBioPortal for Cancer Genomics'],
+          published: s.importDate ? String(s.importDate).slice(0, 10) : '',
+          landingUrl: `https://www.cbioportal.org/study/summary?id=${encodeURIComponent(id)}`,
+          keywords: ['cBioPortal', 'Genômica', 'Oncologia', ...(s.cancerTypeId ? [String(s.cancerTypeId)] : [])],
+          journal: 'cBioPortal Cancer Genomics',
+        };
+      });
+      res.json({ totalCount: all.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar cBioPortal Studies.' });
+    }
+  });
+
+  app.post('/api/repos/jpl_cad', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const targetUrl = new URL('https://ssd-api.jpl.nasa.gov/cad.api');
+    targetUrl.searchParams.set('limit', '150');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NASA JPL CAD HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as { fields?: string[]; data?: string[][] };
+      const fields = Array.isArray(data.fields) ? data.fields : [];
+      const rows = Array.isArray(data.data) ? data.data : [];
+      const idx = (name: string) => fields.indexOf(name);
+      const filtered = rawQuery
+        ? rows.filter((r) => `${r[idx('des')] || ''} ${r[idx('cd')] || ''}`.toLowerCase().includes(rawQuery))
+        : rows;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((r) => {
+        const des = String(r[idx('des')] || '').trim();
+        const cd = String(r[idx('cd')] || '').trim();
+        const dist = String(r[idx('dist')] || '').trim();
+        const vRel = String(r[idx('v_rel')] || '').trim();
+        const h = String(r[idx('h')] || '').trim();
+        const distNum = Number(dist);
+        const distLabel = Number.isFinite(distNum) ? `${distNum.toFixed(5)} UA` : dist;
+        const vNum = Number(vRel);
+        const vLabel = Number.isFinite(vNum) ? `${vNum.toFixed(2)} km/s` : vRel;
+        return {
+          id: `${des}_${cd}`.replace(/\s+/g, '_'),
+          title: `Aproximação de Asteroide/Cometa: ${des}`,
+          summary: [
+            cd ? `Data (UTC): ${cd}.` : '',
+            distLabel ? `Distância nominal: ${distLabel}.` : '',
+            vLabel ? `Velocidade relativa: ${vLabel}.` : '',
+            h ? `Magnitude absoluta (H): ${h}.` : '',
+          ].filter(Boolean).join(' ').slice(0, 900),
+          authors: ['NASA JPL CNEOS'],
+          published: cd ? cd.slice(0, 11) : '',
+          landingUrl: `https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=${encodeURIComponent(des)}`,
+          keywords: ['Asteroide', 'Close Approach', 'NASA JPL', 'Astronomia'],
+          journal: 'NASA JPL Close-Approach Data',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NASA JPL CAD.' });
+    }
+  });
+
+  app.post('/api/repos/jpl_fireball', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const targetUrl = new URL('https://ssd-api.jpl.nasa.gov/fireball.api');
+    targetUrl.searchParams.set('limit', '150');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NASA JPL Fireball HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as { fields?: string[]; data?: Array<Array<string | null>> };
+      const fields = Array.isArray(data.fields) ? data.fields : [];
+      const rows = Array.isArray(data.data) ? data.data : [];
+      const idx = (name: string) => fields.indexOf(name);
+      const filtered = rawQuery
+        ? rows.filter((r) => r.map((v) => v || '').join(' ').toLowerCase().includes(rawQuery))
+        : rows;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((r) => {
+        const dt = String(r[idx('date')] || '').trim();
+        const energy = String(r[idx('energy')] || '').trim();
+        const impE = String(r[idx('impact-e')] || '').trim();
+        const lat = r[idx('lat')] ? `${r[idx('lat')]}° ${r[idx('lat-dir')] || ''}`.trim() : '';
+        const lon = r[idx('lon')] ? `${r[idx('lon')]}° ${r[idx('lon-dir')] || ''}`.trim() : '';
+        const alt = String(r[idx('alt')] || '').trim();
+        const vel = String(r[idx('vel')] || '').trim();
+        return {
+          id: dt.replace(/[^0-9]/g, '') || 'fireball',
+          title: `Bólido / Meteoro Registrado — ${dt}`,
+          summary: [
+            lat && lon ? `Localização: ${lat}, ${lon}.` : '',
+            alt ? `Altitude: ${alt} km.` : '',
+            vel ? `Velocidade: ${vel} km/s.` : '',
+            energy ? `Energia irradiada: ${energy} ×10¹⁰ J.` : '',
+            impE ? `Energia de impacto: ${impE} kt TNT.` : '',
+          ].filter(Boolean).join(' ').slice(0, 900),
+          authors: ['NASA JPL CNEOS'],
+          published: dt ? dt.slice(0, 10) : '',
+          landingUrl: 'https://cneos.jpl.nasa.gov/fireballs/',
+          keywords: ['Bólido', 'Meteoro', 'NASA JPL', 'Ciências Planetárias'],
+          journal: 'NASA JPL Fireball Data',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NASA JPL Fireball.' });
+    }
+  });
+
+  app.post('/api/repos/jpl_sentry', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://ssd-api.jpl.nasa.gov/sentry.api', {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NASA JPL Sentry HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        data?: Array<{
+          id?: string;
+          des?: string;
+          fullname?: string;
+          range?: string;
+          diameter?: string;
+          ip?: string;
+          ps_max?: string;
+          ts_max?: string;
+          n_imp?: number;
+          last_obs?: string;
+          v_inf?: string;
+        }>;
+      };
+      const all = Array.isArray(data.data) ? data.data : [];
+      const filtered = rawQuery
+        ? all.filter((o) => `${o.des || ''} ${o.fullname || ''} ${o.range || ''}`.toLowerCase().includes(rawQuery))
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((o) => {
+        const des = String(o.des || o.id || '').trim();
+        return {
+          id: String(o.id || des).trim(),
+          title: `Objeto Monitorado Sentry: ${String(o.fullname || des).trim()}`,
+          summary: [
+            o.range ? `Janela de impacto potencial: ${o.range}.` : '',
+            o.diameter ? `Diâmetro estimado: ${o.diameter} km.` : '',
+            o.ip ? `Probabilidade acumulada (IP): ${o.ip}.` : '',
+            o.ps_max ? `Escala Palermo máx.: ${o.ps_max}.` : '',
+            o.ts_max ? `Escala Torino máx.: ${o.ts_max}.` : '',
+            typeof o.n_imp === 'number' ? `Cenários analisados: ${o.n_imp}.` : '',
+            o.v_inf ? `Velocidade infinita: ${o.v_inf} km/s.` : '',
+          ].filter(Boolean).join(' ').slice(0, 900),
+          authors: ['NASA JPL CNEOS Sentry'],
+          published: o.last_obs ? String(o.last_obs).slice(0, 10) : '',
+          landingUrl: `https://cneos.jpl.nasa.gov/sentry/details.html#?des=${encodeURIComponent(des)}`,
+          keywords: ['Sentry', 'Defesa Planetária', 'NEO', 'NASA JPL'],
+          journal: 'NASA JPL Sentry Impact Risk',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NASA JPL Sentry.' });
+    }
+  });
+
+  app.post('/api/repos/ll2_launches', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const targetUrl = new URL('https://ll.thespacedevs.com/2.2.0/launch/');
+    if (rawQuery) targetUrl.searchParams.set('search', rawQuery);
+    targetUrl.searchParams.set('limit', String(perPage));
+    targetUrl.searchParams.set('offset', String((page - 1) * perPage));
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `Launch Library 2 HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        count?: number;
+        results?: Array<{
+          id?: string;
+          name?: string;
+          net?: string;
+          slug?: string;
+          status?: { name?: string };
+          launch_service_provider?: { name?: string };
+          mission?: { name?: string; description?: string; type?: string };
+          pad?: { name?: string; location?: { name?: string } };
+        }>;
+      };
+      const items = (Array.isArray(data.results) ? data.results : []).map((l) => {
+        const id = String(l.id || '').trim();
+        const agency = l.launch_service_provider?.name ? String(l.launch_service_provider.name).trim() : '';
+        const padLoc = [l.pad?.name, l.pad?.location?.name].filter(Boolean).join(', ');
+        return {
+          id,
+          title: String(l.name || 'Lançamento Espacial').trim(),
+          summary: [
+            l.mission?.description ? String(l.mission.description).trim() : '',
+            l.status?.name ? `Status: ${l.status.name}.` : '',
+            padLoc ? `Base: ${padLoc}.` : '',
+          ].filter(Boolean).join(' ').slice(0, 900) || 'Registro de missão e lançamento espacial.',
+          authors: [agency || 'The Space Devs'],
+          published: l.net ? String(l.net).slice(0, 10) : '',
+          landingUrl: l.slug ? `https://thespacedevs.com/launch/${encodeURIComponent(l.slug)}` : 'https://thespacedevs.com/llapi',
+          keywords: ['Lançamento Espacial', 'Aeroespacial', ...(l.mission?.type ? [String(l.mission.type)] : [])],
+          journal: 'Spaceflight Launch Library 2',
+        };
+      });
+      res.json({ totalCount: Number(data.count || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Launch Library 2.' });
+    }
+  });
+
+  app.post('/api/repos/vam_objects', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const targetUrl = new URL('https://api.vam.ac.uk/v2/objects/search');
+    targetUrl.searchParams.set('q', rawQuery || 'science');
+    targetUrl.searchParams.set('page', String(page));
+    targetUrl.searchParams.set('page_size', String(perPage));
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `V&A Museum HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        info?: { record_count?: number };
+        records?: Array<{
+          systemNumber?: string;
+          objectType?: string;
+          _primaryTitle?: string;
+          _primaryMaker?: { name?: string };
+          _primaryDate?: string;
+          _primaryPlace?: string;
+        }>;
+      };
+      const items = (Array.isArray(data.records) ? data.records : []).map((r) => {
+        const id = String(r.systemNumber || '').trim();
+        const title = String(r._primaryTitle || r.objectType || id || 'Objeto V&A').trim();
+        const maker = String(r._primaryMaker?.name || '').trim();
+        return {
+          id,
+          title,
+          summary: [
+            r.objectType ? `Tipo: ${r.objectType}.` : '',
+            r._primaryDate ? `Data: ${r._primaryDate}.` : '',
+            r._primaryPlace ? `Origem: ${r._primaryPlace}.` : '',
+            id ? `Registro: ${id}.` : '',
+          ].filter(Boolean).join(' ').slice(0, 900) || 'Item do acervo histórico do Victoria and Albert Museum.',
+          authors: [maker || 'Victoria and Albert Museum'],
+          published: r._primaryDate ? String(r._primaryDate).slice(0, 20) : '',
+          landingUrl: id ? `https://collections.vam.ac.uk/item/${encodeURIComponent(id)}/` : 'https://collections.vam.ac.uk/',
+          keywords: ['Acervo Museológico', 'História', 'V&A Museum', ...(r.objectType ? [String(r.objectType)] : [])],
+          journal: 'Victoria and Albert Museum',
+        };
+      });
+      res.json({ totalCount: Number(data.info?.record_count || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar V&A Museum.' });
+    }
+  });
+
+  app.post('/api/repos/openfda_dev_recall', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const targetUrl = new URL('https://api.fda.gov/device/recall.json');
+    if (rawQuery) targetUrl.searchParams.set('search', rawQuery);
+    targetUrl.searchParams.set('limit', String(perPage));
+    targetUrl.searchParams.set('skip', String((page - 1) * perPage));
+    const stripEmail = (s: string) => s.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '[redacted]');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (upstream.status === 404) {
+        res.json({ totalCount: 0, items: [] });
+        return;
+      }
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `openFDA Device Recall HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        meta?: { results?: { total?: number } };
+        results?: Array<{
+          cfres_id?: string;
+          product_res_number?: string;
+          event_date_initiated?: string;
+          recall_status?: string;
+          recalling_firm?: string;
+          product_description?: string;
+          reason_for_recall?: string;
+          product_code?: string;
+        }>;
+      };
+      const items = (Array.isArray(data.results) ? data.results : []).map((r, idx) => {
+        const id = String(r.cfres_id || r.product_res_number || `dev_recall_${page}_${idx}`).trim();
+        const desc = stripEmail(String(r.product_description || '').trim());
+        const reason = stripEmail(String(r.reason_for_recall || '').trim());
+        return {
+          id,
+          title: stripEmail(`${r.product_res_number ? `[${r.product_res_number}] ` : ''}${desc.slice(0, 120) || 'Recall de Dispositivo Médico'}`),
+          summary: [
+            reason ? `Motivo: ${reason}` : '',
+            r.recalling_firm ? `Empresa: ${stripEmail(String(r.recalling_firm))}.` : '',
+            r.recall_status ? `Status: ${r.recall_status}.` : '',
+            r.product_code ? `Código do produto: ${r.product_code}.` : '',
+          ].filter(Boolean).join(' ').slice(0, 900),
+          authors: [stripEmail(String(r.recalling_firm || 'U.S. FDA'))],
+          published: r.event_date_initiated ? String(r.event_date_initiated).slice(0, 10) : '',
+          landingUrl: r.cfres_id
+            ? `https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfres/res.cfm?id=${encodeURIComponent(String(r.cfres_id))}`
+            : 'https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfres/res.cfm',
+          keywords: ['Recall', 'Dispositivos Médicos', 'openFDA', 'Segurança Sanitária'],
+          journal: 'openFDA Device Recall Database',
+        };
+      });
+      res.json({ totalCount: Number(data.meta?.results?.total || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar openFDA Device Recalls.' });
+    }
+  });
+
+  app.post('/api/repos/openfda_nsde', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const targetUrl = new URL('https://api.fda.gov/other/nsde.json');
+    if (rawQuery) targetUrl.searchParams.set('search', `proprietary_name:${rawQuery}`);
+    targetUrl.searchParams.set('limit', String(perPage));
+    targetUrl.searchParams.set('skip', String((page - 1) * perPage));
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (upstream.status === 404) {
+        res.json({ totalCount: 0, items: [] });
+        return;
+      }
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `openFDA NSDE HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        meta?: { results?: { total?: number } };
+        results?: Array<{
+          package_ndc?: string;
+          package_ndc11?: string;
+          proprietary_name?: string;
+          application_number_or_citation?: string;
+          product_type?: string;
+          marketing_category?: string;
+          dosage_form?: string;
+          marketing_start_date?: string;
+        }>;
+      };
+      const items = (Array.isArray(data.results) ? data.results : []).map((r, idx) => {
+        const ndc = String(r.package_ndc || r.package_ndc11 || `nsde_${page}_${idx}`).trim();
+        const rawDate = String(r.marketing_start_date || '').trim();
+        const pub = /^\d{8}$/.test(rawDate) ? `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}` : '';
+        return {
+          id: ndc,
+          title: `${String(r.proprietary_name || 'Medicamento FDA').trim()} (${ndc})`,
+          summary: [
+            r.product_type ? `Tipo de produto: ${r.product_type}.` : '',
+            r.dosage_form ? `Forma farmacêutica: ${r.dosage_form}.` : '',
+            r.marketing_category ? `Categoria: ${r.marketing_category}.` : '',
+            r.application_number_or_citation ? `Aplicação/Citação: ${r.application_number_or_citation}.` : '',
+          ].filter(Boolean).join(' ').slice(0, 900),
+          authors: ['U.S. FDA NSDE'],
+          published: pub,
+          landingUrl: `https://open.fda.gov/apis/other/nsde/`,
+          keywords: ['NSDE', 'NDC', 'Farmacologia', 'openFDA'],
+          journal: 'openFDA NDC SPL Data Elements',
+        };
+      });
+      res.json({ totalCount: Number(data.meta?.results?.total || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar openFDA NSDE.' });
+    }
+  });
+
+  app.post('/api/repos/openfda_historical', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    const targetUrl = new URL('https://api.fda.gov/other/historicaldocument.json');
+    if (rawQuery) targetUrl.searchParams.set('search', `text:${rawQuery}`);
+    targetUrl.searchParams.set('limit', String(perPage));
+    targetUrl.searchParams.set('skip', String((page - 1) * perPage));
+    const stripEmail = (s: string) => s.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '[redacted]');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(targetUrl.toString(), {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (upstream.status === 404) {
+        res.json({ totalCount: 0, items: [] });
+        return;
+      }
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `openFDA Historical HTTP ${upstream.status}` });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        meta?: { results?: { total?: number } };
+        results?: Array<{ doc_type?: string; year?: number; num_of_pages?: number; text?: string }>;
+      };
+      const items = (Array.isArray(data.results) ? data.results : []).map((r, idx) => {
+        const cleanText = stripEmail(String(r.text || '').replace(/\s+/g, ' ').trim());
+        const headline = cleanText.slice(0, 110) || `Documento Histórico FDA (${r.year || 's/d'})`;
+        return {
+          id: `hist_${r.year || '0'}_${r.doc_type || 'doc'}_${(page - 1) * perPage + idx}`,
+          title: headline,
+          summary: [
+            r.year ? `Ano: ${r.year}.` : '',
+            r.doc_type ? `Tipo: ${r.doc_type}.` : '',
+            typeof r.num_of_pages === 'number' ? `Páginas: ${r.num_of_pages}.` : '',
+            cleanText,
+          ].filter(Boolean).join(' ').slice(0, 900),
+          authors: ['U.S. Food and Drug Administration'],
+          published: r.year ? String(r.year) : '',
+          landingUrl: 'https://open.fda.gov/apis/other/historicaldocument/',
+          keywords: ['FDA', 'História Regulatória', 'Saúde Pública', 'openFDA'],
+          journal: 'openFDA Historical Documents',
+        };
+      });
+      res.json({ totalCount: Number(data.meta?.results?.total || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar openFDA Historical Documents.' });
+    }
+  });
+
+  app.post('/api/repos/noaa_goes_flares', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://services.swpc.noaa.gov/json/goes/primary/xray-flares-7-day.json', {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NOAA GOES Flares HTTP ${upstream.status}` });
+        return;
+      }
+      const list = (await upstream.json()) as Array<{
+        time_tag?: string;
+        begin_time?: string;
+        begin_class?: string;
+        max_time?: string;
+        max_class?: string;
+        max_xrlong?: number;
+        end_time?: string;
+        end_class?: string;
+        satellite?: number;
+      }>;
+      const all = Array.isArray(list) ? [...list].reverse() : [];
+      const filtered = rawQuery
+        ? all.filter((f) => `${f.begin_class || ''} ${f.max_class || ''} ${f.begin_time || ''} goes-${f.satellite || ''}`.toLowerCase().includes(rawQuery))
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((f) => {
+        const ts = String(f.begin_time || f.time_tag || '').trim();
+        const maxCls = String(f.max_class || f.begin_class || 'N/A').trim();
+        return {
+          id: `${f.satellite || 'goes'}_${ts.replace(/[^0-9]/g, '')}`,
+          title: `Erupção Solar GOES-${f.satellite || '?'} Classe ${maxCls} (${ts.slice(0, 16).replace('T', ' ')})`,
+          summary: [
+            f.begin_time ? `Início (UTC): ${f.begin_time} (${f.begin_class || ''}).` : '',
+            f.max_time ? `Pico: ${f.max_time} (${maxCls}).` : '',
+            typeof f.max_xrlong === 'number' ? `Pico de raios X: ${f.max_xrlong.toExponential(2)} W/m².` : '',
+            f.end_time ? `Fim: ${f.end_time} (${f.end_class || ''}).` : '',
+          ].filter(Boolean).join(' ').slice(0, 900),
+          authors: ['NOAA SWPC'],
+          published: ts ? ts.slice(0, 10) : '',
+          landingUrl: 'https://www.swpc.noaa.gov/products/goes-x-ray-flux',
+          keywords: ['Erupção Solar', 'GOES', 'Raios X', 'NOAA SWPC'],
+          journal: 'NOAA GOES Solar X-ray Flares',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NOAA GOES Flares.' });
+    }
+  });
+
   interface RobotsGroup {
     userAgents: string[];
     allow: string[];
