@@ -23,18 +23,11 @@ import { isValidAppearanceTheme } from '../types/theme';
 import { normalizeRedirectPrefix } from '../utils/linkUtils';
 import { sanitizeUntrustedArticles } from '../utils/untrustedArticles';
 import { SYSTEM_CONFIG_ARTICLE_DOC_ID } from './academicoService';
+import { apiUrl, hasBackendProxy, isMissingBackendResponse } from './backendAvailability';
 
 const SETTINGS_STORAGE_KEY = 'wazzimagiygg_wad08_settings_v1';
 const SETTINGS_COLLECTION = 'articlesdoc';
 const SETTINGS_DOC_ID = SYSTEM_CONFIG_ARTICLE_DOC_ID;
-
-let backendApiDisabled = false;
-
-function shouldUseBackendSettingsApi(): boolean {
-  if (backendApiDisabled || typeof window === 'undefined') return false;
-  const host = window.location.hostname.toLowerCase();
-  return host === 'localhost' || host === '127.0.0.1' || host.endsWith('.run.app');
-}
 
 export function sanitizeSettings(
   raw: Partial<AdminSystemSettings> | null | undefined,
@@ -268,17 +261,13 @@ export async function loadSettingsFromSystem(): Promise<{
   integrityError: string | null;
 }> {
   const localInspection = inspectLocalSettingsIntegrity();
-  const useBackend = shouldUseBackendSettingsApi();
+  const useBackend = await hasBackendProxy();
 
   const [firestoreResult, serverResult] = await Promise.allSettled([
     getDoc(doc(db, SETTINGS_COLLECTION, SETTINGS_DOC_ID)),
     useBackend
-      ? fetch('/api/system/settings', { cache: 'no-store' }).then(async (r) => {
-          if (r.status === 404) {
-            backendApiDisabled = true;
-            return null;
-          }
-          if (!r.ok) return null;
+      ? fetch(apiUrl('/api/system/settings'), { cache: 'no-store' }).then(async (r) => {
+          if (isMissingBackendResponse(r) || !r.ok) return null;
           const body = (await r.json()) as { settings?: Partial<AdminSystemSettings> | null };
           return body.settings || null;
         })
@@ -329,7 +318,7 @@ export async function saveSettingsToSystem(
 
   const currentUser = auth.currentUser;
   let token = '';
-  const useBackend = shouldUseBackendSettingsApi();
+  const useBackend = await hasBackendProxy();
   if (useBackend && currentUser) {
     try {
       token = await currentUser.getIdToken();
@@ -365,7 +354,7 @@ export async function saveSettingsToSystem(
       ? setDoc(doc(db, SETTINGS_COLLECTION, SETTINGS_DOC_ID), firestorePayload, { merge: true })
       : Promise.reject(new Error('Usuário não autenticado no Firebase.')),
     useBackend && token
-      ? fetch('/api/system/settings', {
+      ? fetch(apiUrl('/api/system/settings'), {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -373,9 +362,7 @@ export async function saveSettingsToSystem(
           },
           body: JSON.stringify(sanitized),
         }).then((r) => {
-          if (r.status === 404) {
-            backendApiDisabled = true;
-          }
+          if (isMissingBackendResponse(r)) return false;
           return r.ok;
         })
       : Promise.resolve(false),

@@ -2,6 +2,7 @@ import type { Article } from '../types/academico';
 import { generateUID, stripHtml } from '../utils/formatters';
 import { deduplicateArticleBatch } from '../utils/duplicateChecker';
 import { searchGlobalScholarWorks } from './scholarApiService';
+import { apiUrl, hasBackendProxy, isMissingBackendResponse } from './backendAvailability';
 import {
   searchCrossrefWorks,
   searchDoajArticles,
@@ -667,17 +668,19 @@ export async function detectGoogleScholarInput(rawInput: string): Promise<Schola
       }>;
     } | null = null;
 
-    try {
-      const resp = await fetch('/api/scholar/detect-url', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: trimmed }),
-      });
-      if (resp.ok) {
-        serverRes = await resp.json();
+    if (await hasBackendProxy()) {
+      try {
+        const resp = await fetch(apiUrl('/api/scholar/detect-url'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: trimmed }),
+        });
+        if (!isMissingBackendResponse(resp) && resp.ok) {
+          serverRes = await resp.json();
+        }
+      } catch {
+        serverRes = null;
       }
-    } catch {
-      serverRes = null;
     }
 
     if (serverRes?.items && serverRes.items.length > 0) {

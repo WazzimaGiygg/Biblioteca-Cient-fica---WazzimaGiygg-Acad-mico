@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { apiUrl, hasBackendProxy, isMissingBackendResponse } from '../services/backendAvailability';
 import {
   X,
   Bot,
@@ -73,7 +74,10 @@ export function RobotsTxtModal({ open, initialDomain = '', onClose }: RobotsTxtM
       setLoading(true);
       setError(null);
       try {
-        const res = await fetch('/api/robots/search', {
+        if (!(await hasBackendProxy())) {
+          throw new Error('A consulta de robots.txt requer o servidor backend ativo.');
+        }
+        const res = await fetch(apiUrl('/api/robots/search'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -82,6 +86,9 @@ export function RobotsTxtModal({ open, initialDomain = '', onClose }: RobotsTxtM
             testAgent: agentArg || 'Googlebot-Scholar',
           }),
         });
+        if (isMissingBackendResponse(res)) {
+          throw new Error('A consulta de robots.txt requer o servidor backend ativo.');
+        }
         const data = (await res.json()) as RobotsSearchResult & { error?: string };
         if (!res.ok) {
           throw new Error(data.error || 'Falha ao consultar robots.txt.');

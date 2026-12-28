@@ -4,6 +4,121 @@ import { generateUID, stripHtml } from '../utils/formatters';
 import { deduplicateArticleBatch } from '../utils/duplicateChecker';
 import { searchGlobalScholarWorks } from './scholarApiService';
 import { reportClientRepoError } from './repoErrorLogService';
+import {
+  apiUrl,
+  fetchWithTimeout,
+  hasBackendProxy,
+  isMissingBackendResponse,
+} from './backendAvailability';
+import {
+  STATIC_FALLBACK_MODE_IDS,
+  hasStaticDirectFallback,
+  mapFallbackItemsToArticles,
+  runStaticDirectFallback,
+} from './staticDirectFallbacks';
+
+const DIRECT_BROWSER_MODES = new Set<string>([
+  'scholar',
+  'scielo',
+  'global',
+  'epmc',
+  'doaj',
+  'crossref',
+  'zenodo',
+  'plos',
+  'hal',
+  'pubmed',
+  'bdtd',
+  'openaire',
+  'eric',
+  'datacite',
+  'lareferencia',
+  'biorxiv',
+  'elife',
+  'clinicaltrials',
+  'pmc',
+  'ncbibooks',
+  'gbif',
+  'chembl',
+  'biostudies',
+  'crossrefbooks',
+  'inspirehep',
+  'cinii',
+]);
+
+// Serialize direct Crossref requests slightly in static mode to avoid 429 CORS-less bursts.
+let crossrefQueue: Promise<void> = Promise.resolve();
+async function scheduleCrossrefFetch(url: string, timeoutMs = 10_000): Promise<Response> {
+  const prev = crossrefQueue;
+  let release!: () => void;
+  crossrefQueue = new Promise<void>((r) => {
+    release = r;
+  });
+  await prev;
+  try {
+    return await fetchWithTimeout(url, {}, timeoutMs);
+  } finally {
+    setTimeout(release, 250);
+  }
+}
+
+async function fetchCrossrefPayload<T>(
+  url: URL,
+  doiPath?: string,
+): Promise<{ data: T | null; ok: boolean; status: number }> {
+  if (await hasBackendProxy()) {
+    const params: Record<string, string> = {};
+    url.searchParams.forEach((value, key) => {
+      if (key !== 'mailto') params[key] = value;
+    });
+    try {
+      const resp = await fetchWithTimeout(
+        apiUrl('/api/proxy/crossref_works'),
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(doiPath ? { doi: doiPath } : { params }),
+        },
+        12_000,
+      );
+      if (isMissingBackendResponse(resp) || !resp.ok) {
+        return { data: null, ok: false, status: resp.status };
+      }
+      const data = (await resp.json()) as T;
+      return { data, ok: true, status: resp.status };
+    } catch {
+      return { data: null, ok: false, status: 0 };
+    }
+  }
+  try {
+    const resp = await scheduleCrossrefFetch(url.toString(), 10_000);
+    if (!resp.ok) return { data: null, ok: false, status: resp.status };
+    const data = (await resp.json()) as T;
+    return { data, ok: true, status: resp.status };
+  } catch {
+    return { data: null, ok: false, status: 0 };
+  }
+}
+
+async function postProxyJson(
+  endpoint: string,
+  payload: Record<string, unknown>,
+  label: string,
+): Promise<Response | null> {
+  if (!(await hasBackendProxy())) return null;
+  const resp = await fetchWithTimeout(
+    apiUrl(endpoint),
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+    20_000,
+  );
+  if (isMissingBackendResponse(resp)) return null;
+  if (!resp.ok) throw new Error(`${label} error (${resp.status})`);
+  return resp;
+}
 
 export interface RepoSearchParams {
   queryText: string;
@@ -361,10 +476,7 @@ export async function searchCrossrefWorks(params: RepoSearchParams): Promise<Rep
     url.searchParams.set('order', 'asc');
   }
 
-  const res = await fetch(url.toString());
-  if (!res.ok) throw new Error(`Crossref API error (${res.status})`);
-
-  const data = (await res.json()) as {
+  const { data, ok } = await fetchCrossrefPayload<{
     message?: {
       'total-results'?: number;
       items?: Array<{
@@ -385,7 +497,10 @@ export async function searchCrossrefWorks(params: RepoSearchParams): Promise<Rep
         subject?: string[];
       }>;
     };
-  };
+  }>(url);
+  if (!ok || !data) {
+    return { items: [], totalCount: 0 };
+  }
 
   const rawItems = data.message?.items || [];
   const items: Article[] = rawItems.map((c) => {
@@ -438,6 +553,9 @@ export async function searchCrossrefWorks(params: RepoSearchParams): Promise<Rep
     };
   });
 
+  if (!ok || !data) {
+    return { items: [], totalCount: 0 };
+  }
   return {
     items,
     totalCount: data.message?.['total-results'] || items.length,
@@ -451,12 +569,8 @@ export async function fetchReferencesByDoi(doi: string): Promise<ScholarReferenc
   const clean = doi.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').trim();
   if (!clean) return [];
 
-  const res = await fetch(
-    `https://api.crossref.org/works/${encodeURIComponent(clean)}?mailto=academico@wazzimagiygg.org`,
-  );
-  if (!res.ok) return [];
-
-  const data = (await res.json()) as {
+  const url = new URL(`https://api.crossref.org/works/${encodeURIComponent(clean)}`);
+  const { data, ok } = await fetchCrossrefPayload<{
     message?: {
       reference?: Array<{
         'article-title'?: string;
@@ -467,7 +581,8 @@ export async function fetchReferencesByDoi(doi: string): Promise<ScholarReferenc
         'journal-title'?: string;
       }>;
     };
-  };
+  }>(url, clean);
+  if (!ok || !data) return [];
 
   return (data.message?.reference || [])
     .map((ref) => ({
@@ -576,10 +691,7 @@ export async function searchScieloArticles(params: RepoSearchParams): Promise<Re
     url.searchParams.set('order', 'asc');
   }
 
-  const res = await fetch(url.toString());
-  if (!res.ok) throw new Error(`SciELO Index error (${res.status})`);
-
-  const data = (await res.json()) as {
+  const { data, ok } = await fetchCrossrefPayload<{
     message?: {
       'total-results'?: number;
       items?: Array<{
@@ -601,7 +713,17 @@ export async function searchScieloArticles(params: RepoSearchParams): Promise<Re
         subject?: string[];
       }>;
     };
-  };
+  }>(url);
+  if (!ok || !data) {
+    return {
+      items: [],
+      totalCount: 0,
+      externalPortalUrl: buildScieloExternalSearchUrl(
+        trimmed,
+        languageFilter === 'all' ? 'pt-BR' : languageFilter,
+      ),
+    };
+  }
 
   const rawItems = data.message?.items || [];
   const items: Article[] = rawItems.map((c) => {
@@ -718,23 +840,27 @@ export async function searchGoogleScholarIntegrated(
     languageFilter === 'all' ? 'pt-BR' : languageFilter,
   );
 
-  // 1. Try direct server-side Google Scholar fetch
-  try {
-    const resp = await fetch('/api/scholar/search', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        queryText: effectiveQuery,
-        scope,
-        languageFilter,
-        yearStart,
-        yearEnd,
-        sortBy: sortBy === 'recent' ? 'recent' : 'relevance',
-        page,
-      }),
-    });
+  // 1. Try direct server-side Google Scholar fetch when backend is available
+  if (await hasBackendProxy()) try {
+    const resp = await fetchWithTimeout(
+      apiUrl('/api/scholar/search'),
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          queryText: effectiveQuery,
+          scope,
+          languageFilter,
+          yearStart,
+          yearEnd,
+          sortBy: sortBy === 'recent' ? 'recent' : 'relevance',
+          page,
+        }),
+      },
+      12_000,
+    );
 
-    if (resp.ok) {
+    if (!isMissingBackendResponse(resp) && resp.ok) {
       const payload = (await resp.json()) as {
         blockedByCaptcha?: boolean;
         scholarSearchUrl?: string;
@@ -885,18 +1011,24 @@ export async function searchArxivPapers(params: RepoSearchParams): Promise<RepoS
   } = params;
 
   const q = buildEffectiveQuery(queryText, scope);
-  const resp = await fetch('/api/repos/arxiv', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
+  const resp = await postProxyJson(
+    '/api/repos/arxiv',
+    {
       queryText: q,
       scope,
       sortBy: sortBy === 'recent' ? 'recent' : 'relevance',
       page,
       perPage,
-    }),
-  });
-  if (!resp.ok) throw new Error(`arXiv error (${resp.status})`);
+    },
+    'arXiv',
+  );
+  if (!resp) {
+    return {
+      items: [],
+      totalCount: 0,
+      externalPortalUrl: `https://arxiv.org/search/?query=${encodeURIComponent(q)}&searchtype=all`,
+    };
+  }
 
   const data = (await resp.json()) as {
     totalCount?: number;
@@ -1166,10 +1298,7 @@ export async function searchHalArchives(params: RepoSearchParams): Promise<RepoS
     url.searchParams.set('sort', 'publicationDate_tdate asc');
   }
 
-  const res = await fetch(url.toString());
-  if (!res.ok) throw new Error(`HAL API error (${res.status})`);
-
-  const data = (await res.json()) as {
+  let data: {
     response?: {
       numFound?: number;
       docs?: Array<{
@@ -1187,6 +1316,23 @@ export async function searchHalArchives(params: RepoSearchParams): Promise<RepoS
       }>;
     };
   };
+  try {
+    const res = await fetchWithTimeout(url.toString(), {}, 8_000);
+    if (!res.ok) {
+      return {
+        items: [],
+        totalCount: 0,
+        externalPortalUrl: `https://hal.science/search/index?q=${encodeURIComponent(q)}`,
+      };
+    }
+    data = (await res.json()) as typeof data;
+  } catch {
+    return {
+      items: [],
+      totalCount: 0,
+      externalPortalUrl: `https://hal.science/search/index?q=${encodeURIComponent(q)}`,
+    };
+  }
 
   const docs = data.response?.docs || [];
   const items: Article[] = docs.map((d) => {
@@ -1849,17 +1995,23 @@ export async function searchOsfPreprints(params: RepoSearchParams): Promise<Repo
   const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
   const q = buildEffectiveQuery(queryText, scope);
 
-  const resp = await fetch('/api/repos/osf', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
+  const resp = await postProxyJson(
+    '/api/repos/osf',
+    {
       queryText: q,
       scope,
       page,
       perPage,
-    }),
-  });
-  if (!resp.ok) throw new Error(`OSF Preprints error (${resp.status})`);
+    },
+    'OSF Preprints',
+  );
+  if (!resp) {
+    return {
+      items: [],
+      totalCount: 0,
+      externalPortalUrl: `https://osf.io/preprints/discover?q=${encodeURIComponent(q)}`,
+    };
+  }
 
   const data = (await resp.json()) as {
     totalCount?: number;
@@ -1949,10 +2101,7 @@ export async function searchLaReferenciaWorks(
     'subjects',
   ].forEach((field) => url.searchParams.append('field[]', field));
 
-  const res = await fetch(url.toString());
-  if (!res.ok) throw new Error(`LA Referencia error (${res.status})`);
-
-  const data = (await res.json()) as {
+  type LaRefPayload = {
     resultCount?: number;
     records?: Array<{
       id?: string;
@@ -1967,6 +2116,41 @@ export async function searchLaReferenciaWorks(
       subjects?: Array<string[] | string>;
     }>;
   };
+  let data: LaRefPayload | null = null;
+  if (await hasBackendProxy()) {
+    try {
+      const pRes = await fetchWithTimeout(
+        apiUrl('/api/proxy/lareferencia'),
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ queryText: q, type: vufindType, sortBy, page, perPage }),
+        },
+        12_000,
+      );
+      if (!isMissingBackendResponse(pRes) && pRes.ok) {
+        data = (await pRes.json()) as LaRefPayload;
+      }
+    } catch {
+      data = null;
+    }
+  } else {
+    try {
+      const res = await fetchWithTimeout(url.toString(), {}, 8_000);
+      if (res.ok) {
+        data = (await res.json()) as LaRefPayload;
+      }
+    } catch {
+      data = null;
+    }
+  }
+  if (!data) {
+    return {
+      items: [],
+      totalCount: 0,
+      externalPortalUrl: `https://www.lareferencia.info/vufind/Search/Results?lookfor=${encodeURIComponent(q)}`,
+    };
+  }
 
   const records = data.records || [];
   const items: Article[] = records.map((rec, idx) => {
@@ -2312,12 +2496,10 @@ export async function searchNasaNtrsWorks(params: RepoSearchParams): Promise<Rep
   const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
   const q = buildEffectiveQuery(queryText, scope);
 
-  const resp = await fetch('/api/repos/nasa', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ queryText: q, page, perPage }),
-  });
-  if (!resp.ok) throw new Error(`NASA NTRS error (${resp.status})`);
+  const resp = await postProxyJson('/api/repos/nasa', { queryText: q, page, perPage }, 'NASA NTRS');
+  if (!resp) {
+    return { items: [], totalCount: 0, externalPortalUrl: `https://ntrs.nasa.gov/search?q=${encodeURIComponent(q)}` };
+  }
 
   const data = (await resp.json()) as {
     totalCount?: number;
@@ -2380,12 +2562,14 @@ export async function searchWorldBankPapers(params: RepoSearchParams): Promise<R
   const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
   const q = buildEffectiveQuery(queryText, scope);
 
-  const resp = await fetch('/api/repos/worldbank', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ queryText: q, page, perPage }),
-  });
-  if (!resp.ok) throw new Error(`World Bank error (${resp.status})`);
+  const resp = await postProxyJson('/api/repos/worldbank', { queryText: q, page, perPage }, 'World Bank');
+  if (!resp) {
+    return {
+      items: [],
+      totalCount: 0,
+      externalPortalUrl: `https://documents.worldbank.org/en/publication/documents-reports/documentlist?qterm=${encodeURIComponent(q)}`,
+    };
+  }
 
   const data = (await resp.json()) as {
     totalCount?: number;
@@ -2453,12 +2637,10 @@ export async function searchDryadDatasets(params: RepoSearchParams): Promise<Rep
   const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
   const q = buildEffectiveQuery(queryText, scope);
 
-  const resp = await fetch('/api/repos/dryad', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ queryText: q, page, perPage }),
-  });
-  if (!resp.ok) throw new Error(`Dryad error (${resp.status})`);
+  const resp = await postProxyJson('/api/repos/dryad', { queryText: q, page, perPage }, 'Dryad');
+  if (!resp) {
+    return { items: [], totalCount: 0, externalPortalUrl: `https://datadryad.org/search?q=${encodeURIComponent(q)}` };
+  }
 
   const data = (await resp.json()) as {
     totalCount?: number;
@@ -2748,24 +2930,33 @@ export async function searchNcbiBookshelf(params: RepoSearchParams): Promise<Rep
 export async function searchHarvardDataverse(params: RepoSearchParams): Promise<RepoSearchResult> {
   const { queryText, scope = 'all', sortBy = 'relevance', page = 1, perPage = 10 } = params;
   const q = buildEffectiveQuery(queryText, scope);
-  const start = Math.max(0, (page - 1) * perPage);
 
-  const url = new URL('https://dataverse.harvard.edu/api/search');
-  url.searchParams.set('q', q);
-  url.searchParams.set('type', 'dataset');
-  url.searchParams.set('start', String(start));
-  url.searchParams.set('per_page', String(perPage));
-  if (sortBy === 'recent') {
-    url.searchParams.set('sort', 'date');
-    url.searchParams.set('order', 'desc');
-  } else if (sortBy === 'oldest') {
-    url.searchParams.set('sort', 'date');
-    url.searchParams.set('order', 'asc');
+  // Harvard Dataverse blocks direct browser CORS requests (403, no ACAO header).
+  // Route exclusively through the backend proxy when available.
+  if (!(await hasBackendProxy())) {
+    return {
+      items: [],
+      totalCount: 0,
+      externalPortalUrl: `https://dataverse.harvard.edu/dataverse/harvard?q=${encodeURIComponent(q)}`,
+    };
   }
-
-  const res = await fetch(url.toString());
-  if (!res.ok) throw new Error(`Harvard Dataverse error (${res.status})`);
-  const data = (await res.json()) as {
+  const resp = await fetchWithTimeout(
+    apiUrl('/api/proxy/harvard_dataverse'),
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ queryText: q, sortBy, page, perPage }),
+    },
+    12_000,
+  ).catch(() => null);
+  if (!resp || isMissingBackendResponse(resp) || !resp.ok) {
+    return {
+      items: [],
+      totalCount: 0,
+      externalPortalUrl: `https://dataverse.harvard.edu/dataverse/harvard?q=${encodeURIComponent(q)}`,
+    };
+  }
+  const data = (await resp.json()) as {
     data?: {
       total_count?: number;
       items?: Array<{
@@ -3005,12 +3196,10 @@ export async function searchUnDigitalLibrary(params: RepoSearchParams): Promise<
   const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
   const q = buildEffectiveQuery(queryText, scope);
 
-  const resp = await fetch('/api/repos/undl', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ queryText: q, page, perPage }),
-  });
-  if (!resp.ok) throw new Error(`UN Digital Library error (${resp.status})`);
+  const resp = await postProxyJson('/api/repos/undl', { queryText: q, page, perPage }, 'UN Digital Library');
+  if (!resp) {
+    return { items: [], totalCount: 0, externalPortalUrl: `https://digitallibrary.un.org/search?p=${encodeURIComponent(q)}` };
+  }
 
   const data = (await resp.json()) as {
     totalCount?: number;
@@ -3073,12 +3262,10 @@ export async function searchMitDspace(params: RepoSearchParams): Promise<RepoSea
   const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
   const q = buildEffectiveQuery(queryText, scope);
 
-  const resp = await fetch('/api/repos/mitdspace', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ queryText: q, page, perPage }),
-  });
-  if (!resp.ok) throw new Error(`MIT DSpace error (${resp.status})`);
+  const resp = await postProxyJson('/api/repos/mitdspace', { queryText: q, page, perPage }, 'MIT DSpace');
+  if (!resp) {
+    return { items: [], totalCount: 0, externalPortalUrl: `https://dspace.mit.edu/discover?query=${encodeURIComponent(q)}` };
+  }
 
   const data = (await resp.json()) as {
     totalCount?: number;
@@ -3138,12 +3325,10 @@ export async function searchOstiRecords(params: RepoSearchParams): Promise<RepoS
   const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
   const q = buildEffectiveQuery(queryText, scope);
 
-  const resp = await fetch('/api/repos/osti', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ queryText: q, page, perPage }),
-  });
-  if (!resp.ok) throw new Error(`OSTI.gov error (${resp.status})`);
+  const resp = await postProxyJson('/api/repos/osti', { queryText: q, page, perPage }, 'OSTI.gov');
+  if (!resp) {
+    return { items: [], totalCount: 0, externalPortalUrl: `https://www.osti.gov/search/semantic:${encodeURIComponent(q)}` };
+  }
 
   const data = (await resp.json()) as {
     totalCount?: number;
@@ -3206,12 +3391,10 @@ export async function searchUsgsPublications(params: RepoSearchParams): Promise<
   const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
   const q = buildEffectiveQuery(queryText, scope);
 
-  const resp = await fetch('/api/repos/usgs', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ queryText: q, page, perPage }),
-  });
-  if (!resp.ok) throw new Error(`USGS error (${resp.status})`);
+  const resp = await postProxyJson('/api/repos/usgs', { queryText: q, page, perPage }, 'USGS');
+  if (!resp) {
+    return { items: [], totalCount: 0, externalPortalUrl: `https://pubs.er.usgs.gov/search?q=${encodeURIComponent(q)}` };
+  }
 
   const data = (await resp.json()) as {
     totalCount?: number;
@@ -3342,12 +3525,10 @@ export async function searchMedlinePlusTopics(
   const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
   const q = buildEffectiveQuery(queryText, scope);
 
-  const resp = await fetch('/api/repos/medlineplus', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ queryText: q, page, perPage }),
-  });
-  if (!resp.ok) throw new Error(`MedlinePlus error (${resp.status})`);
+  const resp = await postProxyJson('/api/repos/medlineplus', { queryText: q, page, perPage }, 'MedlinePlus');
+  if (!resp) {
+    return { items: [], totalCount: 0, externalPortalUrl: `https://medlineplus.gov/search/?query=${encodeURIComponent(q)}` };
+  }
 
   const data = (await resp.json()) as {
     totalCount?: number;
@@ -3416,9 +3597,7 @@ export async function searchCrossrefBooks(params: RepoSearchParams): Promise<Rep
     url.searchParams.set('order', 'desc');
   }
 
-  const res = await fetch(url.toString());
-  if (!res.ok) throw new Error(`Crossref Books error (${res.status})`);
-  const data = (await res.json()) as {
+  const { data, ok } = await fetchCrossrefPayload<{
     message?: {
       'total-results'?: number;
       items?: Array<{
@@ -3432,7 +3611,14 @@ export async function searchCrossrefBooks(params: RepoSearchParams): Promise<Rep
         URL?: string;
       }>;
     };
-  };
+  }>(url);
+  if (!ok || !data) {
+    return {
+      items: [],
+      totalCount: 0,
+      externalPortalUrl: `https://search.crossref.org/search/works?q=${encodeURIComponent(q)}&from_ui=yes&type=Book`,
+    };
+  }
 
   const rows = data.message?.items || [];
   const items: Article[] = rows.map((entry, idx) => {
@@ -3686,12 +3872,14 @@ export async function searchCiniiWorks(params: RepoSearchParams): Promise<RepoSe
 export async function searchJstageArticles(params: RepoSearchParams): Promise<RepoSearchResult> {
   const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
   const q = buildEffectiveQuery(queryText, scope);
-  const resp = await fetch('/api/repos/jstage', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ queryText: q, page, perPage }),
-  });
-  if (!resp.ok) throw new Error(`J-STAGE proxy error (${resp.status})`);
+  const resp = await postProxyJson('/api/repos/jstage', { queryText: q, page, perPage }, 'J-STAGE');
+  if (!resp) {
+    return {
+      items: [],
+      totalCount: 0,
+      externalPortalUrl: `https://www.jstage.jst.go.jp/result/global/-char/en?globalSearchKey=${encodeURIComponent(q)}`,
+    };
+  }
   const data = (await resp.json()) as {
     totalCount?: number;
     items?: Array<{
@@ -3756,12 +3944,10 @@ export async function searchJstageArticles(params: RepoSearchParams): Promise<Re
 export async function searchCepalWorks(params: RepoSearchParams): Promise<RepoSearchResult> {
   const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
   const q = buildEffectiveQuery(queryText, scope);
-  const resp = await fetch('/api/repos/cepal', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ queryText: q, page, perPage }),
-  });
-  if (!resp.ok) throw new Error(`CEPAL proxy error (${resp.status})`);
+  const resp = await postProxyJson('/api/repos/cepal', { queryText: q, page, perPage }, 'CEPAL');
+  if (!resp) {
+    return { items: [], totalCount: 0, externalPortalUrl: `https://repositorio.cepal.org/search?query=${encodeURIComponent(q)}` };
+  }
   const data = (await resp.json()) as {
     totalCount?: number;
     items?: Array<{
@@ -3822,12 +4008,10 @@ export async function searchCepalWorks(params: RepoSearchParams): Promise<RepoSe
 export async function searchUnespRepository(params: RepoSearchParams): Promise<RepoSearchResult> {
   const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
   const q = buildEffectiveQuery(queryText, scope);
-  const resp = await fetch('/api/repos/unesp', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ queryText: q, page, perPage }),
-  });
-  if (!resp.ok) throw new Error(`UNESP proxy error (${resp.status})`);
+  const resp = await postProxyJson('/api/repos/unesp', { queryText: q, page, perPage }, 'UNESP');
+  if (!resp) {
+    return { items: [], totalCount: 0, externalPortalUrl: `https://repositorio.unesp.br/search?query=${encodeURIComponent(q)}` };
+  }
   const data = (await resp.json()) as {
     totalCount?: number;
     items?: Array<{
@@ -3888,12 +4072,10 @@ export async function searchUnespRepository(params: RepoSearchParams): Promise<R
 export async function searchNberPapers(params: RepoSearchParams): Promise<RepoSearchResult> {
   const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
   const q = buildEffectiveQuery(queryText, scope);
-  const resp = await fetch('/api/repos/nber', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ queryText: q, page, perPage }),
-  });
-  if (!resp.ok) throw new Error(`NBER proxy error (${resp.status})`);
+  const resp = await postProxyJson('/api/repos/nber', { queryText: q, page, perPage }, 'NBER');
+  if (!resp) {
+    return { items: [], totalCount: 0, externalPortalUrl: `https://www.nber.org/papers?q=${encodeURIComponent(q)}` };
+  }
   const data = (await resp.json()) as {
     totalCount?: number;
     items?: Array<{
@@ -3952,12 +4134,10 @@ export async function searchNberPapers(params: RepoSearchParams): Promise<RepoSe
 export async function searchCaltechData(params: RepoSearchParams): Promise<RepoSearchResult> {
   const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
   const q = buildEffectiveQuery(queryText, scope);
-  const resp = await fetch('/api/repos/caltechdata', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ queryText: q, page, perPage }),
-  });
-  if (!resp.ok) throw new Error(`CaltechDATA proxy error (${resp.status})`);
+  const resp = await postProxyJson('/api/repos/caltechdata', { queryText: q, page, perPage }, 'CaltechDATA');
+  if (!resp) {
+    return { items: [], totalCount: 0, externalPortalUrl: `https://data.caltech.edu/search?q=${encodeURIComponent(q)}` };
+  }
   const data = (await resp.json()) as {
     totalCount?: number;
     items?: Array<{
@@ -4018,12 +4198,10 @@ export async function searchCaltechData(params: RepoSearchParams): Promise<RepoS
 export async function searchB2ShareRecords(params: RepoSearchParams): Promise<RepoSearchResult> {
   const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
   const q = buildEffectiveQuery(queryText, scope);
-  const resp = await fetch('/api/repos/b2share', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ queryText: q, page, perPage }),
-  });
-  if (!resp.ok) throw new Error(`B2SHARE proxy error (${resp.status})`);
+  const resp = await postProxyJson('/api/repos/b2share', { queryText: q, page, perPage }, 'B2SHARE');
+  if (!resp) {
+    return { items: [], totalCount: 0, externalPortalUrl: `https://b2share.eudat.eu/search?q=${encodeURIComponent(q)}` };
+  }
   const data = (await resp.json()) as {
     totalCount?: number;
     items?: Array<{
@@ -4093,11 +4271,40 @@ async function searchGenericProxyRepo(
 ): Promise<RepoSearchResult> {
   const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
   const q = buildEffectiveQuery(queryText, scope);
-  const resp = await fetch(config.endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ queryText: q, page, perPage }),
-  });
+  const backendAvailable = await hasBackendProxy();
+  if (!backendAvailable) {
+    if (hasStaticDirectFallback(config.endpoint)) {
+      const fb = await runStaticDirectFallback(config.endpoint, q, page, perPage);
+      if (fb) {
+        return {
+          items: mapFallbackItemsToArticles(fb, config),
+          totalCount: fb.totalCount,
+          externalPortalUrl: config.portalUrlBuilder(q),
+        };
+      }
+    }
+    return {
+      items: [],
+      totalCount: 0,
+      externalPortalUrl: config.portalUrlBuilder(q),
+    };
+  }
+  const resp = await fetchWithTimeout(
+    apiUrl(config.endpoint),
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ queryText: q, page, perPage }),
+    },
+    25_000,
+  );
+  if (isMissingBackendResponse(resp)) {
+    return {
+      items: [],
+      totalCount: 0,
+      externalPortalUrl: config.portalUrlBuilder(q),
+    };
+  }
   if (!resp.ok) throw new Error(`${config.sourceRepo} proxy error (${resp.status})`);
   const data = (await resp.json()) as {
     totalCount?: number;
@@ -18476,7 +18683,10 @@ export async function searchAllActiveReposStreaming(
     },
   };
 
+  const backendAvailable = await hasBackendProxy();
+
   const activeTasks = enabledModes
+    .filter((m) => backendAvailable || DIRECT_BROWSER_MODES.has(m) || STATIC_FALLBACK_MODE_IDS.has(m))
     .map((m) => {
       const entry = runnerMap[m];
       return entry ? { id: m, ...entry } : null;
@@ -18512,7 +18722,7 @@ export async function searchAllActiveReposStreaming(
         const { uniqueItems } = deduplicateArticleBatch([...accumulated, ...res.items]);
         accumulated = uniqueItems;
       } catch (err) {
-        if (!shouldCancel?.()) {
+        if (!shouldCancel?.() && backendAvailable) {
           void reportClientRepoError({
             repoId: task.id,
             repoLabel: task.label,

@@ -22954,6 +22954,143 @@ async function startServer() {
     };
   }
 
+  app.get('/api/health', (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ ok: true });
+  });
+
+  app.post('/api/proxy/harvard_dataverse', async (req: Request, res: Response) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 180) || 'science';
+      const sortBy = String(req.body?.sortBy || 'relevance');
+      const page = Math.max(1, Math.min(50, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 10));
+      const start = (page - 1) * perPage;
+
+      const url = new URL('https://dataverse.harvard.edu/api/search');
+      url.searchParams.set('q', q);
+      url.searchParams.set('type', 'dataset');
+      url.searchParams.set('start', String(start));
+      url.searchParams.set('per_page', String(perPage));
+      if (sortBy === 'recent') {
+        url.searchParams.set('sort', 'date');
+        url.searchParams.set('order', 'desc');
+      } else if (sortBy === 'oldest') {
+        url.searchParams.set('sort', 'date');
+        url.searchParams.set('order', 'asc');
+      }
+
+      const upstream = await fetch(url.toString(), {
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'Mozilla/5.0 (compatible; WazzimaGiyggAcademico/1.0)',
+        },
+        signal: AbortSignal.timeout(12_000),
+      });
+      if (!upstream.ok) {
+        res.json({ data: { total_count: 0, items: [] }, upstreamStatus: upstream.status });
+        return;
+      }
+      const data = await upstream.json();
+      res.json(data);
+    } catch {
+      res.json({ data: { total_count: 0, items: [] } });
+    }
+  });
+
+  app.post('/api/proxy/lareferencia', async (req: Request, res: Response) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 180) || 'ciencia';
+      const vufindType = String(req.body?.type || 'AllFields');
+      const allowedTypes = new Set(['AllFields', 'Title', 'Author']);
+      const safeType = allowedTypes.has(vufindType) ? vufindType : 'AllFields';
+      const sortBy = String(req.body?.sortBy || 'relevance');
+      const page = Math.max(1, Math.min(50, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 10));
+
+      const url = new URL('https://www.lareferencia.info/vufind/api/v1/search');
+      url.searchParams.set('lookfor', q);
+      url.searchParams.set('type', safeType);
+      url.searchParams.set('page', String(page));
+      url.searchParams.set('limit', String(perPage));
+      if (sortBy === 'recent') {
+        url.searchParams.set('sort', 'year');
+      } else if (sortBy === 'oldest') {
+        url.searchParams.set('sort', 'year asc');
+      }
+      [
+        'id',
+        'title',
+        'authors',
+        'publicationDates',
+        'summary',
+        'urls',
+        'formats',
+        'languages',
+        'institutions',
+        'subjects',
+      ].forEach((field) => url.searchParams.append('field[]', field));
+
+      const upstream = await fetch(url.toString(), {
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'WazzimaGiyggAcademico/1.0',
+        },
+        signal: AbortSignal.timeout(12_000),
+      });
+      if (!upstream.ok) {
+        res.json({ resultCount: 0, records: [], upstreamStatus: upstream.status });
+        return;
+      }
+      const data = await upstream.json();
+      res.json(data);
+    } catch {
+      res.json({ resultCount: 0, records: [] });
+    }
+  });
+
+  app.post('/api/proxy/crossref_works', async (req: Request, res: Response) => {
+    try {
+      const targetPath = typeof req.body?.doi === 'string' && req.body.doi.trim()
+        ? `/${encodeURIComponent(req.body.doi.trim().replace(/^https?:\/\/(dx\.)?doi\.org\//i, ''))}`
+        : '';
+      const url = new URL(`https://api.crossref.org/works${targetPath}`);
+      if (!targetPath) {
+        const paramsObj = req.body?.params && typeof req.body.params === 'object' ? req.body.params as Record<string, unknown> : {};
+        const allowedKeys = new Set([
+          'rows',
+          'offset',
+          'query',
+          'query.title',
+          'query.author',
+          'filter',
+          'sort',
+          'order',
+        ]);
+        for (const [k, v] of Object.entries(paramsObj)) {
+          if (allowedKeys.has(k) && typeof v === 'string' && v.trim()) {
+            url.searchParams.set(k, v.trim().slice(0, 240));
+          }
+        }
+      }
+      const upstream = await fetch(url.toString(), {
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'WazzimaGiyggAcademico/1.0',
+        },
+        signal: AbortSignal.timeout(12_000),
+      });
+      if (!upstream.ok) {
+        res.json({ message: { 'total-results': 0, items: [] }, upstreamStatus: upstream.status });
+        return;
+      }
+      const data = await upstream.json();
+      res.json(data);
+    } catch {
+      res.json({ message: { 'total-results': 0, items: [] } });
+    }
+  });
+
   app.get('/api/system/settings', async (_req: Request, res: Response) => {
     const settings = await loadServerSystemSettings();
     res.setHeader('Cache-Control', 'no-store');

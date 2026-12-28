@@ -1,4 +1,5 @@
 import { auth } from '../firebase/config';
+import { apiUrl, hasBackendProxy, isMissingBackendResponse, markBackendUnavailable } from './backendAvailability';
 
 export interface RepoErrorLogEntry {
   id: string;
@@ -68,6 +69,7 @@ export async function reportClientRepoError(input: {
   skipIfServerLogged?: boolean;
 }): Promise<void> {
   if (typeof window === 'undefined') return;
+  if (!(await hasBackendProxy())) return;
   const repoId = (input.repoId || '').trim().replace(/[^a-zA-Z0-9_.-]/g, '').slice(0, 80);
   if (!repoId) return;
 
@@ -103,8 +105,13 @@ export async function reportClientRepoError(input: {
     }
   }
 
+  if (statusCode === 404 && /proxy error|\/api\/repos\//i.test(errorMessage)) {
+    markBackendUnavailable();
+    return;
+  }
+
   try {
-    await fetch('/api/repo-errors/report', {
+    const res = await fetch(apiUrl('/api/repo-errors/report'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -120,6 +127,7 @@ export async function reportClientRepoError(input: {
       }),
       keepalive: true,
     });
+    isMissingBackendResponse(res);
   } catch {
     // Non-blocking error telemetry: never disrupt user search
   }
@@ -140,8 +148,11 @@ async function getAdminAuthHeaders(): Promise<Record<string, string>> {
 export async function fetchAdminRepoErrorLogs(
   filters: RepoErrorQueryFilters = {},
 ): Promise<RepoErrorLogsResponse> {
+  if (!(await hasBackendProxy())) {
+    throw new Error('Logs de erro do servidor indisponíveis neste ambiente estático.');
+  }
   const headers = await getAdminAuthHeaders();
-  const url = new URL('/api/admin/repo-errors', window.location.origin);
+  const url = new URL(apiUrl('/api/admin/repo-errors'), window.location.origin);
   if (filters.repoId?.trim()) url.searchParams.set('repoId', filters.repoId.trim());
   if (filters.source) url.searchParams.set('source', filters.source);
   if (filters.statusCode?.trim()) url.searchParams.set('statusCode', filters.statusCode.trim());
@@ -177,7 +188,7 @@ export async function fetchAdminRepoErrorLogs(
 
 export async function deleteAdminRepoErrorLog(id: string): Promise<void> {
   const headers = await getAdminAuthHeaders();
-  const res = await fetch(`/api/admin/repo-errors/${encodeURIComponent(id)}`, {
+  const res = await fetch(apiUrl(`/api/admin/repo-errors/${encodeURIComponent(id)}`), {
     method: 'DELETE',
     headers,
   });
@@ -189,7 +200,7 @@ export async function deleteAdminRepoErrorLog(id: string): Promise<void> {
 
 export async function clearAllAdminRepoErrorLogs(): Promise<number> {
   const headers = await getAdminAuthHeaders();
-  const res = await fetch('/api/admin/repo-errors', {
+  const res = await fetch(apiUrl('/api/admin/repo-errors'), {
     method: 'DELETE',
     headers,
   });
