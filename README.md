@@ -943,9 +943,14 @@ Visível apenas para contas administradoras autenticadas. Centraliza no mesmo pa
 
 ### Passo a Passo Rápido
 1. **Escolha o modo ou fonte de busca**: clique no seletor recolhível ao lado da barra de pesquisa para alternar entre **Pesquisa Unificada** (consulta simultânea no acervo local e nas fontes externas ativas), **Acervo local** (somente documentos do Firestore) ou uma fonte específica. Quando o seletor estiver aberto, use o **filtro rápido por nome** para localizar qualquer uma das **874 fontes** — após escolher, a lista se recolhe automaticamente.
-2. **Digite o termo ou identificador**: insira palavras-chave, nome de autor, título, **DOI**, **ISBN**, **ISSN**, palavra de dicionário ou código **CID**. Na **Pesquisa Unificada**, os resultados aparecem em tempo real conforme cada base responde.
+2. **Digite o termo ou identificador**: insira palavras-chave, nome de autor, título ou use os **atalhos de padrão por ID** (`ISBN:`, `ISSN:`, `DOI:` e `CID:`) logo abaixo da barra de pesquisa. Na **Pesquisa Unificada**, os resultados aparecem em tempo real conforme cada base responde.
 3. **Refine com campos e filtros**: ajuste o **escopo de busca** (*Todos os campos*, *Título*, *Autor* ou *Resumo*), a **ordenação** (*Relevância*, *Mais recentes*, *Mais antigos*, *Título*, *Visualizações* ou *Citações*) e, se desejar, ative o filtro de **itens salvos**.
 4. **Explore e cite os resultados**: os resultados são exibidos com paginação de **10 itens por página**. Use a pré-visualização rápida para conferir os metadados antes de abrir o leitor completo, navegue por trabalhos **citados por** ou **relacionados** quando disponível e gere citações em 1 clique (**ABNT**, **APA**, **Vancouver**, **MLA**, **Chicago**, **IEEE**, **Harvard**, **LaTeX `.tex`**, **BibTeX `.bib`**, **RIS `.ris`** ou **CSV `.csv`**).
+
+### Padrão Unificado de Identificadores (`ISBN:`, `ISSN:`, `DOI:`, `CID:`)
+- **Barra de atalhos rápidos**: clique em `ISBN:`, `ISSN:`, `DOI:` ou `CID:` abaixo do campo de busca para inserir ou trocar o prefixo padrão e ver um **exemplo clicável** do formato esperado.
+- **Detecção e normalização automática**: ao colar ou digitar um código (com ou sem prefixo, hífens, pontos ou link `https://doi.org/...`), o portal reconhece o identificador (**ISBN-10**, **ISBN-13**, **ISSN**, **DOI**, **CID-10** ou **CID-11**), valida o dígito verificador de ISBN/ISSN, oferece o botão **Padronizar** e normaliza o valor antes de consultar tanto o frontend quanto o servidor (`server.ts`).
+- **Acesso direto em 1 clique às fontes ideais**: a barra de detecção exibe atalhos para pesquisar aquele código diretamente nas fontes recomendadas que estejam ativas (ex.: BrasilAPI/CBL, Open Library, Crossref, HathiTrust e Library of Congress para **ISBN**; Crossref Journals, DOAJ, NLM Catalog e Europe PMC para **ISSN**; OpenCitations v2, Crossref DOI e OpenAlex para **DOI**; MedlinePlus Connect, MyDisease.info e Orphadata para **CID**).
 
 ### Tipos de Consulta e Exemplos
 

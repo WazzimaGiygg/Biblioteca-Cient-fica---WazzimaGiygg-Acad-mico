@@ -1004,6 +1004,13 @@ import {
 } from '../utils/formatters';
 import { formatExternalUrl } from '../utils/linkUtils';
 import {
+  IDENTIFIER_PRESETS,
+  applyIdentifierPrefix,
+  detectAcademicIdentifier,
+  getActivePrefixPreset,
+  normalizeSearchQueryForRepos,
+} from '../utils/academicIdentifiers';
+import {
   buildDuplicateIndex,
   deduplicateArticleBatch,
   findDuplicateArticle,
@@ -1240,18 +1247,22 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     return undefined;
   }, [settings.realtimeFirestoreSync, loadLocalArticles]);
 
-  // Debounce search query
+  // Debounce search query (normalizes standardized ISBN:/ISSN:/DOI:/CID: prefixes for all repositories)
   useEffect(() => {
     const timer = setTimeout(() => {
       const trimmed = searchInput.trim();
-      setDebouncedSearch(trimmed);
-      if (trimmed.length >= 2) {
+      const normalized = normalizeSearchQueryForRepos(trimmed);
+      setDebouncedSearch(normalized);
+      if (normalized.length >= 2) {
         setSearchHistory(pushSearchHistory(trimmed));
       }
       setCurrentPage(1);
     }, 320);
     return () => clearTimeout(timer);
   }, [searchInput]);
+
+  const activeIdPrefix = useMemo(() => getActivePrefixPreset(searchInput), [searchInput]);
+  const detectedIdentifier = useMemo(() => detectAcademicIdentifier(searchInput), [searchInput]);
 
   // Live OpenAlex autocomplete suggestions
   useEffect(() => {
@@ -12743,8 +12754,9 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
               setRelatedTarget(null);
               setSuggestionsOpen(false);
               const trimmed = searchInput.trim();
-              setDebouncedSearch(trimmed);
-              if (trimmed.length >= 2) {
+              const normalized = normalizeSearchQueryForRepos(trimmed);
+              setDebouncedSearch(normalized);
+              if (normalized.length >= 2) {
                 setSearchHistory(pushSearchHistory(trimmed));
               }
               setCurrentPage(1);
@@ -12779,7 +12791,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                   setSearchInput(e.target.value);
                   setSuggestionsOpen(true);
                 }}
-                placeholder='Pesquisar artigos, DOIs, autores ou operadores ("frase", -termo, author:)'
+                placeholder='Pesquisar artigos, autores ou usar ISBN:, ISSN:, DOI:, CID: (ex.: ISBN: 978-85-457-0287-0)'
                 className="w-full pl-10 sm:pl-11 pr-10 py-2.5 min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#1a5f7a] focus:ring-2 focus:ring-[#1a5f7a]/15 transition-all"
               />
               {searchInput && (
@@ -12840,6 +12852,113 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
               <span>{t.search.button}</span>
             </button>
           </form>
+
+          {/* Standardized ID Quick-Format Toolbar (ISBN, ISSN, DOI, CID) */}
+          <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs">
+            <span className="text-slate-500 dark:text-slate-400 font-medium mr-0.5">
+              Padrão por ID:
+            </span>
+            {IDENTIFIER_PRESETS.map((preset) => {
+              const isActive =
+                activeIdPrefix?.kind === preset.kind || detectedIdentifier?.kind === preset.kind;
+              return (
+                <button
+                  key={preset.kind}
+                  type="button"
+                  title={`${preset.hint} — Ex.: ${preset.prefix}${preset.example}`}
+                  onClick={() => {
+                    setCitedByTarget(null);
+                    setRelatedTarget(null);
+                    const nextVal = applyIdentifierPrefix(searchInput, preset.kind);
+                    setSearchInput(nextVal);
+                    setSuggestionsOpen(false);
+                    searchInputRef.current?.focus();
+                  }}
+                  className={`px-2.5 py-1 rounded-md border font-mono text-[11px] font-semibold transition-colors cursor-pointer ${
+                    isActive
+                      ? 'bg-[#1a5f7a] text-white border-[#1a5f7a]'
+                      : 'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#1a5f7a] hover:text-[#1a5f7a] dark:hover:text-[#61a5c2]'
+                  }`}
+                >
+                  {preset.shortLabel}:
+                </button>
+              );
+            })}
+            {activeIdPrefix && !detectedIdentifier && (
+              <button
+                type="button"
+                onClick={() => {
+                  const sample = `${activeIdPrefix.prefix}${activeIdPrefix.example}`;
+                  setSearchInput(sample);
+                  setDebouncedSearch(normalizeSearchQueryForRepos(sample));
+                  setCurrentPage(1);
+                }}
+                className="text-[11px] text-slate-500 dark:text-slate-400 hover:text-[#1a5f7a] dark:hover:text-[#61a5c2] underline underline-offset-2 cursor-pointer ml-1"
+              >
+                Usar exemplo: {activeIdPrefix.prefix}
+                {activeIdPrefix.example}
+              </button>
+            )}
+          </div>
+
+          {/* Detected Identifier Helper & Direct Repository Jump */}
+          {detectedIdentifier && (
+            <div className="mb-3 px-4 py-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex flex-wrap items-center gap-2 text-sky-950 dark:text-sky-100">
+                <span className="font-semibold">
+                  {detectedIdentifier.label} detectado:
+                </span>
+                <code className="px-1.5 py-0.5 rounded bg-white/80 dark:bg-slate-900/70 border border-sky-200 dark:border-sky-700 font-mono text-[11px]">
+                  {detectedIdentifier.queryValue}
+                </code>
+                {!detectedIdentifier.checksumValid && (
+                  <span className="text-[11px] text-amber-700 dark:text-amber-300">
+                    (dígito verificador incomum — confira os números)
+                  </span>
+                )}
+                {!detectedIdentifier.isStandardized && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchInput(detectedIdentifier.formattedInput);
+                      setDebouncedSearch(detectedIdentifier.queryValue);
+                      setCurrentPage(1);
+                    }}
+                    className="text-[11px] font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline underline-offset-2 cursor-pointer"
+                  >
+                    Padronizar ({detectedIdentifier.formattedInput})
+                  </button>
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {detectedIdentifier.recommendedSources
+                  .filter((src) => enabledRepoModes.includes(src.mode))
+                  .slice(0, 4)
+                  .map((src) => (
+                    <button
+                      key={src.mode}
+                      type="button"
+                      onClick={() => {
+                        setCitedByTarget(null);
+                        setRelatedTarget(null);
+                        setSavedOnly(false);
+                        setDataSource(src.mode);
+                        setSearchInput(detectedIdentifier.formattedInput);
+                        setDebouncedSearch(detectedIdentifier.queryValue);
+                        setCurrentPage(1);
+                      }}
+                      className={`px-2.5 py-1 rounded-md border text-[11px] font-semibold transition-colors cursor-pointer ${
+                        dataSource === src.mode
+                          ? 'bg-[#1a5f7a] text-white border-[#1a5f7a]'
+                          : 'bg-white dark:bg-slate-900 text-sky-900 dark:text-sky-100 border-sky-300 dark:border-sky-700 hover:bg-sky-100 dark:hover:bg-sky-900/50'
+                      }`}
+                    >
+                      {src.label}
+                    </button>
+                  ))}
+              </div>
+            </div>
+          )}
 
           {/* Instant Google Scholar URL / DOI / BibTeX Auto-Detection Banner */}
           {/(^https?:\/\/|10\.\d{4,9}\/|^@\w+\s*[{(]|^TY\s{1,3}-\s|scholar\.google\.)/i.test(

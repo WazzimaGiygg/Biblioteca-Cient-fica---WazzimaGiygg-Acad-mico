@@ -21216,7 +21216,8 @@ async function startServer() {
 
   app.post('/api/repos/mydisease_info', async (req, res) => {
     try {
-      const q = String(req.body?.queryText || '').trim().slice(0, 100) || 'dengue';
+      const rawQ = String(req.body?.queryText || '').trim().slice(0, 100);
+      const q = rawQ.replace(/^(?:cid|icd)(?:-?1[01](?:-cm)?)?[:\s-]*/i, '').trim() || 'dengue';
       const page = Math.max(1, Math.min(50, Number(req.body?.page) || 1));
       const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
       const from = (page - 1) * perPage;
@@ -21370,7 +21371,8 @@ async function startServer() {
   let orphadataCacheW74: { ts: number; list: Array<{ code: string; term: string }> } | null = null;
   app.post('/api/repos/orphadata_cid', async (req, res) => {
     try {
-      const q = String(req.body?.queryText || '').trim().toLowerCase().slice(0, 100);
+      const rawQ = String(req.body?.queryText || '').trim().slice(0, 100);
+      const q = rawQ.replace(/^(?:cid|icd)(?:-?1[01](?:-cm)?)?[:\s-]*/i, '').trim().toLowerCase();
       const page = Math.max(1, Math.min(100, Number(req.body?.page) || 1));
       const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
       if (!orphadataCacheW74 || Date.now() - orphadataCacheW74.ts > 3600_000) {
@@ -21423,7 +21425,7 @@ async function startServer() {
     try {
       const rawQ = String(req.body?.queryText || '').trim().slice(0, 120);
       const doiMatch = rawQ.match(/10\.\d{4,9}\/[-._;()/:A-Z0-9]+/i);
-      const doi = doiMatch ? doiMatch[0] : '10.1186/1756-8722-6-59';
+      const doi = doiMatch ? doiMatch[0].replace(/[.,;)\]]+$/, '') : '10.1186/1756-8722-6-59';
       const page = Math.max(1, Math.min(50, Number(req.body?.page) || 1));
       const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
       const controller = new AbortController();
