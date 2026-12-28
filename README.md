@@ -938,6 +938,36 @@ Visível apenas para contas administradoras autenticadas. Centraliza no mesmo pa
 - **Melhoria no Proxy DSpace 7**: fallback automático para o metadado `dc.title` quando o campo `name` vem nulo, ampliando a cobertura de resultados em repositórios como RUJ Jagiellonian e outros portais DSpace 7.
  
 ---
+
+## Como Usar a Busca
+
+### Passo a Passo Rápido
+1. **Escolha o modo ou fonte de busca**: clique no seletor recolhível ao lado da barra de pesquisa para alternar entre **Pesquisa Unificada** (consulta simultânea no acervo local e nas fontes externas ativas), **Acervo local** (somente documentos do Firestore) ou uma fonte específica. Quando o seletor estiver aberto, use o **filtro rápido por nome** para localizar qualquer uma das **874 fontes** — após escolher, a lista se recolhe automaticamente.
+2. **Digite o termo ou identificador**: insira palavras-chave, nome de autor, título, **DOI**, **ISBN**, **ISSN**, palavra de dicionário ou código **CID**. Na **Pesquisa Unificada**, os resultados aparecem em tempo real conforme cada base responde.
+3. **Refine com campos e filtros**: ajuste o **escopo de busca** (*Todos os campos*, *Título*, *Autor* ou *Resumo*), a **ordenação** (*Relevância*, *Mais recentes*, *Mais antigos*, *Título*, *Visualizações* ou *Citações*) e, se desejar, ative o filtro de **itens salvos**.
+4. **Explore e cite os resultados**: os resultados são exibidos com paginação de **10 itens por página**. Use a pré-visualização rápida para conferir os metadados antes de abrir o leitor completo, navegue por trabalhos **citados por** ou **relacionados** quando disponível e gere citações em 1 clique (**ABNT**, **APA**, **Vancouver**, **MLA**, **Chicago**, **IEEE**, **Harvard**, **LaTeX `.tex`**, **BibTeX `.bib`**, **RIS `.ris`** ou **CSV `.csv`**).
+
+### Tipos de Consulta e Exemplos
+
+| Tipo de Busca | Exemplo de Entrada | Onde Usar / Comportamento |
+| --- | --- | --- |
+| **Tema ou palavra-chave** | `mudanças climáticas`, `inteligência artificial` | Pesquisa Unificada, Acervo local, SciELO, OpenAlex, arXiv, Europe PMC, DOAJ e demais repositórios acadêmicos |
+| **Livros por ISBN (10 ou 13 dígitos)** | `978-85-457-0287-0`, `ISBN: 9780140328721`, `0-201-63361-2` | Aceita com ou sem hífens, pontos, espaços ou prefixo `ISBN:`. Disponível em **BrasilAPI / CBL**, **Open Library**, **Crossref Works**, **HathiTrust**, **Inventaire**, **OpenBD (ONIX)** e **Library of Congress (SRU)** |
+| **Periódicos e artigos por ISSN** | `0028-0836`, `ISSN 1545-7885`, `00280836` | Aceita com ou sem hífen ou prefixo `ISSN:`. Disponível em **Crossref Journals**, **Crossref Works**, **DOAJ Periódicos**, **DOAJ Artigos**, **HathiTrust**, **NLM Catalog (NCBI)** e **Europe PMC** |
+| **Citações por DOI** | `10.1186/1756-8722-6-59` | **OpenCitations Index v2**, **Crossref DOI** e importador bibliográfico |
+| **Dicionários (PT, EN, ES)** | `ciencia`, `logia` (sufixo), `science` | **Dicionário Aberto (PT)** (palavra, prefixo, termo interno e sufixo, com aproximação sem acentos), **Free Dictionary API (PT/EN/ES)** e **Datamuse** |
+| **Doenças, CID e ontologias** | `dengue`, `E11`, `melanoma`, `fever` | **MedlinePlus Connect (PT/ES — CID-10)**, **MyDisease.info**, **Open Targets**, **DOID**, **MONDO**, **ORDO**, **Orphadata**, **NCIT**, **HPO** e **SO** |
+| **Genes e fármacos** | `BRCA1`, `aspirin` | **MyGene.info** e **Open Targets Platform (Targets / Drugs)** |
+| **Dados públicos e indicadores** | `selic`, `ipca`, `BR`, `brazil` | **IBGE**, **Banco Central (SGS)**, **Câmara dos Deputados**, **INMET**, **Fiocruz InfoDengue**, **USGS**, **NOAA** e **Disease.sh** |
+| **Políticas de indexação (`robots.txt`)** | `scielo.br`, `arxiv.org` | Buscador **`robots.txt`** (`ext_robots_txt`) para verificar regras e *sitemaps* de domínios científicos |
+
+### Dicas e Comportamento Esperado
+- **Busca Unificada com textos comuns**: consultas por palavras-chave ignoram automaticamente as rotas estritas de **ISBN** e **ISSN**, evitando resultados irrelevantes ou erros de requisição; para consultar livros ou periódicos pelo código, basta digitar o ISBN ou ISSN diretamente.
+- **Consulta vazia para exploração**: ao selecionar diversas fontes específicas (como ISBN, ISSN, CID-10, ontologias, OpenCitations ou indicadores públicos) com o campo em branco, o servidor exibe automaticamente um registro de exemplo para demonstrar o formato retornado.
+- **Tempo de resposta e servidor local**: algumas bases abertas externas (como DOAJ e Crossref em consultas por ISSN) podem levar vários segundos para responder e dependem do backend `server.ts` em execução (`npm run dev` ou `npm run start`).
+- **Controle de fontes pelo administrador**: o administrador pode ativar ou desativar buscadores individualmente, definir a fonte inicial padrão e ajustar o limite de resultados por repositório na Pesquisa Unificada pelo Painel Admin.
+
+---
  
 ## Stack Tecnológica
  
