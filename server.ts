@@ -17717,6 +17717,3174 @@ async function startServer() {
     }
   });
 
+  const stripEmailsW69 = (value: unknown): string =>
+    typeof value === 'string'
+      ? value.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '').replace(/\s+/g, ' ').trim()
+      : '';
+
+  app.post('/api/repos/gdc_cases', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const size = rawQuery ? 200 : perPage;
+      const from = rawQuery ? 0 : (page - 1) * perPage;
+      const url = `https://api.gdc.cancer.gov/cases?size=${size}&from=${from}&format=json&fields=case_id,submitter_id,primary_site,disease_type,project.project_id,project.name`;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(url, {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NCI GDC Cases HTTP ${upstream.status}` });
+        return;
+      }
+      const payload = (await upstream.json()) as {
+        data?: {
+          hits?: Array<{
+            case_id?: string;
+            submitter_id?: string;
+            primary_site?: string;
+            disease_type?: string;
+            project?: { project_id?: string; name?: string };
+          }>;
+          pagination?: { total?: number };
+        };
+      };
+      const hits = Array.isArray(payload?.data?.hits) ? payload.data.hits : [];
+      const filtered = rawQuery
+        ? hits.filter((h) =>
+            `${h.case_id || ''} ${h.submitter_id || ''} ${h.primary_site || ''} ${h.disease_type || ''} ${h.project?.project_id || ''} ${h.project?.name || ''}`
+              .toLowerCase()
+              .includes(rawQuery),
+          )
+        : hits;
+      const sliced = rawQuery ? filtered.slice((page - 1) * perPage, page * perPage) : filtered;
+      const totalCount = rawQuery ? filtered.length : Number(payload?.data?.pagination?.total ?? filtered.length);
+      const items = sliced.map((h, idx) => {
+        const caseId = String(h.case_id || `case_${idx}`);
+        const submitter = String(h.submitter_id || caseId);
+        const site = String(h.primary_site || '').trim();
+        const disease = String(h.disease_type || '').trim();
+        const projId = String(h.project?.project_id || '').trim();
+        const projName = String(h.project?.name || '').trim();
+        return {
+          id: `gdc_case_${caseId}`,
+          title: `${submitter}${site ? ` — ${site}` : ''}`,
+          summary: [
+            disease ? `Tipo de doença: ${disease}.` : '',
+            site ? `Sítio primário: ${site}.` : '',
+            projId || projName ? `Projeto: ${[projId, projName].filter(Boolean).join(' — ')}.` : '',
+            `ID do caso: ${caseId}.`,
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .slice(0, 900),
+          authors: [projId || 'NCI GDC'],
+          published: '',
+          landingUrl: `https://portal.gdc.cancer.gov/cases/${encodeURIComponent(caseId)}`,
+          keywords: ['Oncologia', 'Genômica', 'NCI GDC', site].filter(Boolean),
+          journal: 'NCI Genomic Data Commons — Cases',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NCI GDC Cancer Cases.' });
+    }
+  });
+
+  app.post('/api/repos/gdc_files', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const size = rawQuery ? 200 : perPage;
+      const from = rawQuery ? 0 : (page - 1) * perPage;
+      const url = `https://api.gdc.cancer.gov/files?size=${size}&from=${from}&format=json&fields=file_id,file_name,data_category,data_type,data_format,experimental_strategy,access,file_size`;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(url, {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NCI GDC Files HTTP ${upstream.status}` });
+        return;
+      }
+      const payload = (await upstream.json()) as {
+        data?: {
+          hits?: Array<{
+            file_id?: string;
+            file_name?: string;
+            data_category?: string;
+            data_type?: string;
+            data_format?: string;
+            experimental_strategy?: string;
+            access?: string;
+            file_size?: number;
+          }>;
+          pagination?: { total?: number };
+        };
+      };
+      const hits = Array.isArray(payload?.data?.hits) ? payload.data.hits : [];
+      const filtered = rawQuery
+        ? hits.filter((h) =>
+            `${h.file_id || ''} ${h.file_name || ''} ${h.data_category || ''} ${h.data_type || ''} ${h.data_format || ''} ${h.experimental_strategy || ''} ${h.access || ''}`
+              .toLowerCase()
+              .includes(rawQuery),
+          )
+        : hits;
+      const sliced = rawQuery ? filtered.slice((page - 1) * perPage, page * perPage) : filtered;
+      const totalCount = rawQuery ? filtered.length : Number(payload?.data?.pagination?.total ?? filtered.length);
+      const items = sliced.map((h, idx) => {
+        const fileId = String(h.file_id || `file_${idx}`);
+        const fileName = String(h.file_name || fileId);
+        const category = String(h.data_category || '').trim();
+        const dataType = String(h.data_type || '').trim();
+        const format = String(h.data_format || '').trim();
+        const strategy = String(h.experimental_strategy || '').trim();
+        const access = String(h.access || '').trim();
+        const sizeMb = typeof h.file_size === 'number' ? `${(h.file_size / (1024 * 1024)).toFixed(2)} MB` : '';
+        return {
+          id: `gdc_file_${fileId}`,
+          title: fileName,
+          summary: [
+            category ? `Categoria: ${category}.` : '',
+            dataType ? `Tipo: ${dataType}.` : '',
+            format ? `Formato: ${format}.` : '',
+            strategy ? `Estratégia experimental: ${strategy}.` : '',
+            access ? `Acesso: ${access}.` : '',
+            sizeMb ? `Tamanho: ${sizeMb}.` : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .slice(0, 900),
+          authors: ['NCI GDC'],
+          published: '',
+          landingUrl: `https://portal.gdc.cancer.gov/files/${encodeURIComponent(fileId)}`,
+          keywords: ['Genômica', 'Arquivos', 'NCI GDC', category, format].filter(Boolean),
+          journal: 'NCI Genomic Data Commons — Files',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NCI GDC Genomic Files.' });
+    }
+  });
+
+  app.post('/api/repos/cbioportal_gene_panels', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://www.cbioportal.org/api/gene-panels?pageSize=200', {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `cBioPortal Gene Panels HTTP ${upstream.status}` });
+        return;
+      }
+      const list = (await upstream.json()) as Array<{ genePanelId?: string; description?: string }>;
+      const all = Array.isArray(list) ? list : [];
+      const filtered = rawQuery
+        ? all.filter((p) => `${p.genePanelId || ''} ${p.description || ''}`.toLowerCase().includes(rawQuery))
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((p, idx) => {
+        const panelId = String(p.genePanelId || `panel_${idx}`).trim();
+        const desc = String(p.description || '').trim();
+        return {
+          id: `cbio_panel_${panelId.replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title: `Painel Gênico: ${panelId}`,
+          summary: (desc || `Painel de genes oncológicos ${panelId} catalogado no cBioPortal.`).slice(0, 900),
+          authors: ['cBioPortal / MSKCC'],
+          published: '',
+          landingUrl: 'https://www.cbioportal.org/',
+          keywords: ['Painéis Gênicos', 'Oncologia', 'cBioPortal'],
+          journal: 'cBioPortal Gene Panels',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar cBioPortal Gene Panels.' });
+    }
+  });
+
+  app.post('/api/repos/datacite_prefixes', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const pageSize = rawQuery ? 100 : perPage;
+      const pageNumber = rawQuery ? 1 : page;
+      const url = `https://api.datacite.org/prefixes?page[size]=${pageSize}&page[number]=${pageNumber}`;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(url, {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `DataCite Prefixes HTTP ${upstream.status}` });
+        return;
+      }
+      const payload = (await upstream.json()) as {
+        meta?: { total?: number };
+        data?: Array<{
+          id?: string;
+          attributes?: { prefix?: string; createdAt?: string };
+          relationships?: {
+            clients?: { data?: Array<{ id?: string }> };
+            providers?: { data?: Array<{ id?: string }> };
+          };
+        }>;
+      };
+      const rows = Array.isArray(payload?.data) ? payload.data : [];
+      const filtered = rawQuery
+        ? rows.filter((r) => {
+            const clientIds = (r.relationships?.clients?.data || []).map((c) => c.id || '').join(' ');
+            const providerIds = (r.relationships?.providers?.data || []).map((p) => p.id || '').join(' ');
+            return `${r.id || ''} ${r.attributes?.prefix || ''} ${clientIds} ${providerIds}`.toLowerCase().includes(rawQuery);
+          })
+        : rows;
+      const sliced = rawQuery ? filtered.slice((page - 1) * perPage, page * perPage) : filtered;
+      const totalCount = rawQuery ? filtered.length : Number(payload?.meta?.total ?? filtered.length);
+      const items = sliced.map((r, idx) => {
+        const prefix = String(r.attributes?.prefix || r.id || `prefix_${idx}`).trim();
+        const created = String(r.attributes?.createdAt || '').trim();
+        const clients = (r.relationships?.clients?.data || []).map((c) => c.id).filter(Boolean).slice(0, 6);
+        const providers = (r.relationships?.providers?.data || []).map((p) => p.id).filter(Boolean).slice(0, 6);
+        return {
+          id: `dc_prefix_${prefix.replace(/[^a-zA-Z0-9._-]/g, '_')}`,
+          title: `Prefixo DOI DataCite: ${prefix}`,
+          summary: [
+            `Prefixo registrado na infraestrutura DataCite: ${prefix}.`,
+            providers.length ? `Provedores: ${providers.join(', ')}.` : '',
+            clients.length ? `Clientes/repositórios: ${clients.join(', ')}.` : '',
+            created ? `Criado em: ${created.slice(0, 10)}.` : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .slice(0, 900),
+          authors: providers.length ? (providers as string[]) : ['DataCite'],
+          published: created ? created.slice(0, 10) : '',
+          landingUrl: `https://commons.datacite.org/doi.org?query=prefix:${encodeURIComponent(prefix)}`,
+          keywords: ['DOI', 'Prefixo', 'Publicação Científica', 'DataCite'],
+          journal: 'DataCite DOI Prefixes',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar DataCite DOI Prefixes.' });
+    }
+  });
+
+  app.post('/api/repos/crossref_types', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://api.crossref.org/types?rows=100', {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `Crossref Types HTTP ${upstream.status}` });
+        return;
+      }
+      const payload = (await upstream.json()) as {
+        message?: {
+          items?: Array<{ id?: string; label?: string }>;
+        };
+      };
+      const all = Array.isArray(payload?.message?.items) ? payload.message.items : [];
+      const filtered = rawQuery
+        ? all.filter((t) => `${t.id || ''} ${t.label || ''}`.toLowerCase().includes(rawQuery))
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((t, idx) => {
+        const typeId = String(t.id || `type_${idx}`).trim();
+        const label = String(t.label || typeId).trim();
+        return {
+          id: `crossref_type_${typeId.replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title: `${label} (${typeId})`,
+          summary: `Tipo oficial de publicação catalogado pela Crossref: ${label} (identificador: ${typeId}).`,
+          authors: ['Crossref'],
+          published: '',
+          landingUrl: `https://api.crossref.org/types/${encodeURIComponent(typeId)}`,
+          keywords: ['Crossref', 'Tipos de Publicação', 'DOI', 'Metadados'],
+          journal: 'Crossref Publication Types',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Crossref Publication Types.' });
+    }
+  });
+
+  app.post('/api/repos/gbif_networks', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const limit = rawQuery ? 100 : perPage;
+      const offset = rawQuery ? 0 : (page - 1) * perPage;
+      const url = `https://api.gbif.org/v1/network?limit=${limit}&offset=${offset}`;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(url, {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `GBIF Networks HTTP ${upstream.status}` });
+        return;
+      }
+      const payload = (await upstream.json()) as {
+        count?: number;
+        results?: Array<{
+          key?: string;
+          title?: string;
+          description?: string;
+          homepage?: string[];
+          numConstituents?: number;
+        }>;
+      };
+      const rows = Array.isArray(payload?.results) ? payload.results : [];
+      const filtered = rawQuery
+        ? rows.filter((n) => `${n.title || ''} ${n.description || ''} ${n.key || ''}`.toLowerCase().includes(rawQuery))
+        : rows;
+      const sliced = rawQuery ? filtered.slice((page - 1) * perPage, page * perPage) : filtered;
+      const totalCount = rawQuery ? filtered.length : Number(payload?.count ?? filtered.length);
+      const items = sliced.map((n, idx) => {
+        const key = String(n.key || `net_${idx}`).trim();
+        const title = stripEmailsW69(n.title || key);
+        const desc = stripEmailsW69(n.description || '');
+        const homepage = Array.isArray(n.homepage) && typeof n.homepage[0] === 'string' && /^https?:\/\//i.test(n.homepage[0])
+          ? n.homepage[0]
+          : `https://www.gbif.org/network/${encodeURIComponent(key)}`;
+        return {
+          id: `gbif_net_${key}`,
+          title: title || `Rede GBIF ${key}`,
+          summary: [
+            desc,
+            typeof n.numConstituents === 'number' ? `Constituintes: ${n.numConstituents}.` : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .slice(0, 900) || `Rede de biodiversidade registrada no GBIF (${key}).`,
+          authors: ['GBIF'],
+          published: '',
+          landingUrl: homepage,
+          keywords: ['Biodiversidade', 'Redes', 'GBIF'],
+          journal: 'GBIF Biodiversity Networks',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar GBIF Biodiversity Networks.' });
+    }
+  });
+
+  app.post('/api/repos/gbif_nodes', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const limit = rawQuery ? 100 : perPage;
+      const offset = rawQuery ? 0 : (page - 1) * perPage;
+      const url = `https://api.gbif.org/v1/node?limit=${limit}&offset=${offset}`;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(url, {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `GBIF Nodes HTTP ${upstream.status}` });
+        return;
+      }
+      const payload = (await upstream.json()) as {
+        count?: number;
+        results?: Array<{
+          key?: string;
+          title?: string;
+          type?: string;
+          country?: string;
+          participationStatus?: string;
+          gbifRegion?: string;
+          homepage?: string[];
+        }>;
+      };
+      const rows = Array.isArray(payload?.results) ? payload.results : [];
+      const filtered = rawQuery
+        ? rows.filter((n) =>
+            `${n.title || ''} ${n.country || ''} ${n.type || ''} ${n.gbifRegion || ''} ${n.participationStatus || ''}`
+              .toLowerCase()
+              .includes(rawQuery),
+          )
+        : rows;
+      const sliced = rawQuery ? filtered.slice((page - 1) * perPage, page * perPage) : filtered;
+      const totalCount = rawQuery ? filtered.length : Number(payload?.count ?? filtered.length);
+      const items = sliced.map((n, idx) => {
+        const key = String(n.key || `node_${idx}`).trim();
+        const title = stripEmailsW69(n.title || key);
+        const type = stripEmailsW69(n.type || '');
+        const country = stripEmailsW69(n.country || '');
+        const status = stripEmailsW69(n.participationStatus || '');
+        const region = stripEmailsW69(n.gbifRegion || '');
+        const homepage = Array.isArray(n.homepage) && typeof n.homepage[0] === 'string' && /^https?:\/\//i.test(n.homepage[0])
+          ? n.homepage[0]
+          : `https://www.gbif.org/node/${encodeURIComponent(key)}`;
+        return {
+          id: `gbif_node_${key}`,
+          title: title || `Nó GBIF ${key}`,
+          summary: [
+            type ? `Tipo: ${type}.` : '',
+            country ? `País: ${country}.` : '',
+            region ? `Região GBIF: ${region}.` : '',
+            status ? `Participação: ${status}.` : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .slice(0, 900) || `Nó nacional ou regional do GBIF (${key}).`,
+          authors: ['GBIF'],
+          published: '',
+          landingUrl: homepage,
+          keywords: ['Biodiversidade', 'Nós Nacionais', 'GBIF', country].filter(Boolean),
+          journal: 'GBIF Country & Regional Nodes',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar GBIF Country & Regional Nodes.' });
+    }
+  });
+
+  app.post('/api/repos/obis_institutes', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://api.obis.org/v3/institute?size=500', {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `OBIS Institutes HTTP ${upstream.status}` });
+        return;
+      }
+      const payload = (await upstream.json()) as {
+        total?: number;
+        results?: Array<{
+          id?: string | number | null;
+          name?: string;
+          country?: string | null;
+          records?: number;
+        }>;
+      };
+      const all = Array.isArray(payload?.results) ? payload.results : [];
+      const filtered = rawQuery
+        ? all.filter((inst) => `${inst.name || ''} ${inst.country || ''}`.toLowerCase().includes(rawQuery))
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((inst, idx) => {
+        const name = stripEmailsW69(inst.name || `Instituto OBIS ${start + idx + 1}`);
+        const country = stripEmailsW69(inst.country || '');
+        const safeId = inst.id !== null && inst.id !== undefined && String(inst.id).trim()
+          ? String(inst.id).replace(/[^a-zA-Z0-9_-]/g, '_')
+          : `${start + idx}_${name.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 32)}`;
+        return {
+          id: `obis_inst_${safeId}`,
+          title: name,
+          summary: [
+            country ? `País: ${country}.` : '',
+            typeof inst.records === 'number' ? `Registros de biodiversidade marinha: ${inst.records.toLocaleString('pt-BR')}.` : '',
+            'Instituto contribuinte do Ocean Biodiversity Information System (UNESCO/IOC).',
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .slice(0, 900),
+          authors: ['OBIS / UNESCO-IOC'],
+          published: '',
+          landingUrl: `https://obis.org/institutes`,
+          keywords: ['Oceanografia', 'Biodiversidade Marinha', 'OBIS', country].filter(Boolean),
+          journal: 'OBIS Marine Research Institutes',
+        };
+      });
+      res.json({ totalCount: rawQuery ? filtered.length : Number(payload?.total ?? filtered.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar OBIS Marine Research Institutes.' });
+    }
+  });
+
+  app.post('/api/repos/obis_nodes', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://api.obis.org/v3/node?size=100', {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `OBIS Nodes HTTP ${upstream.status}` });
+        return;
+      }
+      const payload = (await upstream.json()) as {
+        total?: number;
+        results?: Array<{
+          id?: string;
+          name?: string;
+          description?: string;
+          theme?: string;
+          url?: string[];
+          type?: string;
+          lat?: number;
+          lon?: number;
+        }>;
+      };
+      const all = Array.isArray(payload?.results) ? payload.results : [];
+      const filtered = rawQuery
+        ? all.filter((n) => `${n.name || ''} ${n.description || ''} ${n.theme || ''} ${n.type || ''}`.toLowerCase().includes(rawQuery))
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((n, idx) => {
+        const nodeId = String(n.id || `node_${idx}`).trim();
+        const name = stripEmailsW69(n.name || nodeId);
+        const desc = stripEmailsW69(n.description || '');
+        const theme = stripEmailsW69(n.theme || '');
+        const type = stripEmailsW69(n.type || '');
+        const landing = Array.isArray(n.url) && typeof n.url[0] === 'string' && /^https?:\/\//i.test(n.url[0])
+          ? n.url[0]
+          : `https://obis.org/node/${encodeURIComponent(nodeId)}`;
+        return {
+          id: `obis_node_${nodeId.replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title: name,
+          summary: [
+            desc,
+            theme ? `Tema: ${theme}.` : '',
+            type ? `Tipo: ${type}.` : '',
+            typeof n.lat === 'number' && typeof n.lon === 'number'
+              ? `Coordenadas: ${n.lat.toFixed(2)}, ${n.lon.toFixed(2)}.`
+              : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .slice(0, 900) || `Nó regional OBIS (UNESCO/IOC).`,
+          authors: ['OBIS / UNESCO-IOC'],
+          published: '',
+          landingUrl: landing,
+          keywords: ['Oceanografia', 'Nós Regionais', 'UNESCO/IOC', 'OBIS'],
+          journal: 'OBIS Regional Nodes (UNESCO/IOC)',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar OBIS Regional Nodes.' });
+    }
+  });
+
+  app.post('/api/repos/noaa_swpc_dst', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://services.swpc.noaa.gov/products/kyoto-dst.json', {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NOAA SWPC Dst HTTP ${upstream.status}` });
+        return;
+      }
+      const list = (await upstream.json()) as Array<{ time_tag?: string; dst?: string | number }>;
+      const all = Array.isArray(list) ? [...list].reverse() : [];
+      const filtered = rawQuery
+        ? all.filter((d) => `${d.time_tag || ''} ${d.dst ?? ''} dst`.toLowerCase().includes(rawQuery))
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((d, idx) => {
+        const ts = String(d.time_tag || '').trim();
+        const dstVal = d.dst !== undefined && d.dst !== null ? String(d.dst) : 'N/A';
+        return {
+          id: `swpc_dst_${ts.replace(/[^0-9]/g, '') || idx}`,
+          title: `Índice Kyoto Dst: ${dstVal} nT — ${ts.slice(0, 16).replace('T', ' ')}`,
+          summary: [
+            ts ? `Horário (UTC): ${ts}.` : '',
+            `Perturbação geomagnética Dst: ${dstVal} nT.`,
+            'Medição do índice Disturbance Storm Time (Kyoto / NOAA SWPC).',
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .slice(0, 900),
+          authors: ['NOAA SWPC / WDC Kyoto'],
+          published: ts ? ts.slice(0, 10) : '',
+          landingUrl: 'https://www.swpc.noaa.gov/products/geospace-magnetosphere-movies',
+          keywords: ['Índice Dst', 'Tempestade Geomagnética', 'NOAA SWPC'],
+          journal: 'NOAA SWPC Kyoto Dst Index',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NOAA SWPC Kyoto Dst Index.' });
+    }
+  });
+
+  app.post('/api/repos/noaa_swpc_f107', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://services.swpc.noaa.gov/json/f107_cm_flux.json', {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NOAA SWPC F10.7 HTTP ${upstream.status}` });
+        return;
+      }
+      const list = (await upstream.json()) as Array<{
+        time_tag?: string;
+        frequency?: number;
+        flux?: number;
+        reporting_schedule?: string;
+      }>;
+      const all = Array.isArray(list) ? list : [];
+      const filtered = rawQuery
+        ? all.filter((f) =>
+            `${f.time_tag || ''} ${f.flux ?? ''} ${f.frequency ?? ''} ${f.reporting_schedule || ''} f10.7 solar`
+              .toLowerCase()
+              .includes(rawQuery),
+          )
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((f, idx) => {
+        const ts = String(f.time_tag || '').trim();
+        return {
+          id: `swpc_f107_${ts.replace(/[^0-9]/g, '') || idx}_${String(f.reporting_schedule || idx).replace(/[^a-zA-Z0-9]/g, '')}`,
+          title: `Fluxo Solar F10.7 cm: ${typeof f.flux === 'number' ? f.flux : 'N/A'} sfu — ${ts.slice(0, 16).replace('T', ' ')}`,
+          summary: [
+            ts ? `Medição (UTC): ${ts}.` : '',
+            typeof f.flux === 'number' ? `Fluxo observado: ${f.flux} sfu.` : '',
+            typeof f.frequency === 'number' ? `Frequência: ${f.frequency} MHz.` : '',
+            f.reporting_schedule ? `Janela de reporte: ${f.reporting_schedule}.` : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .slice(0, 900),
+          authors: ['NOAA SWPC'],
+          published: ts ? ts.slice(0, 10) : '',
+          landingUrl: 'https://www.swpc.noaa.gov/phenomena/f107-cm-radio-emissions',
+          keywords: ['F10.7', 'Fluxo Solar', 'Clima Espacial', 'NOAA SWPC'],
+          journal: 'NOAA SWPC Solar F10.7 cm Flux',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NOAA SWPC Solar F10.7 cm Flux.' });
+    }
+  });
+
+  app.post('/api/repos/noaa_swpc_sunspots', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://services.swpc.noaa.gov/json/solar-cycle/sunspots.json', {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NOAA SWPC Sunspots HTTP ${upstream.status}` });
+        return;
+      }
+      const list = (await upstream.json()) as Array<{ 'time-tag'?: string; ssn?: number }>;
+      const all = Array.isArray(list) ? [...list].reverse() : [];
+      const filtered = rawQuery
+        ? all.filter((s) => `${s['time-tag'] || ''} ${s.ssn ?? ''} sunspot manchas`.toLowerCase().includes(rawQuery))
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((s, idx) => {
+        const tag = String(s['time-tag'] || '').trim();
+        return {
+          id: `swpc_ssn_${tag.replace(/[^0-9]/g, '') || idx}`,
+          title: `Manchas Solares (SSN): ${typeof s.ssn === 'number' ? s.ssn : 'N/A'} — ${tag || 'Mês'}`,
+          summary: [
+            tag ? `Referência mensal: ${tag}.` : '',
+            typeof s.ssn === 'number' ? `Número de manchas solares (SSN): ${s.ssn}.` : '',
+            'Série histórica mensal do ciclo solar desde 1749 (NOAA SWPC / SILSO).',
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .slice(0, 900),
+          authors: ['NOAA SWPC / SILSO'],
+          published: tag ? `${tag}-01`.slice(0, 10) : '',
+          landingUrl: 'https://www.swpc.noaa.gov/products/solar-cycle-progression',
+          keywords: ['Manchas Solares', 'Ciclo Solar', 'NOAA SWPC', 'Astrofísica'],
+          journal: 'NOAA SWPC Sunspot Cycle History',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NOAA SWPC Sunspot Cycle History.' });
+    }
+  });
+
+  app.post('/api/repos/spaceflight_news_articles', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const offset = (page - 1) * perPage;
+      const qs = new URLSearchParams({ limit: String(perPage), offset: String(offset) });
+      if (rawQuery) qs.set('search', rawQuery);
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(`https://api.spaceflightnewsapi.net/v4/articles/?${qs.toString()}`, {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `Spaceflight News Articles HTTP ${upstream.status}` });
+        return;
+      }
+      const payload = (await upstream.json()) as {
+        count?: number;
+        results?: Array<{
+          id?: number;
+          title?: string;
+          url?: string;
+          news_site?: string;
+          summary?: string;
+          published_at?: string;
+          authors?: Array<{ name?: string }>;
+        }>;
+      };
+      const rows = Array.isArray(payload?.results) ? payload.results : [];
+      const items = rows.map((a, idx) => ({
+        id: `snapi_art_${a.id ?? idx}`,
+        title: stripEmailsW69(a.title || `Artigo espacial #${a.id ?? idx}`),
+        summary: stripEmailsW69(a.summary || '').slice(0, 900),
+        authors: (Array.isArray(a.authors) && a.authors.length > 0
+          ? a.authors.map((au) => stripEmailsW69(au.name || '')).filter(Boolean)
+          : [stripEmailsW69(a.news_site || 'Spaceflight News')]),
+        published: typeof a.published_at === 'string' ? a.published_at.slice(0, 10) : '',
+        landingUrl: typeof a.url === 'string' && /^https?:\/\//i.test(a.url) ? a.url : 'https://spaceflightnewsapi.net/',
+        keywords: ['Astronáutica', 'Ciência Espacial', stripEmailsW69(a.news_site || '')].filter(Boolean),
+        journal: stripEmailsW69(a.news_site || 'Spaceflight News API'),
+      }));
+      res.json({ totalCount: Number(payload?.count ?? items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Spaceflight News Science Articles.' });
+    }
+  });
+
+  app.post('/api/repos/spaceflight_news_reports', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const offset = (page - 1) * perPage;
+      const qs = new URLSearchParams({ limit: String(perPage), offset: String(offset) });
+      if (rawQuery) qs.set('search', rawQuery);
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(`https://api.spaceflightnewsapi.net/v4/reports/?${qs.toString()}`, {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `Spaceflight News Reports HTTP ${upstream.status}` });
+        return;
+      }
+      const payload = (await upstream.json()) as {
+        count?: number;
+        results?: Array<{
+          id?: number;
+          title?: string;
+          url?: string;
+          news_site?: string;
+          summary?: string;
+          published_at?: string;
+          authors?: Array<{ name?: string }>;
+        }>;
+      };
+      const rows = Array.isArray(payload?.results) ? payload.results : [];
+      const items = rows.map((r, idx) => ({
+        id: `snapi_rep_${r.id ?? idx}`,
+        title: stripEmailsW69(r.title || `Relatório espacial #${r.id ?? idx}`),
+        summary: stripEmailsW69(r.summary || '').slice(0, 900),
+        authors: (Array.isArray(r.authors) && r.authors.length > 0
+          ? r.authors.map((au) => stripEmailsW69(au.name || '')).filter(Boolean)
+          : [stripEmailsW69(r.news_site || 'Spaceflight Mission Reports')]),
+        published: typeof r.published_at === 'string' ? r.published_at.slice(0, 10) : '',
+        landingUrl: typeof r.url === 'string' && /^https?:\/\//i.test(r.url) ? r.url : 'https://spaceflightnewsapi.net/',
+        keywords: ['Relatórios de Missão', 'Astronáutica', stripEmailsW69(r.news_site || '')].filter(Boolean),
+        journal: stripEmailsW69(r.news_site || 'Spaceflight Mission Reports'),
+      }));
+      res.json({ totalCount: Number(payload?.count ?? items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Spaceflight News Mission Reports.' });
+    }
+  });
+
+  app.post('/api/repos/spaceflight_news_blogs', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const offset = (page - 1) * perPage;
+      const qs = new URLSearchParams({ limit: String(perPage), offset: String(offset) });
+      if (rawQuery) qs.set('search', rawQuery);
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(`https://api.spaceflightnewsapi.net/v4/blogs/?${qs.toString()}`, {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `Spaceflight News Blogs HTTP ${upstream.status}` });
+        return;
+      }
+      const payload = (await upstream.json()) as {
+        count?: number;
+        results?: Array<{
+          id?: number;
+          title?: string;
+          url?: string;
+          news_site?: string;
+          summary?: string;
+          published_at?: string;
+          authors?: Array<{ name?: string }>;
+        }>;
+      };
+      const rows = Array.isArray(payload?.results) ? payload.results : [];
+      const items = rows.map((b, idx) => ({
+        id: `snapi_blog_${b.id ?? idx}`,
+        title: stripEmailsW69(b.title || `Nota científica #${b.id ?? idx}`),
+        summary: stripEmailsW69(b.summary || '').slice(0, 900),
+        authors: (Array.isArray(b.authors) && b.authors.length > 0
+          ? b.authors.map((au) => stripEmailsW69(au.name || '')).filter(Boolean)
+          : [stripEmailsW69(b.news_site || 'Spaceflight Research Blogs')]),
+        published: typeof b.published_at === 'string' ? b.published_at.slice(0, 10) : '',
+        landingUrl: typeof b.url === 'string' && /^https?:\/\//i.test(b.url) ? b.url : 'https://spaceflightnewsapi.net/',
+        keywords: ['Blogs Científicos', 'Exploração Espacial', stripEmailsW69(b.news_site || '')].filter(Boolean),
+        journal: stripEmailsW69(b.news_site || 'Spaceflight Research Blogs'),
+      }));
+      res.json({ totalCount: Number(payload?.count ?? items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Spaceflight News Research Blogs.' });
+    }
+  });
+
+  app.post('/api/repos/reactome_top_pathways', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://reactome.org/ContentService/data/pathways/top/9606', {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `Reactome Top Pathways HTTP ${upstream.status}` });
+        return;
+      }
+      const list = (await upstream.json()) as Array<{
+        dbId?: number;
+        displayName?: string;
+        stId?: string;
+        releaseDate?: string;
+        speciesName?: string;
+        isInDisease?: boolean;
+      }>;
+      const all = Array.isArray(list) ? list : [];
+      const filtered = rawQuery
+        ? all.filter((p) => `${p.displayName || ''} ${p.stId || ''} ${p.speciesName || ''}`.toLowerCase().includes(rawQuery))
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((p, idx) => {
+        const stId = String(p.stId || p.dbId || idx).trim();
+        const name = String(p.displayName || stId).trim();
+        return {
+          id: `reactome_top_${stId.replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title: `${name} (${stId})`,
+          summary: [
+            `Via biológica principal de ${p.speciesName || 'Homo sapiens'} curada no Reactome.`,
+            typeof p.isInDisease === 'boolean' ? (p.isInDisease ? 'Associada a processos patológicos.' : 'Via fisiológica de referência.') : '',
+            p.releaseDate ? `Data de publicação: ${p.releaseDate}.` : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .slice(0, 900),
+          authors: ['Reactome Consortium'],
+          published: typeof p.releaseDate === 'string' ? p.releaseDate.slice(0, 10) : '',
+          landingUrl: `https://reactome.org/PathwayBrowser/#/${encodeURIComponent(stId)}`,
+          keywords: ['Biologia Molecular', 'Vias Metabólicas', 'Homo sapiens', 'Reactome'],
+          journal: 'Reactome Human Top Pathways',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Reactome Human Top Pathways.' });
+    }
+  });
+
+  app.post('/api/repos/reactome_species', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://reactome.org/ContentService/data/species/all', {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `Reactome Species HTTP ${upstream.status}` });
+        return;
+      }
+      const list = (await upstream.json()) as Array<{
+        dbId?: number;
+        displayName?: string;
+        taxId?: string;
+        abbreviation?: string;
+      }>;
+      const all = Array.isArray(list) ? list : [];
+      const filtered = rawQuery
+        ? all.filter((s) => `${s.displayName || ''} ${s.taxId || ''} ${s.abbreviation || ''}`.toLowerCase().includes(rawQuery))
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((s, idx) => {
+        const name = String(s.displayName || `Espécie ${idx}`).trim();
+        const taxId = String(s.taxId || '').trim();
+        return {
+          id: `reactome_sp_${s.dbId ?? idx}`,
+          title: `${name}${s.abbreviation ? ` (${s.abbreviation})` : ''}`,
+          summary: [
+            `Organismo catalogado no banco de vias biológicas Reactome.`,
+            taxId ? `NCBI Taxonomy ID: ${taxId}.` : '',
+            s.abbreviation ? `Sigla: ${s.abbreviation}.` : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .slice(0, 900),
+          authors: ['Reactome Consortium'],
+          published: '',
+          landingUrl: taxId
+            ? `https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=${encodeURIComponent(taxId)}`
+            : 'https://reactome.org/',
+          keywords: ['Taxonomia', 'Espécies Modelo', 'Reactome'],
+          journal: 'Reactome Model Species',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Reactome Model Species.' });
+    }
+  });
+
+  app.post('/api/repos/ensembl_species', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://rest.ensembl.org/info/species?content-type=application/json', {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `Ensembl Species HTTP ${upstream.status}` });
+        return;
+      }
+      const payload = (await upstream.json()) as {
+        species?: Array<{
+          name?: string;
+          display_name?: string;
+          common_name?: string;
+          taxon_id?: string | number;
+          assembly?: string;
+          accession?: string;
+          division?: string;
+          release?: number;
+        }>;
+      };
+      const all = Array.isArray(payload?.species) ? payload.species : [];
+      const filtered = rawQuery
+        ? all.filter((s) =>
+            `${s.name || ''} ${s.display_name || ''} ${s.common_name || ''} ${s.taxon_id || ''} ${s.assembly || ''} ${s.division || ''}`
+              .toLowerCase()
+              .includes(rawQuery),
+          )
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((s, idx) => {
+        const spName = String(s.name || `species_${idx}`).trim();
+        const display = String(s.display_name || s.common_name || spName).trim();
+        return {
+          id: `ensembl_sp_${spName.replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title: `${display} (${spName})`,
+          summary: [
+            s.assembly ? `Montagem genômica: ${s.assembly}.` : '',
+            s.accession ? `Acesso: ${s.accession}.` : '',
+            s.taxon_id ? `Taxon ID: ${s.taxon_id}.` : '',
+            s.division ? `Divisão: ${s.division}.` : '',
+            typeof s.release === 'number' ? `Release Ensembl: ${s.release}.` : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .slice(0, 900),
+          authors: ['EMBL-EBI Ensembl'],
+          published: '',
+          landingUrl: `https://www.ensembl.org/${encodeURIComponent(spName)}/Info/Index`,
+          keywords: ['Genômica', 'Montagem', 'Ensembl', 'EMBL-EBI'],
+          journal: 'Ensembl Genome Species',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Ensembl Genome Species.' });
+    }
+  });
+
+  app.post('/api/repos/gdc_annotations', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const size = rawQuery ? 200 : perPage;
+      const from = rawQuery ? 0 : (page - 1) * perPage;
+      const url = `https://api.gdc.cancer.gov/annotations?size=${size}&from=${from}&format=json`;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(url, {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NCI GDC Annotations HTTP ${upstream.status}` });
+        return;
+      }
+      const payload = (await upstream.json()) as {
+        data?: {
+          hits?: Array<{
+            id?: string;
+            annotation_id?: string;
+            entity_submitter_id?: string;
+            classification?: string;
+            category?: string;
+            notes?: string;
+            created_datetime?: string;
+          }>;
+          pagination?: { total?: number };
+        };
+      };
+      const hits = Array.isArray(payload?.data?.hits) ? payload.data.hits : [];
+      const filtered = rawQuery
+        ? hits.filter((h) =>
+            `${h.annotation_id || ''} ${h.entity_submitter_id || ''} ${h.classification || ''} ${h.category || ''} ${h.notes || ''}`
+              .toLowerCase()
+              .includes(rawQuery),
+          )
+        : hits;
+      const sliced = rawQuery ? filtered.slice((page - 1) * perPage, page * perPage) : filtered;
+      const totalCount = rawQuery ? filtered.length : Number(payload?.data?.pagination?.total ?? filtered.length);
+      const items = sliced.map((h, idx) => {
+        const annId = String(h.annotation_id || h.id || `ann_${idx}`);
+        const submitter = String(h.entity_submitter_id || annId);
+        const created = String(h.created_datetime || '').trim();
+        return {
+          id: `gdc_ann_${annId}`,
+          title: `${h.classification ? `[${h.classification}] ` : ''}${submitter}`,
+          summary: [
+            stripEmailsW69(h.notes || ''),
+            h.category ? `Categoria: ${h.category}.` : '',
+            created ? `Criado em: ${created.slice(0, 10)}.` : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .slice(0, 900) || `Anotação técnica NCI GDC ${annId}.`,
+          authors: ['NCI GDC'],
+          published: created ? created.slice(0, 10) : '',
+          landingUrl: `https://portal.gdc.cancer.gov/annotations/${encodeURIComponent(annId)}`,
+          keywords: ['Oncologia', 'Anotações Clínicas', 'NCI GDC', h.classification || ''].filter(Boolean),
+          journal: 'NCI GDC Genomic Annotations',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NCI GDC Genomic Annotations.' });
+    }
+  });
+
+  app.post('/api/repos/cbioportal_genes', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const pageSize = rawQuery ? 500 : perPage;
+      const pageNumber = rawQuery ? 0 : page - 1;
+      const url = `https://www.cbioportal.org/api/genes?pageSize=${pageSize}&pageNumber=${pageNumber}`;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(url, {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `cBioPortal Genes HTTP ${upstream.status}` });
+        return;
+      }
+      const list = (await upstream.json()) as Array<{
+        entrezGeneId?: number;
+        hugoGeneSymbol?: string;
+        type?: string;
+      }>;
+      const all = Array.isArray(list) ? list : [];
+      const filtered = rawQuery
+        ? all.filter((g) => `${g.hugoGeneSymbol || ''} ${g.type || ''} ${g.entrezGeneId ?? ''}`.toLowerCase().includes(rawQuery))
+        : all;
+      const sliced = rawQuery ? filtered.slice((page - 1) * perPage, page * perPage) : filtered;
+      const items = sliced.map((g, idx) => {
+        const symbol = String(g.hugoGeneSymbol || `gene_${idx}`).trim();
+        const type = String(g.type || '').trim();
+        return {
+          id: `cbio_gene_${g.entrezGeneId ?? idx}_${symbol.replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title: `Gene ${symbol}${type ? ` (${type})` : ''}`,
+          summary: [
+            `Símbolo HUGO: ${symbol}.`,
+            typeof g.entrezGeneId === 'number' ? `Entrez Gene ID: ${g.entrezGeneId}.` : '',
+            type ? `Classificação: ${type}.` : '',
+            'Registro genômico catalogado no cBioPortal (MSKCC).',
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .slice(0, 900),
+          authors: ['cBioPortal / MSKCC'],
+          published: '',
+          landingUrl: typeof g.entrezGeneId === 'number' && g.entrezGeneId > 0
+            ? `https://www.ncbi.nlm.nih.gov/gene/${g.entrezGeneId}`
+            : 'https://www.cbioportal.org/',
+          keywords: ['Genes', 'Oncologia', 'cBioPortal', type].filter(Boolean),
+          journal: 'cBioPortal Oncology Genes',
+        };
+      });
+      res.json({ totalCount: rawQuery ? filtered.length : Math.max(filtered.length, 20000), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar cBioPortal Oncology Genes.' });
+    }
+  });
+
+  app.post('/api/repos/obis_countries', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://api.obis.org/v3/country?size=500', {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `OBIS Countries HTTP ${upstream.status}` });
+        return;
+      }
+      const payload = (await upstream.json()) as {
+        total?: number;
+        results?: Array<{ id?: number | string; country?: string; code?: string }>;
+      };
+      const all = Array.isArray(payload?.results) ? payload.results : [];
+      const filtered = rawQuery
+        ? all.filter((c) => `${c.country || ''} ${c.code || ''}`.toLowerCase().includes(rawQuery))
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((c, idx) => {
+        const name = String(c.country || `País ${idx}`).trim();
+        const code = String(c.code || '').trim();
+        return {
+          id: `obis_country_${c.id ?? code ?? idx}`,
+          title: `${name}${code ? ` (${code})` : ''}`,
+          summary: `Jurisdição costeira/país catalogado no Ocean Biodiversity Information System (OBIS / UNESCO-IOC). Código ISO: ${code || 'N/D'}.`,
+          authors: ['OBIS / UNESCO-IOC'],
+          published: '',
+          landingUrl: c.id ? `https://obis.org/country/${encodeURIComponent(String(c.id))}` : 'https://obis.org/countries',
+          keywords: ['Biodiversidade Marinha', 'Oceanografia', 'OBIS', code].filter(Boolean),
+          journal: 'OBIS Marine Biodiversity Countries',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar OBIS Marine Biodiversity Countries.' });
+    }
+  });
+
+  app.post('/api/repos/obis_areas', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://api.obis.org/v3/area?size=500', {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `OBIS Areas HTTP ${upstream.status}` });
+        return;
+      }
+      const payload = (await upstream.json()) as {
+        total?: number;
+        results?: Array<{ id?: string | number; name?: string; type?: string }>;
+      };
+      const all = Array.isArray(payload?.results) ? payload.results : [];
+      const filtered = rawQuery
+        ? all.filter((a) => `${a.name || ''} ${a.type || ''} ${a.id || ''}`.toLowerCase().includes(rawQuery))
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((a, idx) => {
+        const areaId = String(a.id ?? idx).trim();
+        const name = stripEmailsW69(a.name || `Área marinha ${areaId}`);
+        const type = String(a.type || '').trim();
+        return {
+          id: `obis_area_${areaId.replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title: name,
+          summary: [
+            `Área marinha catalogada no OBIS (UNESCO/IOC).`,
+            type ? `Categoria: ${type}.` : '',
+            `ID da área: ${areaId}.`,
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .slice(0, 900),
+          authors: ['OBIS / UNESCO-IOC'],
+          published: '',
+          landingUrl: `https://obis.org/area/${encodeURIComponent(areaId)}`,
+          keywords: ['Áreas Marinhas', 'Oceanografia', 'OBIS', type].filter(Boolean),
+          journal: 'OBIS Marine Biodiversity Areas',
+        };
+      });
+      res.json({ totalCount: rawQuery ? filtered.length : Number(payload?.total ?? filtered.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar OBIS Marine Biodiversity Areas.' });
+    }
+  });
+
+  app.post('/api/repos/noaa_swpc_regions', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://services.swpc.noaa.gov/json/solar_regions.json', {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NOAA SWPC Regions HTTP ${upstream.status}` });
+        return;
+      }
+      const list = (await upstream.json()) as Array<{
+        observed_date?: string;
+        region?: number;
+        location?: string;
+        area?: number;
+        spot_class?: string;
+        number_spots?: number;
+        mag_class?: string;
+        c_xray_events?: number;
+        m_xray_events?: number;
+        x_xray_events?: number;
+      }>;
+      const all = Array.isArray(list) ? list : [];
+      const filtered = rawQuery
+        ? all.filter((r) =>
+            `${r.observed_date || ''} ${r.region ?? ''} ${r.location || ''} ${r.spot_class || ''} ${r.mag_class || ''}`
+              .toLowerCase()
+              .includes(rawQuery),
+          )
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((r, idx) => {
+        const reg = r.region !== undefined ? String(r.region) : String(idx);
+        const dt = String(r.observed_date || '').trim();
+        return {
+          id: `swpc_reg_${reg}_${dt.replace(/[^0-9]/g, '')}`,
+          title: `Região Solar Ativa AR ${reg}${r.location ? ` (${r.location})` : ''} — ${dt}`,
+          summary: [
+            dt ? `Data observada: ${dt}.` : '',
+            typeof r.area === 'number' ? `Área: ${r.area} MH.` : '',
+            typeof r.number_spots === 'number' ? `Manchas: ${r.number_spots}.` : '',
+            r.spot_class ? `Classe McIntosh: ${r.spot_class}.` : '',
+            r.mag_class ? `Classe magnética: ${r.mag_class}.` : '',
+            `Explosões (C/M/X): ${r.c_xray_events ?? 0}/${r.m_xray_events ?? 0}/${r.x_xray_events ?? 0}.`,
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .slice(0, 900),
+          authors: ['NOAA SWPC'],
+          published: dt ? dt.slice(0, 10) : '',
+          landingUrl: 'https://www.swpc.noaa.gov/products/solar-region-summary',
+          keywords: ['Regiões Solares', 'Clima Espacial', 'Astrofísica', 'NOAA SWPC'],
+          journal: 'NOAA SWPC Active Solar Regions',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NOAA SWPC Active Solar Regions.' });
+    }
+  });
+
+  app.post('/api/repos/noaa_swpc_kp_forecast', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json', {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NOAA SWPC Kp Forecast HTTP ${upstream.status}` });
+        return;
+      }
+      const list = (await upstream.json()) as Array<{
+        time_tag?: string;
+        kp?: number | string;
+        observed?: string;
+        noaa_scale?: string | null;
+      }>;
+      const all = Array.isArray(list) ? [...list].reverse() : [];
+      const filtered = rawQuery
+        ? all.filter((k) => `${k.time_tag || ''} ${k.kp ?? ''} ${k.observed || ''} ${k.noaa_scale || ''} kp`.toLowerCase().includes(rawQuery))
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((k, idx) => {
+        const ts = String(k.time_tag || '').trim();
+        return {
+          id: `swpc_kpfc_${ts.replace(/[^0-9]/g, '') || idx}`,
+          title: `Previsão Kp: ${k.kp ?? 'N/A'} (${k.observed || 'N/A'}) — ${ts.slice(0, 16).replace('T', ' ')}`,
+          summary: [
+            ts ? `Janela (UTC): ${ts}.` : '',
+            `Índice Kp: ${k.kp ?? 'N/A'}.`,
+            k.observed ? `Status: ${k.observed}.` : '',
+            k.noaa_scale ? `Escala NOAA G: ${k.noaa_scale}.` : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .slice(0, 900),
+          authors: ['NOAA SWPC'],
+          published: ts ? ts.slice(0, 10) : '',
+          landingUrl: 'https://www.swpc.noaa.gov/products/3-day-forecast',
+          keywords: ['Previsão Kp', 'Geomagnetismo', 'NOAA SWPC'],
+          journal: 'NOAA SWPC Planetary K-index Forecast',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NOAA SWPC Planetary K-index Forecast.' });
+    }
+  });
+
+  app.post('/api/repos/nasa_osd', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const from = (page - 1) * perPage;
+      const qs = new URLSearchParams({
+        term: rawQuery || 'space',
+        from: String(from),
+        size: String(perPage),
+      });
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(`https://osdr.nasa.gov/osdr/data/search?${qs.toString()}`, {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NASA OSDR HTTP ${upstream.status}` });
+        return;
+      }
+      const payload = (await upstream.json()) as {
+        hits?: {
+          total?: number | { value?: number };
+          hits?: Array<{ _id?: string; _source?: Record<string, unknown> }>;
+        };
+      };
+      const hits = Array.isArray(payload?.hits?.hits) ? payload.hits.hits : [];
+      const totalRaw = payload?.hits?.total;
+      const totalCount = typeof totalRaw === 'number' ? totalRaw : Number(totalRaw?.value ?? hits.length);
+      const items = hits.map((h, idx) => {
+        const s = (h._source || {}) as Record<string, unknown>;
+        const acc = stripEmailsW69(s['Accession'] || s['Study Identifier'] || h._id || `osd_${idx}`);
+        const title = stripEmailsW69(s['Study Title'] || s['Project Title'] || acc);
+        const desc = stripEmailsW69(s['Study Description'] || s['Study Protocol Description'] || '');
+        const org = stripEmailsW69(s['organism'] || '');
+        const prog = stripEmailsW69(s['Flight Program'] || s['Space Program'] || '');
+        const rel = s['Study Public Release Date'];
+        const pub = typeof rel === 'string'
+          ? rel.slice(0, 10)
+          : typeof rel === 'number'
+            ? new Date(rel * 1000).toISOString().slice(0, 10)
+            : '';
+        const rawUrl = String(s['Project Link'] || s['Authoritative Source URL'] || '').trim();
+        const landingUrl = /^https?:\/\//i.test(rawUrl)
+          ? rawUrl
+          : `https://osdr.nasa.gov/bio/repo/data/studies/${encodeURIComponent(acc)}`;
+        const authorList = typeof s['Study Publication Author List'] === 'string'
+          ? s['Study Publication Author List'].split(/[,;]/).map((a) => stripEmailsW69(a)).filter(Boolean).slice(0, 5)
+          : [];
+        return {
+          id: `nasa_osd_${acc.replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title: `${acc}: ${title}`.slice(0, 240),
+          summary: [desc, org ? `Organismo: ${org}.` : '', prog ? `Programa: ${prog}.` : '']
+            .filter(Boolean)
+            .join(' ')
+            .slice(0, 900) || `Estudo científico ${acc} no NASA Open Science Data Repository (OSDR).`,
+          authors: authorList.length ? authorList : ['NASA OSDR'],
+          published: /^\d{4}-\d{2}-\d{2}$/.test(pub) ? pub : '',
+          landingUrl,
+          keywords: ['Biologia Espacial', 'NASA OSDR', 'Microgravidade', org].filter(Boolean).slice(0, 5),
+          journal: 'NASA Open Science Data Repository',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NASA Open Science Data Repository.' });
+    }
+  });
+
+  app.post('/api/repos/ibge_pesquisas', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://servicodados.ibge.gov.br/api/v1/pesquisas', {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `IBGE Pesquisas HTTP ${upstream.status}` });
+        return;
+      }
+      const list = (await upstream.json()) as Array<{
+        id?: number;
+        nome?: string;
+        descricao?: string;
+        observacao?: string;
+        periodos?: Array<{ periodo?: string }>;
+      }>;
+      const all = Array.isArray(list) ? list : [];
+      const filtered = rawQuery
+        ? all.filter((p) => `${p.nome || ''} ${p.descricao || ''} ${p.observacao || ''}`.toLowerCase().includes(rawQuery))
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((p, idx) => {
+        const id = p.id ?? idx;
+        const nome = stripEmailsW69(p.nome || `Pesquisa IBGE ${id}`);
+        const desc = stripEmailsW69(p.descricao || p.observacao || '');
+        const periodos = Array.isArray(p.periodos) ? p.periodos.map((pe) => pe.periodo).filter(Boolean) : [];
+        return {
+          id: `ibge_pesq_${id}`,
+          title: nome,
+          summary: [
+            desc,
+            periodos.length ? `Períodos disponíveis (${periodos.length}): ${periodos.slice(-5).join(', ')}.` : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .slice(0, 900) || 'Pesquisa estatística oficial do IBGE.',
+          authors: ['IBGE'],
+          published: '',
+          landingUrl: `https://cidades.ibge.gov.br/brasil/pesquisa/${encodeURIComponent(String(id))}`,
+          keywords: ['Brasil', 'Estatística Oficial', 'IBGE', 'Pesquisas'],
+          journal: 'IBGE Pesquisas Oficiais',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar IBGE Pesquisas Oficiais.' });
+    }
+  });
+
+  app.post('/api/repos/ibge_noticias', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const qs = new URLSearchParams({ qtd: String(perPage), page: String(page) });
+      if (rawQuery) qs.set('busca', rawQuery);
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(`https://servicodados.ibge.gov.br/api/v3/noticias/?${qs.toString()}`, {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `IBGE Notícias HTTP ${upstream.status}` });
+        return;
+      }
+      const payload = (await upstream.json()) as {
+        count?: number;
+        items?: Array<{
+          id?: number;
+          tipo?: string;
+          titulo?: string;
+          introducao?: string;
+          data_publicacao?: string;
+          link?: string;
+        }>;
+      };
+      const rows = Array.isArray(payload?.items) ? payload.items : [];
+      const items = rows.map((n, idx) => {
+        const dp = String(n.data_publicacao || '').trim();
+        const m = dp.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+        const isoDate = m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+        return {
+          id: `ibge_not_${n.id ?? idx}`,
+          title: stripEmailsW69(n.titulo || `Publicação IBGE #${n.id ?? idx}`),
+          summary: stripEmailsW69(n.introducao || '').slice(0, 900),
+          authors: ['Agência IBGE Notícias'],
+          published: isoDate,
+          landingUrl: typeof n.link === 'string' && /^https?:\/\//i.test(n.link) ? n.link : 'https://agenciadenoticias.ibge.gov.br/',
+          keywords: ['Brasil', 'IBGE', stripEmailsW69(n.tipo || 'Estudo')].filter(Boolean),
+          journal: 'Agência IBGE de Notícias & Estudos',
+        };
+      });
+      res.json({ totalCount: Number(payload?.count ?? items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Agência IBGE de Notícias.' });
+    }
+  });
+
+  app.post('/api/repos/bdmep_stations', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://apitempo.inmet.gov.br/estacoes/T', {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `INMET Estações HTTP ${upstream.status}` });
+        return;
+      }
+      const list = (await upstream.json()) as Array<{
+        CD_ESTACAO?: string;
+        DC_NOME?: string;
+        SG_ESTADO?: string;
+        TP_ESTACAO?: string;
+        CD_SITUACAO?: string;
+        VL_LATITUDE?: string;
+        VL_LONGITUDE?: string;
+        VL_ALTITUDE?: string;
+        DT_INICIO_OPERACAO?: string;
+      }>;
+      const all = Array.isArray(list) ? list : [];
+      const filtered = rawQuery
+        ? all.filter((s) => `${s.CD_ESTACAO || ''} ${s.DC_NOME || ''} ${s.SG_ESTADO || ''} ${s.TP_ESTACAO || ''}`.toLowerCase().includes(rawQuery))
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((s, idx) => {
+        const code = String(s.CD_ESTACAO || `est_${idx}`).trim();
+        const name = String(s.DC_NOME || code).trim();
+        const uf = String(s.SG_ESTADO || '').trim();
+        return {
+          id: `inmet_est_${code.replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title: `Estação INMET ${code}: ${name}${uf ? ` (${uf})` : ''}`,
+          summary: [
+            s.TP_ESTACAO ? `Tipo: ${s.TP_ESTACAO}.` : '',
+            s.CD_SITUACAO ? `Situação: ${s.CD_SITUACAO}.` : '',
+            s.VL_LATITUDE && s.VL_LONGITUDE ? `Coordenadas: ${s.VL_LATITUDE}, ${s.VL_LONGITUDE}.` : '',
+            s.VL_ALTITUDE ? `Altitude: ${s.VL_ALTITUDE} m.` : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .slice(0, 900),
+          authors: ['INMET / MAPA'],
+          published: typeof s.DT_INICIO_OPERACAO === 'string' ? s.DT_INICIO_OPERACAO.slice(0, 10) : '',
+          landingUrl: 'https://mapas.inmet.gov.br/',
+          keywords: ['Meteorologia', 'Climatologia', 'Brasil', 'INMET', uf].filter(Boolean),
+          journal: 'INMET Estações Meteorológicas (Brasil)',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar INMET Estações Meteorológicas.' });
+    }
+  });
+
+  app.post('/api/repos/noaa_swpc_scales', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://services.swpc.noaa.gov/products/noaa-scales.json', {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NOAA SWPC Scales HTTP ${upstream.status}` });
+        return;
+      }
+      const payload = (await upstream.json()) as Record<string, {
+        DateStamp?: string;
+        TimeStamp?: string;
+        R?: { Scale?: string | null; Text?: string | null; MinorProb?: string | null; MajorProb?: string | null };
+        S?: { Scale?: string | null; Text?: string | null; Prob?: string | null };
+        G?: { Scale?: string | null; Text?: string | null };
+      }>;
+      const labels: Record<string, string> = {
+        '-1': 'Últimas 24h (Observado)',
+        '0': 'Atual (Observado)',
+        '1': 'Previsão Dia 1',
+        '2': 'Previsão Dia 2',
+        '3': 'Previsão Dia 3',
+      };
+      const entries = Object.entries(payload || {}).map(([key, val]) => {
+        const dt = String(val?.DateStamp || '').trim();
+        const tm = String(val?.TimeStamp || '').trim();
+        const summary = [
+          dt ? `Data: ${dt} ${tm} UTC.` : '',
+          `R (Radio Blackout): escala ${val?.R?.Scale ?? 'N/A'} (${val?.R?.Text ?? `prob. menor ${val?.R?.MinorProb ?? '0'}%, maior ${val?.R?.MajorProb ?? '0'}%`}).`,
+          `S (Radiação Solar): escala ${val?.S?.Scale ?? 'N/A'} (${val?.S?.Text ?? `prob. ${val?.S?.Prob ?? '0'}%`}).`,
+          `G (Tempestade Geomagnética): escala ${val?.G?.Scale ?? 'N/A'} (${val?.G?.Text ?? 'none'}).`,
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .slice(0, 900);
+        return {
+          id: `swpc_scale_${key}_${dt.replace(/[^0-9]/g, '')}`,
+          title: `Escalas NOAA SWPC — ${labels[key] || `Janela ${key}`} (${dt})`,
+          summary,
+          authors: ['NOAA SWPC'],
+          published: dt,
+          landingUrl: 'https://www.swpc.noaa.gov/noaa-scales-explanation',
+          keywords: ['Escalas NOAA', 'Clima Espacial', 'R/S/G', 'NOAA SWPC'],
+          journal: 'NOAA SWPC Space Weather Scales',
+        };
+      });
+      const filtered = rawQuery
+        ? entries.filter((e) => `${e.title} ${e.summary}`.toLowerCase().includes(rawQuery))
+        : entries;
+      res.json({ totalCount: filtered.length, items: filtered });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NOAA SWPC Space Weather Scales.' });
+    }
+  });
+
+  app.post('/api/repos/nasa_donki_rbe', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const end = new Date();
+      const start = new Date(end.getTime() - 55 * 24 * 60 * 60 * 1000);
+      const url = `https://ccmc.gsfc.nasa.gov/DONKI/WS/get/RBE?startDate=${start.toISOString().slice(0, 10)}&endDate=${end.toISOString().slice(0, 10)}`;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(url, {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NASA DONKI RBE HTTP ${upstream.status}` });
+        return;
+      }
+      const list = (await upstream.json()) as Array<{
+        rbeID?: string;
+        eventTime?: string;
+        instruments?: Array<{ displayName?: string }>;
+        link?: string;
+        linkedEvents?: Array<{ activityID?: string }>;
+      }>;
+      const all = Array.isArray(list) ? [...list].reverse() : [];
+      const filtered = rawQuery
+        ? all.filter((e) => {
+            const inst = (e.instruments || []).map((i) => i.displayName || '').join(' ');
+            return `${e.rbeID || ''} ${e.eventTime || ''} ${inst} radiation belt rbe`.toLowerCase().includes(rawQuery);
+          })
+        : all;
+      const idxStart = (page - 1) * perPage;
+      const items = filtered.slice(idxStart, idxStart + perPage).map((e, idx) => {
+        const id = String(e.rbeID || `rbe_${idx}`).trim();
+        const ts = String(e.eventTime || '').trim();
+        const inst = (e.instruments || []).map((i) => i.displayName).filter(Boolean);
+        const linked = (e.linkedEvents || []).map((l) => l.activityID).filter(Boolean);
+        return {
+          id: `donki_rbe_${id.replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title: `Ampliação do Cinturão de Radiação (RBE): ${id}`,
+          summary: [
+            ts ? `Horário do evento (UTC): ${ts}.` : '',
+            inst.length ? `Instrumentos: ${inst.join(', ')}.` : '',
+            linked.length ? `Eventos relacionados: ${linked.join(', ')}.` : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .slice(0, 900),
+          authors: ['NASA CCMC / DONKI'],
+          published: ts ? ts.slice(0, 10) : '',
+          landingUrl: typeof e.link === 'string' && /^https?:\/\//i.test(e.link) ? e.link : 'https://ccmc.gsfc.nasa.gov/DONKI/',
+          keywords: ['Cinturão de Radiação', 'Clima Espacial', 'NASA DONKI'],
+          journal: 'NASA DONKI Radiation Belt Enhancements',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NASA DONKI RBE.' });
+    }
+  });
+
+  app.post('/api/repos/nasa_donki_mpc', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const end = new Date();
+      const start = new Date(end.getTime() - 55 * 24 * 60 * 60 * 1000);
+      const url = `https://ccmc.gsfc.nasa.gov/DONKI/WS/get/MPC?startDate=${start.toISOString().slice(0, 10)}&endDate=${end.toISOString().slice(0, 10)}`;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(url, {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NASA DONKI MPC HTTP ${upstream.status}` });
+        return;
+      }
+      const list = (await upstream.json()) as Array<{
+        mpcID?: string;
+        eventTime?: string;
+        instruments?: Array<{ displayName?: string }>;
+        link?: string;
+        linkedEvents?: Array<{ activityID?: string }>;
+      }>;
+      const all = Array.isArray(list) ? [...list].reverse() : [];
+      const filtered = rawQuery
+        ? all.filter((e) => {
+            const inst = (e.instruments || []).map((i) => i.displayName || '').join(' ');
+            return `${e.mpcID || ''} ${e.eventTime || ''} ${inst} magnetopause mpc`.toLowerCase().includes(rawQuery);
+          })
+        : all;
+      const idxStart = (page - 1) * perPage;
+      const items = filtered.slice(idxStart, idxStart + perPage).map((e, idx) => {
+        const id = String(e.mpcID || `mpc_${idx}`).trim();
+        const ts = String(e.eventTime || '').trim();
+        const inst = (e.instruments || []).map((i) => i.displayName).filter(Boolean);
+        const linked = (e.linkedEvents || []).map((l) => l.activityID).filter(Boolean);
+        return {
+          id: `donki_mpc_${id.replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title: `Cruzamento da Magnetopausa (MPC): ${id}`,
+          summary: [
+            ts ? `Horário do evento (UTC): ${ts}.` : '',
+            inst.length ? `Instrumentos: ${inst.join(', ')}.` : '',
+            linked.length ? `Eventos relacionados: ${linked.join(', ')}.` : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .slice(0, 900),
+          authors: ['NASA CCMC / DONKI'],
+          published: ts ? ts.slice(0, 10) : '',
+          landingUrl: typeof e.link === 'string' && /^https?:\/\//i.test(e.link) ? e.link : 'https://ccmc.gsfc.nasa.gov/DONKI/',
+          keywords: ['Magnetopausa', 'Clima Espacial', 'NASA DONKI'],
+          journal: 'NASA DONKI Magnetopause Crossings',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NASA DONKI MPC.' });
+    }
+  });
+
+  app.post('/api/repos/noaa_swpc_predicted_sc', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://services.swpc.noaa.gov/json/solar-cycle/predicted-solar-cycle.json', {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `NOAA SWPC Predicted SC HTTP ${upstream.status}` });
+        return;
+      }
+      const list = (await upstream.json()) as Array<{
+        'time-tag'?: string;
+        predicted_ssn?: number;
+        'predicted_f10.7'?: number;
+        high_ssn?: number;
+        low_ssn?: number;
+      }>;
+      const all = Array.isArray(list) ? list : [];
+      const filtered = rawQuery
+        ? all.filter((s) => `${s['time-tag'] || ''} ${s.predicted_ssn ?? ''} ${s['predicted_f10.7'] ?? ''} solar`.toLowerCase().includes(rawQuery))
+        : all;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((s, idx) => {
+        const tag = String(s['time-tag'] || '').trim();
+        return {
+          id: `swpc_psc_${tag.replace(/[^0-9]/g, '') || idx}`,
+          title: `Projeção do Ciclo Solar: ${tag || 'Mês'} — SSN ${s.predicted_ssn ?? 'N/A'}`,
+          summary: [
+            tag ? `Mês previsto: ${tag}.` : '',
+            typeof s.predicted_ssn === 'number' ? `Manchas solares previstas (SSN): ${s.predicted_ssn} (faixa ${s.low_ssn ?? '?'}–${s.high_ssn ?? '?'}).` : '',
+            typeof s['predicted_f10.7'] === 'number' ? `Fluxo F10.7 previsto: ${s['predicted_f10.7']} sfu.` : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .slice(0, 900),
+          authors: ['NOAA SWPC'],
+          published: tag ? `${tag}-01`.slice(0, 10) : '',
+          landingUrl: 'https://www.swpc.noaa.gov/products/solar-cycle-progression',
+          keywords: ['Ciclo Solar', 'Projeção', 'NOAA SWPC', 'Astrofísica'],
+          journal: 'NOAA SWPC Predicted Solar Cycle',
+        };
+      });
+      res.json({ totalCount: filtered.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NOAA SWPC Predicted Solar Cycle.' });
+    }
+  });
+
+  app.post('/api/repos/ensembl_compara', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://rest.ensembl.org/info/comparas?content-type=application/json', {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `Ensembl Compara HTTP ${upstream.status}` });
+        return;
+      }
+      const payload = (await upstream.json()) as { comparas?: Array<{ name?: string; release?: number }> };
+      const all = Array.isArray(payload?.comparas) ? payload.comparas : [];
+      const filtered = rawQuery
+        ? all.filter((c) => `${c.name || ''} ${c.release ?? ''} ensembl compara`.toLowerCase().includes(rawQuery))
+        : all;
+      const items = filtered.map((c, idx) => {
+        const name = String(c.name || `compara_${idx}`).trim();
+        return {
+          id: `ensembl_compara_${name.replace(/[^a-zA-Z0-9_-]/g, '_')}_${c.release ?? idx}`,
+          title: `Ensembl Compara: ${name} (Release ${c.release ?? 'N/A'})`,
+          summary: `Banco comparativo de árvores filogenéticas e alinhamentos de genomas (${name}), release ${c.release ?? 'atual'} do Ensembl (EMBL-EBI).`,
+          authors: ['EMBL-EBI Ensembl'],
+          published: '',
+          landingUrl: 'https://www.ensembl.org/info/genome/compara/index.html',
+          keywords: ['Genômica Comparativa', 'Filogenia', 'Ensembl', 'EMBL-EBI'],
+          journal: 'Ensembl Compara Species Trees',
+        };
+      });
+      res.json({ totalCount: items.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Ensembl Compara.' });
+    }
+  });
+
+  app.post('/api/repos/wb_lending', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://api.worldbank.org/v2/lendingtype?format=json&per_page=10', {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `World Bank Lending HTTP ${upstream.status}` });
+        return;
+      }
+      const payload = (await upstream.json()) as unknown[];
+      const rows = (Array.isArray(payload) && Array.isArray(payload[1]) ? payload[1] : []) as Array<{
+        id?: string;
+        iso2code?: string;
+        value?: string;
+      }>;
+      const filtered = rawQuery
+        ? rows.filter((r) => `${r.id || ''} ${r.iso2code || ''} ${r.value || ''}`.toLowerCase().includes(rawQuery))
+        : rows;
+      const items = filtered.map((r, idx) => {
+        const id = String(r.id || `lend_${idx}`).trim();
+        const val = String(r.value || id).trim();
+        return {
+          id: `wb_lending_${id}`,
+          title: `Classificação de Financiamento Banco Mundial: ${val} (${id})`,
+          summary: `Categoria oficial de elegibilidade de crédito do Banco Mundial: ${val} (código: ${id}, ISO2: ${r.iso2code || 'N/D'}).`,
+          authors: ['World Bank'],
+          published: '',
+          landingUrl: 'https://datahelpdesk.worldbank.org/knowledgebase/articles/906519',
+          keywords: ['Economia', 'Desenvolvimento', 'Banco Mundial'],
+          journal: 'World Bank Lending Types',
+        };
+      });
+      res.json({ totalCount: items.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar World Bank Lending Types.' });
+    }
+  });
+
+  app.post('/api/repos/open_meteo_geo', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120) : '';
+    const rawPerPage = Number(req.body?.perPage);
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const term = rawQuery || 'São Paulo';
+      const qs = new URLSearchParams({ name: term, count: String(perPage), language: 'pt', format: 'json' });
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(`https://geocoding-api.open-meteo.com/v1/search?${qs.toString()}`, {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `Open-Meteo Geocoding HTTP ${upstream.status}` });
+        return;
+      }
+      const payload = (await upstream.json()) as {
+        results?: Array<{
+          id?: number;
+          name?: string;
+          country?: string;
+          country_code?: string;
+          admin1?: string;
+          latitude?: number;
+          longitude?: number;
+          elevation?: number;
+          population?: number;
+          timezone?: string;
+        }>;
+      };
+      const rows = Array.isArray(payload?.results) ? payload.results : [];
+      const items = rows.map((r, idx) => {
+        const name = String(r.name || `Local ${idx}`).trim();
+        const region = [r.admin1, r.country].filter(Boolean).join(', ');
+        return {
+          id: `openmeteo_geo_${r.id ?? idx}`,
+          title: `${name}${region ? ` — ${region}` : ''}`,
+          summary: [
+            typeof r.latitude === 'number' && typeof r.longitude === 'number'
+              ? `Coordenadas: ${r.latitude.toFixed(4)}, ${r.longitude.toFixed(4)}.`
+              : '',
+            typeof r.elevation === 'number' ? `Altitude: ${r.elevation} m.` : '',
+            typeof r.population === 'number' ? `População estimada: ${r.population.toLocaleString('pt-BR')}.` : '',
+            r.timezone ? `Fuso horário: ${r.timezone}.` : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .slice(0, 900),
+          authors: ['Open-Meteo'],
+          published: '',
+          landingUrl: 'https://open-meteo.com/en/docs/geocoding-api',
+          keywords: ['Geociências', 'Geocodificação', 'Open-Meteo', r.country_code || ''].filter(Boolean),
+          journal: 'Open-Meteo Scientific Geocoding',
+        };
+      });
+      res.json({ totalCount: items.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Open-Meteo Geocoding.' });
+    }
+  });
+
+  app.post('/api/repos/gbif_installations', async (req: Request, res: Response) => {
+    const rawQuery = typeof req.body?.queryText === 'string' ? req.body.queryText.trim().slice(0, 120).toLowerCase() : '';
+    const rawPage = Number(req.body?.page);
+    const rawPerPage = Number(req.body?.perPage);
+    const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 50 ? rawPage : 1;
+    const perPage = Number.isInteger(rawPerPage) && rawPerPage >= 1 && rawPerPage <= 25 ? rawPerPage : 10;
+    try {
+      const limit = rawQuery ? 100 : perPage;
+      const offset = rawQuery ? 0 : (page - 1) * perPage;
+      const url = `https://api.gbif.org/v1/installation?limit=${limit}&offset=${offset}`;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(url, {
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `GBIF Installations HTTP ${upstream.status}` });
+        return;
+      }
+      const payload = (await upstream.json()) as {
+        count?: number;
+        results?: Array<{
+          key?: string;
+          title?: string;
+          type?: string;
+          description?: string;
+          homepage?: string[];
+        }>;
+      };
+      const rows = Array.isArray(payload?.results) ? payload.results : [];
+      const filtered = rawQuery
+        ? rows.filter((r) => `${r.title || ''} ${r.description || ''} ${r.type || ''}`.toLowerCase().includes(rawQuery))
+        : rows;
+      const sliced = rawQuery ? filtered.slice((page - 1) * perPage, page * perPage) : filtered;
+      const totalCount = rawQuery ? filtered.length : Number(payload?.count ?? filtered.length);
+      const items = sliced.map((r, idx) => {
+        const key = String(r.key || `inst_${idx}`).trim();
+        const title = stripEmailsW69(r.title || key);
+        const desc = stripEmailsW69(r.description || '');
+        const type = stripEmailsW69(r.type || '');
+        const homepage = Array.isArray(r.homepage) && typeof r.homepage[0] === 'string' && /^https?:\/\//i.test(r.homepage[0])
+          ? r.homepage[0]
+          : `https://www.gbif.org/installation/${encodeURIComponent(key)}`;
+        return {
+          id: `gbif_inst_${key}`,
+          title: title || `Instalação GBIF ${key}`,
+          summary: [desc, type ? `Tipo: ${type}.` : ''].filter(Boolean).join(' ').slice(0, 900) || `Instalação hospedeira de dados no GBIF (${key}).`,
+          authors: ['GBIF'],
+          published: '',
+          landingUrl: homepage,
+          keywords: ['Biodiversidade', 'Infraestrutura', 'GBIF', type].filter(Boolean),
+          journal: 'GBIF Hosting Installations',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar GBIF Hosting Installations.' });
+    }
+  });
+
+  // =========================================================================
+  // WAVE 72: +12 free, keyless Brazilian/biomedical/earth-science open APIs
+  // =========================================================================
+  app.post('/api/repos/ibge_metadados', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().toLowerCase().slice(0, 120);
+      const page = Math.max(1, Math.min(100, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://servicodados.ibge.gov.br/api/v3/agregados', {
+        signal: controller.signal,
+        headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `IBGE Agregados retornou HTTP ${upstream.status}` });
+      }
+      const data = await upstream.json();
+      const rawList: any[] = Array.isArray(data) ? data : [];
+      const flattened: any[] = [];
+      for (const group of rawList) {
+        const groupId = String(group?.id || '').trim();
+        const groupName = stripEmailsW69(group?.nome || groupId);
+        const aggs = Array.isArray(group?.agregados) ? group.agregados : [];
+        if (aggs.length === 0) {
+          flattened.push({ id: groupId, name: groupName, groupId, groupName, count: 0 });
+        } else {
+          for (const agg of aggs) {
+            flattened.push({
+              id: String(agg?.id || '').trim(),
+              name: stripEmailsW69(agg?.nome || ''),
+              groupId,
+              groupName,
+              count: aggs.length,
+            });
+          }
+        }
+      }
+      const filtered = q
+        ? flattened.filter((r) => `${r.id} ${r.name} ${r.groupName}`.toLowerCase().includes(q))
+        : flattened;
+      const totalCount = filtered.length;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((r, idx) => {
+        const id = r.id || `ibge_agg_${start + idx}`;
+        return {
+          id: `ibge_metadados_${id}`,
+          title: r.name || `Agregado IBGE ${id}`,
+          summary: stripEmailsW69(`Série/tabela estatística do IBGE (Pesquisa: ${r.groupName || r.groupId}, código ${id}).`),
+          authors: ['IBGE'],
+          published: '',
+          landingUrl: `https://sidra.ibge.gov.br/tabela/${encodeURIComponent(id)}`,
+          keywords: ['IBGE', 'Estatísticas', 'Brasil', r.groupName].filter(Boolean).slice(0, 6),
+          journal: 'IBGE Agregados & Séries Estatísticas',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar IBGE Agregados.' });
+    }
+  });
+
+  app.post('/api/repos/ibge_paises', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().toLowerCase().slice(0, 120);
+      const page = Math.max(1, Math.min(100, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://servicodados.ibge.gov.br/api/v1/paises/all', {
+        signal: controller.signal,
+        headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `IBGE Países retornou HTTP ${upstream.status}` });
+      }
+      const data = await upstream.json();
+      const list: any[] = Array.isArray(data) ? data : [];
+      const filtered = q
+        ? list.filter((p) => {
+            const hay = [
+              p?.nome?.abreviado,
+              p?.nome?.['abreviado-EN'],
+              p?.nome?.['abreviado-ES'],
+              p?.id?.['ISO-3166-1-ALPHA-2'],
+              p?.id?.['ISO-3166-1-ALPHA-3'],
+              p?.localizacao?.regiao?.nome,
+              p?.localizacao?.['sub-regiao']?.nome,
+            ]
+              .filter(Boolean)
+              .join(' ')
+              .toLowerCase();
+            return hay.includes(q);
+          })
+        : list;
+      const totalCount = filtered.length;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((p, idx) => {
+        const iso2 = String(p?.id?.['ISO-3166-1-ALPHA-2'] || p?.id?.M49 || idx).trim();
+        const name = stripEmailsW69(p?.nome?.abreviado || p?.nome?.['abreviado-EN'] || iso2);
+        const regiao = stripEmailsW69(p?.localizacao?.regiao?.nome || '');
+        const subRegiao = stripEmailsW69(p?.localizacao?.['sub-regiao']?.nome || '');
+        const area = stripEmailsW69(p?.area?.total ? `${p.area.total} ${p?.area?.unidade?.['símbolo'] || 'km²'}` : '');
+        const linguas = Array.isArray(p?.linguas)
+          ? p.linguas.map((l: any) => stripEmailsW69(l?.nome || '')).filter(Boolean).slice(0, 4).join(', ')
+          : '';
+        const summary = [
+          regiao ? `Região: ${regiao}${subRegiao ? ` (${subRegiao})` : ''}.` : '',
+          area ? `Área territorial: ${area}.` : '',
+          linguas ? `Idiomas: ${linguas}.` : '',
+          `Código ISO: ${iso2}.`,
+        ].filter(Boolean).join(' ');
+        return {
+          id: `ibge_paises_${iso2}`,
+          title: name,
+          summary: summary || `Perfil geográfico e indicadores oficiais de ${name} no IBGE.`,
+          authors: ['IBGE'],
+          published: '',
+          landingUrl: `https://paises.ibge.gov.br/#/dados/${encodeURIComponent(iso2.toLowerCase())}`,
+          keywords: ['IBGE', 'Países', 'Geografia', regiao].filter(Boolean),
+          journal: 'IBGE Países & Indicadores',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar IBGE Países.' });
+    }
+  });
+
+  app.post('/api/repos/ibge_estados', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().toLowerCase().slice(0, 120);
+      const page = Math.max(1, Math.min(50, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(27, Number(req.body?.perPage) || 12));
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://servicodados.ibge.gov.br/api/v1/localidades/estados', {
+        signal: controller.signal,
+        headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `IBGE Estados retornou HTTP ${upstream.status}` });
+      }
+      const data = await upstream.json();
+      const list: any[] = Array.isArray(data) ? data : [];
+      const filtered = q
+        ? list.filter((e) => `${e?.nome || ''} ${e?.sigla || ''} ${e?.regiao?.nome || ''} ${e?.id || ''}`.toLowerCase().includes(q))
+        : list;
+      const totalCount = filtered.length;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((e) => {
+        const sigla = String(e?.sigla || e?.id || '').trim();
+        const nome = stripEmailsW69(e?.nome || sigla);
+        const regiao = stripEmailsW69(e?.regiao?.nome || '');
+        return {
+          id: `ibge_estados_${String(e?.id || sigla)}`,
+          title: `${nome} (${sigla})`,
+          summary: stripEmailsW69(`Unidade Federativa do Brasil. Código IBGE: ${e?.id}. Região: ${regiao || 'Brasil'}.`),
+          authors: ['IBGE'],
+          published: '',
+          landingUrl: `https://cidades.ibge.gov.br/brasil/${encodeURIComponent(sigla.toLowerCase())}/panorama`,
+          keywords: ['IBGE', 'Brasil', 'UF', sigla, regiao].filter(Boolean),
+          journal: 'IBGE Estados do Brasil',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar IBGE Estados.' });
+    }
+  });
+
+  app.post('/api/repos/camara_proposicoes', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 120);
+      const page = Math.max(1, Math.min(50, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+      const url = new URL('https://dadosabertos.camara.leg.br/api/v2/proposicoes');
+      url.searchParams.set('itens', String(perPage));
+      url.searchParams.set('pagina', String(page));
+      url.searchParams.set('ordem', 'DESC');
+      url.searchParams.set('ordenarPor', 'id');
+      if (q) {
+        url.searchParams.set('keywords', q);
+      } else {
+        url.searchParams.set('siglaTipo', 'PL');
+        url.searchParams.set('ano', String(new Date().getFullYear()));
+      }
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(url.toString(), {
+        signal: controller.signal,
+        headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `Câmara Proposições retornou HTTP ${upstream.status}` });
+      }
+      const data = await upstream.json();
+      const list: any[] = Array.isArray(data?.dados) ? data.dados : [];
+      const items = list.map((p, idx) => {
+        const id = String(p?.id || `prop_${idx}`).trim();
+        const sigla = stripEmailsW69(p?.siglaTipo || 'PROP');
+        const numero = p?.numero ?? '';
+        const ano = p?.ano ?? '';
+        const ementa = stripEmailsW69(p?.ementa || '');
+        return {
+          id: `camara_prop_${id}`,
+          title: `${sigla} ${numero}/${ano}`.trim() || `Proposição ${id}`,
+          summary: ementa.slice(0, 900) || `Proposição legislativa registrada na Câmara dos Deputados (${id}).`,
+          authors: ['Câmara dos Deputados'],
+          published: String(p?.dataApresentacao || '').slice(0, 10),
+          landingUrl: `https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=${encodeURIComponent(id)}`,
+          keywords: ['Legislação', 'Câmara dos Deputados', 'Brasil', sigla].filter(Boolean),
+          journal: 'Câmara dos Deputados — Proposições',
+        };
+      });
+      res.json({ totalCount: items.length === perPage ? page * perPage + perPage : (page - 1) * perPage + items.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Câmara dos Deputados — Proposições.' });
+    }
+  });
+
+  app.post('/api/repos/camara_eventos', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().toLowerCase().slice(0, 120);
+      const page = Math.max(1, Math.min(50, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+      const now = new Date();
+      const startDate = new Date(now.getTime() - 90 * 24 * 3600 * 1000);
+      const fmt = (d: Date) => d.toISOString().slice(0, 10);
+      const url = new URL('https://dadosabertos.camara.leg.br/api/v2/eventos');
+      url.searchParams.set('dataInicio', fmt(startDate));
+      url.searchParams.set('dataFim', fmt(now));
+      url.searchParams.set('itens', '50');
+      url.searchParams.set('ordem', 'DESC');
+      url.searchParams.set('ordenarPor', 'dataHoraInicio');
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(url.toString(), {
+        signal: controller.signal,
+        headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `Câmara Eventos retornou HTTP ${upstream.status}` });
+      }
+      const data = await upstream.json();
+      const list: any[] = Array.isArray(data?.dados) ? data.dados : [];
+      const filtered = q
+        ? list.filter((e) => `${e?.descricaoTipo || ''} ${e?.descricao || ''} ${e?.situacao || ''} ${e?.localExterno || ''}`.toLowerCase().includes(q))
+        : list;
+      const totalCount = filtered.length;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((e, idx) => {
+        const id = String(e?.id || `evt_${idx}`).trim();
+        const tipo = stripEmailsW69(e?.descricaoTipo || 'Evento Legislativo');
+        const desc = stripEmailsW69(e?.descricao || '');
+        const situacao = stripEmailsW69(e?.situacao || '');
+        const dt = String(e?.dataHoraInicio || '').slice(0, 10);
+        return {
+          id: `camara_evt_${id}`,
+          title: dt ? `${tipo} (${dt})` : tipo,
+          summary: [desc, situacao ? `Situação: ${situacao}.` : ''].filter(Boolean).join(' ').slice(0, 900) || `Evento ou audiência pública da Câmara dos Deputados (${id}).`,
+          authors: ['Câmara dos Deputados'],
+          published: dt,
+          landingUrl: `https://www.camara.leg.br/evento-legislativo/${encodeURIComponent(id)}`,
+          keywords: ['Audiências', 'Câmara dos Deputados', 'Brasil', tipo].filter(Boolean).slice(0, 6),
+          journal: 'Câmara dos Deputados — Eventos & Audiências',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Câmara dos Deputados — Eventos.' });
+    }
+  });
+
+  const makeBcbSgsHandler = (serieId: number, routeId: string, label: string, unitLabel: string, topicTag: string) =>
+    async (req: express.Request, res: express.Response) => {
+      try {
+        const q = String(req.body?.queryText || '').trim().toLowerCase().slice(0, 120);
+        const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+        const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 12));
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 12000);
+        const upstream = await fetch(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${serieId}/dados/ultimos/20?formato=json`, {
+          signal: controller.signal,
+          headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+        });
+        clearTimeout(timeout);
+        if (!upstream.ok) {
+          return res.status(502).json({ totalCount: 0, items: [], error: `${label} retornou HTTP ${upstream.status}` });
+        }
+        const data = await upstream.json();
+        const list: any[] = (Array.isArray(data) ? data : []).slice().reverse();
+        const filtered = q
+          ? list.filter((r) => `${r?.data || ''} ${r?.valor || ''} ${label} ${topicTag}`.toLowerCase().includes(q))
+          : list;
+        const totalCount = filtered.length;
+        const start = (page - 1) * perPage;
+        const items = filtered.slice(start, start + perPage).map((r, idx) => {
+          const dtRaw = stripEmailsW69(r?.data || '');
+          const parts = dtRaw.split('/');
+          const iso = parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : dtRaw;
+          const val = stripEmailsW69(r?.valor ?? '');
+          return {
+            id: `${routeId}_${iso || start + idx}`,
+            title: `${label} — ${dtRaw || iso}: ${val} ${unitLabel}`.trim(),
+            summary: `Observação oficial da série SGS ${serieId} do Banco Central do Brasil em ${dtRaw}: ${val} ${unitLabel}.`,
+            authors: ['Banco Central do Brasil'],
+            published: iso,
+            landingUrl: `https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarValores&series=${serieId}`,
+            keywords: ['Banco Central', 'SGS', 'Economia', 'Brasil', topicTag].filter(Boolean),
+            journal: label,
+          };
+        });
+        res.json({ totalCount, items });
+      } catch {
+        res.status(502).json({ totalCount: 0, items: [], error: `Falha ao consultar ${label}.` });
+      }
+    };
+
+  app.post('/api/repos/bcb_sgs_selic', makeBcbSgsHandler(11, 'bcb_sgs_selic', 'Banco Central (SGS) — Taxa Selic Diária', '% a.d.', 'Selic'));
+  app.post('/api/repos/bcb_sgs_ipca', makeBcbSgsHandler(433, 'bcb_sgs_ipca', 'Banco Central (SGS) — Inflação IPCA Mensal', '% a.m.', 'IPCA'));
+  app.post('/api/repos/bcb_sgs_pib', makeBcbSgsHandler(4380, 'bcb_sgs_pib', 'Banco Central (SGS) — PIB Mensal Estimado', 'R$ milhões', 'PIB'));
+  app.post('/api/repos/bcb_sgs_cambio', makeBcbSgsHandler(1, 'bcb_sgs_cambio', 'Banco Central (SGS) — Câmbio USD/BRL (PTAX)', 'BRL/USD', 'Câmbio'));
+
+  app.post('/api/repos/fiocruz_dengue', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().toLowerCase().slice(0, 120);
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+      const cityMap: Array<[string, string, string]> = [
+        ['rio de janeiro', '3304557', 'Rio de Janeiro (RJ)'],
+        ['são paulo', '3550308', 'São Paulo (SP)'],
+        ['sao paulo', '3550308', 'São Paulo (SP)'],
+        ['belo horizonte', '3106200', 'Belo Horizonte (MG)'],
+        ['brasília', '5300108', 'Brasília (DF)'],
+        ['brasilia', '5300108', 'Brasília (DF)'],
+        ['salvador', '2927408', 'Salvador (BA)'],
+        ['recife', '2611606', 'Recife (PE)'],
+        ['manaus', '1302603', 'Manaus (AM)'],
+        ['curitiba', '4106902', 'Curitiba (PR)'],
+        ['porto alegre', '4314902', 'Porto Alegre (RS)'],
+        ['fortaleza', '2304400', 'Fortaleza (CE)'],
+      ];
+      let geocode = '3304557';
+      let cityLabel = 'Rio de Janeiro (RJ)';
+      for (const [needle, code, label] of cityMap) {
+        if (q.includes(needle)) {
+          geocode = code;
+          cityLabel = label;
+          break;
+        }
+      }
+      const year = new Date().getFullYear();
+      const url = `https://info.dengue.mat.br/api/alertcity?geocode=${geocode}&disease=dengue&format=json&ew_start=1&ew_end=20&ey_start=${year}&ey_end=${year}`;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(url, {
+        signal: controller.signal,
+        headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `Fiocruz InfoDengue retornou HTTP ${upstream.status}` });
+      }
+      const data = await upstream.json();
+      const list: any[] = (Array.isArray(data) ? data : []).slice().reverse();
+      const totalCount = list.length;
+      const start = (page - 1) * perPage;
+      const items = list.slice(start, start + perPage).map((r, idx) => {
+        const se = String(r?.SE || `${year}_${idx}`).trim();
+        const dt = r?.data_iniSE ? new Date(Number(r.data_iniSE)).toISOString().slice(0, 10) : '';
+        const est = r?.casos_est ?? '—';
+        const inc = typeof r?.p_inc100k === 'number' ? r.p_inc100k.toFixed(1) : '—';
+        const nivel = r?.nivel ?? '—';
+        const mun = stripEmailsW69(r?.municipio_nome || cityLabel);
+        return {
+          id: `fiocruz_dengue_${geocode}_${se}`,
+          title: `Alerta Dengue ${mun} — SE ${se} (Nível ${nivel})`,
+          summary: stripEmailsW69(`Monitoramento epidemiológico Fiocruz InfoDengue para ${mun}. Casos estimados: ${est} (incidência ${inc}/100 mil hab.). Nível de alerta: ${nivel}.`),
+          authors: ['Fiocruz / InfoDengue'],
+          published: dt,
+          landingUrl: `https://info.dengue.mat.br/alerta/${encodeURIComponent(geocode)}/dengue`,
+          keywords: ['Epidemiologia', 'Dengue', 'Fiocruz', 'Saúde Pública', mun].filter(Boolean),
+          journal: 'Fiocruz InfoDengue — Alertas Epidemiológicos',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Fiocruz InfoDengue.' });
+    }
+  });
+
+  app.post('/api/repos/ebi_ols_ontologies', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().toLowerCase().slice(0, 120);
+      const page = Math.max(1, Math.min(50, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+      const fetchUrl = q
+        ? 'https://www.ebi.ac.uk/ols4/api/ontologies?size=200&page=0'
+        : `https://www.ebi.ac.uk/ols4/api/ontologies?size=${perPage}&page=${page - 1}`;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(fetchUrl, {
+        signal: controller.signal,
+        headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `EMBL-EBI OLS4 Ontologies retornou HTTP ${upstream.status}` });
+      }
+      const data = await upstream.json();
+      const raw: any[] = Array.isArray(data?._embedded?.ontologies) ? data._embedded.ontologies : [];
+      const filtered = q
+        ? raw.filter((o) => `${o?.ontologyId || ''} ${o?.config?.title || ''} ${o?.config?.description || ''} ${o?.config?.preferredPrefix || ''}`.toLowerCase().includes(q))
+        : raw;
+      const totalCount = q ? filtered.length : Number(data?.page?.totalElements || filtered.length);
+      const start = q ? (page - 1) * perPage : 0;
+      const items = filtered.slice(start, start + perPage).map((o, idx) => {
+        const ontId = String(o?.ontologyId || `ont_${idx}`).trim();
+        const title = stripEmailsW69(o?.config?.title || ontId);
+        const desc = stripEmailsW69(o?.config?.description || '');
+        const prefix = stripEmailsW69(o?.config?.preferredPrefix || ontId.toUpperCase());
+        const homepage = typeof o?.config?.homepage === 'string' && /^https?:\/\//i.test(o.config.homepage)
+          ? o.config.homepage
+          : `https://www.ebi.ac.uk/ols4/ontologies/${encodeURIComponent(ontId)}`;
+        return {
+          id: `ebi_ols_ont_${ontId}`,
+          title: `${title} (${prefix})`,
+          summary: desc.slice(0, 900) || `Ontologia biomédica catalogada no EMBL-EBI Ontology Lookup Service (${ontId}).`,
+          authors: ['EMBL-EBI OLS4'],
+          published: String(o?.updated || '').slice(0, 10),
+          landingUrl: homepage,
+          keywords: ['Ontologias', 'Biomedicina', 'EMBL-EBI', 'OLS4', prefix].filter(Boolean),
+          journal: 'EMBL-EBI OLS4 Ontologies Directory',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar EMBL-EBI OLS4 Ontologies Directory.' });
+    }
+  });
+
+  app.post('/api/repos/usgs_m45_week', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().toLowerCase().slice(0, 120);
+      const page = Math.max(1, Math.min(50, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.geojson', {
+        signal: controller.signal,
+        headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `USGS M4.5+ Week retornou HTTP ${upstream.status}` });
+      }
+      const data = await upstream.json();
+      const features: any[] = Array.isArray(data?.features) ? data.features : [];
+      const filtered = q
+        ? features.filter((f) => `${f?.properties?.title || ''} ${f?.properties?.place || ''} ${f?.properties?.net || ''}`.toLowerCase().includes(q))
+        : features;
+      const totalCount = filtered.length;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((f, idx) => {
+        const id = String(f?.id || `eq_${start + idx}`).trim();
+        const props = f?.properties || {};
+        const coords = Array.isArray(f?.geometry?.coordinates) ? f.geometry.coordinates : [];
+        const depthKm = typeof coords[2] === 'number' ? `${coords[2].toFixed(1)} km` : '—';
+        const mag = typeof props.mag === 'number' ? props.mag.toFixed(1) : '—';
+        const place = stripEmailsW69(props.place || props.title || id);
+        const dt = props.time ? new Date(Number(props.time)).toISOString().slice(0, 10) : '';
+        const url = typeof props.url === 'string' && /^https?:\/\//i.test(props.url)
+          ? props.url
+          : `https://earthquake.usgs.gov/earthquakes/eventpage/${encodeURIComponent(id)}`;
+        return {
+          id: `usgs_m45_${id}`,
+          title: stripEmailsW69(props.title || `M ${mag} — ${place}`),
+          summary: stripEmailsW69(`Evento sísmico M${mag} registrado pelo USGS nos últimos 7 dias. Local: ${place}. Profundidade: ${depthKm}. Tsunami: ${props.tsunami ? 'alerta emitido' : 'não'}.`),
+          authors: ['USGS Earthquake Hazards Program'],
+          published: dt,
+          landingUrl: url,
+          keywords: ['Sismologia', 'Geociências', 'USGS', 'Terremotos', `M${mag}`],
+          journal: 'USGS Earthquakes M4.5+ (7 Dias)',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar USGS Earthquakes M4.5+ (Últimos 7 dias).' });
+    }
+  });
+
+  // =========================================================================
+  // WAVE 73: +12 free, keyless Brazilian/earth-science/biomedical open APIs
+  // =========================================================================
+  app.post('/api/repos/usgs_significant_month', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().toLowerCase().slice(0, 120);
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/significant_month.geojson', {
+        signal: controller.signal,
+        headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `USGS Significant Month retornou HTTP ${upstream.status}` });
+      }
+      const data = await upstream.json();
+      const features: any[] = Array.isArray(data?.features) ? data.features : [];
+      const filtered = q
+        ? features.filter((f) => `${f?.properties?.title || ''} ${f?.properties?.place || ''}`.toLowerCase().includes(q))
+        : features;
+      const totalCount = filtered.length;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((f, idx) => {
+        const id = String(f?.id || `sig_${start + idx}`).trim();
+        const props = f?.properties || {};
+        const coords = Array.isArray(f?.geometry?.coordinates) ? f.geometry.coordinates : [];
+        const depthKm = typeof coords[2] === 'number' ? `${coords[2].toFixed(1)} km` : '—';
+        const mag = typeof props.mag === 'number' ? props.mag.toFixed(1) : '—';
+        const place = stripEmailsW69(props.place || props.title || id);
+        const dt = props.time ? new Date(Number(props.time)).toISOString().slice(0, 10) : '';
+        const url = typeof props.url === 'string' && /^https?:\/\//i.test(props.url)
+          ? props.url
+          : `https://earthquake.usgs.gov/earthquakes/eventpage/${encodeURIComponent(id)}`;
+        return {
+          id: `usgs_sig_${id}`,
+          title: stripEmailsW69(props.title || `M ${mag} — ${place}`),
+          summary: stripEmailsW69(`Terremoto significativo (M${mag}) registrado pelo USGS nos últimos 30 dias. Local: ${place}. Profundidade: ${depthKm}. Tsunami: ${props.tsunami ? 'alerta emitido' : 'não'}.`),
+          authors: ['USGS Earthquake Hazards Program'],
+          published: dt,
+          landingUrl: url,
+          keywords: ['Sismologia', 'Geociências', 'USGS', 'Significativos', `M${mag}`],
+          journal: 'USGS Significant Earthquakes (30 Dias)',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar USGS Significant Earthquakes (30 dias).' });
+    }
+  });
+
+  app.post('/api/repos/usgs_all_day', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().toLowerCase().slice(0, 120);
+      const page = Math.max(1, Math.min(50, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson', {
+        signal: controller.signal,
+        headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `USGS All Day retornou HTTP ${upstream.status}` });
+      }
+      const data = await upstream.json();
+      const features: any[] = Array.isArray(data?.features) ? data.features : [];
+      const filtered = q
+        ? features.filter((f) => `${f?.properties?.title || ''} ${f?.properties?.place || ''}`.toLowerCase().includes(q))
+        : features;
+      const totalCount = filtered.length;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((f, idx) => {
+        const id = String(f?.id || `all_${start + idx}`).trim();
+        const props = f?.properties || {};
+        const coords = Array.isArray(f?.geometry?.coordinates) ? f.geometry.coordinates : [];
+        const depthKm = typeof coords[2] === 'number' ? `${coords[2].toFixed(1)} km` : '—';
+        const mag = typeof props.mag === 'number' ? props.mag.toFixed(1) : '—';
+        const place = stripEmailsW69(props.place || props.title || id);
+        const dt = props.time ? new Date(Number(props.time)).toISOString().slice(0, 10) : '';
+        const url = typeof props.url === 'string' && /^https?:\/\//i.test(props.url)
+          ? props.url
+          : `https://earthquake.usgs.gov/earthquakes/eventpage/${encodeURIComponent(id)}`;
+        return {
+          id: `usgs_all_${id}`,
+          title: stripEmailsW69(props.title || `M ${mag} — ${place}`),
+          summary: stripEmailsW69(`Evento sísmico M${mag} registrado pelo USGS nas últimas 24 horas. Local: ${place}. Profundidade: ${depthKm}.`),
+          authors: ['USGS Earthquake Hazards Program'],
+          published: dt,
+          landingUrl: url,
+          keywords: ['Sismologia', 'Geociências', 'USGS', '24h'],
+          journal: 'USGS Earthquakes All Magnitudes (24h)',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar USGS Earthquakes (24h).' });
+    }
+  });
+
+  app.post('/api/repos/noaa_swpc_solar_prob', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().toLowerCase().slice(0, 120);
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://services.swpc.noaa.gov/json/solar_probabilities.json', {
+        signal: controller.signal,
+        headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `NOAA SWPC Solar Probabilities retornou HTTP ${upstream.status}` });
+      }
+      const data = await upstream.json();
+      const list: any[] = Array.isArray(data) ? data : [];
+      const filtered = q
+        ? list.filter((r) => `${r?.date || ''} c_class m_class x_class proton`.toLowerCase().includes(q))
+        : list;
+      const totalCount = filtered.length;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((r, idx) => {
+        const dt = String(r?.date || '').slice(0, 10);
+        return {
+          id: `noaa_prob_${dt || start + idx}`,
+          title: `Probabilidades Solares NOAA — ${dt || idx}`,
+          summary: `Previsão NOAA SWPC de explosões solares (1 dia): Classe C ${r?.c_class_1_day ?? '—'}%, Classe M ${r?.m_class_1_day ?? '—'}%, Classe X ${r?.x_class_1_day ?? '—'}%. Prótons >10 MeV: ${r?.['10mev_protons_1_day'] ?? '—'}%.`,
+          authors: ['NOAA SWPC'],
+          published: dt,
+          landingUrl: 'https://www.swpc.noaa.gov/products/solar-and-geophysical-event-reports',
+          keywords: ['Clima Espacial', 'Sol', 'NOAA', 'SWPC', 'Flares'],
+          journal: 'NOAA SWPC Solar Flare Probabilities',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NOAA SWPC Solar Probabilities.' });
+    }
+  });
+
+  app.post('/api/repos/inmet_estacoes_m', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().toLowerCase().slice(0, 120);
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://apitempo.inmet.gov.br/estacoes/M', {
+        signal: controller.signal,
+        headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `INMET Estações Convencionais retornou HTTP ${upstream.status}` });
+      }
+      const data = await upstream.json();
+      const list: any[] = Array.isArray(data) ? data : [];
+      const filtered = q
+        ? list.filter((s) => `${s?.DC_NOME || ''} ${s?.SG_ESTADO || ''} ${s?.CD_ESTACAO || ''} ${s?.CD_SITUACAO || ''}`.toLowerCase().includes(q))
+        : list;
+      const totalCount = filtered.length;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((s, idx) => {
+        const code = String(s?.CD_ESTACAO || s?.CD_OSCAR || `m_${start + idx}`).trim();
+        const nome = stripEmailsW69(s?.DC_NOME || code);
+        const uf = stripEmailsW69(s?.SG_ESTADO || '');
+        const sit = stripEmailsW69(s?.CD_SITUACAO || '');
+        const alt = s?.VL_ALTITUDE ?? '—';
+        return {
+          id: `inmet_m_${code}`,
+          title: uf ? `${nome} (${uf}) — Estação Convencional` : `${nome} — Estação Convencional`,
+          summary: stripEmailsW69(`Estação meteorológica convencional do INMET. Situação: ${sit || '—'}. Altitude: ${alt} m. Coordenadas: ${s?.VL_LATITUDE ?? '—'}, ${s?.VL_LONGITUDE ?? '—'}.`),
+          authors: ['INMET'],
+          published: String(s?.DT_INICIO_OPERACAO || '').slice(0, 10),
+          landingUrl: 'https://mapas.inmet.gov.br/',
+          keywords: ['Meteorologia', 'INMET', 'Brasil', uf, 'Convencional'].filter(Boolean),
+          journal: 'INMET Estações Convencionais (Brasil)',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar INMET Estações Convencionais.' });
+    }
+  });
+
+  app.post('/api/repos/clinicaltrials_fields', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().toLowerCase().slice(0, 120);
+      const page = Math.max(1, Math.min(50, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://clinicaltrials.gov/api/v2/studies/metadata', {
+        signal: controller.signal,
+        headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `ClinicalTrials.gov Metadata retornou HTTP ${upstream.status}` });
+      }
+      const data = await upstream.json();
+      const flattened: any[] = [];
+      const walk = (nodes: any[], pathPrefix: string) => {
+        if (!Array.isArray(nodes)) return;
+        for (const n of nodes) {
+          const name = String(n?.name || '').trim();
+          const fullPath = pathPrefix ? `${pathPrefix}.${name}` : name;
+          flattened.push({
+            path: fullPath,
+            title: stripEmailsW69(n?.title || name),
+            type: stripEmailsW69(n?.type || ''),
+            sourceType: stripEmailsW69(n?.sourceType || ''),
+            description: stripEmailsW69(n?.description || ''),
+            url: typeof n?.dedLink?.url === 'string' && /^https?:\/\//i.test(n.dedLink.url) ? n.dedLink.url : 'https://clinicaltrials.gov/data-api/about-api/study-data-structure',
+          });
+          if (Array.isArray(n?.children) && flattened.length < 1500) {
+            walk(n.children, fullPath);
+          }
+        }
+      };
+      walk(Array.isArray(data) ? data : [], '');
+      const filtered = q
+        ? flattened.filter((f) => `${f.path} ${f.title} ${f.description} ${f.type}`.toLowerCase().includes(q))
+        : flattened;
+      const totalCount = filtered.length;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((f, idx) => ({
+        id: `ct_field_${f.path || start + idx}`,
+        title: `${f.title} (${f.path})`,
+        summary: (f.description || `Campo estruturado do esquema ClinicalTrials.gov v2 (tipo: ${f.type || 'campo'}, origem: ${f.sourceType || 'API'}).`).slice(0, 900),
+        authors: ['ClinicalTrials.gov / NLM'],
+        published: '',
+        landingUrl: f.url,
+        keywords: ['Ensaios Clínicos', 'Metadados', 'ClinicalTrials.gov', f.type].filter(Boolean),
+        journal: 'ClinicalTrials.gov Schema & Fields',
+      }));
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar ClinicalTrials.gov Schema & Fields.' });
+    }
+  });
+
+  app.post('/api/repos/ibge_mesorregioes', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().toLowerCase().slice(0, 120);
+      const page = Math.max(1, Math.min(50, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://servicodados.ibge.gov.br/api/v1/localidades/mesorregioes', {
+        signal: controller.signal,
+        headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `IBGE Mesorregiões retornou HTTP ${upstream.status}` });
+      }
+      const data = await upstream.json();
+      const list: any[] = Array.isArray(data) ? data : [];
+      const filtered = q
+        ? list.filter((m) => `${m?.nome || ''} ${m?.UF?.sigla || ''} ${m?.UF?.nome || ''} ${m?.UF?.regiao?.nome || ''}`.toLowerCase().includes(q))
+        : list;
+      const totalCount = filtered.length;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((m) => {
+        const id = String(m?.id || '').trim();
+        const nome = stripEmailsW69(m?.nome || id);
+        const uf = stripEmailsW69(m?.UF?.sigla || '');
+        const ufNome = stripEmailsW69(m?.UF?.nome || '');
+        const regiao = stripEmailsW69(m?.UF?.regiao?.nome || '');
+        return {
+          id: `ibge_meso_${id}`,
+          title: uf ? `${nome} (${uf})` : nome,
+          summary: stripEmailsW69(`Mesorregião geográfica oficial do IBGE. Estado: ${ufNome || uf}. Região: ${regiao || 'Brasil'}. Código IBGE: ${id}.`),
+          authors: ['IBGE'],
+          published: '',
+          landingUrl: uf ? `https://cidades.ibge.gov.br/brasil/${encodeURIComponent(uf.toLowerCase())}/panorama` : 'https://cidades.ibge.gov.br/',
+          keywords: ['IBGE', 'Mesorregiões', 'Brasil', uf, regiao].filter(Boolean),
+          journal: 'IBGE Mesorregiões do Brasil',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar IBGE Mesorregiões.' });
+    }
+  });
+
+  app.post('/api/repos/ibge_municipios', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().toLowerCase().slice(0, 120);
+      const page = Math.max(1, Math.min(200, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://servicodados.ibge.gov.br/api/v1/localidades/municipios', {
+        signal: controller.signal,
+        headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `IBGE Municípios retornou HTTP ${upstream.status}` });
+      }
+      const data = await upstream.json();
+      const list: any[] = Array.isArray(data) ? data : [];
+      const filtered = q
+        ? list.filter((m) => {
+            const uf = m?.microrregiao?.mesorregiao?.UF?.sigla || m?.['regiao-imediata']?.['regiao-intermediaria']?.UF?.sigla || '';
+            const ufNome = m?.microrregiao?.mesorregiao?.UF?.nome || m?.['regiao-imediata']?.['regiao-intermediaria']?.UF?.nome || '';
+            return `${m?.nome || ''} ${uf} ${ufNome} ${m?.id || ''}`.toLowerCase().includes(q);
+          })
+        : list;
+      const totalCount = filtered.length;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((m) => {
+        const id = String(m?.id || '').trim();
+        const nome = stripEmailsW69(m?.nome || id);
+        const uf = stripEmailsW69(m?.microrregiao?.mesorregiao?.UF?.sigla || m?.['regiao-imediata']?.['regiao-intermediaria']?.UF?.sigla || '');
+        const micro = stripEmailsW69(m?.microrregiao?.nome || '');
+        const meso = stripEmailsW69(m?.microrregiao?.mesorregiao?.nome || '');
+        const regiao = stripEmailsW69(m?.microrregiao?.mesorregiao?.UF?.regiao?.nome || m?.['regiao-imediata']?.['regiao-intermediaria']?.UF?.regiao?.nome || '');
+        return {
+          id: `ibge_mun_${id}`,
+          title: uf ? `${nome} (${uf})` : nome,
+          summary: stripEmailsW69(`Município brasileiro registrado no IBGE (código ${id}). Microrregião: ${micro || '—'}. Mesorregião: ${meso || '—'}. Região: ${regiao || 'Brasil'}.`),
+          authors: ['IBGE'],
+          published: '',
+          landingUrl: `https://cidades.ibge.gov.br/brasil/${encodeURIComponent(id.slice(0, 6))}/panorama`,
+          keywords: ['IBGE', 'Municípios', 'Brasil', uf, regiao].filter(Boolean),
+          journal: 'IBGE Municípios do Brasil',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar IBGE Municípios.' });
+    }
+  });
+
+  app.post('/api/repos/camara_orgaos', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().toLowerCase().slice(0, 120);
+      const page = Math.max(1, Math.min(50, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+      const url = new URL('https://dadosabertos.camara.leg.br/api/v2/orgaos');
+      url.searchParams.set('itens', q ? '100' : String(perPage));
+      url.searchParams.set('pagina', q ? '1' : String(page));
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(url.toString(), {
+        signal: controller.signal,
+        headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `Câmara Órgãos retornou HTTP ${upstream.status}` });
+      }
+      const data = await upstream.json();
+      const list: any[] = Array.isArray(data?.dados) ? data.dados : [];
+      const filtered = q
+        ? list.filter((o) => `${o?.sigla || ''} ${o?.nome || ''} ${o?.apelido || ''} ${o?.tipoOrgao || ''}`.toLowerCase().includes(q))
+        : list;
+      const totalCount = q ? filtered.length : (filtered.length === perPage ? page * perPage + perPage : (page - 1) * perPage + filtered.length);
+      const start = q ? (page - 1) * perPage : 0;
+      const items = filtered.slice(start, start + perPage).map((o, idx) => {
+        const id = String(o?.id || `org_${idx}`).trim();
+        const sigla = stripEmailsW69(o?.sigla || '');
+        const nome = stripEmailsW69(o?.nome || o?.apelido || id);
+        const tipo = stripEmailsW69(o?.tipoOrgao || 'Órgão Legislativo');
+        return {
+          id: `camara_org_${id}`,
+          title: sigla ? `${sigla} — ${nome}` : nome,
+          summary: stripEmailsW69(`Comissão ou órgão da Câmara dos Deputados. Tipo: ${tipo}. Código: ${id}.`),
+          authors: ['Câmara dos Deputados'],
+          published: '',
+          landingUrl: `https://www.camara.leg.br/orgaos/${encodeURIComponent(id)}`,
+          keywords: ['Câmara dos Deputados', 'Comissões', 'Brasil', tipo].filter(Boolean),
+          journal: 'Câmara dos Deputados — Comissões & Órgãos',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Câmara dos Deputados — Órgãos.' });
+    }
+  });
+
+  app.post('/api/repos/camara_frentes', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().toLowerCase().slice(0, 120);
+      const page = Math.max(1, Math.min(50, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+      const url = new URL('https://dadosabertos.camara.leg.br/api/v2/frentes');
+      url.searchParams.set('itens', q ? '100' : String(perPage));
+      url.searchParams.set('pagina', q ? '1' : String(page));
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(url.toString(), {
+        signal: controller.signal,
+        headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `Câmara Frentes retornou HTTP ${upstream.status}` });
+      }
+      const data = await upstream.json();
+      const list: any[] = Array.isArray(data?.dados) ? data.dados : [];
+      const filtered = q
+        ? list.filter((f) => `${f?.titulo || ''} ${f?.id || ''}`.toLowerCase().includes(q))
+        : list;
+      const totalCount = q ? filtered.length : (filtered.length === perPage ? page * perPage + perPage : (page - 1) * perPage + filtered.length);
+      const start = q ? (page - 1) * perPage : 0;
+      const items = filtered.slice(start, start + perPage).map((f, idx) => {
+        const id = String(f?.id || `fr_${idx}`).trim();
+        const titulo = stripEmailsW69(f?.titulo || `Frente Parlamentar ${id}`);
+        const leg = f?.idLegislatura ?? '—';
+        return {
+          id: `camara_frente_${id}`,
+          title: titulo,
+          summary: stripEmailsW69(`Frente parlamentar registrada na Câmara dos Deputados. Legislatura: ${leg}. Código: ${id}.`),
+          authors: ['Câmara dos Deputados'],
+          published: '',
+          landingUrl: `https://www.camara.leg.br/internet/deputado/frenteDetalhe.asp?id=${encodeURIComponent(id)}`,
+          keywords: ['Câmara dos Deputados', 'Frentes Parlamentares', 'Brasil', 'Política Pública'],
+          journal: 'Câmara dos Deputados — Frentes Parlamentares',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Câmara dos Deputados — Frentes.' });
+    }
+  });
+
+  app.post('/api/repos/bcb_sgs_cdi', makeBcbSgsHandler(12, 'bcb_sgs_cdi', 'Banco Central (SGS) — Taxa CDI Diária', '% a.d.', 'CDI'));
+  app.post('/api/repos/bcb_sgs_igpm', makeBcbSgsHandler(189, 'bcb_sgs_igpm', 'Banco Central (SGS) — Índice IGP-M Mensal', '% a.m.', 'IGP-M'));
+
+  app.post('/api/repos/fiocruz_chikungunya', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().toLowerCase().slice(0, 120);
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+      const cityMap: Array<[string, string, string]> = [
+        ['rio de janeiro', '3304557', 'Rio de Janeiro (RJ)'],
+        ['são paulo', '3550308', 'São Paulo (SP)'],
+        ['sao paulo', '3550308', 'São Paulo (SP)'],
+        ['belo horizonte', '3106200', 'Belo Horizonte (MG)'],
+        ['brasília', '5300108', 'Brasília (DF)'],
+        ['brasilia', '5300108', 'Brasília (DF)'],
+        ['salvador', '2927408', 'Salvador (BA)'],
+        ['recife', '2611606', 'Recife (PE)'],
+        ['manaus', '1302603', 'Manaus (AM)'],
+        ['curitiba', '4106902', 'Curitiba (PR)'],
+        ['porto alegre', '4314902', 'Porto Alegre (RS)'],
+        ['fortaleza', '2304400', 'Fortaleza (CE)'],
+      ];
+      let geocode = '3304557';
+      let cityLabel = 'Rio de Janeiro (RJ)';
+      for (const [needle, code, label] of cityMap) {
+        if (q.includes(needle)) {
+          geocode = code;
+          cityLabel = label;
+          break;
+        }
+      }
+      const year = new Date().getFullYear();
+      const url = `https://info.dengue.mat.br/api/alertcity?geocode=${geocode}&disease=chikungunya&format=json&ew_start=1&ew_end=20&ey_start=${year}&ey_end=${year}`;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(url, {
+        signal: controller.signal,
+        headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `Fiocruz Chikungunya retornou HTTP ${upstream.status}` });
+      }
+      const data = await upstream.json();
+      const list: any[] = (Array.isArray(data) ? data : []).slice().reverse();
+      const totalCount = list.length;
+      const start = (page - 1) * perPage;
+      const items = list.slice(start, start + perPage).map((r, idx) => {
+        const se = String(r?.SE || `${year}_${idx}`).trim();
+        const dt = r?.data_iniSE ? new Date(Number(r.data_iniSE)).toISOString().slice(0, 10) : '';
+        const est = r?.casos_est ?? '—';
+        const inc = typeof r?.p_inc100k === 'number' ? r.p_inc100k.toFixed(1) : '—';
+        const nivel = r?.nivel ?? '—';
+        const mun = stripEmailsW69(r?.municipio_nome || cityLabel);
+        return {
+          id: `fiocruz_chik_${geocode}_${se}`,
+          title: `Alerta Chikungunya ${mun} — SE ${se} (Nível ${nivel})`,
+          summary: stripEmailsW69(`Monitoramento epidemiológico Fiocruz InfoDengue (chikungunya) para ${mun}. Casos estimados: ${est} (incidência ${inc}/100 mil hab.). Nível de alerta: ${nivel}.`),
+          authors: ['Fiocruz / InfoDengue'],
+          published: dt,
+          landingUrl: `https://info.dengue.mat.br/alerta/${encodeURIComponent(geocode)}/chikungunya`,
+          keywords: ['Epidemiologia', 'Chikungunya', 'Fiocruz', 'Saúde Pública', mun].filter(Boolean),
+          journal: 'Fiocruz InfoDengue — Alertas Chikungunya',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Fiocruz InfoDengue (Chikungunya).' });
+    }
+  });
+
   interface RobotsGroup {
     userAgents: string[];
     allow: string[];

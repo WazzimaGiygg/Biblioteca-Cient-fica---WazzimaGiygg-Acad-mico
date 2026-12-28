@@ -645,6 +645,66 @@ import {
   searchNoaaGoesMag,
   searchNoaaGoesElectrons,
   searchNoaaSwpcKp1m,
+  searchGdcCases,
+  searchGdcFiles,
+  searchCbioportalGenePanels,
+  searchDatacitePrefixes,
+  searchCrossrefTypes,
+  searchGbifNetworks,
+  searchGbifNodes,
+  searchObisInstitutes,
+  searchObisNodes,
+  searchNoaaSwpcDst,
+  searchNoaaSwpcF107,
+  searchNoaaSwpcSunspots,
+  searchSpaceflightNewsArticles,
+  searchSpaceflightNewsReports,
+  searchSpaceflightNewsBlogs,
+  searchReactomeTopPathways,
+  searchReactomeSpecies,
+  searchEnsemblSpecies,
+  searchGdcAnnotations,
+  searchCbioportalGenes,
+  searchObisCountries,
+  searchObisAreas,
+  searchNoaaSwpcRegions,
+  searchNoaaSwpcKpForecast,
+  searchNasaOsd,
+  searchIbgePesquisas,
+  searchIbgeNoticias,
+  searchBdmepStations,
+  searchNoaaSwpcScales,
+  searchNasaDonkiRbe,
+  searchNasaDonkiMpc,
+  searchNoaaSwpcPredictedSc,
+  searchEnsemblCompara,
+  searchWbLending,
+  searchOpenMeteoGeo,
+  searchGbifInstallations,
+  searchIbgeMetadados,
+  searchIbgePaises,
+  searchIbgeEstados,
+  searchCamaraProposicoes,
+  searchCamaraEventos,
+  searchBcbSgsSelic,
+  searchBcbSgsIpca,
+  searchBcbSgsPib,
+  searchBcbSgsCambio,
+  searchFiocruzDengue,
+  searchEbiOlsOntologies,
+  searchUsgsM45Week,
+  searchUsgsSignificantMonth,
+  searchUsgsAllDay,
+  searchNoaaSwpcSolarProb,
+  searchInmetEstacoesM,
+  searchClinicaltrialsFields,
+  searchIbgeMesorregioes,
+  searchIbgeMunicipios,
+  searchCamaraOrgaos,
+  searchCamaraFrentes,
+  searchBcbSgsCdi,
+  searchBcbSgsIgpm,
+  searchFiocruzChikungunya,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -1947,7 +2007,67 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'wb_income' ||
     dataSource === 'noaa_goes_mag' ||
     dataSource === 'noaa_goes_electrons' ||
-    dataSource === 'noaa_swpc_kp1m';
+    dataSource === 'noaa_swpc_kp1m' ||
+    dataSource === 'gdc_cases' ||
+    dataSource === 'gdc_files' ||
+    dataSource === 'cbioportal_gene_panels' ||
+    dataSource === 'datacite_prefixes' ||
+    dataSource === 'crossref_types' ||
+    dataSource === 'gbif_networks' ||
+    dataSource === 'gbif_nodes' ||
+    dataSource === 'obis_institutes' ||
+    dataSource === 'obis_nodes' ||
+    dataSource === 'noaa_swpc_dst' ||
+    dataSource === 'noaa_swpc_f107' ||
+    dataSource === 'noaa_swpc_sunspots' ||
+    dataSource === 'spaceflight_news_articles' ||
+    dataSource === 'spaceflight_news_reports' ||
+    dataSource === 'spaceflight_news_blogs' ||
+    dataSource === 'reactome_top_pathways' ||
+    dataSource === 'reactome_species' ||
+    dataSource === 'ensembl_species' ||
+    dataSource === 'gdc_annotations' ||
+    dataSource === 'cbioportal_genes' ||
+    dataSource === 'obis_countries' ||
+    dataSource === 'obis_areas' ||
+    dataSource === 'noaa_swpc_regions' ||
+    dataSource === 'noaa_swpc_kp_forecast' ||
+    dataSource === 'nasa_osd' ||
+    dataSource === 'ibge_pesquisas' ||
+    dataSource === 'ibge_noticias' ||
+    dataSource === 'bdmep_stations' ||
+    dataSource === 'noaa_swpc_scales' ||
+    dataSource === 'nasa_donki_rbe' ||
+    dataSource === 'nasa_donki_mpc' ||
+    dataSource === 'noaa_swpc_predicted_sc' ||
+    dataSource === 'ensembl_compara' ||
+    dataSource === 'wb_lending' ||
+    dataSource === 'open_meteo_geo' ||
+    dataSource === 'gbif_installations' ||
+    dataSource === 'ibge_metadados' ||
+    dataSource === 'ibge_paises' ||
+    dataSource === 'ibge_estados' ||
+    dataSource === 'camara_proposicoes' ||
+    dataSource === 'camara_eventos' ||
+    dataSource === 'bcb_sgs_selic' ||
+    dataSource === 'bcb_sgs_ipca' ||
+    dataSource === 'bcb_sgs_pib' ||
+    dataSource === 'bcb_sgs_cambio' ||
+    dataSource === 'fiocruz_dengue' ||
+    dataSource === 'ebi_ols_ontologies' ||
+    dataSource === 'usgs_m45_week' ||
+    dataSource === 'usgs_significant_month' ||
+    dataSource === 'usgs_all_day' ||
+    dataSource === 'noaa_swpc_solar_prob' ||
+    dataSource === 'inmet_estacoes_m' ||
+    dataSource === 'clinicaltrials_fields' ||
+    dataSource === 'ibge_mesorregioes' ||
+    dataSource === 'ibge_municipios' ||
+    dataSource === 'camara_orgaos' ||
+    dataSource === 'camara_frentes' ||
+    dataSource === 'bcb_sgs_cdi' ||
+    dataSource === 'bcb_sgs_igpm' ||
+    dataSource === 'fiocruz_chikungunya';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -9090,6 +9210,546 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'gdc_cases') {
+        return searchGdcCases({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'gdc_files') {
+        return searchGdcFiles({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'cbioportal_gene_panels') {
+        return searchCbioportalGenePanels({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'datacite_prefixes') {
+        return searchDatacitePrefixes({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'crossref_types') {
+        return searchCrossrefTypes({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'gbif_networks') {
+        return searchGbifNetworks({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'gbif_nodes') {
+        return searchGbifNodes({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'obis_institutes') {
+        return searchObisInstitutes({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'obis_nodes') {
+        return searchObisNodes({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'noaa_swpc_dst') {
+        return searchNoaaSwpcDst({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'noaa_swpc_f107') {
+        return searchNoaaSwpcF107({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'noaa_swpc_sunspots') {
+        return searchNoaaSwpcSunspots({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'spaceflight_news_articles') {
+        return searchSpaceflightNewsArticles({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'spaceflight_news_reports') {
+        return searchSpaceflightNewsReports({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'spaceflight_news_blogs') {
+        return searchSpaceflightNewsBlogs({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'reactome_top_pathways') {
+        return searchReactomeTopPathways({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'reactome_species') {
+        return searchReactomeSpecies({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ensembl_species') {
+        return searchEnsemblSpecies({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'gdc_annotations') {
+        return searchGdcAnnotations({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'cbioportal_genes') {
+        return searchCbioportalGenes({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'obis_countries') {
+        return searchObisCountries({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'obis_areas') {
+        return searchObisAreas({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'noaa_swpc_regions') {
+        return searchNoaaSwpcRegions({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'noaa_swpc_kp_forecast') {
+        return searchNoaaSwpcKpForecast({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nasa_osd') {
+        return searchNasaOsd({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ibge_pesquisas') {
+        return searchIbgePesquisas({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ibge_noticias') {
+        return searchIbgeNoticias({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'bdmep_stations') {
+        return searchBdmepStations({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'noaa_swpc_scales') {
+        return searchNoaaSwpcScales({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nasa_donki_rbe') {
+        return searchNasaDonkiRbe({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nasa_donki_mpc') {
+        return searchNasaDonkiMpc({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'noaa_swpc_predicted_sc') {
+        return searchNoaaSwpcPredictedSc({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ensembl_compara') {
+        return searchEnsemblCompara({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'wb_lending') {
+        return searchWbLending({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'open_meteo_geo') {
+        return searchOpenMeteoGeo({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'gbif_installations') {
+        return searchGbifInstallations({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ibge_metadados') {
+        return searchIbgeMetadados({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ibge_paises') {
+        return searchIbgePaises({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ibge_estados') {
+        return searchIbgeEstados({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'camara_proposicoes') {
+        return searchCamaraProposicoes({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'camara_eventos') {
+        return searchCamaraEventos({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'bcb_sgs_selic') {
+        return searchBcbSgsSelic({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'bcb_sgs_ipca') {
+        return searchBcbSgsIpca({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'bcb_sgs_pib') {
+        return searchBcbSgsPib({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'bcb_sgs_cambio') {
+        return searchBcbSgsCambio({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'fiocruz_dengue') {
+        return searchFiocruzDengue({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ebi_ols_ontologies') {
+        return searchEbiOlsOntologies({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'usgs_m45_week') {
+        return searchUsgsM45Week({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'usgs_significant_month') {
+        return searchUsgsSignificantMonth({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'usgs_all_day') {
+        return searchUsgsAllDay({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'noaa_swpc_solar_prob') {
+        return searchNoaaSwpcSolarProb({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'inmet_estacoes_m') {
+        return searchInmetEstacoesM({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'clinicaltrials_fields') {
+        return searchClinicaltrialsFields({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ibge_mesorregioes') {
+        return searchIbgeMesorregioes({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ibge_municipios') {
+        return searchIbgeMunicipios({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'camara_orgaos') {
+        return searchCamaraOrgaos({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'camara_frentes') {
+        return searchCamaraFrentes({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'bcb_sgs_cdi') {
+        return searchBcbSgsCdi({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'bcb_sgs_igpm') {
+        return searchBcbSgsIgpm({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'fiocruz_chikungunya') {
+        return searchFiocruzChikungunya({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -10132,6 +10792,66 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'noaa_goes_mag' ||
       dataSource === 'noaa_goes_electrons' ||
       dataSource === 'noaa_swpc_kp1m' ||
+      dataSource === 'gdc_cases' ||
+      dataSource === 'gdc_files' ||
+      dataSource === 'cbioportal_gene_panels' ||
+      dataSource === 'datacite_prefixes' ||
+      dataSource === 'crossref_types' ||
+      dataSource === 'gbif_networks' ||
+      dataSource === 'gbif_nodes' ||
+      dataSource === 'obis_institutes' ||
+      dataSource === 'obis_nodes' ||
+      dataSource === 'noaa_swpc_dst' ||
+      dataSource === 'noaa_swpc_f107' ||
+      dataSource === 'noaa_swpc_sunspots' ||
+      dataSource === 'spaceflight_news_articles' ||
+      dataSource === 'spaceflight_news_reports' ||
+      dataSource === 'spaceflight_news_blogs' ||
+      dataSource === 'reactome_top_pathways' ||
+      dataSource === 'reactome_species' ||
+      dataSource === 'ensembl_species' ||
+      dataSource === 'gdc_annotations' ||
+      dataSource === 'cbioportal_genes' ||
+      dataSource === 'obis_countries' ||
+      dataSource === 'obis_areas' ||
+      dataSource === 'noaa_swpc_regions' ||
+      dataSource === 'noaa_swpc_kp_forecast' ||
+      dataSource === 'nasa_osd' ||
+      dataSource === 'ibge_pesquisas' ||
+      dataSource === 'ibge_noticias' ||
+      dataSource === 'bdmep_stations' ||
+      dataSource === 'noaa_swpc_scales' ||
+      dataSource === 'nasa_donki_rbe' ||
+      dataSource === 'nasa_donki_mpc' ||
+      dataSource === 'noaa_swpc_predicted_sc' ||
+      dataSource === 'ensembl_compara' ||
+      dataSource === 'wb_lending' ||
+      dataSource === 'open_meteo_geo' ||
+      dataSource === 'gbif_installations' ||
+      dataSource === 'ibge_metadados' ||
+      dataSource === 'ibge_paises' ||
+      dataSource === 'ibge_estados' ||
+      dataSource === 'camara_proposicoes' ||
+      dataSource === 'camara_eventos' ||
+      dataSource === 'bcb_sgs_selic' ||
+      dataSource === 'bcb_sgs_ipca' ||
+      dataSource === 'bcb_sgs_pib' ||
+      dataSource === 'bcb_sgs_cambio' ||
+      dataSource === 'fiocruz_dengue' ||
+      dataSource === 'ebi_ols_ontologies' ||
+      dataSource === 'usgs_m45_week' ||
+      dataSource === 'usgs_significant_month' ||
+      dataSource === 'usgs_all_day' ||
+      dataSource === 'noaa_swpc_solar_prob' ||
+      dataSource === 'inmet_estacoes_m' ||
+      dataSource === 'clinicaltrials_fields' ||
+      dataSource === 'ibge_mesorregioes' ||
+      dataSource === 'ibge_municipios' ||
+      dataSource === 'camara_orgaos' ||
+      dataSource === 'camara_frentes' ||
+      dataSource === 'bcb_sgs_cdi' ||
+      dataSource === 'bcb_sgs_igpm' ||
+      dataSource === 'fiocruz_chikungunya' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -11222,6 +11942,66 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'noaa_goes_mag', label: 'NOAA GOES Magnetometers', icon: Globe },
                 { id: 'noaa_goes_electrons', label: 'NOAA GOES Integral Electrons Flux', icon: Globe },
                 { id: 'noaa_swpc_kp1m', label: 'NOAA SWPC Planetary K-index (1-Min)', icon: Globe },
+                { id: 'gdc_cases', label: 'NCI GDC Cancer Cases', icon: Building2 },
+                { id: 'gdc_files', label: 'NCI GDC Genomic Files', icon: Building2 },
+                { id: 'cbioportal_gene_panels', label: 'cBioPortal Gene Panels', icon: Building2 },
+                { id: 'datacite_prefixes', label: 'DataCite DOI Prefixes', icon: Globe },
+                { id: 'crossref_types', label: 'Crossref Publication Types', icon: Globe },
+                { id: 'gbif_networks', label: 'GBIF Biodiversity Networks', icon: Globe },
+                { id: 'gbif_nodes', label: 'GBIF Country & Regional Nodes', icon: Globe },
+                { id: 'obis_institutes', label: 'OBIS Marine Research Institutes', icon: Building2 },
+                { id: 'obis_nodes', label: 'OBIS Regional Nodes (UNESCO/IOC)', icon: Globe },
+                { id: 'noaa_swpc_dst', label: 'NOAA SWPC Kyoto Dst Index', icon: Globe },
+                { id: 'noaa_swpc_f107', label: 'NOAA SWPC Solar F10.7 cm Flux', icon: Globe },
+                { id: 'noaa_swpc_sunspots', label: 'NOAA SWPC Sunspot Cycle History', icon: Globe },
+                { id: 'spaceflight_news_articles', label: 'Spaceflight News Science Articles', icon: Globe },
+                { id: 'spaceflight_news_reports', label: 'Spaceflight News Mission Reports', icon: Globe },
+                { id: 'spaceflight_news_blogs', label: 'Spaceflight News Research Blogs', icon: Globe },
+                { id: 'reactome_top_pathways', label: 'Reactome Human Top Pathways', icon: Building2 },
+                { id: 'reactome_species', label: 'Reactome Model Species', icon: Building2 },
+                { id: 'ensembl_species', label: 'Ensembl Genome Species', icon: Building2 },
+                { id: 'gdc_annotations', label: 'NCI GDC Genomic Annotations', icon: Building2 },
+                { id: 'cbioportal_genes', label: 'cBioPortal Oncology Genes', icon: Building2 },
+                { id: 'obis_countries', label: 'OBIS Marine Biodiversity Countries', icon: Globe },
+                { id: 'obis_areas', label: 'OBIS Marine Biodiversity Areas', icon: Globe },
+                { id: 'noaa_swpc_regions', label: 'NOAA SWPC Active Solar Regions', icon: Globe },
+                { id: 'noaa_swpc_kp_forecast', label: 'NOAA SWPC Planetary K-index Forecast', icon: Globe },
+                { id: 'nasa_osd', label: 'NASA Open Science Data Repository (OSDR)', icon: Globe },
+                { id: 'ibge_pesquisas', label: 'IBGE Pesquisas Oficiais (Brasil)', icon: Building2 },
+                { id: 'ibge_noticias', label: 'Agência IBGE de Notícias & Estudos', icon: Building2 },
+                { id: 'bdmep_stations', label: 'INMET Estações Meteorológicas (Brasil)', icon: Building2 },
+                { id: 'noaa_swpc_scales', label: 'NOAA SWPC Space Weather Scales (R/S/G)', icon: Globe },
+                { id: 'nasa_donki_rbe', label: 'NASA DONKI Radiation Belt Enhancements', icon: Globe },
+                { id: 'nasa_donki_mpc', label: 'NASA DONKI Magnetopause Crossings', icon: Globe },
+                { id: 'noaa_swpc_predicted_sc', label: 'NOAA SWPC Predicted Solar Cycle', icon: Globe },
+                { id: 'ensembl_compara', label: 'Ensembl Compara Species Trees', icon: Building2 },
+                { id: 'wb_lending', label: 'World Bank Lending Types', icon: Globe },
+                { id: 'open_meteo_geo', label: 'Open-Meteo Scientific Geocoding', icon: Globe },
+                { id: 'gbif_installations', label: 'GBIF Hosting Installations', icon: Globe },
+                { id: 'ibge_metadados', label: 'IBGE Agregados & Séries Estatísticas', icon: Globe },
+                { id: 'ibge_paises', label: 'IBGE Países & Indicadores', icon: Globe },
+                { id: 'ibge_estados', label: 'IBGE Estados do Brasil (UFs)', icon: Globe },
+                { id: 'camara_proposicoes', label: 'Câmara dos Deputados — Proposições', icon: Globe },
+                { id: 'camara_eventos', label: 'Câmara dos Deputados — Eventos', icon: Globe },
+                { id: 'bcb_sgs_selic', label: 'Banco Central (SGS) — Taxa Selic Diária', icon: Globe },
+                { id: 'bcb_sgs_ipca', label: 'Banco Central (SGS) — Inflação IPCA Mensal', icon: Globe },
+                { id: 'bcb_sgs_pib', label: 'Banco Central (SGS) — PIB Mensal Estimado', icon: Globe },
+                { id: 'bcb_sgs_cambio', label: 'Banco Central (SGS) — Câmbio USD/BRL', icon: Globe },
+                { id: 'fiocruz_dengue', label: 'Fiocruz InfoDengue — Alertas', icon: Globe },
+                { id: 'ebi_ols_ontologies', label: 'EMBL-EBI OLS4 Ontologies Directory', icon: Globe },
+                { id: 'usgs_m45_week', label: 'USGS Earthquakes M4.5+ (7 Dias)', icon: Globe },
+                { id: 'usgs_significant_month', label: 'USGS Significant Earthquakes (30 Dias)', icon: Globe },
+                { id: 'usgs_all_day', label: 'USGS Earthquakes All Magnitudes (24h)', icon: Globe },
+                { id: 'noaa_swpc_solar_prob', label: 'NOAA SWPC Solar Flare Probabilities', icon: Globe },
+                { id: 'inmet_estacoes_m', label: 'INMET Estações Convencionais (Brasil)', icon: Globe },
+                { id: 'clinicaltrials_fields', label: 'ClinicalTrials.gov Schema & Fields', icon: Globe },
+                { id: 'ibge_mesorregioes', label: 'IBGE Mesorregiões do Brasil', icon: Globe },
+                { id: 'ibge_municipios', label: 'IBGE Municípios do Brasil (5.571)', icon: Globe },
+                { id: 'camara_orgaos', label: 'Câmara dos Deputados — Órgãos', icon: Globe },
+                { id: 'camara_frentes', label: 'Câmara dos Deputados — Frentes', icon: Globe },
+                { id: 'bcb_sgs_cdi', label: 'Banco Central (SGS) — Taxa CDI Diária', icon: Globe },
+                { id: 'bcb_sgs_igpm', label: 'Banco Central (SGS) — Índice IGP-M', icon: Globe },
+                { id: 'fiocruz_chikungunya', label: 'Fiocruz InfoDengue — Chikungunya', icon: Globe },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>

@@ -568,6 +568,66 @@ import {
   searchNoaaGoesMag,
   searchNoaaGoesElectrons,
   searchNoaaSwpcKp1m,
+  searchGdcCases,
+  searchGdcFiles,
+  searchCbioportalGenePanels,
+  searchDatacitePrefixes,
+  searchCrossrefTypes,
+  searchGbifNetworks,
+  searchGbifNodes,
+  searchObisInstitutes,
+  searchObisNodes,
+  searchNoaaSwpcDst,
+  searchNoaaSwpcF107,
+  searchNoaaSwpcSunspots,
+  searchSpaceflightNewsArticles,
+  searchSpaceflightNewsReports,
+  searchSpaceflightNewsBlogs,
+  searchReactomeTopPathways,
+  searchReactomeSpecies,
+  searchEnsemblSpecies,
+  searchGdcAnnotations,
+  searchCbioportalGenes,
+  searchObisCountries,
+  searchObisAreas,
+  searchNoaaSwpcRegions,
+  searchNoaaSwpcKpForecast,
+  searchNasaOsd,
+  searchIbgePesquisas,
+  searchIbgeNoticias,
+  searchBdmepStations,
+  searchNoaaSwpcScales,
+  searchNasaDonkiRbe,
+  searchNasaDonkiMpc,
+  searchNoaaSwpcPredictedSc,
+  searchEnsemblCompara,
+  searchWbLending,
+  searchOpenMeteoGeo,
+  searchGbifInstallations,
+  searchIbgeMetadados,
+  searchIbgePaises,
+  searchIbgeEstados,
+  searchCamaraProposicoes,
+  searchCamaraEventos,
+  searchBcbSgsSelic,
+  searchBcbSgsIpca,
+  searchBcbSgsPib,
+  searchBcbSgsCambio,
+  searchFiocruzDengue,
+  searchEbiOlsOntologies,
+  searchUsgsM45Week,
+  searchUsgsSignificantMonth,
+  searchUsgsAllDay,
+  searchNoaaSwpcSolarProb,
+  searchInmetEstacoesM,
+  searchClinicaltrialsFields,
+  searchIbgeMesorregioes,
+  searchIbgeMunicipios,
+  searchCamaraOrgaos,
+  searchCamaraFrentes,
+  searchBcbSgsCdi,
+  searchBcbSgsIgpm,
+  searchFiocruzChikungunya,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -4718,6 +4778,306 @@ function verifySingleExtensionRuntime(
       return typeof searchNoaaSwpcKp1m === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo NOAA SWPC Kp (1-Min) indisponível' };
+
+    case 'ext_search_gdc_cases':
+      return typeof searchGdcCases === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NCI GDC Cancer Cases indisponível' };
+
+    case 'ext_search_gdc_files':
+      return typeof searchGdcFiles === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NCI GDC Genomic Files indisponível' };
+
+    case 'ext_search_cbioportal_gene_panels':
+      return typeof searchCbioportalGenePanels === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo cBioPortal Gene Panels indisponível' };
+
+    case 'ext_search_datacite_prefixes':
+      return typeof searchDatacitePrefixes === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DataCite DOI Prefixes indisponível' };
+
+    case 'ext_search_crossref_types':
+      return typeof searchCrossrefTypes === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Crossref Publication Types indisponível' };
+
+    case 'ext_search_gbif_networks':
+      return typeof searchGbifNetworks === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo GBIF Biodiversity Networks indisponível' };
+
+    case 'ext_search_gbif_nodes':
+      return typeof searchGbifNodes === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo GBIF Country & Regional Nodes indisponível' };
+
+    case 'ext_search_obis_institutes':
+      return typeof searchObisInstitutes === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OBIS Marine Research Institutes indisponível' };
+
+    case 'ext_search_obis_nodes':
+      return typeof searchObisNodes === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OBIS Regional Nodes indisponível' };
+
+    case 'ext_search_noaa_swpc_dst':
+      return typeof searchNoaaSwpcDst === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NOAA SWPC Kyoto Dst Index indisponível' };
+
+    case 'ext_search_noaa_swpc_f107':
+      return typeof searchNoaaSwpcF107 === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NOAA SWPC Solar F10.7 cm Flux indisponível' };
+
+    case 'ext_search_noaa_swpc_sunspots':
+      return typeof searchNoaaSwpcSunspots === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NOAA SWPC Sunspot Cycle History indisponível' };
+
+    case 'ext_search_spaceflight_news_articles':
+      return typeof searchSpaceflightNewsArticles === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Spaceflight News Science Articles indisponível' };
+
+    case 'ext_search_spaceflight_news_reports':
+      return typeof searchSpaceflightNewsReports === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Spaceflight News Mission Reports indisponível' };
+
+    case 'ext_search_spaceflight_news_blogs':
+      return typeof searchSpaceflightNewsBlogs === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Spaceflight News Research Blogs indisponível' };
+
+    case 'ext_search_reactome_top_pathways':
+      return typeof searchReactomeTopPathways === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Reactome Human Top Pathways indisponível' };
+
+    case 'ext_search_reactome_species':
+      return typeof searchReactomeSpecies === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Reactome Model Species indisponível' };
+
+    case 'ext_search_ensembl_species':
+      return typeof searchEnsemblSpecies === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Ensembl Genome Species indisponível' };
+
+    case 'ext_search_gdc_annotations':
+      return typeof searchGdcAnnotations === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NCI GDC Genomic Annotations indisponível' };
+
+    case 'ext_search_cbioportal_genes':
+      return typeof searchCbioportalGenes === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo cBioPortal Oncology Genes indisponível' };
+
+    case 'ext_search_obis_countries':
+      return typeof searchObisCountries === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OBIS Marine Biodiversity Countries indisponível' };
+
+    case 'ext_search_obis_areas':
+      return typeof searchObisAreas === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OBIS Marine Biodiversity Areas indisponível' };
+
+    case 'ext_search_noaa_swpc_regions':
+      return typeof searchNoaaSwpcRegions === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NOAA SWPC Active Solar Regions indisponível' };
+
+    case 'ext_search_noaa_swpc_kp_forecast':
+      return typeof searchNoaaSwpcKpForecast === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NOAA SWPC Planetary K-index Forecast indisponível' };
+
+    case 'ext_search_nasa_osd':
+      return typeof searchNasaOsd === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NASA OSDR indisponível' };
+
+    case 'ext_search_ibge_pesquisas':
+      return typeof searchIbgePesquisas === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IBGE Pesquisas Oficiais indisponível' };
+
+    case 'ext_search_ibge_noticias':
+      return typeof searchIbgeNoticias === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Agência IBGE de Notícias indisponível' };
+
+    case 'ext_search_bdmep_stations':
+      return typeof searchBdmepStations === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo INMET Estações Meteorológicas indisponível' };
+
+    case 'ext_search_noaa_swpc_scales':
+      return typeof searchNoaaSwpcScales === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NOAA SWPC Scales indisponível' };
+
+    case 'ext_search_nasa_donki_rbe':
+      return typeof searchNasaDonkiRbe === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NASA DONKI RBE indisponível' };
+
+    case 'ext_search_nasa_donki_mpc':
+      return typeof searchNasaDonkiMpc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NASA DONKI MPC indisponível' };
+
+    case 'ext_search_noaa_swpc_predicted_sc':
+      return typeof searchNoaaSwpcPredictedSc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NOAA SWPC Predicted Solar Cycle indisponível' };
+
+    case 'ext_search_ensembl_compara':
+      return typeof searchEnsemblCompara === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Ensembl Compara indisponível' };
+
+    case 'ext_search_wb_lending':
+      return typeof searchWbLending === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo World Bank Lending Types indisponível' };
+
+    case 'ext_search_open_meteo_geo':
+      return typeof searchOpenMeteoGeo === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Open-Meteo Geocoding indisponível' };
+
+    case 'ext_search_gbif_installations':
+      return typeof searchGbifInstallations === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo GBIF Hosting Installations indisponível' };
+
+    case 'ext_search_ibge_metadados':
+      return typeof searchIbgeMetadados === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IBGE Agregados indisponível' };
+
+    case 'ext_search_ibge_paises':
+      return typeof searchIbgePaises === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IBGE Países indisponível' };
+
+    case 'ext_search_ibge_estados':
+      return typeof searchIbgeEstados === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IBGE Estados indisponível' };
+
+    case 'ext_search_camara_proposicoes':
+      return typeof searchCamaraProposicoes === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Câmara Proposições indisponível' };
+
+    case 'ext_search_camara_eventos':
+      return typeof searchCamaraEventos === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Câmara Eventos indisponível' };
+
+    case 'ext_search_bcb_sgs_selic':
+      return typeof searchBcbSgsSelic === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Banco Central Selic indisponível' };
+
+    case 'ext_search_bcb_sgs_ipca':
+      return typeof searchBcbSgsIpca === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Banco Central IPCA indisponível' };
+
+    case 'ext_search_bcb_sgs_pib':
+      return typeof searchBcbSgsPib === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Banco Central PIB indisponível' };
+
+    case 'ext_search_bcb_sgs_cambio':
+      return typeof searchBcbSgsCambio === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Banco Central Câmbio indisponível' };
+
+    case 'ext_search_fiocruz_dengue':
+      return typeof searchFiocruzDengue === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Fiocruz InfoDengue indisponível' };
+
+    case 'ext_search_ebi_ols_ontologies':
+      return typeof searchEbiOlsOntologies === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo EMBL-EBI OLS4 Ontologies indisponível' };
+
+    case 'ext_search_usgs_m45_week':
+      return typeof searchUsgsM45Week === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo USGS Earthquakes M4.5+ indisponível' };
+
+    case 'ext_search_usgs_significant_month':
+      return typeof searchUsgsSignificantMonth === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo USGS Significant Earthquakes indisponível' };
+
+    case 'ext_search_usgs_all_day':
+      return typeof searchUsgsAllDay === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo USGS Earthquakes (24h) indisponível' };
+
+    case 'ext_search_noaa_swpc_solar_prob':
+      return typeof searchNoaaSwpcSolarProb === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NOAA SWPC Solar Probabilities indisponível' };
+
+    case 'ext_search_inmet_estacoes_m':
+      return typeof searchInmetEstacoesM === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo INMET Estações Convencionais indisponível' };
+
+    case 'ext_search_clinicaltrials_fields':
+      return typeof searchClinicaltrialsFields === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ClinicalTrials.gov Schema indisponível' };
+
+    case 'ext_search_ibge_mesorregioes':
+      return typeof searchIbgeMesorregioes === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IBGE Mesorregiões indisponível' };
+
+    case 'ext_search_ibge_municipios':
+      return typeof searchIbgeMunicipios === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IBGE Municípios indisponível' };
+
+    case 'ext_search_camara_orgaos':
+      return typeof searchCamaraOrgaos === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Câmara Órgãos indisponível' };
+
+    case 'ext_search_camara_frentes':
+      return typeof searchCamaraFrentes === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Câmara Frentes indisponível' };
+
+    case 'ext_search_bcb_sgs_cdi':
+      return typeof searchBcbSgsCdi === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Banco Central CDI indisponível' };
+
+    case 'ext_search_bcb_sgs_igpm':
+      return typeof searchBcbSgsIgpm === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Banco Central IGP-M indisponível' };
+
+    case 'ext_search_fiocruz_chikungunya':
+      return typeof searchFiocruzChikungunya === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Fiocruz Chikungunya indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

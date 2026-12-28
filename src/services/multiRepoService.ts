@@ -13682,6 +13682,786 @@ export async function searchNoaaSwpcKp1m(params: RepoSearchParams): Promise<Repo
   });
 }
 
+export async function searchGdcCases(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/gdc_cases',
+    idPrefix: 'gdc_cases',
+    sourceRepo: 'NCI GDC Cancer Cases',
+    defaultJournal: 'NCI GDC Cases',
+    defaultDesc: 'Casos clínicos e genômicos oncológicos do NCI Genomic Data Commons.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://portal.gdc.cancer.gov/repository',
+  });
+}
+
+export async function searchGdcFiles(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/gdc_files',
+    idPrefix: 'gdc_files',
+    sourceRepo: 'NCI GDC Genomic Files',
+    defaultJournal: 'NCI GDC Files',
+    defaultDesc: 'Arquivos de dados genômicos e metadados experimentais do NCI Genomic Data Commons.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://portal.gdc.cancer.gov/repository',
+  });
+}
+
+export async function searchCbioportalGenePanels(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/cbioportal_gene_panels',
+    idPrefix: 'cbioportal_gene_panels',
+    sourceRepo: 'cBioPortal Gene Panels',
+    defaultJournal: 'cBioPortal Gene Panels',
+    defaultDesc: 'Painéis gênicos oncológicos catalogados no cBioPortal.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.cbioportal.org/',
+  });
+}
+
+export async function searchDatacitePrefixes(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/datacite_prefixes',
+    idPrefix: 'datacite_prefixes',
+    sourceRepo: 'DataCite DOI Prefixes',
+    defaultJournal: 'DataCite Prefixes',
+    defaultDesc: 'Prefixos DOI registrados na infraestrutura DataCite.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://commons.datacite.org/',
+  });
+}
+
+export async function searchCrossrefTypes(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/crossref_types',
+    idPrefix: 'crossref_types',
+    sourceRepo: 'Crossref Publication Types',
+    defaultJournal: 'Crossref Types',
+    defaultDesc: 'Tipos oficiais de publicação catalogados pela Crossref.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://api.crossref.org/types',
+  });
+}
+
+export async function searchGbifNetworks(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/gbif_networks',
+    idPrefix: 'gbif_networks',
+    sourceRepo: 'GBIF Biodiversity Networks',
+    defaultJournal: 'GBIF Networks',
+    defaultDesc: 'Redes de dados de biodiversidade registradas no GBIF.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.gbif.org/network/search',
+  });
+}
+
+export async function searchGbifNodes(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/gbif_nodes',
+    idPrefix: 'gbif_nodes',
+    sourceRepo: 'GBIF Country & Regional Nodes',
+    defaultJournal: 'GBIF Nodes',
+    defaultDesc: 'Nós nacionais e regionais participantes da rede GBIF.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.gbif.org/the-gbif-network',
+  });
+}
+
+export async function searchObisInstitutes(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/obis_institutes',
+    idPrefix: 'obis_institutes',
+    sourceRepo: 'OBIS Marine Research Institutes',
+    defaultJournal: 'OBIS Institutes',
+    defaultDesc: 'Institutos de pesquisa marinha contribuintes do OBIS (UNESCO/IOC).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://obis.org/institutes',
+  });
+}
+
+export async function searchObisNodes(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/obis_nodes',
+    idPrefix: 'obis_nodes',
+    sourceRepo: 'OBIS Regional Nodes (UNESCO/IOC)',
+    defaultJournal: 'OBIS Nodes',
+    defaultDesc: 'Nós regionais de biodiversidade oceânica do OBIS (UNESCO/IOC).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://obis.org/nodes',
+  });
+}
+
+export async function searchNoaaSwpcDst(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/noaa_swpc_dst',
+    idPrefix: 'noaa_swpc_dst',
+    sourceRepo: 'NOAA SWPC Kyoto Dst Index',
+    defaultJournal: 'NOAA SWPC Kyoto Dst',
+    defaultDesc: 'Série temporal do índice geomagnético Kyoto Dst (NOAA SWPC).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.swpc.noaa.gov/products/geospace-magnetosphere-movies',
+  });
+}
+
+export async function searchNoaaSwpcF107(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/noaa_swpc_f107',
+    idPrefix: 'noaa_swpc_f107',
+    sourceRepo: 'NOAA SWPC Solar F10.7 cm Flux',
+    defaultJournal: 'NOAA SWPC F10.7 Flux',
+    defaultDesc: 'Fluxo de rádio solar em 10,7 cm monitorado pela NOAA SWPC.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.swpc.noaa.gov/phenomena/f107-cm-radio-emissions',
+  });
+}
+
+export async function searchNoaaSwpcSunspots(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/noaa_swpc_sunspots',
+    idPrefix: 'noaa_swpc_sunspots',
+    sourceRepo: 'NOAA SWPC Sunspot Cycle History',
+    defaultJournal: 'NOAA SWPC Sunspots',
+    defaultDesc: 'Série histórica mensal de manchas solares (SSN) desde 1749 (NOAA SWPC / SILSO).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.swpc.noaa.gov/products/solar-cycle-progression',
+  });
+}
+
+export async function searchSpaceflightNewsArticles(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/spaceflight_news_articles',
+    idPrefix: 'spaceflight_news_articles',
+    sourceRepo: 'Spaceflight News Science Articles',
+    defaultJournal: 'Spaceflight News API',
+    defaultDesc: 'Artigos recentes sobre ciência espacial e engenharia aeroespacial.',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: () => 'https://spaceflightnewsapi.net/',
+  });
+}
+
+export async function searchSpaceflightNewsReports(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/spaceflight_news_reports',
+    idPrefix: 'spaceflight_news_reports',
+    sourceRepo: 'Spaceflight News Mission Reports',
+    defaultJournal: 'Spaceflight Mission Reports',
+    defaultDesc: 'Relatórios técnicos de missões espaciais internacionais.',
+    defaultLanguage: 'en',
+    defaultType: 'report',
+    portalUrlBuilder: () => 'https://spaceflightnewsapi.net/',
+  });
+}
+
+export async function searchSpaceflightNewsBlogs(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/spaceflight_news_blogs',
+    idPrefix: 'spaceflight_news_blogs',
+    sourceRepo: 'Spaceflight News Research Blogs',
+    defaultJournal: 'Spaceflight Research Blogs',
+    defaultDesc: 'Notas e blogs oficiais de pesquisa de agências espaciais.',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: () => 'https://spaceflightnewsapi.net/',
+  });
+}
+
+export async function searchReactomeTopPathways(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/reactome_top_pathways',
+    idPrefix: 'reactome_top_pathways',
+    sourceRepo: 'Reactome Human Top Pathways',
+    defaultJournal: 'Reactome Pathways',
+    defaultDesc: 'Principais vias biológicas humanas curadas no Reactome.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://reactome.org/PathwayBrowser/',
+  });
+}
+
+export async function searchReactomeSpecies(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/reactome_species',
+    idPrefix: 'reactome_species',
+    sourceRepo: 'Reactome Model Species',
+    defaultJournal: 'Reactome Species',
+    defaultDesc: 'Espécies modelo e organismos catalogados no Reactome.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://reactome.org/',
+  });
+}
+
+export async function searchEnsemblSpecies(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ensembl_species',
+    idPrefix: 'ensembl_species',
+    sourceRepo: 'Ensembl Genome Species',
+    defaultJournal: 'Ensembl (EMBL-EBI)',
+    defaultDesc: 'Catálogo de espécies e montagens genômicas do Ensembl (EMBL-EBI).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.ensembl.org/',
+  });
+}
+
+export async function searchGdcAnnotations(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/gdc_annotations',
+    idPrefix: 'gdc_annotations',
+    sourceRepo: 'NCI GDC Genomic Annotations',
+    defaultJournal: 'NCI GDC Annotations',
+    defaultDesc: 'Anotações técnicas sobre casos e arquivos oncológicos do NCI GDC.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://portal.gdc.cancer.gov/',
+  });
+}
+
+export async function searchCbioportalGenes(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/cbioportal_genes',
+    idPrefix: 'cbioportal_genes',
+    sourceRepo: 'cBioPortal Oncology Genes',
+    defaultJournal: 'cBioPortal Genes',
+    defaultDesc: 'Genes oncológicos e símbolos HUGO/Entrez catalogados no cBioPortal.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.cbioportal.org/',
+  });
+}
+
+export async function searchObisCountries(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/obis_countries',
+    idPrefix: 'obis_countries',
+    sourceRepo: 'OBIS Marine Biodiversity Countries',
+    defaultJournal: 'OBIS Countries',
+    defaultDesc: 'Países e jurisdições costeiras no sistema OBIS (UNESCO/IOC).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://obis.org/countries',
+  });
+}
+
+export async function searchObisAreas(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/obis_areas',
+    idPrefix: 'obis_areas',
+    sourceRepo: 'OBIS Marine Biodiversity Areas',
+    defaultJournal: 'OBIS Areas',
+    defaultDesc: 'Áreas marinhas ecológicas catalogadas no OBIS (UNESCO/IOC).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://obis.org/',
+  });
+}
+
+export async function searchNoaaSwpcRegions(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/noaa_swpc_regions',
+    idPrefix: 'noaa_swpc_regions',
+    sourceRepo: 'NOAA SWPC Active Solar Regions',
+    defaultJournal: 'NOAA SWPC Solar Regions',
+    defaultDesc: 'Resumo de regiões solares ativas e explosões solares (NOAA SWPC).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.swpc.noaa.gov/products/solar-region-summary',
+  });
+}
+
+export async function searchNoaaSwpcKpForecast(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/noaa_swpc_kp_forecast',
+    idPrefix: 'noaa_swpc_kp_forecast',
+    sourceRepo: 'NOAA SWPC Planetary K-index Forecast',
+    defaultJournal: 'NOAA SWPC Kp Forecast',
+    defaultDesc: 'Previsão de curto prazo do índice geomagnético Kp (NOAA SWPC).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.swpc.noaa.gov/products/3-day-forecast',
+  });
+}
+
+export async function searchNasaOsd(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nasa_osd',
+    idPrefix: 'nasa_osd',
+    sourceRepo: 'NASA Open Science Data Repository (OSDR)',
+    defaultJournal: 'NASA OSDR',
+    defaultDesc: 'Estudos de biologia espacial e microgravidade do repositório NASA OSDR.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://osdr.nasa.gov/',
+  });
+}
+
+export async function searchIbgePesquisas(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ibge_pesquisas',
+    idPrefix: 'ibge_pesquisas',
+    sourceRepo: 'IBGE Pesquisas Oficiais (Brasil)',
+    defaultJournal: 'IBGE Pesquisas',
+    defaultDesc: 'Catálogo oficial de pesquisas estatísticas do IBGE.',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://cidades.ibge.gov.br/',
+  });
+}
+
+export async function searchIbgeNoticias(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ibge_noticias',
+    idPrefix: 'ibge_noticias',
+    sourceRepo: 'Agência IBGE de Notícias & Estudos',
+    defaultJournal: 'Agência IBGE',
+    defaultDesc: 'Estudos e divulgações oficiais de pesquisas do IBGE.',
+    defaultLanguage: 'pt',
+    defaultType: 'article',
+    portalUrlBuilder: () => 'https://agenciadenoticias.ibge.gov.br/',
+  });
+}
+
+export async function searchBdmepStations(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/bdmep_stations',
+    idPrefix: 'bdmep_stations',
+    sourceRepo: 'INMET Estações Meteorológicas (Brasil)',
+    defaultJournal: 'INMET / MAPA',
+    defaultDesc: 'Rede de estações meteorológicas nacionais do INMET.',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://mapas.inmet.gov.br/',
+  });
+}
+
+export async function searchNoaaSwpcScales(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/noaa_swpc_scales',
+    idPrefix: 'noaa_swpc_scales',
+    sourceRepo: 'NOAA SWPC Space Weather Scales (R/S/G)',
+    defaultJournal: 'NOAA SWPC Scales',
+    defaultDesc: 'Escalas R/S/G de clima espacial monitoradas pela NOAA SWPC.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.swpc.noaa.gov/noaa-scales-explanation',
+  });
+}
+
+export async function searchNasaDonkiRbe(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nasa_donki_rbe',
+    idPrefix: 'nasa_donki_rbe',
+    sourceRepo: 'NASA DONKI Radiation Belt Enhancements',
+    defaultJournal: 'NASA DONKI RBE',
+    defaultDesc: 'Eventos de ampliação dos cinturões de radiação (NASA DONKI).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://ccmc.gsfc.nasa.gov/DONKI/',
+  });
+}
+
+export async function searchNasaDonkiMpc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nasa_donki_mpc',
+    idPrefix: 'nasa_donki_mpc',
+    sourceRepo: 'NASA DONKI Magnetopause Crossings',
+    defaultJournal: 'NASA DONKI MPC',
+    defaultDesc: 'Cruzamentos da magnetopausa registrados pelo NASA DONKI.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://ccmc.gsfc.nasa.gov/DONKI/',
+  });
+}
+
+export async function searchNoaaSwpcPredictedSc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/noaa_swpc_predicted_sc',
+    idPrefix: 'noaa_swpc_predicted_sc',
+    sourceRepo: 'NOAA SWPC Predicted Solar Cycle',
+    defaultJournal: 'NOAA SWPC Predicted SC',
+    defaultDesc: 'Projeções mensais de manchas solares e fluxo F10.7 cm (NOAA SWPC).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.swpc.noaa.gov/products/solar-cycle-progression',
+  });
+}
+
+export async function searchEnsemblCompara(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ensembl_compara',
+    idPrefix: 'ensembl_compara',
+    sourceRepo: 'Ensembl Compara Species Trees',
+    defaultJournal: 'Ensembl Compara',
+    defaultDesc: 'Árvores filogenéticas e alinhamentos de genomas do Ensembl (EMBL-EBI).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.ensembl.org/info/genome/compara/index.html',
+  });
+}
+
+export async function searchWbLending(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/wb_lending',
+    idPrefix: 'wb_lending',
+    sourceRepo: 'World Bank Lending Types',
+    defaultJournal: 'World Bank',
+    defaultDesc: 'Classificações oficiais de financiamento do Banco Mundial.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://data.worldbank.org/',
+  });
+}
+
+export async function searchOpenMeteoGeo(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/open_meteo_geo',
+    idPrefix: 'open_meteo_geo',
+    sourceRepo: 'Open-Meteo Scientific Geocoding',
+    defaultJournal: 'Open-Meteo',
+    defaultDesc: 'Geocodificação científica com coordenadas, altitude e fuso horário.',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://open-meteo.com/',
+  });
+}
+
+export async function searchGbifInstallations(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/gbif_installations',
+    idPrefix: 'gbif_installations',
+    sourceRepo: 'GBIF Hosting Installations',
+    defaultJournal: 'GBIF Installations',
+    defaultDesc: 'Instalações hospedeiras de dados de biodiversidade registradas no GBIF.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.gbif.org/installation/search',
+  });
+}
+
+export async function searchIbgeMetadados(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ibge_metadados',
+    idPrefix: 'ibge_metadados',
+    sourceRepo: 'IBGE Agregados & Séries Estatísticas',
+    defaultJournal: 'IBGE Agregados',
+    defaultDesc: 'Catálogo oficial de agregados e séries estatísticas do IBGE (SIDRA).',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://sidra.ibge.gov.br/',
+  });
+}
+
+export async function searchIbgePaises(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ibge_paises',
+    idPrefix: 'ibge_paises',
+    sourceRepo: 'IBGE Países & Indicadores',
+    defaultJournal: 'IBGE Países',
+    defaultDesc: 'Perfis geográficos, idiomas e áreas territoriais dos países segundo o IBGE.',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://paises.ibge.gov.br/',
+  });
+}
+
+export async function searchIbgeEstados(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ibge_estados',
+    idPrefix: 'ibge_estados',
+    sourceRepo: 'IBGE Estados do Brasil',
+    defaultJournal: 'IBGE Localidades',
+    defaultDesc: 'Unidades Federativas brasileiras e divisão regional oficial do IBGE.',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://cidades.ibge.gov.br/',
+  });
+}
+
+export async function searchCamaraProposicoes(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/camara_proposicoes',
+    idPrefix: 'camara_proposicoes',
+    sourceRepo: 'Câmara dos Deputados — Proposições',
+    defaultJournal: 'Câmara dos Deputados',
+    defaultDesc: 'Projetos de lei e proposições legislativas da Câmara dos Deputados.',
+    defaultLanguage: 'pt',
+    defaultType: 'report',
+    portalUrlBuilder: () => 'https://www.camara.leg.br/busca-portal/proposicoes/pesquisa-simplificada',
+  });
+}
+
+export async function searchCamaraEventos(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/camara_eventos',
+    idPrefix: 'camara_eventos',
+    sourceRepo: 'Câmara dos Deputados — Eventos & Audiências',
+    defaultJournal: 'Câmara dos Deputados',
+    defaultDesc: 'Audiências públicas e reuniões deliberativas recentes da Câmara dos Deputados.',
+    defaultLanguage: 'pt',
+    defaultType: 'report',
+    portalUrlBuilder: () => 'https://www.camara.leg.br/evento-legislativo/',
+  });
+}
+
+export async function searchBcbSgsSelic(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/bcb_sgs_selic',
+    idPrefix: 'bcb_sgs_selic',
+    sourceRepo: 'Banco Central (SGS) — Taxa Selic Diária',
+    defaultJournal: 'Banco Central SGS 11',
+    defaultDesc: 'Série histórica recente da Taxa Selic diária oficial (SGS 11).',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarValores&series=11',
+  });
+}
+
+export async function searchBcbSgsIpca(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/bcb_sgs_ipca',
+    idPrefix: 'bcb_sgs_ipca',
+    sourceRepo: 'Banco Central (SGS) — Inflação IPCA Mensal',
+    defaultJournal: 'Banco Central SGS 433',
+    defaultDesc: 'Série histórica recente da inflação oficial IPCA mensal (SGS 433).',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarValores&series=433',
+  });
+}
+
+export async function searchBcbSgsPib(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/bcb_sgs_pib',
+    idPrefix: 'bcb_sgs_pib',
+    sourceRepo: 'Banco Central (SGS) — PIB Mensal Estimado',
+    defaultJournal: 'Banco Central SGS 4380',
+    defaultDesc: 'Série histórica recente da estimativa do PIB mensal (SGS 4380).',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarValores&series=4380',
+  });
+}
+
+export async function searchBcbSgsCambio(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/bcb_sgs_cambio',
+    idPrefix: 'bcb_sgs_cambio',
+    sourceRepo: 'Banco Central (SGS) — Câmbio USD/BRL (PTAX)',
+    defaultJournal: 'Banco Central SGS 1',
+    defaultDesc: 'Série histórica recente da taxa de câmbio USD/BRL (SGS 1).',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarValores&series=1',
+  });
+}
+
+export async function searchFiocruzDengue(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fiocruz_dengue',
+    idPrefix: 'fiocruz_dengue',
+    sourceRepo: 'Fiocruz InfoDengue — Alertas Epidemiológicos',
+    defaultJournal: 'Fiocruz InfoDengue',
+    defaultDesc: 'Monitoramento semanal de alertas de dengue em capitais brasileiras.',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://info.dengue.mat.br/',
+  });
+}
+
+export async function searchEbiOlsOntologies(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ebi_ols_ontologies',
+    idPrefix: 'ebi_ols_ontologies',
+    sourceRepo: 'EMBL-EBI OLS4 Ontologies Directory',
+    defaultJournal: 'EMBL-EBI OLS4',
+    defaultDesc: 'Diretório de ontologias biomédicas e científicas do EMBL-EBI.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.ebi.ac.uk/ols4/ontologies',
+  });
+}
+
+export async function searchUsgsM45Week(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/usgs_m45_week',
+    idPrefix: 'usgs_m45_week',
+    sourceRepo: 'USGS Earthquakes M4.5+ (Últimos 7 dias)',
+    defaultJournal: 'USGS Earthquakes',
+    defaultDesc: 'Eventos sísmicos globais M4.5+ registrados pelo USGS nos últimos 7 dias.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://earthquake.usgs.gov/earthquakes/map/',
+  });
+}
+
+export async function searchUsgsSignificantMonth(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/usgs_significant_month',
+    idPrefix: 'usgs_significant_month',
+    sourceRepo: 'USGS Significant Earthquakes (30 Dias)',
+    defaultJournal: 'USGS Earthquakes',
+    defaultDesc: 'Terremotos significativos registrados pelo USGS nos últimos 30 dias.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://earthquake.usgs.gov/earthquakes/map/',
+  });
+}
+
+export async function searchUsgsAllDay(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/usgs_all_day',
+    idPrefix: 'usgs_all_day',
+    sourceRepo: 'USGS Earthquakes All Magnitudes (24h)',
+    defaultJournal: 'USGS Earthquakes',
+    defaultDesc: 'Eventos sísmicos globais de todas as magnitudes nas últimas 24h.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://earthquake.usgs.gov/earthquakes/map/',
+  });
+}
+
+export async function searchNoaaSwpcSolarProb(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/noaa_swpc_solar_prob',
+    idPrefix: 'noaa_swpc_solar_prob',
+    sourceRepo: 'NOAA SWPC Solar Flare Probabilities',
+    defaultJournal: 'NOAA SWPC',
+    defaultDesc: 'Probabilidades diárias de explosões solares e prótons energéticos.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.swpc.noaa.gov/',
+  });
+}
+
+export async function searchInmetEstacoesM(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/inmet_estacoes_m',
+    idPrefix: 'inmet_estacoes_m',
+    sourceRepo: 'INMET Estações Convencionais (Brasil)',
+    defaultJournal: 'INMET',
+    defaultDesc: 'Estações meteorológicas convencionais operadas pelo INMET no Brasil.',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://mapas.inmet.gov.br/',
+  });
+}
+
+export async function searchClinicaltrialsFields(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/clinicaltrials_fields',
+    idPrefix: 'clinicaltrials_fields',
+    sourceRepo: 'ClinicalTrials.gov Schema & Fields',
+    defaultJournal: 'ClinicalTrials.gov',
+    defaultDesc: 'Dicionário de metadados e campos estruturados da API ClinicalTrials.gov v2.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://clinicaltrials.gov/data-api/about-api/study-data-structure',
+  });
+}
+
+export async function searchIbgeMesorregioes(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ibge_mesorregioes',
+    idPrefix: 'ibge_mesorregioes',
+    sourceRepo: 'IBGE Mesorregiões do Brasil',
+    defaultJournal: 'IBGE Localidades',
+    defaultDesc: 'Divisão oficial das 137 mesorregiões geográficas brasileiras.',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://cidades.ibge.gov.br/',
+  });
+}
+
+export async function searchIbgeMunicipios(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ibge_municipios',
+    idPrefix: 'ibge_municipios',
+    sourceRepo: 'IBGE Municípios do Brasil (5.571)',
+    defaultJournal: 'IBGE Localidades',
+    defaultDesc: 'Base territorial completa dos 5.571 municípios brasileiros.',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://cidades.ibge.gov.br/',
+  });
+}
+
+export async function searchCamaraOrgaos(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/camara_orgaos',
+    idPrefix: 'camara_orgaos',
+    sourceRepo: 'Câmara dos Deputados — Comissões & Órgãos',
+    defaultJournal: 'Câmara dos Deputados',
+    defaultDesc: 'Comissões e órgãos legislativos oficiais da Câmara dos Deputados.',
+    defaultLanguage: 'pt',
+    defaultType: 'report',
+    portalUrlBuilder: () => 'https://www.camara.leg.br/comissoes',
+  });
+}
+
+export async function searchCamaraFrentes(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/camara_frentes',
+    idPrefix: 'camara_frentes',
+    sourceRepo: 'Câmara dos Deputados — Frentes Parlamentares',
+    defaultJournal: 'Câmara dos Deputados',
+    defaultDesc: 'Frentes parlamentares registradas na Câmara dos Deputados.',
+    defaultLanguage: 'pt',
+    defaultType: 'report',
+    portalUrlBuilder: () => 'https://www.camara.leg.br/internet/deputado/frentes.asp',
+  });
+}
+
+export async function searchBcbSgsCdi(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/bcb_sgs_cdi',
+    idPrefix: 'bcb_sgs_cdi',
+    sourceRepo: 'Banco Central (SGS) — Taxa CDI Diária',
+    defaultJournal: 'Banco Central SGS 12',
+    defaultDesc: 'Série histórica recente da taxa CDI diária oficial (SGS 12).',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarValores&series=12',
+  });
+}
+
+export async function searchBcbSgsIgpm(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/bcb_sgs_igpm',
+    idPrefix: 'bcb_sgs_igpm',
+    sourceRepo: 'Banco Central (SGS) — Índice IGP-M Mensal',
+    defaultJournal: 'Banco Central SGS 189',
+    defaultDesc: 'Série histórica recente do índice IGP-M mensal (SGS 189).',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www3.bcb.gov.br/sgspub/consultarvalores/consultarValoresSeries.do?method=consultarValores&series=189',
+  });
+}
+
+export async function searchFiocruzChikungunya(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fiocruz_chikungunya',
+    idPrefix: 'fiocruz_chikungunya',
+    sourceRepo: 'Fiocruz InfoDengue — Alertas Chikungunya',
+    defaultJournal: 'Fiocruz InfoDengue',
+    defaultDesc: 'Monitoramento semanal de alertas de chikungunya em capitais brasileiras.',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://info.dengue.mat.br/',
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -16807,6 +17587,246 @@ export async function searchAllActiveReposStreaming(
     noaa_swpc_kp1m: {
       label: 'NOAA SWPC Kp (1-Min)',
       fn: () => searchNoaaSwpcKp1m({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    gdc_cases: {
+      label: 'NCI GDC Cancer Cases',
+      fn: () => searchGdcCases({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    gdc_files: {
+      label: 'NCI GDC Genomic Files',
+      fn: () => searchGdcFiles({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    cbioportal_gene_panels: {
+      label: 'cBioPortal Gene Panels',
+      fn: () => searchCbioportalGenePanels({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    datacite_prefixes: {
+      label: 'DataCite DOI Prefixes',
+      fn: () => searchDatacitePrefixes({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    crossref_types: {
+      label: 'Crossref Publication Types',
+      fn: () => searchCrossrefTypes({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    gbif_networks: {
+      label: 'GBIF Biodiversity Networks',
+      fn: () => searchGbifNetworks({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    gbif_nodes: {
+      label: 'GBIF Country & Regional Nodes',
+      fn: () => searchGbifNodes({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    obis_institutes: {
+      label: 'OBIS Marine Research Institutes',
+      fn: () => searchObisInstitutes({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    obis_nodes: {
+      label: 'OBIS Regional Nodes (UNESCO/IOC)',
+      fn: () => searchObisNodes({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    noaa_swpc_dst: {
+      label: 'NOAA SWPC Kyoto Dst Index',
+      fn: () => searchNoaaSwpcDst({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    noaa_swpc_f107: {
+      label: 'NOAA SWPC Solar F10.7 cm Flux',
+      fn: () => searchNoaaSwpcF107({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    noaa_swpc_sunspots: {
+      label: 'NOAA SWPC Sunspot Cycle History',
+      fn: () => searchNoaaSwpcSunspots({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    spaceflight_news_articles: {
+      label: 'Spaceflight News Science Articles',
+      fn: () => searchSpaceflightNewsArticles({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    spaceflight_news_reports: {
+      label: 'Spaceflight News Mission Reports',
+      fn: () => searchSpaceflightNewsReports({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    spaceflight_news_blogs: {
+      label: 'Spaceflight News Research Blogs',
+      fn: () => searchSpaceflightNewsBlogs({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    reactome_top_pathways: {
+      label: 'Reactome Human Top Pathways',
+      fn: () => searchReactomeTopPathways({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    reactome_species: {
+      label: 'Reactome Model Species',
+      fn: () => searchReactomeSpecies({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ensembl_species: {
+      label: 'Ensembl Genome Species',
+      fn: () => searchEnsemblSpecies({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    gdc_annotations: {
+      label: 'NCI GDC Genomic Annotations',
+      fn: () => searchGdcAnnotations({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    cbioportal_genes: {
+      label: 'cBioPortal Oncology Genes',
+      fn: () => searchCbioportalGenes({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    obis_countries: {
+      label: 'OBIS Marine Biodiversity Countries',
+      fn: () => searchObisCountries({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    obis_areas: {
+      label: 'OBIS Marine Biodiversity Areas',
+      fn: () => searchObisAreas({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    noaa_swpc_regions: {
+      label: 'NOAA SWPC Active Solar Regions',
+      fn: () => searchNoaaSwpcRegions({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    noaa_swpc_kp_forecast: {
+      label: 'NOAA SWPC Planetary K-index Forecast',
+      fn: () => searchNoaaSwpcKpForecast({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nasa_osd: {
+      label: 'NASA OSDR',
+      fn: () => searchNasaOsd({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ibge_pesquisas: {
+      label: 'IBGE Pesquisas Oficiais',
+      fn: () => searchIbgePesquisas({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ibge_noticias: {
+      label: 'Agência IBGE Notícias',
+      fn: () => searchIbgeNoticias({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    bdmep_stations: {
+      label: 'INMET Estações Meteorológicas',
+      fn: () => searchBdmepStations({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    noaa_swpc_scales: {
+      label: 'NOAA SWPC Scales (R/S/G)',
+      fn: () => searchNoaaSwpcScales({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nasa_donki_rbe: {
+      label: 'NASA DONKI RBE',
+      fn: () => searchNasaDonkiRbe({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nasa_donki_mpc: {
+      label: 'NASA DONKI MPC',
+      fn: () => searchNasaDonkiMpc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    noaa_swpc_predicted_sc: {
+      label: 'NOAA SWPC Predicted Solar Cycle',
+      fn: () => searchNoaaSwpcPredictedSc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ensembl_compara: {
+      label: 'Ensembl Compara',
+      fn: () => searchEnsemblCompara({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    wb_lending: {
+      label: 'World Bank Lending Types',
+      fn: () => searchWbLending({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    open_meteo_geo: {
+      label: 'Open-Meteo Geocoding',
+      fn: () => searchOpenMeteoGeo({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    gbif_installations: {
+      label: 'GBIF Hosting Installations',
+      fn: () => searchGbifInstallations({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ibge_metadados: {
+      label: 'IBGE Agregados & Séries Estatísticas',
+      fn: () => searchIbgeMetadados({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ibge_paises: {
+      label: 'IBGE Países & Indicadores',
+      fn: () => searchIbgePaises({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ibge_estados: {
+      label: 'IBGE Estados do Brasil',
+      fn: () => searchIbgeEstados({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    camara_proposicoes: {
+      label: 'Câmara dos Deputados — Proposições',
+      fn: () => searchCamaraProposicoes({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    camara_eventos: {
+      label: 'Câmara dos Deputados — Eventos',
+      fn: () => searchCamaraEventos({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    bcb_sgs_selic: {
+      label: 'Banco Central (SGS) — Selic',
+      fn: () => searchBcbSgsSelic({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    bcb_sgs_ipca: {
+      label: 'Banco Central (SGS) — IPCA',
+      fn: () => searchBcbSgsIpca({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    bcb_sgs_pib: {
+      label: 'Banco Central (SGS) — PIB Mensal',
+      fn: () => searchBcbSgsPib({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    bcb_sgs_cambio: {
+      label: 'Banco Central (SGS) — Câmbio USD/BRL',
+      fn: () => searchBcbSgsCambio({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fiocruz_dengue: {
+      label: 'Fiocruz InfoDengue',
+      fn: () => searchFiocruzDengue({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ebi_ols_ontologies: {
+      label: 'EMBL-EBI OLS4 Ontologies',
+      fn: () => searchEbiOlsOntologies({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    usgs_m45_week: {
+      label: 'USGS Earthquakes M4.5+ (7d)',
+      fn: () => searchUsgsM45Week({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    usgs_significant_month: {
+      label: 'USGS Significant Earthquakes (30d)',
+      fn: () => searchUsgsSignificantMonth({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    usgs_all_day: {
+      label: 'USGS Earthquakes (24h)',
+      fn: () => searchUsgsAllDay({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    noaa_swpc_solar_prob: {
+      label: 'NOAA SWPC Solar Probabilities',
+      fn: () => searchNoaaSwpcSolarProb({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    inmet_estacoes_m: {
+      label: 'INMET Estações Convencionais',
+      fn: () => searchInmetEstacoesM({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    clinicaltrials_fields: {
+      label: 'ClinicalTrials.gov Schema',
+      fn: () => searchClinicaltrialsFields({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ibge_mesorregioes: {
+      label: 'IBGE Mesorregiões',
+      fn: () => searchIbgeMesorregioes({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ibge_municipios: {
+      label: 'IBGE Municípios',
+      fn: () => searchIbgeMunicipios({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    camara_orgaos: {
+      label: 'Câmara dos Deputados — Órgãos',
+      fn: () => searchCamaraOrgaos({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    camara_frentes: {
+      label: 'Câmara dos Deputados — Frentes',
+      fn: () => searchCamaraFrentes({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    bcb_sgs_cdi: {
+      label: 'Banco Central (SGS) — CDI',
+      fn: () => searchBcbSgsCdi({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    bcb_sgs_igpm: {
+      label: 'Banco Central (SGS) — IGP-M',
+      fn: () => searchBcbSgsIgpm({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fiocruz_chikungunya: {
+      label: 'Fiocruz Chikungunya',
+      fn: () => searchFiocruzChikungunya({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 
