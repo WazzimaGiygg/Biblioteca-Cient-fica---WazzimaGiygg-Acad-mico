@@ -849,6 +849,18 @@ export type ExtensionId =
   | 'ext_search_bcb_sgs_cdi'
   | 'ext_search_bcb_sgs_igpm'
   | 'ext_search_fiocruz_chikungunya'
+  | 'ext_search_dicionario_aberto'
+  | 'ext_search_dicionario_aberto_prefix'
+  | 'ext_search_dicionario_aberto_infix'
+  | 'ext_search_dicionario_pt_free'
+  | 'ext_search_medlineplus_cid10'
+  | 'ext_search_medlineplus_cid10_es'
+  | 'ext_search_mydisease_info'
+  | 'ext_search_open_targets_diseases'
+  | 'ext_search_ols4_doid'
+  | 'ext_search_ols4_mondo'
+  | 'ext_search_ols4_ordo'
+  | 'ext_search_orphadata_cid'
   | 'ext_realtime_unified'
   | 'ext_duplicate_bots'
   | 'ext_scholar_importer'
@@ -9428,6 +9440,126 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
     required: false,
     defaultEnabled: true,
     repoMode: 'fiocruz_chikungunya',
+  },
+  {
+    id: 'ext_search_dicionario_aberto',
+    name: 'Buscador Dicionário Aberto (PT) — Definições & Etimologia',
+    description: 'Consulta significados, classe gramatical e etimologia de palavras em português (com busca aproximada sem acentos).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'dicionario_aberto',
+  },
+  {
+    id: 'ext_search_dicionario_aberto_prefix',
+    name: 'Buscador Dicionário Aberto (PT) — Busca por Prefixo',
+    description: 'Lista palavras em português que começam com o prefixo informado e exibe suas definições resumidas.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'dicionario_aberto_prefix',
+  },
+  {
+    id: 'ext_search_dicionario_aberto_infix',
+    name: 'Buscador Dicionário Aberto (PT) — Busca por Termo Interno',
+    description: 'Encontra verbetes do Dicionário Aberto que contêm o radical ou trecho informado em português.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'dicionario_aberto_infix',
+  },
+  {
+    id: 'ext_search_dicionario_pt_free',
+    name: 'Buscador Free Dictionary API (Português — Pronúncia & Sentidos)',
+    description: 'Consulta pronúncia fonética (IPA BR/PT), classe gramatical, sinônimos e exemplos em português.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'dicionario_pt_free',
+  },
+  {
+    id: 'ext_search_medlineplus_cid10',
+    name: 'Buscador MedlinePlus Connect (NLM) — Doenças por CID-10',
+    description: 'Resumo clínico oficial da NLM a partir de códigos CID-10/ICD-10 ou nomes de doenças em português/inglês.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'medlineplus_cid10',
+  },
+  {
+    id: 'ext_search_medlineplus_cid10_es',
+    name: 'Buscador MedlinePlus Connect (ES) — Doenças por CID-10',
+    description: 'Versão em espanhol do MedlinePlus Connect para consulta clínica de códigos CID-10/ICD-10 e doenças.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'medlineplus_cid10_es',
+  },
+  {
+    id: 'ext_search_mydisease_info',
+    name: 'Buscador MyDisease.info — Enciclopédia de Doenças & CID',
+    description: 'Base biomédica unificada integrando MONDO, DOID, CID-10/ICD-O e associações genéticas de doenças.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'mydisease_info',
+  },
+  {
+    id: 'ext_search_open_targets_diseases',
+    name: 'Buscador Open Targets Platform — Doenças & Alvos Terapêuticos',
+    description: 'Descrições clínicas e alvos terapêuticos de doenças no repositório Open Targets (EMBL-EBI).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'open_targets_diseases',
+  },
+  {
+    id: 'ext_search_ols4_doid',
+    name: 'Buscador Human Disease Ontology (DOID / EMBL-EBI)',
+    description: 'Pesquisa doenças humanas, definições etiológicas e sinônimos na ontologia oficial DOID.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ols4_doid',
+  },
+  {
+    id: 'ext_search_ols4_mondo',
+    name: 'Buscador Mondo Disease Ontology (Monarch / EMBL-EBI)',
+    description: 'Ontologia harmonizada global de doenças reunindo CID, OMIM, Orphanet e DOID.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ols4_mondo',
+  },
+  {
+    id: 'ext_search_ols4_ordo',
+    name: 'Buscador Orphanet Rare Disease Ontology (ORDO / EMBL-EBI)',
+    description: 'Catálogo ontológico oficial de doenças raras e classificações clínicas do consórcio Orphanet.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ols4_ordo',
+  },
+  {
+    id: 'ext_search_orphadata_cid',
+    name: 'Buscador Orphadata — Doenças Raras & Referências CID',
+    description: 'Diretório de 11.700+ doenças raras com códigos ORPHA e mapeamento cruzado para CID-10 e CID-11.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'orphadata_cid',
   },
   {
     id: 'ext_realtime_unified',

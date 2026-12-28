@@ -628,6 +628,18 @@ import {
   searchBcbSgsCdi,
   searchBcbSgsIgpm,
   searchFiocruzChikungunya,
+  searchDicionarioAberto,
+  searchDicionarioAbertoPrefix,
+  searchDicionarioAbertoInfix,
+  searchDicionarioPtFree,
+  searchMedlineplusCid10,
+  searchMedlineplusCid10Es,
+  searchMydiseaseInfo,
+  searchOpenTargetsDiseases,
+  searchOls4Doid,
+  searchOls4Mondo,
+  searchOls4Ordo,
+  searchOrphadataCid,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -5078,6 +5090,66 @@ function verifySingleExtensionRuntime(
       return typeof searchFiocruzChikungunya === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo Fiocruz Chikungunya indisponível' };
+
+    case 'ext_search_dicionario_aberto':
+      return typeof searchDicionarioAberto === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Dicionário Aberto indisponível' };
+
+    case 'ext_search_dicionario_aberto_prefix':
+      return typeof searchDicionarioAbertoPrefix === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Dicionário Aberto (Prefixo) indisponível' };
+
+    case 'ext_search_dicionario_aberto_infix':
+      return typeof searchDicionarioAbertoInfix === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Dicionário Aberto (Termo Interno) indisponível' };
+
+    case 'ext_search_dicionario_pt_free':
+      return typeof searchDicionarioPtFree === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Free Dictionary API (PT) indisponível' };
+
+    case 'ext_search_medlineplus_cid10':
+      return typeof searchMedlineplusCid10 === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo MedlinePlus Connect CID-10 indisponível' };
+
+    case 'ext_search_medlineplus_cid10_es':
+      return typeof searchMedlineplusCid10Es === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo MedlinePlus Connect ES CID-10 indisponível' };
+
+    case 'ext_search_mydisease_info':
+      return typeof searchMydiseaseInfo === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo MyDisease.info indisponível' };
+
+    case 'ext_search_open_targets_diseases':
+      return typeof searchOpenTargetsDiseases === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Open Targets Doenças indisponível' };
+
+    case 'ext_search_ols4_doid':
+      return typeof searchOls4Doid === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DOID indisponível' };
+
+    case 'ext_search_ols4_mondo':
+      return typeof searchOls4Mondo === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo MONDO indisponível' };
+
+    case 'ext_search_ols4_ordo':
+      return typeof searchOls4Ordo === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ORDO indisponível' };
+
+    case 'ext_search_orphadata_cid':
+      return typeof searchOrphadataCid === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Orphadata indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

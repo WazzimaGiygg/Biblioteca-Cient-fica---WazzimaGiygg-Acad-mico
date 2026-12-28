@@ -858,7 +858,19 @@ export type DataSourceMode =
   | 'camara_frentes'
   | 'bcb_sgs_cdi'
   | 'bcb_sgs_igpm'
-  | 'fiocruz_chikungunya';
+  | 'fiocruz_chikungunya'
+  | 'dicionario_aberto'
+  | 'dicionario_aberto_prefix'
+  | 'dicionario_aberto_infix'
+  | 'dicionario_pt_free'
+  | 'medlineplus_cid10'
+  | 'medlineplus_cid10_es'
+  | 'mydisease_info'
+  | 'open_targets_diseases'
+  | 'ols4_doid'
+  | 'ols4_mondo'
+  | 'ols4_ordo'
+  | 'orphadata_cid';
 
 export type AppRoute =
   | { page: 'home'; initialQuery?: string }

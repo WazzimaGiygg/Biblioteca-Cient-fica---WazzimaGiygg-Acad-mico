@@ -20885,6 +20885,537 @@ async function startServer() {
     }
   });
 
+  // =========================================================================
+  // WAVE 74: Portuguese Dictionary (4) + CID & Disease Repositories (8)
+  // =========================================================================
+  const stripTagsW74 = (value: unknown): string =>
+    typeof value === 'string'
+      ? value
+          .replace(/<[^>]+>/g, ' ')
+          .replace(/&nbsp;/gi, ' ')
+          .replace(/&amp;/gi, '&')
+          .replace(/&lt;/gi, '<')
+          .replace(/&gt;/gi, '>')
+          .replace(/&quot;/gi, '"')
+          .replace(/&#39;/gi, "'")
+          .replace(/_/g, '')
+          .replace(/\s+/g, ' ')
+          .trim()
+      : '';
+
+  const parseDicioAbertoXmlW74 = (xml: string): { orth: string; gram: string; def: string; etym: string } => {
+    const pick = (tag: string) => {
+      const m = xml.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i'));
+      return m ? stripTagsW74(m[1]) : '';
+    };
+    const defs = [...xml.matchAll(/<def[^>]*>([\s\S]*?)<\/def>/gi)]
+      .map((m) => stripTagsW74(m[1]))
+      .filter(Boolean)
+      .slice(0, 6);
+    return {
+      orth: pick('orth'),
+      gram: pick('gramGrp'),
+      def: defs.join(' | '),
+      etym: pick('etym'),
+    };
+  };
+
+  app.post('/api/repos/dicionario_aberto', async (req, res) => {
+    try {
+      const rawQ = String(req.body?.queryText || '').trim().toLowerCase().slice(0, 80);
+      const wordQ = rawQ.split(/\s+/)[0] || '';
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      let entries: any[] = [];
+      let matchedWord = wordQ;
+      if (!wordQ) {
+        const wotdRes = await fetch('https://api.dicionario-aberto.net/wotd', {
+          signal: controller.signal,
+          headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+        });
+        if (wotdRes.ok) {
+          const wotd = await wotdRes.json();
+          if (wotd?.xml) entries = [wotd];
+        }
+      } else {
+        const wRes = await fetch(`https://api.dicionario-aberto.net/word/${encodeURIComponent(wordQ)}`, {
+          signal: controller.signal,
+          headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+        });
+        if (wRes.ok) {
+          const data = await wRes.json();
+          entries = Array.isArray(data) ? data : [];
+        }
+        if (entries.length === 0) {
+          const nearRes = await fetch(`https://api.dicionario-aberto.net/near/${encodeURIComponent(wordQ)}`, {
+            signal: controller.signal,
+            headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+          });
+          if (nearRes.ok) {
+            const nearData = await nearRes.json();
+            const nearList: string[] = Array.isArray(nearData) ? nearData.filter((x) => typeof x === 'string').slice(0, 3) : [];
+            for (const cand of nearList) {
+              const cRes = await fetch(`https://api.dicionario-aberto.net/word/${encodeURIComponent(cand)}`, {
+                signal: controller.signal,
+                headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+              });
+              if (cRes.ok) {
+                const cData = await cRes.json();
+                if (Array.isArray(cData) && cData.length > 0) {
+                  matchedWord = cand;
+                  entries = entries.concat(cData);
+                }
+              }
+            }
+          }
+        }
+      }
+      clearTimeout(timeout);
+      const items = entries.slice(0, 12).map((e, idx) => {
+        const parsed = parseDicioAbertoXmlW74(String(e?.xml || ''));
+        const id = String(e?.word_id || `${matchedWord || 'wotd'}_${idx}`).trim();
+        const titleWord = parsed.orth || matchedWord || 'Palavra do Dia';
+        const title = parsed.gram ? `${titleWord} (${parsed.gram})` : titleWord;
+        const summary = [
+          parsed.def || 'Verbete sem definição expandida.',
+          parsed.etym ? `Etimologia: ${parsed.etym}` : '',
+        ].filter(Boolean).join(' ').slice(0, 950);
+        return {
+          id: `dicio_aberto_${id}_${idx}`,
+          title: stripEmailsW69(title),
+          summary: stripEmailsW69(summary),
+          authors: ['Dicionário Aberto'],
+          published: String(e?.timestamp || '').slice(0, 10),
+          landingUrl: `https://dicionario-aberto.net/dict.html?word=${encodeURIComponent(titleWord.toLowerCase())}`,
+          keywords: ['Dicionário', 'Português', 'Definição', 'Língua Portuguesa', parsed.gram].filter(Boolean),
+          journal: 'Dicionário Aberto (Português)',
+        };
+      });
+      res.json({ totalCount: items.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Dicionário Aberto.' });
+    }
+  });
+
+  const makeDicioAbertoAffixHandler = (mode: 'prefix' | 'infix', routeId: string, label: string, defaultTerm: string) =>
+    async (req: express.Request, res: express.Response) => {
+      try {
+        const rawQ = String(req.body?.queryText || '').trim().toLowerCase().replace(/[^a-zà-ÿ]/gi, '').slice(0, 32);
+        const term = rawQ.length >= 2 ? rawQ : defaultTerm;
+        const page = Math.max(1, Math.min(50, Number(req.body?.page) || 1));
+        const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 12000);
+        const upstream = await fetch(`https://api.dicionario-aberto.net/${mode}/${encodeURIComponent(term)}`, {
+          signal: controller.signal,
+          headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+        });
+        clearTimeout(timeout);
+        if (!upstream.ok) {
+          return res.status(502).json({ totalCount: 0, items: [], error: `${label} retornou HTTP ${upstream.status}` });
+        }
+        const data = await upstream.json();
+        const list: any[] = Array.isArray(data) ? data : [];
+        const totalCount = list.length;
+        const start = (page - 1) * perPage;
+        const items = list.slice(start, start + perPage).map((r, idx) => {
+          const word = stripEmailsW69(r?.word || `${term}_${start + idx}`);
+          const preview = stripEmailsW69(stripTagsW74(r?.preview || ''));
+          return {
+            id: `${routeId}_${encodeURIComponent(word)}_${start + idx}`,
+            title: word,
+            summary: preview || `Verbete encontrado no Dicionário Aberto contendo "${term}".`,
+            authors: ['Dicionário Aberto'],
+            published: '',
+            landingUrl: `https://dicionario-aberto.net/dict.html?word=${encodeURIComponent(word.toLowerCase())}`,
+            keywords: ['Dicionário', 'Português', 'Língua Portuguesa', term],
+            journal: label,
+          };
+        });
+        res.json({ totalCount, items });
+      } catch {
+        res.status(502).json({ totalCount: 0, items: [], error: `Falha ao consultar ${label}.` });
+      }
+    };
+
+  app.post('/api/repos/dicionario_aberto_prefix', makeDicioAbertoAffixHandler('prefix', 'dicio_prefix', 'Dicionário Aberto (PT) — Busca por Prefixo', 'saud'));
+  app.post('/api/repos/dicionario_aberto_infix', makeDicioAbertoAffixHandler('infix', 'dicio_infix', 'Dicionário Aberto (PT) — Termo Interno', 'med'));
+
+  app.post('/api/repos/dicionario_pt_free', async (req, res) => {
+    try {
+      const rawQ = String(req.body?.queryText || '').trim().toLowerCase().slice(0, 60);
+      const word = (rawQ.split(/\s+/)[0] || 'casa').replace(/[^a-zà-ÿ-]/gi, '') || 'casa';
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(`https://freedictionaryapi.com/api/v1/entries/pt/${encodeURIComponent(word)}`, {
+        signal: controller.signal,
+        headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.json({ totalCount: 0, items: [] });
+      }
+      const data = await upstream.json();
+      const entries: any[] = Array.isArray(data?.entries) ? data.entries : [];
+      const items = entries.slice(0, 12).map((e, idx) => {
+        const pos = stripEmailsW69(e?.partOfSpeech || '');
+        const ipas = Array.isArray(e?.pronunciations)
+          ? e.pronunciations.map((p: any) => p?.text).filter(Boolean).slice(0, 2).join(' / ')
+          : '';
+        const defs: string[] = [];
+        const examples: string[] = [];
+        if (Array.isArray(e?.senses)) {
+          for (const s of e.senses.slice(0, 4)) {
+            if (s?.definition) defs.push(stripEmailsW69(s.definition));
+            if (Array.isArray(s?.examples)) {
+              for (const ex of s.examples.slice(0, 1)) if (typeof ex === 'string') examples.push(stripEmailsW69(ex));
+            }
+            if (Array.isArray(s?.subsenses)) {
+              for (const ss of s.subsenses.slice(0, 2)) {
+                if (ss?.definition) defs.push(stripEmailsW69(ss.definition));
+                if (Array.isArray(ss?.examples)) {
+                  for (const ex of ss.examples.slice(0, 1)) if (typeof ex === 'string') examples.push(stripEmailsW69(ex));
+                }
+              }
+            }
+          }
+        }
+        const syns = Array.isArray(e?.synonyms) ? e.synonyms.filter((x: any) => typeof x === 'string').slice(0, 5).join(', ') : '';
+        const summary = [
+          ipas ? `Pronúncia (IPA): ${ipas}.` : '',
+          defs.length ? `Sentidos: ${defs.slice(0, 5).join('; ')}.` : '',
+          examples.length ? `Exemplo em português: "${examples[0]}"` : '',
+          syns ? `Sinônimos: ${syns}.` : '',
+        ].filter(Boolean).join(' ').slice(0, 950);
+        return {
+          id: `freedict_pt_${encodeURIComponent(word)}_${idx}`,
+          title: pos ? `${data?.word || word} (${pos})` : String(data?.word || word),
+          summary: summary || `Entrada lexical em português para "${word}".`,
+          authors: ['Free Dictionary API (PT)'],
+          published: '',
+          landingUrl: `https://dicionario-aberto.net/dict.html?word=${encodeURIComponent(word)}`,
+          keywords: ['Dicionário', 'Português', 'Fonética', 'IPA', pos].filter(Boolean),
+          journal: 'Free Dictionary API (Português)',
+        };
+      });
+      res.json({ totalCount: items.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Free Dictionary API (PT).' });
+    }
+  });
+
+  const ptDiseaseToCid10W74: Array<[string, string]> = [
+    ['dengue', 'A90'],
+    ['diabetes', 'E11'],
+    ['hipertensao', 'I10'],
+    ['hipertensão', 'I10'],
+    ['asma', 'J45'],
+    ['depressao', 'F32'],
+    ['depressão', 'F32'],
+    ['ansiedade', 'F41'],
+    ['gripe', 'J11'],
+    ['pneumonia', 'J18'],
+    ['enxaqueca', 'G43'],
+    ['anemia', 'D64'],
+    ['tuberculose', 'A15'],
+    ['hanseniase', 'A30'],
+    ['hanseníase', 'A30'],
+    ['malaria', 'B50'],
+    ['malária', 'B50'],
+    ['hepatite', 'B19'],
+    ['hiv', 'B20'],
+    ['obesidade', 'E66'],
+    ['epilepsia', 'G40'],
+    ['alzheimer', 'G30'],
+    ['parkinson', 'G20'],
+    ['infarto', 'I21'],
+    ['avc', 'I64'],
+    ['artrite', 'M06'],
+    ['osteoporose', 'M81'],
+    ['catarata', 'H25'],
+    ['glaucoma', 'H40'],
+    ['covid', 'U07.1'],
+    ['chikungunya', 'A92.0'],
+    ['zika', 'A92.8'],
+    ['febre amarela', 'A95'],
+    ['cancer', 'C80'],
+    ['câncer', 'C80'],
+  ];
+
+  const makeMedlinePlusCid10Handler = (lang: 'en' | 'es', routeId: string, label: string) =>
+    async (req: express.Request, res: express.Response) => {
+      try {
+        const rawQ = String(req.body?.queryText || '').trim().slice(0, 100);
+        const lowerQ = rawQ.toLowerCase();
+        let cidCode = 'A90';
+        const cidMatch = rawQ.match(/\b([A-TV-Z][0-9]{2}(?:\.[0-9A-Z]{1,4})?)\b/i);
+        if (cidMatch) {
+          cidCode = cidMatch[1].toUpperCase();
+        } else if (rawQ) {
+          const hit = ptDiseaseToCid10W74.find(([k]) => lowerQ.includes(k));
+          if (hit) {
+            cidCode = hit[1];
+          } else {
+            try {
+              const ctRes = await fetch(
+                `https://clinicaltables.nlm.nih.gov/api/icd10cm/v3/search?sf=code,name&terms=${encodeURIComponent(rawQ)}&maxList=1`,
+                { headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' } },
+              );
+              if (ctRes.ok) {
+                const ctData = await ctRes.json();
+                const firstCode = ctData?.[3]?.[0]?.[0];
+                if (typeof firstCode === 'string' && firstCode.trim()) cidCode = firstCode.trim();
+              }
+            } catch {
+              // keep default fallback
+            }
+          }
+        }
+        const url = new URL('https://connect.medlineplus.gov/service');
+        url.searchParams.set('mainSearchCriteria.v.cs', '2.16.840.1.113883.6.90');
+        url.searchParams.set('mainSearchCriteria.v.c', cidCode);
+        url.searchParams.set('knowledgeResponseType', 'application/json');
+        if (lang === 'es') url.searchParams.set('informationRecipient.languageCode.c', 'es');
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 12000);
+        const upstream = await fetch(url.toString(), {
+          signal: controller.signal,
+          headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+        });
+        clearTimeout(timeout);
+        if (!upstream.ok) {
+          return res.status(502).json({ totalCount: 0, items: [], error: `${label} retornou HTTP ${upstream.status}` });
+        }
+        const data = await upstream.json();
+        const entries: any[] = Array.isArray(data?.feed?.entry) ? data.feed.entry : [];
+        const items = entries.slice(0, 12).map((e, idx) => {
+          const title = stripEmailsW69(e?.title?._value || `CID-10 ${cidCode}`);
+          const summary = stripEmailsW69(stripTagsW74(e?.summary?._value || '')).slice(0, 950);
+          const link = typeof e?.link?.[0]?.href === 'string' && /^https?:\/\//i.test(e.link[0].href)
+            ? e.link[0].href
+            : `https://medlineplus.gov/search/?query=${encodeURIComponent(cidCode)}`;
+          return {
+            id: `${routeId}_${cidCode}_${idx}`,
+            title: `CID-10 ${cidCode} — ${title}`,
+            summary: summary || `Resumo clínico MedlinePlus Connect para o código CID-10 ${cidCode}.`,
+            authors: ['NLM / MedlinePlus Connect'],
+            published: String(e?.updated?._value || '').slice(0, 10),
+            landingUrl: link,
+            keywords: ['CID-10', 'ICD-10', 'Doenças', 'MedlinePlus', cidCode],
+            journal: label,
+          };
+        });
+        res.json({ totalCount: items.length, items });
+      } catch {
+        res.status(502).json({ totalCount: 0, items: [], error: `Falha ao consultar ${label}.` });
+      }
+    };
+
+  app.post('/api/repos/medlineplus_cid10', makeMedlinePlusCid10Handler('en', 'medlineplus_cid10', 'MedlinePlus Connect (NLM) — Doenças por CID-10'));
+  app.post('/api/repos/medlineplus_cid10_es', makeMedlinePlusCid10Handler('es', 'medlineplus_cid10_es', 'MedlinePlus Connect (ES) — Doenças por CID-10'));
+
+  app.post('/api/repos/mydisease_info', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 100) || 'dengue';
+      const page = Math.max(1, Math.min(50, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+      const from = (page - 1) * perPage;
+      const url = new URL('https://mydisease.info/v1/query');
+      url.searchParams.set('q', q);
+      url.searchParams.set('size', String(perPage));
+      url.searchParams.set('from', String(from));
+      url.searchParams.set('fields', 'mondo,disease_ontology,icdo,disgenet');
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(url.toString(), {
+        signal: controller.signal,
+        headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `MyDisease.info retornou HTTP ${upstream.status}` });
+      }
+      const data = await upstream.json();
+      const hits: any[] = Array.isArray(data?.hits) ? data.hits : [];
+      const items = hits.map((h, idx) => {
+        const id = String(h?._id || `md_${from + idx}`).trim();
+        const doObj = h?.disease_ontology || {};
+        const mondoObj = h?.mondo || {};
+        const name = stripEmailsW69(doObj?.name || mondoObj?.label || id);
+        const def = stripEmailsW69(String(doObj?.def || mondoObj?.definition || '').replace(/\s*\[url:.*$/i, '').replace(/^"|"$/g, ''));
+        const xrefs = doObj?.xrefs || mondoObj?.xrefs || {};
+        const icd10 = Array.isArray(xrefs?.icd10cm) ? xrefs.icd10cm.join(', ') : (typeof xrefs?.icd10cm === 'string' ? xrefs.icd10cm : '');
+        const icd10Raw = Array.isArray(xrefs?.icd10) ? xrefs.icd10.join(', ') : (typeof xrefs?.icd10 === 'string' ? xrefs.icd10 : '');
+        const doid = typeof doObj?.doid === 'string' ? doObj.doid : '';
+        const summary = [
+          def,
+          icd10 || icd10Raw ? `CID-10 / ICD-10: ${[icd10, icd10Raw].filter(Boolean).join(', ')}.` : '',
+          doid ? `DOID: ${doid}.` : '',
+        ].filter(Boolean).join(' ').slice(0, 950);
+        return {
+          id: `mydisease_${id}`,
+          title: `${name} (${id})`,
+          summary: summary || `Registro integrado de doença no MyDisease.info (${id}).`,
+          authors: ['MyDisease.info / BioThings'],
+          published: '',
+          landingUrl: doid
+            ? `https://disease-ontology.org/?id=${encodeURIComponent(doid)}`
+            : `https://monarchinitiative.org/disease/${encodeURIComponent(id)}`,
+          keywords: ['Doenças', 'CID-10', 'MONDO', 'DOID', 'Biomedicina', icd10 || icd10Raw].filter(Boolean).slice(0, 6),
+          journal: 'MyDisease.info — Enciclopédia de Doenças & CID',
+        };
+      });
+      res.json({ totalCount: Number(data?.total || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar MyDisease.info.' });
+    }
+  });
+
+  app.post('/api/repos/open_targets_diseases', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 100) || 'dengue';
+      const page = Math.max(1, Math.min(50, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+      const gql = {
+        query: 'query SearchDiseases($q: String!, $index: Int!, $size: Int!) { search(queryString: $q, entityNames: ["disease"], page: { index: $index, size: $size }) { total hits { id name description } } }',
+        variables: { q, index: page - 1, size: perPage },
+      };
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://api.platform.opentargets.org/api/v4/graphql', {
+        method: 'POST',
+        signal: controller.signal,
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+        body: JSON.stringify(gql),
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `Open Targets retornou HTTP ${upstream.status}` });
+      }
+      const data = await upstream.json();
+      const hits: any[] = Array.isArray(data?.data?.search?.hits) ? data.data.search.hits : [];
+      const items = hits.map((h, idx) => {
+        const id = String(h?.id || `ot_${idx}`).trim();
+        const name = stripEmailsW69(h?.name || id);
+        const desc = stripEmailsW69(h?.description || '');
+        return {
+          id: `opentargets_${id}`,
+          title: `${name} (${id})`,
+          summary: desc.slice(0, 950) || `Doença e associação terapêutica catalogada no Open Targets Platform (${id}).`,
+          authors: ['EMBL-EBI / Open Targets Platform'],
+          published: '',
+          landingUrl: `https://platform.opentargets.org/disease/${encodeURIComponent(id)}`,
+          keywords: ['Doenças', 'Genômica', 'Alvos Terapêuticos', 'Open Targets', id],
+          journal: 'Open Targets Platform — Doenças & Alvos',
+        };
+      });
+      res.json({ totalCount: Number(data?.data?.search?.total || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Open Targets Platform.' });
+    }
+  });
+
+  const makeOls4DiseaseHandler = (ontology: string, routeId: string, label: string, defaultQuery: string, topicTag: string) =>
+    async (req: express.Request, res: express.Response) => {
+      try {
+        const q = String(req.body?.queryText || '').trim().slice(0, 100) || defaultQuery;
+        const page = Math.max(1, Math.min(50, Number(req.body?.page) || 1));
+        const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+        const url = new URL('https://www.ebi.ac.uk/ols4/api/search');
+        url.searchParams.set('q', q);
+        url.searchParams.set('ontology', ontology);
+        url.searchParams.set('rows', String(perPage));
+        url.searchParams.set('start', String((page - 1) * perPage));
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 12000);
+        const upstream = await fetch(url.toString(), {
+          signal: controller.signal,
+          headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+        });
+        clearTimeout(timeout);
+        if (!upstream.ok) {
+          return res.status(502).json({ totalCount: 0, items: [], error: `${label} retornou HTTP ${upstream.status}` });
+        }
+        const data = await upstream.json();
+        const docs: any[] = Array.isArray(data?.response?.docs) ? data.response.docs : [];
+        const items = docs.map((d, idx) => {
+          const shortForm = String(d?.short_form || `${ontology}_${idx}`).trim();
+          const title = stripEmailsW69(d?.label || shortForm);
+          const desc = Array.isArray(d?.description) ? stripEmailsW69(d.description.join(' ')) : stripEmailsW69(d?.description || '');
+          const syn = Array.isArray(d?.related_synonyms) ? d.related_synonyms.filter(Boolean).slice(0, 4).join(', ') : '';
+          const iri = typeof d?.iri === 'string' ? d.iri : '';
+          return {
+            id: `${routeId}_${shortForm}`,
+            title: `${title} (${shortForm})`,
+            summary: [desc, syn ? `Sinônimos: ${syn}.` : ''].filter(Boolean).join(' ').slice(0, 950) || `Termo de doença registrado na ontologia ${ontology.toUpperCase()} (${shortForm}).`,
+            authors: ['EMBL-EBI OLS4'],
+            published: '',
+            landingUrl: iri
+              ? `https://www.ebi.ac.uk/ols4/ontologies/${encodeURIComponent(ontology)}/classes?iri=${encodeURIComponent(iri)}`
+              : `https://www.ebi.ac.uk/ols4/ontologies/${encodeURIComponent(ontology)}`,
+            keywords: ['Doenças', 'Ontologia', topicTag, 'EMBL-EBI', shortForm].filter(Boolean),
+            journal: label,
+          };
+        });
+        res.json({ totalCount: Number(data?.response?.numFound || items.length), items });
+      } catch {
+        res.status(502).json({ totalCount: 0, items: [], error: `Falha ao consultar ${label}.` });
+      }
+    };
+
+  app.post('/api/repos/ols4_doid', makeOls4DiseaseHandler('doid', 'ols4_doid', 'Human Disease Ontology (DOID / EMBL-EBI)', 'dengue', 'DOID'));
+  app.post('/api/repos/ols4_mondo', makeOls4DiseaseHandler('mondo', 'ols4_mondo', 'Mondo Disease Ontology (Monarch / EMBL-EBI)', 'diabetes', 'MONDO'));
+  app.post('/api/repos/ols4_ordo', makeOls4DiseaseHandler('ordo', 'ols4_ordo', 'Orphanet Rare Disease Ontology (ORDO / EMBL-EBI)', 'anemia', 'ORDO'));
+
+  let orphadataCacheW74: { ts: number; list: Array<{ code: string; term: string }> } | null = null;
+  app.post('/api/repos/orphadata_cid', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().toLowerCase().slice(0, 100);
+      const page = Math.max(1, Math.min(100, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+      if (!orphadataCacheW74 || Date.now() - orphadataCacheW74.ts > 3600_000) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 12000);
+        const upstream = await fetch('https://api.orphadata.com/rd-cross-referencing/orphacodes', {
+          signal: controller.signal,
+          headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+        });
+        clearTimeout(timeout);
+        if (!upstream.ok) {
+          return res.status(502).json({ totalCount: 0, items: [], error: `Orphadata retornou HTTP ${upstream.status}` });
+        }
+        const data = await upstream.json();
+        const raw: any[] = Array.isArray(data?.data?.results) ? data.data.results : [];
+        orphadataCacheW74 = {
+          ts: Date.now(),
+          list: raw.map((r) => ({
+            code: String(r?.ORPHAcode || '').trim(),
+            term: stripEmailsW69(r?.['Preferred term'] || ''),
+          })).filter((x) => x.code && x.term),
+        };
+      }
+      const list = orphadataCacheW74.list;
+      const filtered = q
+        ? list.filter((x) => `${x.code} ${x.term}`.toLowerCase().includes(q))
+        : list;
+      const totalCount = filtered.length;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((x) => ({
+        id: `orphadata_${x.code}`,
+        title: `${x.term} (ORPHA:${x.code})`,
+        summary: `Doença rara catalogada no Orphadata / Orphanet com referências cruzadas para CID-10, CID-11 e OMIM (código ORPHA:${x.code}).`,
+        authors: ['Orphadata / Orphanet'],
+        published: '',
+        landingUrl: `https://www.orpha.net/en/disease/detail/${encodeURIComponent(x.code)}`,
+        keywords: ['Doenças Raras', 'Orphanet', 'CID-10', 'CID-11', `ORPHA:${x.code}`],
+        journal: 'Orphadata — Doenças Raras & Referências CID',
+      }));
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Orphadata.' });
+    }
+  });
+
   interface RobotsGroup {
     userAgents: string[];
     allow: string[];

@@ -705,6 +705,18 @@ import {
   searchBcbSgsCdi,
   searchBcbSgsIgpm,
   searchFiocruzChikungunya,
+  searchDicionarioAberto,
+  searchDicionarioAbertoPrefix,
+  searchDicionarioAbertoInfix,
+  searchDicionarioPtFree,
+  searchMedlineplusCid10,
+  searchMedlineplusCid10Es,
+  searchMydiseaseInfo,
+  searchOpenTargetsDiseases,
+  searchOls4Doid,
+  searchOls4Mondo,
+  searchOls4Ordo,
+  searchOrphadataCid,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -2067,7 +2079,19 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'camara_frentes' ||
     dataSource === 'bcb_sgs_cdi' ||
     dataSource === 'bcb_sgs_igpm' ||
-    dataSource === 'fiocruz_chikungunya';
+    dataSource === 'fiocruz_chikungunya' ||
+    dataSource === 'dicionario_aberto' ||
+    dataSource === 'dicionario_aberto_prefix' ||
+    dataSource === 'dicionario_aberto_infix' ||
+    dataSource === 'dicionario_pt_free' ||
+    dataSource === 'medlineplus_cid10' ||
+    dataSource === 'medlineplus_cid10_es' ||
+    dataSource === 'mydisease_info' ||
+    dataSource === 'open_targets_diseases' ||
+    dataSource === 'ols4_doid' ||
+    dataSource === 'ols4_mondo' ||
+    dataSource === 'ols4_ordo' ||
+    dataSource === 'orphadata_cid';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -9750,6 +9774,114 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'dicionario_aberto') {
+        return searchDicionarioAberto({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'dicionario_aberto_prefix') {
+        return searchDicionarioAbertoPrefix({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'dicionario_aberto_infix') {
+        return searchDicionarioAbertoInfix({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'dicionario_pt_free') {
+        return searchDicionarioPtFree({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'medlineplus_cid10') {
+        return searchMedlineplusCid10({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'medlineplus_cid10_es') {
+        return searchMedlineplusCid10Es({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'mydisease_info') {
+        return searchMydiseaseInfo({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'open_targets_diseases') {
+        return searchOpenTargetsDiseases({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ols4_doid') {
+        return searchOls4Doid({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ols4_mondo') {
+        return searchOls4Mondo({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ols4_ordo') {
+        return searchOls4Ordo({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'orphadata_cid') {
+        return searchOrphadataCid({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -10852,6 +10984,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'bcb_sgs_cdi' ||
       dataSource === 'bcb_sgs_igpm' ||
       dataSource === 'fiocruz_chikungunya' ||
+      dataSource === 'dicionario_aberto' ||
+      dataSource === 'dicionario_aberto_prefix' ||
+      dataSource === 'dicionario_aberto_infix' ||
+      dataSource === 'dicionario_pt_free' ||
+      dataSource === 'medlineplus_cid10' ||
+      dataSource === 'medlineplus_cid10_es' ||
+      dataSource === 'mydisease_info' ||
+      dataSource === 'open_targets_diseases' ||
+      dataSource === 'ols4_doid' ||
+      dataSource === 'ols4_mondo' ||
+      dataSource === 'ols4_ordo' ||
+      dataSource === 'orphadata_cid' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -12002,6 +12146,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'bcb_sgs_cdi', label: 'Banco Central (SGS) — Taxa CDI Diária', icon: Globe },
                 { id: 'bcb_sgs_igpm', label: 'Banco Central (SGS) — Índice IGP-M', icon: Globe },
                 { id: 'fiocruz_chikungunya', label: 'Fiocruz InfoDengue — Chikungunya', icon: Globe },
+                { id: 'dicionario_aberto', label: 'Dicionário Aberto (PT) — Definições', icon: Globe },
+                { id: 'dicionario_aberto_prefix', label: 'Dicionário Aberto (PT) — Prefixo', icon: Globe },
+                { id: 'dicionario_aberto_infix', label: 'Dicionário Aberto (PT) — Termo Interno', icon: Globe },
+                { id: 'dicionario_pt_free', label: 'Free Dictionary API (Português)', icon: Globe },
+                { id: 'medlineplus_cid10', label: 'MedlinePlus Connect (NLM) — CID-10', icon: Globe },
+                { id: 'medlineplus_cid10_es', label: 'MedlinePlus Connect (ES) — CID-10', icon: Globe },
+                { id: 'mydisease_info', label: 'MyDisease.info — Doenças & CID', icon: Globe },
+                { id: 'open_targets_diseases', label: 'Open Targets — Doenças & Alvos', icon: Globe },
+                { id: 'ols4_doid', label: 'Human Disease Ontology (DOID)', icon: Globe },
+                { id: 'ols4_mondo', label: 'Mondo Disease Ontology (MONDO)', icon: Globe },
+                { id: 'ols4_ordo', label: 'Orphanet Rare Disease (ORDO)', icon: Globe },
+                { id: 'orphadata_cid', label: 'Orphadata — Doenças Raras & CID', icon: Globe },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>

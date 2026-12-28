@@ -14462,6 +14462,162 @@ export async function searchFiocruzChikungunya(params: RepoSearchParams): Promis
   });
 }
 
+export async function searchDicionarioAberto(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/dicionario_aberto',
+    idPrefix: 'dicionario_aberto',
+    sourceRepo: 'Dicionário Aberto (Português)',
+    defaultJournal: 'Dicionário Aberto',
+    defaultDesc: 'Definições, classes gramaticais e etimologia de palavras em língua portuguesa.',
+    defaultLanguage: 'pt',
+    defaultType: 'report',
+    portalUrlBuilder: () => 'https://dicionario-aberto.net/',
+  });
+}
+
+export async function searchDicionarioAbertoPrefix(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/dicionario_aberto_prefix',
+    idPrefix: 'dicionario_aberto_prefix',
+    sourceRepo: 'Dicionário Aberto (PT) — Prefixo',
+    defaultJournal: 'Dicionário Aberto',
+    defaultDesc: 'Busca de palavras em português por prefixo no Dicionário Aberto.',
+    defaultLanguage: 'pt',
+    defaultType: 'report',
+    portalUrlBuilder: () => 'https://dicionario-aberto.net/',
+  });
+}
+
+export async function searchDicionarioAbertoInfix(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/dicionario_aberto_infix',
+    idPrefix: 'dicionario_aberto_infix',
+    sourceRepo: 'Dicionário Aberto (PT) — Termo Interno',
+    defaultJournal: 'Dicionário Aberto',
+    defaultDesc: 'Busca de palavras em português contendo o trecho informado.',
+    defaultLanguage: 'pt',
+    defaultType: 'report',
+    portalUrlBuilder: () => 'https://dicionario-aberto.net/',
+  });
+}
+
+export async function searchDicionarioPtFree(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/dicionario_pt_free',
+    idPrefix: 'dicionario_pt_free',
+    sourceRepo: 'Free Dictionary API (Português)',
+    defaultJournal: 'Free Dictionary API',
+    defaultDesc: 'Pronúncia fonética (IPA BR/PT), sinônimos e exemplos em português.',
+    defaultLanguage: 'pt',
+    defaultType: 'report',
+    portalUrlBuilder: () => 'https://dicionario-aberto.net/',
+  });
+}
+
+export async function searchMedlineplusCid10(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/medlineplus_cid10',
+    idPrefix: 'medlineplus_cid10',
+    sourceRepo: 'MedlinePlus Connect (NLM) — CID-10',
+    defaultJournal: 'MedlinePlus Connect',
+    defaultDesc: 'Resumo clínico oficial da NLM para códigos CID-10 e doenças.',
+    defaultLanguage: 'en',
+    defaultType: 'report',
+    portalUrlBuilder: () => 'https://medlineplus.gov/',
+  });
+}
+
+export async function searchMedlineplusCid10Es(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/medlineplus_cid10_es',
+    idPrefix: 'medlineplus_cid10_es',
+    sourceRepo: 'MedlinePlus Connect (ES) — CID-10',
+    defaultJournal: 'MedlinePlus Connect ES',
+    defaultDesc: 'Resumo clínico em espanhol da NLM para códigos CID-10 e doenças.',
+    defaultLanguage: 'es',
+    defaultType: 'report',
+    portalUrlBuilder: () => 'https://medlineplus.gov/spanish/',
+  });
+}
+
+export async function searchMydiseaseInfo(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/mydisease_info',
+    idPrefix: 'mydisease_info',
+    sourceRepo: 'MyDisease.info — Doenças & CID',
+    defaultJournal: 'MyDisease.info',
+    defaultDesc: 'Enciclopédia biomédica integrando MONDO, DOID e CID-10.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://mydisease.info/',
+  });
+}
+
+export async function searchOpenTargetsDiseases(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/open_targets_diseases',
+    idPrefix: 'open_targets_diseases',
+    sourceRepo: 'Open Targets Platform — Doenças',
+    defaultJournal: 'Open Targets',
+    defaultDesc: 'Descrições clínicas e alvos terapêuticos de doenças (EMBL-EBI).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://platform.opentargets.org/',
+  });
+}
+
+export async function searchOls4Doid(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ols4_doid',
+    idPrefix: 'ols4_doid',
+    sourceRepo: 'Human Disease Ontology (DOID)',
+    defaultJournal: 'EMBL-EBI DOID',
+    defaultDesc: 'Ontologia oficial de doenças humanas e definições etiológicas.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.ebi.ac.uk/ols4/ontologies/doid',
+  });
+}
+
+export async function searchOls4Mondo(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ols4_mondo',
+    idPrefix: 'ols4_mondo',
+    sourceRepo: 'Mondo Disease Ontology (MONDO)',
+    defaultJournal: 'EMBL-EBI MONDO',
+    defaultDesc: 'Ontologia harmonizada de doenças integrando CID, OMIM e Orphanet.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.ebi.ac.uk/ols4/ontologies/mondo',
+  });
+}
+
+export async function searchOls4Ordo(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ols4_ordo',
+    idPrefix: 'ols4_ordo',
+    sourceRepo: 'Orphanet Rare Disease Ontology (ORDO)',
+    defaultJournal: 'EMBL-EBI ORDO',
+    defaultDesc: 'Classificação ontológica oficial de doenças raras (Orphanet).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.ebi.ac.uk/ols4/ontologies/ordo',
+  });
+}
+
+export async function searchOrphadataCid(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/orphadata_cid',
+    idPrefix: 'orphadata_cid',
+    sourceRepo: 'Orphadata — Doenças Raras & CID',
+    defaultJournal: 'Orphadata',
+    defaultDesc: 'Catálogo de doenças raras com referências cruzadas para CID-10 e CID-11.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.orpha.net/',
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -17827,6 +17983,54 @@ export async function searchAllActiveReposStreaming(
     fiocruz_chikungunya: {
       label: 'Fiocruz Chikungunya',
       fn: () => searchFiocruzChikungunya({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    dicionario_aberto: {
+      label: 'Dicionário Aberto (PT)',
+      fn: () => searchDicionarioAberto({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    dicionario_aberto_prefix: {
+      label: 'Dicionário Aberto (PT) — Prefixo',
+      fn: () => searchDicionarioAbertoPrefix({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    dicionario_aberto_infix: {
+      label: 'Dicionário Aberto (PT) — Termo Interno',
+      fn: () => searchDicionarioAbertoInfix({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    dicionario_pt_free: {
+      label: 'Free Dictionary API (PT)',
+      fn: () => searchDicionarioPtFree({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    medlineplus_cid10: {
+      label: 'MedlinePlus Connect (CID-10)',
+      fn: () => searchMedlineplusCid10({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    medlineplus_cid10_es: {
+      label: 'MedlinePlus Connect ES (CID-10)',
+      fn: () => searchMedlineplusCid10Es({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    mydisease_info: {
+      label: 'MyDisease.info (Doenças & CID)',
+      fn: () => searchMydiseaseInfo({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    open_targets_diseases: {
+      label: 'Open Targets (Doenças)',
+      fn: () => searchOpenTargetsDiseases({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ols4_doid: {
+      label: 'Human Disease Ontology (DOID)',
+      fn: () => searchOls4Doid({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ols4_mondo: {
+      label: 'Mondo Disease Ontology',
+      fn: () => searchOls4Mondo({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ols4_ordo: {
+      label: 'Orphanet Rare Disease (ORDO)',
+      fn: () => searchOls4Ordo({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    orphadata_cid: {
+      label: 'Orphadata (Doenças Raras & CID)',
+      fn: () => searchOrphadataCid({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 

@@ -1664,6 +1664,18 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="bcb_sgs_cdi">Banco Central (SGS) — Taxa CDI Diária</option>
                 <option value="bcb_sgs_igpm">Banco Central (SGS) — Índice IGP-M Mensal</option>
                 <option value="fiocruz_chikungunya">Fiocruz InfoDengue — Alertas Chikungunya</option>
+                <option value="dicionario_aberto">Dicionário Aberto (PT) — Definições & Etimologia</option>
+                <option value="dicionario_aberto_prefix">Dicionário Aberto (PT) — Busca por Prefixo</option>
+                <option value="dicionario_aberto_infix">Dicionário Aberto (PT) — Busca por Termo Interno</option>
+                <option value="dicionario_pt_free">Free Dictionary API (Português — Pronúncia & Sentidos)</option>
+                <option value="medlineplus_cid10">MedlinePlus Connect (NLM) — Doenças por CID-10</option>
+                <option value="medlineplus_cid10_es">MedlinePlus Connect (ES) — Doenças por CID-10</option>
+                <option value="mydisease_info">MyDisease.info — Enciclopédia de Doenças & CID</option>
+                <option value="open_targets_diseases">Open Targets Platform — Doenças & Alvos</option>
+                <option value="ols4_doid">Human Disease Ontology (DOID / EMBL-EBI)</option>
+                <option value="ols4_mondo">Mondo Disease Ontology (Monarch / EMBL-EBI)</option>
+                <option value="ols4_ordo">Orphanet Rare Disease Ontology (ORDO / EMBL-EBI)</option>
+                <option value="orphadata_cid">Orphadata — Doenças Raras & Referências CID</option>
               </select>
             </div>
 
