@@ -14618,6 +14618,162 @@ export async function searchOrphadataCid(params: RepoSearchParams): Promise<Repo
   });
 }
 
+export async function searchOpencitationsIndex(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/opencitations_index',
+    idPrefix: 'opencitations_index',
+    sourceRepo: 'OpenCitations Index v2',
+    defaultJournal: 'OpenCitations Index v2',
+    defaultDesc: 'Citações abertas e artigos citantes recuperados por DOI.',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: () => 'https://opencitations.net/',
+  });
+}
+
+export async function searchDicionarioAbertoSuffix(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/dicionario_aberto_suffix',
+    idPrefix: 'dicionario_aberto_suffix',
+    sourceRepo: 'Dicionário Aberto (PT) — Sufixo',
+    defaultJournal: 'Dicionário Aberto',
+    defaultDesc: 'Busca de palavras e termos científicos em português por sufixo.',
+    defaultLanguage: 'pt',
+    defaultType: 'report',
+    portalUrlBuilder: () => 'https://dicionario-aberto.net/',
+  });
+}
+
+export async function searchFreedictEn(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/freedict_en',
+    idPrefix: 'freedict_en',
+    sourceRepo: 'Free Dictionary API (Inglês)',
+    defaultJournal: 'Free Dictionary API',
+    defaultDesc: 'Definições, pronúncia IPA e sinônimos de termos em inglês.',
+    defaultLanguage: 'en',
+    defaultType: 'report',
+    portalUrlBuilder: () => 'https://freedictionaryapi.com/',
+  });
+}
+
+export async function searchFreedictEs(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/freedict_es',
+    idPrefix: 'freedict_es',
+    sourceRepo: 'Free Dictionary API (Espanhol)',
+    defaultJournal: 'Free Dictionary API',
+    defaultDesc: 'Definições, pronúncia IPA e sinônimos de termos em espanhol.',
+    defaultLanguage: 'es',
+    defaultType: 'report',
+    portalUrlBuilder: () => 'https://freedictionaryapi.com/',
+  });
+}
+
+export async function searchDatamuseLexicon(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/datamuse_lexicon',
+    idPrefix: 'datamuse_lexicon',
+    sourceRepo: 'Datamuse — Léxico & Termos Relacionados',
+    defaultJournal: 'Datamuse',
+    defaultDesc: 'Termos semanticamente relacionados para expansão de buscas.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.datamuse.com/api/',
+  });
+}
+
+export async function searchMygeneInfo(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/mygene_info',
+    idPrefix: 'mygene_info',
+    sourceRepo: 'MyGene.info — Genes',
+    defaultJournal: 'MyGene.info',
+    defaultDesc: 'Anotação integrada e resumos funcionais de genes (BioThings).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://mygene.info/',
+  });
+}
+
+export async function searchOpenTargetsTargets(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/open_targets_targets',
+    idPrefix: 'open_targets_targets',
+    sourceRepo: 'Open Targets — Genes & Alvos',
+    defaultJournal: 'Open Targets',
+    defaultDesc: 'Genes e alvos biológicos no Open Targets Platform (EMBL-EBI).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://platform.opentargets.org/',
+  });
+}
+
+export async function searchOpenTargetsDrugs(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/open_targets_drugs',
+    idPrefix: 'open_targets_drugs',
+    sourceRepo: 'Open Targets — Fármacos',
+    defaultJournal: 'Open Targets',
+    defaultDesc: 'Fármacos e moléculas terapêuticas no Open Targets Platform.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://platform.opentargets.org/',
+  });
+}
+
+export async function searchOls4Ncit(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ols4_ncit',
+    idPrefix: 'ols4_ncit',
+    sourceRepo: 'NCI Thesaurus Ontology (NCIT)',
+    defaultJournal: 'EMBL-EBI NCIT',
+    defaultDesc: 'Vocabulário controlado de oncologia do NCI (EMBL-EBI OLS4).',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.ebi.ac.uk/ols4/ontologies/ncit',
+  });
+}
+
+export async function searchOls4Hp(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ols4_hp',
+    idPrefix: 'ols4_hp',
+    sourceRepo: 'Human Phenotype Ontology (HPO)',
+    defaultJournal: 'EMBL-EBI HPO',
+    defaultDesc: 'Termos padronizados de fenótipos e sinais clínicos humanos.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.ebi.ac.uk/ols4/ontologies/hp',
+  });
+}
+
+export async function searchOls4So(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ols4_so',
+    idPrefix: 'ols4_so',
+    sourceRepo: 'Sequence Ontology (SO)',
+    defaultJournal: 'EMBL-EBI SO',
+    defaultDesc: 'Ontologia de sequências genômicas e mutações biológicas.',
+    defaultLanguage: 'en',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://www.ebi.ac.uk/ols4/ontologies/so',
+  });
+}
+
+export async function searchDiseaseShCountries(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/disease_sh_countries',
+    idPrefix: 'disease_sh_countries',
+    sourceRepo: 'Disease.sh — COVID-19 por País',
+    defaultJournal: 'Disease.sh',
+    defaultDesc: 'Dados epidemiológicos globais de COVID-19 por país.',
+    defaultLanguage: 'pt',
+    defaultType: 'dataset',
+    portalUrlBuilder: () => 'https://disease.sh/docs/',
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -18031,6 +18187,54 @@ export async function searchAllActiveReposStreaming(
     orphadata_cid: {
       label: 'Orphadata (Doenças Raras & CID)',
       fn: () => searchOrphadataCid({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    opencitations_index: {
+      label: 'OpenCitations Index v2',
+      fn: () => searchOpencitationsIndex({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    dicionario_aberto_suffix: {
+      label: 'Dicionário Aberto (PT) — Sufixo',
+      fn: () => searchDicionarioAbertoSuffix({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    freedict_en: {
+      label: 'Free Dictionary API (EN)',
+      fn: () => searchFreedictEn({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    freedict_es: {
+      label: 'Free Dictionary API (ES)',
+      fn: () => searchFreedictEs({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    datamuse_lexicon: {
+      label: 'Datamuse Lexicon',
+      fn: () => searchDatamuseLexicon({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    mygene_info: {
+      label: 'MyGene.info',
+      fn: () => searchMygeneInfo({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    open_targets_targets: {
+      label: 'Open Targets (Genes)',
+      fn: () => searchOpenTargetsTargets({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    open_targets_drugs: {
+      label: 'Open Targets (Fármacos)',
+      fn: () => searchOpenTargetsDrugs({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ols4_ncit: {
+      label: 'NCI Thesaurus (NCIT)',
+      fn: () => searchOls4Ncit({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ols4_hp: {
+      label: 'Human Phenotype Ontology (HPO)',
+      fn: () => searchOls4Hp({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ols4_so: {
+      label: 'Sequence Ontology (SO)',
+      fn: () => searchOls4So({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    disease_sh_countries: {
+      label: 'Disease.sh (COVID-19)',
+      fn: () => searchDiseaseShCountries({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 

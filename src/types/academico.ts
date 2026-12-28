@@ -870,7 +870,19 @@ export type DataSourceMode =
   | 'ols4_doid'
   | 'ols4_mondo'
   | 'ols4_ordo'
-  | 'orphadata_cid';
+  | 'orphadata_cid'
+  | 'opencitations_index'
+  | 'dicionario_aberto_suffix'
+  | 'freedict_en'
+  | 'freedict_es'
+  | 'datamuse_lexicon'
+  | 'mygene_info'
+  | 'open_targets_targets'
+  | 'open_targets_drugs'
+  | 'ols4_ncit'
+  | 'ols4_hp'
+  | 'ols4_so'
+  | 'disease_sh_countries';
 
 export type AppRoute =
   | { page: 'home'; initialQuery?: string }

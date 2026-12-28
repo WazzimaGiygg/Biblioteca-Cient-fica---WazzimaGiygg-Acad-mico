@@ -640,6 +640,18 @@ import {
   searchOls4Mondo,
   searchOls4Ordo,
   searchOrphadataCid,
+  searchOpencitationsIndex,
+  searchDicionarioAbertoSuffix,
+  searchFreedictEn,
+  searchFreedictEs,
+  searchDatamuseLexicon,
+  searchMygeneInfo,
+  searchOpenTargetsTargets,
+  searchOpenTargetsDrugs,
+  searchOls4Ncit,
+  searchOls4Hp,
+  searchOls4So,
+  searchDiseaseShCountries,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -5150,6 +5162,66 @@ function verifySingleExtensionRuntime(
       return typeof searchOrphadataCid === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo Orphadata indisponível' };
+
+    case 'ext_search_opencitations_index':
+      return typeof searchOpencitationsIndex === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OpenCitations Index v2 indisponível' };
+
+    case 'ext_search_dicionario_aberto_suffix':
+      return typeof searchDicionarioAbertoSuffix === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Dicionário Aberto (Sufixo) indisponível' };
+
+    case 'ext_search_freedict_en':
+      return typeof searchFreedictEn === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Free Dictionary API (EN) indisponível' };
+
+    case 'ext_search_freedict_es':
+      return typeof searchFreedictEs === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Free Dictionary API (ES) indisponível' };
+
+    case 'ext_search_datamuse_lexicon':
+      return typeof searchDatamuseLexicon === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Datamuse indisponível' };
+
+    case 'ext_search_mygene_info':
+      return typeof searchMygeneInfo === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo MyGene.info indisponível' };
+
+    case 'ext_search_open_targets_targets':
+      return typeof searchOpenTargetsTargets === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Open Targets Genes indisponível' };
+
+    case 'ext_search_open_targets_drugs':
+      return typeof searchOpenTargetsDrugs === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Open Targets Fármacos indisponível' };
+
+    case 'ext_search_ols4_ncit':
+      return typeof searchOls4Ncit === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NCIT indisponível' };
+
+    case 'ext_search_ols4_hp':
+      return typeof searchOls4Hp === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HPO indisponível' };
+
+    case 'ext_search_ols4_so':
+      return typeof searchOls4So === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo SO indisponível' };
+
+    case 'ext_search_disease_sh_countries':
+      return typeof searchDiseaseShCountries === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Disease.sh indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

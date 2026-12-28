@@ -1676,6 +1676,18 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="ols4_mondo">Mondo Disease Ontology (Monarch / EMBL-EBI)</option>
                 <option value="ols4_ordo">Orphanet Rare Disease Ontology (ORDO / EMBL-EBI)</option>
                 <option value="orphadata_cid">Orphadata — Doenças Raras & Referências CID</option>
+                <option value="opencitations_index">OpenCitations Index v2 — Citações por DOI</option>
+                <option value="dicionario_aberto_suffix">Dicionário Aberto (PT) — Busca por Sufixo</option>
+                <option value="freedict_en">Free Dictionary API (Inglês Acadêmico)</option>
+                <option value="freedict_es">Free Dictionary API (Espanhol Acadêmico)</option>
+                <option value="datamuse_lexicon">Datamuse — Léxico & Termos Relacionados</option>
+                <option value="mygene_info">MyGene.info — Anotação Integrada de Genes</option>
+                <option value="open_targets_targets">Open Targets Platform — Genes & Alvos</option>
+                <option value="open_targets_drugs">Open Targets Platform — Fármacos & Moléculas</option>
+                <option value="ols4_ncit">NCI Thesaurus Oncology Ontology (NCIT)</option>
+                <option value="ols4_hp">Human Phenotype Ontology (HPO)</option>
+                <option value="ols4_so">Sequence Ontology (SO)</option>
+                <option value="disease_sh_countries">Disease.sh — Vigilância Global COVID-19 por País</option>
               </select>
             </div>
 

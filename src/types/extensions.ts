@@ -861,6 +861,18 @@ export type ExtensionId =
   | 'ext_search_ols4_mondo'
   | 'ext_search_ols4_ordo'
   | 'ext_search_orphadata_cid'
+  | 'ext_search_opencitations_index'
+  | 'ext_search_dicionario_aberto_suffix'
+  | 'ext_search_freedict_en'
+  | 'ext_search_freedict_es'
+  | 'ext_search_datamuse_lexicon'
+  | 'ext_search_mygene_info'
+  | 'ext_search_open_targets_targets'
+  | 'ext_search_open_targets_drugs'
+  | 'ext_search_ols4_ncit'
+  | 'ext_search_ols4_hp'
+  | 'ext_search_ols4_so'
+  | 'ext_search_disease_sh_countries'
   | 'ext_realtime_unified'
   | 'ext_duplicate_bots'
   | 'ext_scholar_importer'
@@ -9560,6 +9572,126 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
     required: false,
     defaultEnabled: true,
     repoMode: 'orphadata_cid',
+  },
+  {
+    id: 'ext_search_opencitations_index',
+    name: 'Buscador OpenCitations Index v2 — Citações por DOI',
+    description: 'Consulta artigos citantes e grafo aberto de citações científicas a partir de um DOI.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'opencitations_index',
+  },
+  {
+    id: 'ext_search_dicionario_aberto_suffix',
+    name: 'Buscador Dicionário Aberto (PT) — Busca por Sufixo',
+    description: 'Encontra palavras e termos científicos em português terminados com o sufixo informado (ex.: logia).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'dicionario_aberto_suffix',
+  },
+  {
+    id: 'ext_search_freedict_en',
+    name: 'Buscador Free Dictionary API (Inglês Acadêmico)',
+    description: 'Definições, pronúncia fonética (IPA) e sinônimos de vocabulário científico em inglês.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'freedict_en',
+  },
+  {
+    id: 'ext_search_freedict_es',
+    name: 'Buscador Free Dictionary API (Espanhol Acadêmico)',
+    description: 'Definições, pronúncia fonética (IPA) e sinônimos de vocabulário científico em espanhol.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'freedict_es',
+  },
+  {
+    id: 'ext_search_datamuse_lexicon',
+    name: 'Buscador Datamuse — Léxico & Termos Relacionados',
+    description: 'Descobre sinônimos, conceitos relacionados e descritores alternativos para buscas acadêmicas.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'datamuse_lexicon',
+  },
+  {
+    id: 'ext_search_mygene_info',
+    name: 'Buscador MyGene.info — Anotação Integrada de Genes',
+    description: 'Resumos funcionais, símbolos e IDs Entrez de genes via API científica MyGene.info.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'mygene_info',
+  },
+  {
+    id: 'ext_search_open_targets_targets',
+    name: 'Buscador Open Targets Platform — Genes & Alvos Biológicos',
+    description: 'Catálogo de genes e alvos moleculares associados a doenças no Open Targets (EMBL-EBI).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'open_targets_targets',
+  },
+  {
+    id: 'ext_search_open_targets_drugs',
+    name: 'Buscador Open Targets Platform — Fármacos & Moléculas',
+    description: 'Fármacos, mecanismos de ação e estágios clínicos no Open Targets Platform (EMBL-EBI).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'open_targets_drugs',
+  },
+  {
+    id: 'ext_search_ols4_ncit',
+    name: 'Buscador NCI Thesaurus Oncology Ontology (NCIT / EMBL-EBI)',
+    description: 'Vocabulário controlado de oncologia e biomedicina do National Cancer Institute (NCIT).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ols4_ncit',
+  },
+  {
+    id: 'ext_search_ols4_hp',
+    name: 'Buscador Human Phenotype Ontology (HPO / EMBL-EBI)',
+    description: 'Termos padronizados de fenótipos e sinais clínicos humanos na ontologia HPO.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ols4_hp',
+  },
+  {
+    id: 'ext_search_ols4_so',
+    name: 'Buscador Sequence Ontology (SO / EMBL-EBI)',
+    description: 'Ontologia padronizada de sequências genômicas, mutações e anotações moleculares.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ols4_so',
+  },
+  {
+    id: 'ext_search_disease_sh_countries',
+    name: 'Buscador Disease.sh — Vigilância Global COVID-19 por País',
+    description: 'Estatísticas epidemiológicas acumuladas de casos, óbitos e recuperados por país.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'disease_sh_countries',
   },
   {
     id: 'ext_realtime_unified',

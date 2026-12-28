@@ -21416,6 +21416,329 @@ async function startServer() {
     }
   });
 
+  // =========================================================================
+  // WAVE 75: +12 free, keyless scholarly/biomedical/lexical open APIs
+  // =========================================================================
+  app.post('/api/repos/opencitations_index', async (req, res) => {
+    try {
+      const rawQ = String(req.body?.queryText || '').trim().slice(0, 120);
+      const doiMatch = rawQ.match(/10\.\d{4,9}\/[-._;()/:A-Z0-9]+/i);
+      const doi = doiMatch ? doiMatch[0] : '10.1186/1756-8722-6-59';
+      const page = Math.max(1, Math.min(50, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(`https://api.opencitations.net/index/v2/citations/doi:${encodeURIComponent(doi)}`, {
+        signal: controller.signal,
+        headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `OpenCitations Index v2 retornou HTTP ${upstream.status}` });
+      }
+      const data = await upstream.json();
+      const list: any[] = Array.isArray(data) ? data : [];
+      const totalCount = list.length;
+      const start = (page - 1) * perPage;
+      const items = list.slice(start, start + perPage).map((r, idx) => {
+        const citingStr = String(r?.citing || '').trim();
+        const cDoiMatch = citingStr.match(/doi:(\S+)/i);
+        const cDoi = cDoiMatch ? cDoiMatch[1] : '';
+        const oci = String(r?.oci || `oci_${start + idx}`).trim();
+        const creation = String(r?.creation || '').slice(0, 10);
+        return {
+          id: `opencit_${oci}`,
+          title: cDoi ? `Citação: doi:${cDoi}` : `Registro de citação OCI ${oci}`,
+          summary: stripEmailsW69(`Artigo que cita o DOI ${doi}. Identificadores citantes: ${citingStr || oci}. Data de publicação: ${creation || '—'}. Intervalo (timespan): ${r?.timespan || '—'}.`),
+          authors: ['OpenCitations Index v2'],
+          published: creation,
+          doi: cDoi || undefined,
+          landingUrl: cDoi ? `https://doi.org/${cDoi}` : `https://opencitations.net/index/api/v2/citations/doi:${encodeURIComponent(doi)}`,
+          keywords: ['Citações', 'Bibliometria', 'OpenCitations', 'DOI'],
+          journal: 'OpenCitations Index v2',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar OpenCitations Index v2.' });
+    }
+  });
+
+  app.post('/api/repos/dicionario_aberto_suffix', async (req, res) => {
+    try {
+      const rawQ = String(req.body?.queryText || '').trim().toLowerCase().replace(/[^a-zà-ÿ]/gi, '').slice(0, 32);
+      const term = rawQ.length >= 2 ? rawQ : 'logia';
+      const page = Math.max(1, Math.min(50, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(`https://api.dicionario-aberto.net/suffix/${encodeURIComponent(term)}`, {
+        signal: controller.signal,
+        headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `Dicionário Aberto (Sufixo) retornou HTTP ${upstream.status}` });
+      }
+      const data = await upstream.json();
+      const list: any[] = Array.isArray(data) ? data : [];
+      const totalCount = list.length;
+      const start = (page - 1) * perPage;
+      const items = list.slice(start, start + perPage).map((r, idx) => {
+        const word = stripEmailsW69(r?.word || `${term}_${start + idx}`);
+        const preview = stripEmailsW69(stripTagsW74(r?.preview || ''));
+        return {
+          id: `dicio_suffix_${encodeURIComponent(word)}_${start + idx}`,
+          title: word,
+          summary: preview || `Verbete terminado em "-${term}" no Dicionário Aberto.`,
+          authors: ['Dicionário Aberto'],
+          published: '',
+          landingUrl: `https://dicionario-aberto.net/dict.html?word=${encodeURIComponent(word.toLowerCase())}`,
+          keywords: ['Dicionário', 'Português', 'Sufixo', term],
+          journal: 'Dicionário Aberto (PT) — Busca por Sufixo',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Dicionário Aberto (Sufixo).' });
+    }
+  });
+
+  const makeFreeDictLangHandler = (lang: 'en' | 'es', routeId: string, label: string, defaultWord: string) =>
+    async (req: express.Request, res: express.Response) => {
+      try {
+        const rawQ = String(req.body?.queryText || '').trim().toLowerCase().slice(0, 60);
+        const word = (rawQ.split(/\s+/)[0] || defaultWord).replace(/[^a-zà-ÿ-]/gi, '') || defaultWord;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 12000);
+        const upstream = await fetch(`https://freedictionaryapi.com/api/v1/entries/${lang}/${encodeURIComponent(word)}`, {
+          signal: controller.signal,
+          headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+        });
+        clearTimeout(timeout);
+        if (!upstream.ok) return res.json({ totalCount: 0, items: [] });
+        const data = await upstream.json();
+        const entries: any[] = Array.isArray(data?.entries) ? data.entries : [];
+        const items = entries.slice(0, 12).map((e, idx) => {
+          const pos = stripEmailsW69(e?.partOfSpeech || '');
+          const ipas = Array.isArray(e?.pronunciations)
+            ? e.pronunciations.map((p: any) => p?.text).filter(Boolean).slice(0, 2).join(' / ')
+            : '';
+          const defs: string[] = [];
+          if (Array.isArray(e?.senses)) {
+            for (const s of e.senses.slice(0, 5)) {
+              if (s?.definition) defs.push(stripEmailsW69(s.definition));
+            }
+          }
+          const syns = Array.isArray(e?.synonyms) ? e.synonyms.filter((x: any) => typeof x === 'string').slice(0, 5).join(', ') : '';
+          const summary = [
+            ipas ? `Pronúncia (IPA): ${ipas}.` : '',
+            defs.length ? `Definições: ${defs.join('; ')}.` : '',
+            syns ? `Sinônimos: ${syns}.` : '',
+          ].filter(Boolean).join(' ').slice(0, 950);
+          return {
+            id: `${routeId}_${encodeURIComponent(word)}_${idx}`,
+            title: pos ? `${data?.word || word} (${pos})` : String(data?.word || word),
+            summary: summary || `Entrada lexical para "${word}".`,
+            authors: [label],
+            published: '',
+            landingUrl: `https://freedictionaryapi.com/`,
+            keywords: ['Dicionário', lang.toUpperCase(), 'Lexicografia', pos].filter(Boolean),
+            journal: label,
+          };
+        });
+        res.json({ totalCount: items.length, items });
+      } catch {
+        res.status(502).json({ totalCount: 0, items: [], error: `Falha ao consultar ${label}.` });
+      }
+    };
+
+  app.post('/api/repos/freedict_en', makeFreeDictLangHandler('en', 'freedict_en', 'Free Dictionary API (Inglês Acadêmico)', 'science'));
+  app.post('/api/repos/freedict_es', makeFreeDictLangHandler('es', 'freedict_es', 'Free Dictionary API (Espanhol Acadêmico)', 'ciencia'));
+
+  app.post('/api/repos/datamuse_lexicon', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 80) || 'science';
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(`https://api.datamuse.com/words?ml=${encodeURIComponent(q)}&max=60`, {
+        signal: controller.signal,
+        headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `Datamuse retornou HTTP ${upstream.status}` });
+      }
+      const data = await upstream.json();
+      const list: any[] = Array.isArray(data) ? data : [];
+      const totalCount = list.length;
+      const start = (page - 1) * perPage;
+      const items = list.slice(start, start + perPage).map((r, idx) => {
+        const word = stripEmailsW69(r?.word || `term_${start + idx}`);
+        const tags = Array.isArray(r?.tags) ? r.tags.slice(0, 4).join(', ') : '';
+        return {
+          id: `datamuse_${encodeURIComponent(word)}_${start + idx}`,
+          title: word,
+          summary: `Termo semanticamente relacionado a "${q}" no Datamuse. Pontuação de relevância: ${r?.score ?? '—'}.${tags ? ` Etiquetas: ${tags}.` : ''}`,
+          authors: ['Datamuse API'],
+          published: '',
+          landingUrl: `https://www.onelook.com/?w=${encodeURIComponent(word)}`,
+          keywords: ['Léxico', 'Sinônimos', 'Datamuse', q],
+          journal: 'Datamuse — Léxico & Termos Relacionados',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Datamuse.' });
+    }
+  });
+
+  app.post('/api/repos/mygene_info', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 100) || 'BRCA1';
+      const page = Math.max(1, Math.min(50, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+      const from = (page - 1) * perPage;
+      const url = new URL('https://mygene.info/v3/query');
+      url.searchParams.set('q', q);
+      url.searchParams.set('size', String(perPage));
+      url.searchParams.set('from', String(from));
+      url.searchParams.set('fields', 'symbol,name,entrezgene,summary,type_of_gene,taxid');
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch(url.toString(), {
+        signal: controller.signal,
+        headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `MyGene.info retornou HTTP ${upstream.status}` });
+      }
+      const data = await upstream.json();
+      const hits: any[] = Array.isArray(data?.hits) ? data.hits : [];
+      const items = hits.map((h, idx) => {
+        const id = String(h?.entrezgene || h?._id || `g_${from + idx}`).trim();
+        const symbol = stripEmailsW69(h?.symbol || id);
+        const name = stripEmailsW69(h?.name || symbol);
+        const summary = stripEmailsW69(h?.summary || `Gene catalogado no MyGene.info (Entrez: ${id}, TaxID: ${h?.taxid ?? '—'}, tipo: ${h?.type_of_gene || '—'}).`).slice(0, 950);
+        return {
+          id: `mygene_${id}_${idx}`,
+          title: `${symbol} — ${name}`,
+          summary,
+          authors: ['MyGene.info / BioThings'],
+          published: '',
+          landingUrl: `https://www.ncbi.nlm.nih.gov/gene/${encodeURIComponent(id)}`,
+          keywords: ['Genética', 'Biologia Molecular', 'MyGene.info', symbol, h?.type_of_gene].filter(Boolean),
+          journal: 'MyGene.info — Anotação Integrada de Genes',
+        };
+      });
+      res.json({ totalCount: Number(data?.total || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar MyGene.info.' });
+    }
+  });
+
+  const makeOpenTargetsEntityHandler = (entity: 'target' | 'drug', routeId: string, label: string, defaultQuery: string, pathSeg: string) =>
+    async (req: express.Request, res: express.Response) => {
+      try {
+        const q = String(req.body?.queryText || '').trim().slice(0, 100) || defaultQuery;
+        const page = Math.max(1, Math.min(50, Number(req.body?.page) || 1));
+        const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+        const gql = {
+          query: `query SearchOT($q: String!, $index: Int!, $size: Int!) { search(queryString: $q, entityNames: ["${entity}"], page: { index: $index, size: $size }) { total hits { id name description } } }`,
+          variables: { q, index: page - 1, size: perPage },
+        };
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 12000);
+        const upstream = await fetch('https://api.platform.opentargets.org/api/v4/graphql', {
+          method: 'POST',
+          signal: controller.signal,
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+          body: JSON.stringify(gql),
+        });
+        clearTimeout(timeout);
+        if (!upstream.ok) {
+          return res.status(502).json({ totalCount: 0, items: [], error: `${label} retornou HTTP ${upstream.status}` });
+        }
+        const data = await upstream.json();
+        const hits: any[] = Array.isArray(data?.data?.search?.hits) ? data.data.search.hits : [];
+        const items = hits.map((h, idx) => {
+          const id = String(h?.id || `${routeId}_${idx}`).trim();
+          const name = stripEmailsW69(h?.name || id);
+          const desc = stripEmailsW69(h?.description || '');
+          return {
+            id: `${routeId}_${id}`,
+            title: `${name} (${id})`,
+            summary: desc.slice(0, 950) || `Entidade registrada no Open Targets Platform (${id}).`,
+            authors: ['EMBL-EBI / Open Targets Platform'],
+            published: '',
+            landingUrl: `https://platform.opentargets.org/${pathSeg}/${encodeURIComponent(id)}`,
+            keywords: ['Open Targets', 'Biomedicina', entity === 'target' ? 'Genes' : 'Fármacos', id],
+            journal: label,
+          };
+        });
+        res.json({ totalCount: Number(data?.data?.search?.total || items.length), items });
+      } catch {
+        res.status(502).json({ totalCount: 0, items: [], error: `Falha ao consultar ${label}.` });
+      }
+    };
+
+  app.post('/api/repos/open_targets_targets', makeOpenTargetsEntityHandler('target', 'ot_target', 'Open Targets Platform — Genes & Alvos Biológicos', 'BRCA1', 'target'));
+  app.post('/api/repos/open_targets_drugs', makeOpenTargetsEntityHandler('drug', 'ot_drug', 'Open Targets Platform — Fármacos & Moléculas', 'aspirin', 'drug'));
+
+  app.post('/api/repos/ols4_ncit', makeOls4DiseaseHandler('ncit', 'ols4_ncit', 'NCI Thesaurus Oncology Ontology (NCIT / EMBL-EBI)', 'melanoma', 'NCIT'));
+  app.post('/api/repos/ols4_hp', makeOls4DiseaseHandler('hp', 'ols4_hp', 'Human Phenotype Ontology (HPO / EMBL-EBI)', 'fever', 'HPO'));
+  app.post('/api/repos/ols4_so', makeOls4DiseaseHandler('so', 'ols4_so', 'Sequence Ontology (SO / EMBL-EBI)', 'mutation', 'SO'));
+
+  app.post('/api/repos/disease_sh_countries', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().toLowerCase().slice(0, 80);
+      const page = Math.max(1, Math.min(30, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(25, Number(req.body?.perPage) || 12));
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const upstream = await fetch('https://disease.sh/v3/covid-19/countries?sort=cases', {
+        signal: controller.signal,
+        headers: { Accept: 'application/json', 'User-Agent': 'AcademicoApp/1.0' },
+      });
+      clearTimeout(timeout);
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `Disease.sh retornou HTTP ${upstream.status}` });
+      }
+      const data = await upstream.json();
+      const list: any[] = Array.isArray(data) ? data : [];
+      const filtered = q
+        ? list.filter((c) => `${c?.country || ''} ${c?.continent || ''} ${c?.countryInfo?.iso2 || ''} ${c?.countryInfo?.iso3 || ''}`.toLowerCase().includes(q))
+        : list;
+      const totalCount = filtered.length;
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage).map((c, idx) => {
+        const name = stripEmailsW69(c?.country || `country_${start + idx}`);
+        const continent = stripEmailsW69(c?.continent || '');
+        const iso = String(c?.countryInfo?.iso3 || name).trim();
+        const cases = Number(c?.cases || 0).toLocaleString('pt-BR');
+        const deaths = Number(c?.deaths || 0).toLocaleString('pt-BR');
+        const rec = Number(c?.recovered || 0).toLocaleString('pt-BR');
+        const dt = c?.updated ? new Date(Number(c.updated)).toISOString().slice(0, 10) : '';
+        return {
+          id: `diseasesh_${iso}`,
+          title: `${name} — Vigilância COVID-19`,
+          summary: `Dados epidemiológicos acumulados (Disease.sh) para ${name}${continent ? ` (${continent})` : ''}. Casos: ${cases}. Óbitos: ${deaths}. Recuperados: ${rec}.`,
+          authors: ['Disease.sh'],
+          published: dt,
+          landingUrl: 'https://disease.sh/docs/',
+          keywords: ['Epidemiologia', 'COVID-19', 'Saúde Pública', 'Disease.sh', continent].filter(Boolean),
+          journal: 'Disease.sh — Vigilância Global COVID-19',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Disease.sh.' });
+    }
+  });
+
   interface RobotsGroup {
     userAgents: string[];
     allow: string[];

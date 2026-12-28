@@ -717,6 +717,18 @@ import {
   searchOls4Mondo,
   searchOls4Ordo,
   searchOrphadataCid,
+  searchOpencitationsIndex,
+  searchDicionarioAbertoSuffix,
+  searchFreedictEn,
+  searchFreedictEs,
+  searchDatamuseLexicon,
+  searchMygeneInfo,
+  searchOpenTargetsTargets,
+  searchOpenTargetsDrugs,
+  searchOls4Ncit,
+  searchOls4Hp,
+  searchOls4So,
+  searchDiseaseShCountries,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -2091,7 +2103,19 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'ols4_doid' ||
     dataSource === 'ols4_mondo' ||
     dataSource === 'ols4_ordo' ||
-    dataSource === 'orphadata_cid';
+    dataSource === 'orphadata_cid' ||
+    dataSource === 'opencitations_index' ||
+    dataSource === 'dicionario_aberto_suffix' ||
+    dataSource === 'freedict_en' ||
+    dataSource === 'freedict_es' ||
+    dataSource === 'datamuse_lexicon' ||
+    dataSource === 'mygene_info' ||
+    dataSource === 'open_targets_targets' ||
+    dataSource === 'open_targets_drugs' ||
+    dataSource === 'ols4_ncit' ||
+    dataSource === 'ols4_hp' ||
+    dataSource === 'ols4_so' ||
+    dataSource === 'disease_sh_countries';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -9882,6 +9906,114 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'opencitations_index') {
+        return searchOpencitationsIndex({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'dicionario_aberto_suffix') {
+        return searchDicionarioAbertoSuffix({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'freedict_en') {
+        return searchFreedictEn({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'freedict_es') {
+        return searchFreedictEs({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'datamuse_lexicon') {
+        return searchDatamuseLexicon({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'mygene_info') {
+        return searchMygeneInfo({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'open_targets_targets') {
+        return searchOpenTargetsTargets({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'open_targets_drugs') {
+        return searchOpenTargetsDrugs({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ols4_ncit') {
+        return searchOls4Ncit({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ols4_hp') {
+        return searchOls4Hp({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'ols4_so') {
+        return searchOls4So({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'disease_sh_countries') {
+        return searchDiseaseShCountries({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -10996,6 +11128,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'ols4_mondo' ||
       dataSource === 'ols4_ordo' ||
       dataSource === 'orphadata_cid' ||
+      dataSource === 'opencitations_index' ||
+      dataSource === 'dicionario_aberto_suffix' ||
+      dataSource === 'freedict_en' ||
+      dataSource === 'freedict_es' ||
+      dataSource === 'datamuse_lexicon' ||
+      dataSource === 'mygene_info' ||
+      dataSource === 'open_targets_targets' ||
+      dataSource === 'open_targets_drugs' ||
+      dataSource === 'ols4_ncit' ||
+      dataSource === 'ols4_hp' ||
+      dataSource === 'ols4_so' ||
+      dataSource === 'disease_sh_countries' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -12158,6 +12302,18 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'ols4_mondo', label: 'Mondo Disease Ontology (MONDO)', icon: Globe },
                 { id: 'ols4_ordo', label: 'Orphanet Rare Disease (ORDO)', icon: Globe },
                 { id: 'orphadata_cid', label: 'Orphadata — Doenças Raras & CID', icon: Globe },
+                { id: 'opencitations_index', label: 'OpenCitations Index v2 (Citações)', icon: Globe },
+                { id: 'dicionario_aberto_suffix', label: 'Dicionário Aberto (PT) — Sufixo', icon: Globe },
+                { id: 'freedict_en', label: 'Free Dictionary API (Inglês)', icon: Globe },
+                { id: 'freedict_es', label: 'Free Dictionary API (Espanhol)', icon: Globe },
+                { id: 'datamuse_lexicon', label: 'Datamuse — Termos Relacionados', icon: Globe },
+                { id: 'mygene_info', label: 'MyGene.info — Genes', icon: Globe },
+                { id: 'open_targets_targets', label: 'Open Targets — Genes & Alvos', icon: Globe },
+                { id: 'open_targets_drugs', label: 'Open Targets — Fármacos', icon: Globe },
+                { id: 'ols4_ncit', label: 'NCI Thesaurus Ontology (NCIT)', icon: Globe },
+                { id: 'ols4_hp', label: 'Human Phenotype Ontology (HPO)', icon: Globe },
+                { id: 'ols4_so', label: 'Sequence Ontology (SO)', icon: Globe },
+                { id: 'disease_sh_countries', label: 'Disease.sh — COVID-19 por País', icon: Globe },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>
