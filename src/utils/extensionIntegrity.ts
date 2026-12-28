@@ -652,6 +652,20 @@ import {
   searchOls4Hp,
   searchOls4So,
   searchDiseaseShCountries,
+  searchBrasilApiIsbn,
+  searchOpenLibraryIsbn,
+  searchCrossrefIsbn,
+  searchHathiTrustIsbn,
+  searchInventaireIsbn,
+  searchOpenBdIsbn,
+  searchLocBooksIsbn,
+  searchCrossrefIssn,
+  searchCrossrefIssnWorks,
+  searchDoajIssn,
+  searchDoajArticlesIssn,
+  searchHathiTrustIssn,
+  searchNlmCatalogIssn,
+  searchEuropePmcIssn,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -5222,6 +5236,76 @@ function verifySingleExtensionRuntime(
       return typeof searchDiseaseShCountries === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo Disease.sh indisponível' };
+
+    case 'ext_search_brasilapi_isbn':
+      return typeof searchBrasilApiIsbn === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo BrasilAPI ISBN indisponível' };
+
+    case 'ext_search_openlibrary_isbn':
+      return typeof searchOpenLibraryIsbn === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Open Library ISBN indisponível' };
+
+    case 'ext_search_crossref_isbn':
+      return typeof searchCrossrefIsbn === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Crossref ISBN indisponível' };
+
+    case 'ext_search_hathitrust_isbn':
+      return typeof searchHathiTrustIsbn === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HathiTrust ISBN indisponível' };
+
+    case 'ext_search_inventaire_isbn':
+      return typeof searchInventaireIsbn === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Inventaire ISBN indisponível' };
+
+    case 'ext_search_openbd_isbn':
+      return typeof searchOpenBdIsbn === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OpenBD ISBN indisponível' };
+
+    case 'ext_search_loc_books_isbn':
+      return typeof searchLocBooksIsbn === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Library of Congress ISBN indisponível' };
+
+    case 'ext_search_crossref_issn':
+      return typeof searchCrossrefIssn === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Crossref ISSN indisponível' };
+
+    case 'ext_search_crossref_issn_works':
+      return typeof searchCrossrefIssnWorks === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Crossref Works ISSN indisponível' };
+
+    case 'ext_search_doaj_issn':
+      return typeof searchDoajIssn === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DOAJ ISSN indisponível' };
+
+    case 'ext_search_doaj_articles_issn':
+      return typeof searchDoajArticlesIssn === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DOAJ Artigos ISSN indisponível' };
+
+    case 'ext_search_hathitrust_issn':
+      return typeof searchHathiTrustIssn === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HathiTrust ISSN indisponível' };
+
+    case 'ext_search_nlm_catalog_issn':
+      return typeof searchNlmCatalogIssn === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo NLM Catalog ISSN indisponível' };
+
+    case 'ext_search_europepmc_issn':
+      return typeof searchEuropePmcIssn === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC ISSN indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

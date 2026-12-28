@@ -1688,6 +1688,20 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="ols4_hp">Human Phenotype Ontology (HPO)</option>
                 <option value="ols4_so">Sequence Ontology (SO)</option>
                 <option value="disease_sh_countries">Disease.sh — Vigilância Global COVID-19 por País</option>
+                <option value="brasilapi_isbn">BrasilAPI / CBL — Livros por ISBN</option>
+                <option value="openlibrary_isbn">Open Library — Livros por ISBN</option>
+                <option value="crossref_isbn">Crossref Works — Livros & Capítulos por ISBN</option>
+                <option value="hathitrust_isbn">HathiTrust — Acervo Bibliográfico por ISBN</option>
+                <option value="inventaire_isbn">Inventaire — Livros & Edições por ISBN</option>
+                <option value="openbd_isbn">OpenBD (ONIX) — Livros por ISBN</option>
+                <option value="loc_books_isbn">Library of Congress — Livros por ISBN</option>
+                <option value="crossref_issn">Crossref Journals — Periódicos por ISSN</option>
+                <option value="crossref_issn_works">Crossref Works — Artigos por ISSN</option>
+                <option value="doaj_issn">DOAJ — Periódicos Abertos por ISSN</option>
+                <option value="doaj_articles_issn">DOAJ — Artigos por ISSN</option>
+                <option value="hathitrust_issn">HathiTrust — Periódicos & Séries por ISSN</option>
+                <option value="nlm_catalog_issn">NLM Catalog (NCBI) — Periódicos por ISSN</option>
+                <option value="europepmc_issn">Europe PMC — Artigos por ISSN</option>
               </select>
             </div>
 

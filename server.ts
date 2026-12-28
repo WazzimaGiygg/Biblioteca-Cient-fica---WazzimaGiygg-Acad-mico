@@ -21739,6 +21739,732 @@ async function startServer() {
     }
   });
 
+  // Wave 76: Busca por ID de ISBN (livros) e ISSN (periódicos/séries)
+  const BLOCKED_HOST_RE_W76 = /(^|\.)(wikimedia\.org|wikipedia\.org|wiktionary\.org|archive\.org)$/i;
+
+  const normalizeIsbnW76 = (raw: unknown): string | null => {
+    const cleaned = String(raw || '')
+      .trim()
+      .replace(/^isbn[:\s-]*/i, '')
+      .replace(/[\s.-]/g, '')
+      .toUpperCase();
+    if (/^[0-9]{9}[0-9X]$/.test(cleaned)) return cleaned;
+    if (/^(978|979)[0-9]{10}$/.test(cleaned)) return cleaned;
+    return null;
+  };
+
+  const normalizeIssnW76 = (raw: unknown): string | null => {
+    const cleaned = String(raw || '')
+      .trim()
+      .replace(/^issn[:\s-]*/i, '')
+      .replace(/[\s.-]/g, '')
+      .toUpperCase();
+    if (/^[0-9]{7}[0-9X]$/.test(cleaned)) {
+      return `${cleaned.slice(0, 4)}-${cleaned.slice(4)}`;
+    }
+    return null;
+  };
+
+  const safeHttpUrlW76 = (raw: unknown, fallback: string): string => {
+    try {
+      const u = new URL(String(raw || '').trim());
+      if (u.protocol !== 'https:' && u.protocol !== 'http:') return fallback;
+      if (BLOCKED_HOST_RE_W76.test(u.hostname)) return fallback;
+      return u.toString();
+    } catch {
+      return fallback;
+    }
+  };
+
+  const resolveIsbnQueryW76 = (rawQuery: unknown, defaultIsbn: string): { isbn: string | null; skipped: boolean } => {
+    const raw = String(rawQuery || '').trim();
+    if (!raw) return { isbn: defaultIsbn, skipped: false };
+    const isbn = normalizeIsbnW76(raw);
+    if (!isbn) return { isbn: null, skipped: true };
+    return { isbn, skipped: false };
+  };
+
+  const resolveIssnQueryW76 = (rawQuery: unknown, defaultIssn: string): { issn: string | null; skipped: boolean } => {
+    const raw = String(rawQuery || '').trim();
+    if (!raw) return { issn: defaultIssn, skipped: false };
+    const issn = normalizeIssnW76(raw);
+    if (!issn) return { issn: null, skipped: true };
+    return { issn, skipped: false };
+  };
+
+  // 1. BrasilAPI / CBL — Busca de Livros por ISBN
+  app.post('/api/repos/brasilapi_isbn', async (req, res) => {
+    try {
+      const { isbn, skipped } = resolveIsbnQueryW76(req.body?.queryText, '9788545702870');
+      if (skipped || !isbn) return res.json({ totalCount: 0, items: [] });
+      const upstream = await fetch(`https://brasilapi.com.br/api/isbn/v1/${encodeURIComponent(isbn)}`, {
+        signal: AbortSignal.timeout(12000),
+        headers: { Accept: 'application/json', 'User-Agent': 'AcervoAcademico/1.0' },
+      });
+      if (upstream.status === 404) return res.json({ totalCount: 0, items: [] });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `BrasilAPI ISBN retornou HTTP ${upstream.status}` });
+      }
+      const b: any = await upstream.json();
+      if (!b || !b.title) return res.json({ totalCount: 0, items: [] });
+      const authors = Array.isArray(b.authors) ? b.authors.map((a: any) => stripEmailsW69(a)).filter(Boolean) : [];
+      const subjects = Array.isArray(b.subjects) ? b.subjects.map((s: any) => stripEmailsW69(s)).filter(Boolean) : [];
+      const title = stripEmailsW69(`${b.title}${b.subtitle ? `: ${b.subtitle}` : ''}`);
+      const publisher = stripEmailsW69(b.publisher || '');
+      const year = String(b.year || '');
+      const pages = b.page_count ? `${b.page_count} págs.` : '';
+      const synopsis = stripEmailsW69(b.synopsis || '');
+      const summary = [
+        `ISBN: ${b.isbn || isbn}`,
+        publisher ? `Editora: ${publisher}` : '',
+        year ? `Ano: ${year}` : '',
+        pages,
+        b.location ? `Local: ${stripEmailsW69(b.location)}` : '',
+        synopsis,
+      ].filter(Boolean).join(' · ');
+      res.json({
+        totalCount: 1,
+        items: [{
+          id: `brasilapi_isbn_${isbn}`,
+          title,
+          summary,
+          authors: authors.length ? authors : ['Autor não informado'],
+          published: year ? `${year}-01-01` : '',
+          landingUrl: safeHttpUrlW76(`https://brasilapi.com.br/api/isbn/v1/${encodeURIComponent(isbn)}`, 'https://brasilapi.com.br/'),
+          keywords: ['ISBN', 'Livro', 'CBL', ...subjects].slice(0, 12),
+          journal: publisher || 'BrasilAPI / CBL (ISBN)',
+        }],
+      });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar BrasilAPI ISBN.' });
+    }
+  });
+
+  // 2. Open Library — Busca de Livros por ISBN
+  app.post('/api/repos/openlibrary_isbn', async (req, res) => {
+    try {
+      const { isbn, skipped } = resolveIsbnQueryW76(req.body?.queryText, '9780140328721');
+      if (skipped || !isbn) return res.json({ totalCount: 0, items: [] });
+      const url = `https://openlibrary.org/api/books?bibkeys=ISBN:${encodeURIComponent(isbn)}&format=json&jscmd=data`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(12000),
+        headers: { Accept: 'application/json', 'User-Agent': 'AcervoAcademico/1.0' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `Open Library ISBN retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const rec = data?.[`ISBN:${isbn}`];
+      if (!rec) return res.json({ totalCount: 0, items: [] });
+      const authors = Array.isArray(rec.authors) ? rec.authors.map((a: any) => stripEmailsW69(a?.name || '')).filter(Boolean) : [];
+      const publishers = Array.isArray(rec.publishers) ? rec.publishers.map((p: any) => stripEmailsW69(p?.name || '')).filter(Boolean) : [];
+      const subjects = Array.isArray(rec.subjects) ? rec.subjects.map((s: any) => stripEmailsW69(s?.name || '')).filter(Boolean) : [];
+      const title = stripEmailsW69(`${rec.title || isbn}${rec.subtitle ? `: ${rec.subtitle}` : ''}`);
+      const pubDate = stripEmailsW69(rec.publish_date || '');
+      const pages = rec.number_of_pages ? `${rec.number_of_pages} págs.` : '';
+      const summary = [
+        `ISBN: ${isbn}`,
+        publishers.length ? `Editora: ${publishers.join(', ')}` : '',
+        pubDate ? `Publicação: ${pubDate}` : '',
+        pages,
+        subjects.length ? `Assuntos: ${subjects.slice(0, 5).join(', ')}` : '',
+      ].filter(Boolean).join(' · ');
+      res.json({
+        totalCount: 1,
+        items: [{
+          id: `openlibrary_isbn_${isbn}`,
+          title,
+          summary,
+          authors: authors.length ? authors : ['Open Library'],
+          published: /^\d{4}/.test(pubDate) ? `${pubDate.slice(0, 4)}-01-01` : '',
+          landingUrl: safeHttpUrlW76(rec.url, `https://openlibrary.org/isbn/${encodeURIComponent(isbn)}`),
+          keywords: ['ISBN', 'Livro', 'Open Library', ...subjects.slice(0, 6)],
+          journal: publishers[0] || 'Open Library (ISBN)',
+        }],
+      });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Open Library por ISBN.' });
+    }
+  });
+
+  // 3. Crossref Works — Livros & Capítulos por ISBN
+  app.post('/api/repos/crossref_isbn', async (req, res) => {
+    try {
+      const { isbn, skipped } = resolveIsbnQueryW76(req.body?.queryText, '9780198526636');
+      if (skipped || !isbn) return res.json({ totalCount: 0, items: [] });
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 12));
+      const offset = (page - 1) * perPage;
+      const url = `https://api.crossref.org/works?filter=isbn:${encodeURIComponent(isbn)}&rows=${perPage}&offset=${offset}`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(15000),
+        headers: { Accept: 'application/json', 'User-Agent': 'AcervoAcademico/1.0' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `Crossref ISBN retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const rawItems: any[] = Array.isArray(data?.message?.items) ? data.message.items : [];
+      const totalCount = Number(data?.message?.['total-results'] || rawItems.length);
+      const items = rawItems.map((it, idx) => {
+        const doi = stripEmailsW69(it?.DOI || '');
+        const title = stripEmailsW69(Array.isArray(it?.title) ? it.title[0] : (it?.title || `Obra ISBN ${isbn}`));
+        const authors = Array.isArray(it?.author)
+          ? it.author.map((a: any) => stripEmailsW69(`${a?.given || ''} ${a?.family || ''}`.trim())).filter(Boolean)
+          : [];
+        const yearParts = it?.issued?.['date-parts']?.[0] || it?.published?.['date-parts']?.[0] || [];
+        const published = yearParts.length ? `${yearParts[0]}-${String(yearParts[1] || 1).padStart(2, '0')}-${String(yearParts[2] || 1).padStart(2, '0')}` : '';
+        const container = stripEmailsW69(Array.isArray(it?.['container-title']) ? it['container-title'][0] : (it?.publisher || 'Crossref'));
+        const summary = [
+          `ISBN: ${isbn}`,
+          doi ? `DOI: ${doi}` : '',
+          it?.type ? `Tipo: ${stripEmailsW69(it.type)}` : '',
+          it?.publisher ? `Editora: ${stripEmailsW69(it.publisher)}` : '',
+          it?.page ? `Páginas: ${stripEmailsW69(it.page)}` : '',
+        ].filter(Boolean).join(' · ');
+        return {
+          id: `crossref_isbn_${doi || `${isbn}_${offset + idx}`}`.replace(/[^a-zA-Z0-9_.-]/g, '_'),
+          title,
+          summary,
+          authors: authors.length ? authors : ['Crossref'],
+          published,
+          doi: doi || undefined,
+          landingUrl: doi ? `https://doi.org/${encodeURIComponent(doi)}` : safeHttpUrlW76(it?.URL, 'https://search.crossref.org/'),
+          keywords: ['ISBN', 'Livro', 'Crossref', it?.type ? stripEmailsW69(it.type) : ''].filter(Boolean),
+          journal: container || 'Crossref Works (ISBN)',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Crossref por ISBN.' });
+    }
+  });
+
+  // 4. HathiTrust — Acervo Bibliográfico por ISBN
+  app.post('/api/repos/hathitrust_isbn', async (req, res) => {
+    try {
+      const { isbn, skipped } = resolveIsbnQueryW76(req.body?.queryText, '0201633612');
+      if (skipped || !isbn) return res.json({ totalCount: 0, items: [] });
+      const url = `https://catalog.hathitrust.org/api/volumes/brief/isbn/${encodeURIComponent(isbn)}.json`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(12000),
+        headers: { Accept: 'application/json', 'User-Agent': 'AcervoAcademico/1.0' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `HathiTrust ISBN retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const records = data?.records && typeof data.records === 'object' ? Object.entries(data.records) : [];
+      const htItems: any[] = Array.isArray(data?.items) ? data.items : [];
+      const items = records.map(([recId, rec]: [string, any]) => {
+        const title = stripEmailsW69(Array.isArray(rec?.titles) && rec.titles[0] ? rec.titles[0] : `Registro ${recId}`);
+        const isbns = Array.isArray(rec?.isbns) ? rec.isbns.slice(0, 4).join(', ') : isbn;
+        const pubDates = Array.isArray(rec?.publishDates) ? rec.publishDates.filter(Boolean) : [];
+        const matchedCount = htItems.filter((it) => String(it?.fromRecord) === String(recId)).length;
+        const summary = [
+          `ISBN: ${isbns || isbn}`,
+          pubDates.length ? `Datas: ${pubDates.slice(0, 3).join(', ')}` : '',
+          `Volumes digitalizados: ${matchedCount}`,
+        ].filter(Boolean).join(' · ');
+        return {
+          id: `hathitrust_isbn_${String(recId).replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title,
+          summary,
+          authors: ['HathiTrust Digital Library'],
+          published: pubDates[0] && /^\d{4}/.test(String(pubDates[0])) ? `${String(pubDates[0]).slice(0, 4)}-01-01` : '',
+          landingUrl: safeHttpUrlW76(rec?.recordURL, `https://catalog.hathitrust.org/Record/${encodeURIComponent(recId)}`),
+          keywords: ['ISBN', 'Livro', 'HathiTrust', 'Catálogo'],
+          journal: 'HathiTrust Digital Library',
+        };
+      });
+      res.json({ totalCount: items.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar HathiTrust por ISBN.' });
+    }
+  });
+
+  // 5. Inventaire — Livros & Edições por ISBN
+  app.post('/api/repos/inventaire_isbn', async (req, res) => {
+    try {
+      const { isbn, skipped } = resolveIsbnQueryW76(req.body?.queryText, '9780140328721');
+      if (skipped || !isbn) return res.json({ totalCount: 0, items: [] });
+      const url = `https://inventaire.io/api/entities?action=by-uris&uris=isbn:${encodeURIComponent(isbn)}`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(12000),
+        headers: { Accept: 'application/json', 'User-Agent': 'AcervoAcademico/1.0' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `Inventaire ISBN retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const entities = data?.entities && typeof data.entities === 'object' ? Object.values(data.entities) : [];
+      const items = (entities as any[]).filter((e) => e && typeof e === 'object').map((e, idx) => {
+        const claims = e.claims || {};
+        const title = stripEmailsW69(claims['wdt:P1476']?.[0] || e.labels?.pt || e.labels?.en || e.labels?.fr || `Edição ISBN ${isbn}`);
+        const subtitle = stripEmailsW69(claims['wdt:P1680']?.[0] || '');
+        const pubDate = stripEmailsW69(claims['wdt:P577']?.[0] || '');
+        const pages = claims['wdt:P1104']?.[0] ? `${claims['wdt:P1104'][0]} págs.` : '';
+        const isbn13 = claims['wdt:P212']?.[0] || isbn;
+        const uri = String(e.uri || `isbn:${isbn}`);
+        const summary = [
+          `ISBN-13: ${isbn13}`,
+          subtitle ? `Subtítulo: ${subtitle}` : '',
+          pubDate ? `Publicação: ${pubDate}` : '',
+          pages,
+        ].filter(Boolean).join(' · ');
+        return {
+          id: `inventaire_isbn_${String(e._id || idx).replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title: subtitle ? `${title}: ${subtitle}` : title,
+          summary,
+          authors: ['Inventaire Open Book Graph'],
+          published: /^\d{4}/.test(pubDate) ? (pubDate.length >= 10 ? pubDate.slice(0, 10) : `${pubDate.slice(0, 4)}-01-01`) : '',
+          landingUrl: safeHttpUrlW76(`https://inventaire.io/entity/${encodeURIComponent(uri)}`, 'https://inventaire.io/'),
+          keywords: ['ISBN', 'Livro', 'Inventaire', 'Dados Abertos'],
+          journal: 'Inventaire (ISBN)',
+        };
+      });
+      res.json({ totalCount: items.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Inventaire por ISBN.' });
+    }
+  });
+
+  // 6. OpenBD (ONIX) — Livros & Capas por ISBN
+  app.post('/api/repos/openbd_isbn', async (req, res) => {
+    try {
+      const { isbn, skipped } = resolveIsbnQueryW76(req.body?.queryText, '9784780802047');
+      if (skipped || !isbn) return res.json({ totalCount: 0, items: [] });
+      const url = `https://api.openbd.jp/v1/get?isbn=${encodeURIComponent(isbn)}`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(12000),
+        headers: { Accept: 'application/json', 'User-Agent': 'AcervoAcademico/1.0' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `OpenBD retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const arr = Array.isArray(data) ? data.filter(Boolean) : [];
+      const items = arr.map((entry: any, idx: number) => {
+        const s = entry?.summary || {};
+        const title = stripEmailsW69(s.title || `Livro ISBN ${isbn}`);
+        const publisher = stripEmailsW69(s.publisher || 'OpenBD');
+        const pubdate = String(s.pubdate || '');
+        const author = stripEmailsW69(s.author || '');
+        const series = stripEmailsW69(s.series || '');
+        const textItems = Array.isArray(entry?.onix?.CollateralDetail?.TextContent)
+          ? entry.onix.CollateralDetail.TextContent.map((t: any) => stripEmailsW69(t?.Text || '')).filter(Boolean)
+          : [];
+        const formattedDate = /^\d{8}$/.test(pubdate)
+          ? `${pubdate.slice(0, 4)}-${pubdate.slice(4, 6)}-${pubdate.slice(6, 8)}`
+          : /^\d{4}/.test(pubdate) ? `${pubdate.slice(0, 4)}-01-01` : '';
+        const summary = [
+          `ISBN: ${stripEmailsW69(s.isbn || isbn)}`,
+          publisher ? `Editora: ${publisher}` : '',
+          series ? `Série: ${series}` : '',
+          formattedDate ? `Publicação: ${formattedDate}` : '',
+          textItems[0] ? textItems[0].slice(0, 320) : '',
+        ].filter(Boolean).join(' · ');
+        return {
+          id: `openbd_isbn_${String(s.isbn || `${isbn}_${idx}`).replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title,
+          summary,
+          authors: author ? author.split(/[,、;]/).map((a: string) => a.trim()).filter(Boolean) : ['OpenBD'],
+          published: formattedDate,
+          landingUrl: safeHttpUrlW76(`https://openbd.jp/`, 'https://openbd.jp/'),
+          keywords: ['ISBN', 'Livro', 'ONIX', 'OpenBD'],
+          journal: publisher || 'OpenBD (ONIX ISBN)',
+        };
+      });
+      res.json({ totalCount: items.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar OpenBD por ISBN.' });
+    }
+  });
+
+  // 7. Library of Congress (SRU) — Livros por ISBN
+  app.post('/api/repos/loc_books_isbn', async (req, res) => {
+    try {
+      const { isbn, skipped } = resolveIsbnQueryW76(req.body?.queryText, '0201633612');
+      if (skipped || !isbn) return res.json({ totalCount: 0, items: [] });
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 12));
+      const url = `https://lx2.loc.gov/sru/lcdb?version=1.1&operation=searchRetrieve&query=bath.isbn%3D${encodeURIComponent(isbn)}&maximumRecords=${perPage}&recordSchema=dc`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(15000),
+        headers: { Accept: 'application/xml, text/xml', 'User-Agent': 'AcervoAcademico/1.0' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `Library of Congress SRU retornou HTTP ${upstream.status}` });
+      }
+      const xml = await upstream.text();
+      const numMatch = xml.match(/<zs:numberOfRecords>\s*(\d+)\s*<\/zs:numberOfRecords>/i);
+      const totalCount = numMatch ? Number(numMatch[1]) : 0;
+      const recordBlocks = [...xml.matchAll(/<srw_dc:dc\b[^>]*>([\s\S]*?)<\/srw_dc:dc>/gi)].map((m) => m[1]);
+      const getAllTags = (block: string, tag: string): string[] => {
+        const re = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, 'gi');
+        return [...block.matchAll(re)].map((m) => stripEmailsW69(stripTagsW74(m[1]).trim())).filter(Boolean);
+      };
+      const items = recordBlocks.slice(0, perPage).map((block, idx) => {
+        const title = (getAllTags(block, 'title')[0] || `Livro ISBN ${isbn}`).replace(/\s*\/\s*$/, '').trim();
+        const authors = getAllTags(block, 'creator');
+        const publishers = getAllTags(block, 'publisher');
+        const dates = getAllTags(block, 'date');
+        const descs = getAllTags(block, 'description');
+        const subjects = getAllTags(block, 'subject').slice(0, 6);
+        const ids = getAllTags(block, 'identifier');
+        const yrMatch = (dates[0] || '').match(/(\d{4})/);
+        const published = yrMatch ? `${yrMatch[1]}-01-01` : '';
+        const summary = [
+          ids.length ? ids.slice(0, 3).join(', ') : `ISBN: ${isbn}`,
+          publishers[0] ? `Editora: ${publishers[0].replace(/,\s*$/, '')}` : '',
+          dates[0] ? `Data: ${dates[0]}` : '',
+          descs[0] ? descs[0].slice(0, 320) : '',
+        ].filter(Boolean).join(' · ');
+        return {
+          id: `loc_isbn_${isbn}_${idx}`.replace(/[^a-zA-Z0-9_-]/g, '_'),
+          title,
+          summary,
+          authors: authors.length ? authors : ['Library of Congress'],
+          published,
+          landingUrl: `https://catalog.loc.gov/vwebv/search?searchArg=${encodeURIComponent(isbn)}&searchCode=ISBN&searchType=1`,
+          keywords: ['ISBN', 'Livro', 'Library of Congress', ...subjects],
+          journal: publishers[0] ? publishers[0].replace(/,\s*$/, '') : 'Library of Congress (SRU)',
+        };
+      });
+      res.json({ totalCount: totalCount || items.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Library of Congress por ISBN.' });
+    }
+  });
+
+  // 8. Crossref Journals — Metadados de Periódico por ISSN
+  app.post('/api/repos/crossref_issn', async (req, res) => {
+    try {
+      const { issn, skipped } = resolveIssnQueryW76(req.body?.queryText, '0028-0836');
+      if (skipped || !issn) return res.json({ totalCount: 0, items: [] });
+      const upstream = await fetch(`https://api.crossref.org/journals/${encodeURIComponent(issn)}`, {
+        signal: AbortSignal.timeout(25000),
+        headers: { Accept: 'application/json', 'User-Agent': 'AcervoAcademico/1.0' },
+      });
+      if (upstream.status === 404) return res.json({ totalCount: 0, items: [] });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `Crossref ISSN retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const j = data?.message;
+      if (!j || !j.title) return res.json({ totalCount: 0, items: [] });
+      const issns: string[] = Array.isArray(j.ISSN) ? j.ISSN : [issn];
+      const subjects: string[] = Array.isArray(j.subjects)
+        ? j.subjects.map((s: any) => stripEmailsW69(s?.name || '')).filter(Boolean).slice(0, 6)
+        : [];
+      const totalDois = Number(j.counts?.['total-dois'] || 0);
+      const currentDois = Number(j.counts?.['current-dois'] || 0);
+      const publisher = stripEmailsW69(j.publisher || 'Crossref');
+      const summary = [
+        `ISSN: ${issns.join(', ')}`,
+        `Editora: ${publisher}`,
+        totalDois ? `DOIs registrados: ${totalDois.toLocaleString('pt-BR')}` : '',
+        currentDois ? `DOIs recentes: ${currentDois.toLocaleString('pt-BR')}` : '',
+        subjects.length ? `Áreas: ${subjects.join(', ')}` : '',
+      ].filter(Boolean).join(' · ');
+      res.json({
+        totalCount: 1,
+        items: [{
+          id: `crossref_issn_${issn.replace(/[^0-9X]/g, '')}`,
+          title: stripEmailsW69(j.title),
+          summary,
+          authors: [publisher],
+          published: j['last-status-check-time'] ? new Date(Number(j['last-status-check-time'])).toISOString().slice(0, 10) : '',
+          landingUrl: `https://search.crossref.org/search/works?q=${encodeURIComponent(issn)}&from_ui=yes`,
+          keywords: ['ISSN', 'Periódico', 'Crossref', ...subjects],
+          journal: 'Crossref Journals (ISSN)',
+        }],
+      });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Crossref Journals por ISSN.' });
+    }
+  });
+
+  // 9. Crossref Works — Artigos do Periódico por ISSN
+  app.post('/api/repos/crossref_issn_works', async (req, res) => {
+    try {
+      const { issn, skipped } = resolveIssnQueryW76(req.body?.queryText, '0028-0836');
+      if (skipped || !issn) return res.json({ totalCount: 0, items: [] });
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 12));
+      const offset = (page - 1) * perPage;
+      const url = `https://api.crossref.org/journals/${encodeURIComponent(issn)}/works?rows=${perPage}&offset=${offset}`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(25000),
+        headers: { Accept: 'application/json', 'User-Agent': 'AcervoAcademico/1.0' },
+      });
+      if (upstream.status === 404) return res.json({ totalCount: 0, items: [] });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `Crossref ISSN Works retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const rawItems: any[] = Array.isArray(data?.message?.items) ? data.message.items : [];
+      const totalCount = Number(data?.message?.['total-results'] || rawItems.length);
+      const items = rawItems.map((it, idx) => {
+        const doi = stripEmailsW69(it?.DOI || '');
+        const title = stripEmailsW69(Array.isArray(it?.title) ? it.title[0] : (it?.title || `Artigo ISSN ${issn}`));
+        const authors = Array.isArray(it?.author)
+          ? it.author.map((a: any) => stripEmailsW69(`${a?.given || ''} ${a?.family || ''}`.trim())).filter(Boolean)
+          : [];
+        const yearParts = it?.issued?.['date-parts']?.[0] || it?.published?.['date-parts']?.[0] || [];
+        const published = yearParts.length ? `${yearParts[0]}-${String(yearParts[1] || 1).padStart(2, '0')}-${String(yearParts[2] || 1).padStart(2, '0')}` : '';
+        const container = stripEmailsW69(Array.isArray(it?.['container-title']) ? it['container-title'][0] : (it?.publisher || `ISSN ${issn}`));
+        return {
+          id: `crossref_issn_work_${doi || `${issn}_${offset + idx}`}`.replace(/[^a-zA-Z0-9_.-]/g, '_'),
+          title,
+          summary: [`ISSN: ${issn}`, doi ? `DOI: ${doi}` : '', container ? `Periódico: ${container}` : '', it?.volume ? `Vol. ${it.volume}` : ''].filter(Boolean).join(' · '),
+          authors: authors.length ? authors : ['Crossref'],
+          published,
+          doi: doi || undefined,
+          landingUrl: doi ? `https://doi.org/${encodeURIComponent(doi)}` : safeHttpUrlW76(it?.URL, 'https://search.crossref.org/'),
+          keywords: ['ISSN', 'Artigo', 'Periódico', 'Crossref'],
+          journal: container,
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar artigos na Crossref por ISSN.' });
+    }
+  });
+
+  // 10. DOAJ — Periódicos de Acesso Aberto por ISSN
+  app.post('/api/repos/doaj_issn', async (req, res) => {
+    try {
+      const { issn, skipped } = resolveIssnQueryW76(req.body?.queryText, '1545-7885');
+      if (skipped || !issn) return res.json({ totalCount: 0, items: [] });
+      const url = `https://doaj.org/api/search/journals/issn%3A${encodeURIComponent(issn)}?pageSize=5`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(30000),
+        headers: { Accept: 'application/json', 'User-Agent': 'AcervoAcademico/1.0' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `DOAJ ISSN retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const results: any[] = Array.isArray(data?.results) ? data.results : [];
+      const items = results.map((r, idx) => {
+        const b = r?.bibjson || {};
+        const title = stripEmailsW69(b.title || `Periódico ISSN ${issn}`);
+        const pubName = stripEmailsW69(b.publisher?.name || 'DOAJ');
+        const country = stripEmailsW69(b.publisher?.country || '');
+        const eissn = b.eissn || '';
+        const pissn = b.pissn || '';
+        const allIssn = [eissn, pissn].filter(Boolean).join(', ') || issn;
+        const subjects = Array.isArray(b.subject)
+          ? b.subject.map((s: any) => stripEmailsW69(s?.term || '')).filter(Boolean).slice(0, 6)
+          : [];
+        const links = Array.isArray(b.link) ? b.link : [];
+        const home = links.find((l: any) => l?.type === 'homepage')?.url;
+        return {
+          id: `doaj_issn_${String(r?.id || `${issn}_${idx}`).replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title,
+          summary: [`ISSN: ${allIssn}`, `Editora: ${pubName}`, country ? `País: ${country}` : '', 'Acesso Aberto (DOAJ)'].filter(Boolean).join(' · '),
+          authors: [pubName],
+          published: r?.last_updated ? String(r.last_updated).slice(0, 10) : '',
+          landingUrl: safeHttpUrlW76(home, `https://doaj.org/toc/${encodeURIComponent(eissn || pissn || issn)}`),
+          keywords: ['ISSN', 'Periódico', 'Acesso Aberto', 'DOAJ', ...subjects],
+          journal: 'DOAJ — Periódicos (ISSN)',
+        };
+      });
+      res.json({ totalCount: Number(data?.total || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar DOAJ por ISSN.' });
+    }
+  });
+
+  // 11. DOAJ — Artigos de Periódico por ISSN
+  app.post('/api/repos/doaj_articles_issn', async (req, res) => {
+    try {
+      const { issn, skipped } = resolveIssnQueryW76(req.body?.queryText, '1545-7885');
+      if (skipped || !issn) return res.json({ totalCount: 0, items: [] });
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 12));
+      const url = `https://doaj.org/api/search/articles/bibjson.journal.issns%3A${encodeURIComponent(issn)}?page=${page}&pageSize=${perPage}`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(30000),
+        headers: { Accept: 'application/json', 'User-Agent': 'AcervoAcademico/1.0' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `DOAJ Artigos ISSN retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const results: any[] = Array.isArray(data?.results) ? data.results : [];
+      const items = results.map((r, idx) => {
+        const b = r?.bibjson || {};
+        const title = stripEmailsW69(b.title || `Artigo ISSN ${issn}`);
+        const authors = Array.isArray(b.author) ? b.author.map((a: any) => stripEmailsW69(a?.name || '')).filter(Boolean) : [];
+        const doi = Array.isArray(b.identifier) ? b.identifier.find((id: any) => id?.type === 'doi')?.id : undefined;
+        const fulltext = Array.isArray(b.link) ? b.link.find((l: any) => l?.type === 'fulltext')?.url : undefined;
+        const journalTitle = stripEmailsW69(b.journal?.title || `ISSN ${issn}`);
+        const abs = stripEmailsW69(b.abstract || '').slice(0, 320);
+        const year = String(b.year || '');
+        return {
+          id: `doaj_art_issn_${String(r?.id || `${issn}_${idx}`).replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title,
+          summary: [`ISSN: ${issn}`, `Periódico: ${journalTitle}`, abs].filter(Boolean).join(' · '),
+          authors: authors.length ? authors : ['DOAJ'],
+          published: /^\d{4}$/.test(year) ? `${year}-01-01` : '',
+          doi: doi || undefined,
+          landingUrl: safeHttpUrlW76(fulltext || (doi ? `https://doi.org/${encodeURIComponent(doi)}` : ''), `https://doaj.org/toc/${encodeURIComponent(issn)}`),
+          keywords: ['ISSN', 'Artigo', 'Acesso Aberto', 'DOAJ', ...(Array.isArray(b.keywords) ? b.keywords.slice(0, 5).map((k: any) => stripEmailsW69(k)) : [])],
+          journal: journalTitle,
+        };
+      });
+      res.json({ totalCount: Number(data?.total || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar artigos no DOAJ por ISSN.' });
+    }
+  });
+
+  // 12. HathiTrust — Periódicos & Séries por ISSN
+  app.post('/api/repos/hathitrust_issn', async (req, res) => {
+    try {
+      const { issn, skipped } = resolveIssnQueryW76(req.body?.queryText, '0028-0836');
+      if (skipped || !issn) return res.json({ totalCount: 0, items: [] });
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 12));
+      const url = `https://catalog.hathitrust.org/api/volumes/brief/issn/${encodeURIComponent(issn)}.json`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(15000),
+        headers: { Accept: 'application/json', 'User-Agent': 'AcervoAcademico/1.0' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `HathiTrust ISSN retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const records = data?.records && typeof data.records === 'object' ? Object.entries(data.records) : [];
+      const htItems: any[] = Array.isArray(data?.items) ? data.items : [];
+      const items = records.slice(0, perPage).map(([recId, rec]: [string, any]) => {
+        const title = stripEmailsW69(Array.isArray(rec?.titles) && rec.titles[0] ? rec.titles[0] : `Periódico ${recId}`);
+        const issns = Array.isArray(rec?.issns) ? rec.issns.slice(0, 4).join(', ') : issn;
+        const pubDates = Array.isArray(rec?.publishDates) ? rec.publishDates.filter(Boolean) : [];
+        const matchedCount = htItems.filter((it) => String(it?.fromRecord) === String(recId)).length;
+        return {
+          id: `hathitrust_issn_${String(recId).replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title,
+          summary: [`ISSN: ${issns || issn}`, pubDates.length ? `Datas: ${pubDates.slice(0, 3).join(', ')}` : '', `Volumes: ${matchedCount}`].filter(Boolean).join(' · '),
+          authors: ['HathiTrust Digital Library'],
+          published: pubDates[0] && /^\d{4}/.test(String(pubDates[0])) ? `${String(pubDates[0]).slice(0, 4)}-01-01` : '',
+          landingUrl: safeHttpUrlW76(rec?.recordURL, `https://catalog.hathitrust.org/Record/${encodeURIComponent(recId)}`),
+          keywords: ['ISSN', 'Periódico', 'HathiTrust', 'Série'],
+          journal: 'HathiTrust Digital Library',
+        };
+      });
+      res.json({ totalCount: records.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar HathiTrust por ISSN.' });
+    }
+  });
+
+  // 13. NLM Catalog (NCBI) — Periódicos por ISSN
+  app.post('/api/repos/nlm_catalog_issn', async (req, res) => {
+    try {
+      const { issn, skipped } = resolveIssnQueryW76(req.body?.queryText, '0028-0836');
+      if (skipped || !issn) return res.json({ totalCount: 0, items: [] });
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 12));
+      const searchUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=nlmcatalog&term=${encodeURIComponent(issn)}[ISSN]&retmode=json&retmax=${perPage}`;
+      const searchRes = await fetch(searchUrl, {
+        signal: AbortSignal.timeout(12000),
+        headers: { Accept: 'application/json', 'User-Agent': 'AcervoAcademico/1.0' },
+      });
+      if (!searchRes.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `NLM Catalog retornou HTTP ${searchRes.status}` });
+      }
+      const searchData: any = await searchRes.json();
+      const idList: string[] = Array.isArray(searchData?.esearchresult?.idlist) ? searchData.esearchresult.idlist : [];
+      const totalCount = Number(searchData?.esearchresult?.count || idList.length);
+      if (!idList.length) return res.json({ totalCount: 0, items: [] });
+      const sumUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=nlmcatalog&id=${encodeURIComponent(idList.join(','))}&retmode=json`;
+      const sumRes = await fetch(sumUrl, {
+        signal: AbortSignal.timeout(12000),
+        headers: { Accept: 'application/json', 'User-Agent': 'AcervoAcademico/1.0' },
+      });
+      if (!sumRes.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `NLM Catalog summary retornou HTTP ${sumRes.status}` });
+      }
+      const sumData: any = await sumRes.json();
+      const resultObj = sumData?.result || {};
+      const items = idList.map((uid) => {
+        const rec = resultObj[uid] || {};
+        const title = stripEmailsW69(rec?.titlemainlist?.[0]?.title || rec?.medlineta || `NLM ID ${uid}`);
+        const pub = stripEmailsW69(rec?.publicationinfolist?.[0]?.publisher || rec?.imprint || 'NLM Catalog');
+        const country = stripEmailsW69(rec?.publicationinfolist?.[0]?.country || '');
+        const issns = Array.isArray(rec?.issnlist) ? rec.issnlist.map((i: any) => i?.issn).filter(Boolean).join(', ') : issn;
+        const startYr = rec?.publicationinfolist?.[0]?.imprint || '';
+        const langs = Array.isArray(rec?.languagelist) ? rec.languagelist.join(', ') : '';
+        return {
+          id: `nlm_catalog_issn_${String(uid).replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title,
+          summary: [
+            `ISSN: ${issns || issn}`,
+            pub ? `Publicação: ${pub}` : '',
+            country ? `País: ${country}` : '',
+            langs ? `Idioma: ${langs}` : '',
+            rec?.medlineta ? `Abrev. MEDLINE: ${stripEmailsW69(rec.medlineta)}` : '',
+          ].filter(Boolean).join(' · '),
+          authors: [pub || 'National Library of Medicine'],
+          published: /^\d{4}/.test(String(startYr)) ? `${String(startYr).slice(0, 4)}-01-01` : '',
+          landingUrl: `https://www.ncbi.nlm.nih.gov/nlmcatalog/${encodeURIComponent(uid)}`,
+          keywords: ['ISSN', 'Periódico', 'NLM Catalog', 'NCBI', 'Biomedicina'],
+          journal: 'NLM Catalog (NCBI)',
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar NLM Catalog por ISSN.' });
+    }
+  });
+
+  // 14. Europe PMC — Artigos de Periódico por ISSN
+  app.post('/api/repos/europepmc_issn', async (req, res) => {
+    try {
+      const { issn, skipped } = resolveIssnQueryW76(req.body?.queryText, '0028-0836');
+      if (skipped || !issn) return res.json({ totalCount: 0, items: [] });
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 12));
+      const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=ISSN:${encodeURIComponent(issn)}&format=json&pageSize=${perPage}&page=${page}`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(15000),
+        headers: { Accept: 'application/json', 'User-Agent': 'AcervoAcademico/1.0' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `Europe PMC ISSN retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const raw: any[] = Array.isArray(data?.resultList?.result) ? data.resultList.result : [];
+      const totalCount = Number(data?.hitCount || raw.length);
+      const items = raw.map((it, idx) => {
+        const title = stripEmailsW69(it?.title || `Artigo ISSN ${issn}`);
+        const authorStr = stripEmailsW69(it?.authorString || '');
+        const authors = authorStr ? authorStr.split(',').map((a: string) => a.trim()).filter(Boolean) : ['Europe PMC'];
+        const doi = stripEmailsW69(it?.doi || '');
+        const pmid = stripEmailsW69(it?.pmid || '');
+        const journalTitle = stripEmailsW69(it?.journalTitle || `ISSN ${issn}`);
+        const src = String(it?.source || 'MED');
+        const id = String(it?.id || `${issn}_${idx}`);
+        return {
+          id: `epmc_issn_${id.replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title,
+          summary: [`ISSN: ${issn}`, `Periódico: ${journalTitle}`, pmid ? `PMID: ${pmid}` : '', doi ? `DOI: ${doi}` : '', it?.pubYear ? `Ano: ${it.pubYear}` : ''].filter(Boolean).join(' · '),
+          authors,
+          published: it?.firstPublicationDate || (it?.pubYear ? `${it.pubYear}-01-01` : ''),
+          doi: doi || undefined,
+          landingUrl: doi
+            ? `https://doi.org/${encodeURIComponent(doi)}`
+            : `https://europepmc.org/article/${encodeURIComponent(src)}/${encodeURIComponent(id)}`,
+          keywords: ['ISSN', 'Artigo', 'Periódico', 'Europe PMC'],
+          journal: journalTitle,
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Europe PMC por ISSN.' });
+    }
+  });
+
   interface RobotsGroup {
     userAgents: string[];
     allow: string[];

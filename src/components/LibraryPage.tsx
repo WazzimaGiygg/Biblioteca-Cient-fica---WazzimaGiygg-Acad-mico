@@ -729,6 +729,20 @@ import {
   searchOls4Hp,
   searchOls4So,
   searchDiseaseShCountries,
+  searchBrasilApiIsbn,
+  searchOpenLibraryIsbn,
+  searchCrossrefIsbn,
+  searchHathiTrustIsbn,
+  searchInventaireIsbn,
+  searchOpenBdIsbn,
+  searchLocBooksIsbn,
+  searchCrossrefIssn,
+  searchCrossrefIssnWorks,
+  searchDoajIssn,
+  searchDoajArticlesIssn,
+  searchHathiTrustIssn,
+  searchNlmCatalogIssn,
+  searchEuropePmcIssn,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -2115,7 +2129,21 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'ols4_ncit' ||
     dataSource === 'ols4_hp' ||
     dataSource === 'ols4_so' ||
-    dataSource === 'disease_sh_countries';
+    dataSource === 'disease_sh_countries' ||
+    dataSource === 'brasilapi_isbn' ||
+    dataSource === 'openlibrary_isbn' ||
+    dataSource === 'crossref_isbn' ||
+    dataSource === 'hathitrust_isbn' ||
+    dataSource === 'inventaire_isbn' ||
+    dataSource === 'openbd_isbn' ||
+    dataSource === 'loc_books_isbn' ||
+    dataSource === 'crossref_issn' ||
+    dataSource === 'crossref_issn_works' ||
+    dataSource === 'doaj_issn' ||
+    dataSource === 'doaj_articles_issn' ||
+    dataSource === 'hathitrust_issn' ||
+    dataSource === 'nlm_catalog_issn' ||
+    dataSource === 'europepmc_issn';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -10014,6 +10042,132 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'brasilapi_isbn') {
+        return searchBrasilApiIsbn({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openlibrary_isbn') {
+        return searchOpenLibraryIsbn({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'crossref_isbn') {
+        return searchCrossrefIsbn({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'hathitrust_isbn') {
+        return searchHathiTrustIsbn({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'inventaire_isbn') {
+        return searchInventaireIsbn({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'openbd_isbn') {
+        return searchOpenBdIsbn({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'loc_books_isbn') {
+        return searchLocBooksIsbn({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'crossref_issn') {
+        return searchCrossrefIssn({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'crossref_issn_works') {
+        return searchCrossrefIssnWorks({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'doaj_issn') {
+        return searchDoajIssn({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'doaj_articles_issn') {
+        return searchDoajArticlesIssn({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'hathitrust_issn') {
+        return searchHathiTrustIssn({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'nlm_catalog_issn') {
+        return searchNlmCatalogIssn({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
+      if (dataSource === 'europepmc_issn') {
+        return searchEuropePmcIssn({
+          queryText: debouncedSearch,
+          scope: searchField,
+          page: targetPage,
+          perPage: ITEMS_PER_PAGE,
+        });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -11140,6 +11294,20 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'ols4_hp' ||
       dataSource === 'ols4_so' ||
       dataSource === 'disease_sh_countries' ||
+      dataSource === 'brasilapi_isbn' ||
+      dataSource === 'openlibrary_isbn' ||
+      dataSource === 'crossref_isbn' ||
+      dataSource === 'hathitrust_isbn' ||
+      dataSource === 'inventaire_isbn' ||
+      dataSource === 'openbd_isbn' ||
+      dataSource === 'loc_books_isbn' ||
+      dataSource === 'crossref_issn' ||
+      dataSource === 'crossref_issn_works' ||
+      dataSource === 'doaj_issn' ||
+      dataSource === 'doaj_articles_issn' ||
+      dataSource === 'hathitrust_issn' ||
+      dataSource === 'nlm_catalog_issn' ||
+      dataSource === 'europepmc_issn' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -12314,6 +12482,20 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'ols4_hp', label: 'Human Phenotype Ontology (HPO)', icon: Globe },
                 { id: 'ols4_so', label: 'Sequence Ontology (SO)', icon: Globe },
                 { id: 'disease_sh_countries', label: 'Disease.sh — COVID-19 por País', icon: Globe },
+                { id: 'brasilapi_isbn', label: 'BrasilAPI / CBL — Livros por ISBN', icon: Globe },
+                { id: 'openlibrary_isbn', label: 'Open Library — Livros por ISBN', icon: Globe },
+                { id: 'crossref_isbn', label: 'Crossref Works — Livros por ISBN', icon: Globe },
+                { id: 'hathitrust_isbn', label: 'HathiTrust — Livros por ISBN', icon: Globe },
+                { id: 'inventaire_isbn', label: 'Inventaire — Livros por ISBN', icon: Globe },
+                { id: 'openbd_isbn', label: 'OpenBD (ONIX) — Livros por ISBN', icon: Globe },
+                { id: 'loc_books_isbn', label: 'Library of Congress — Livros por ISBN', icon: Globe },
+                { id: 'crossref_issn', label: 'Crossref Journals — Periódicos por ISSN', icon: Globe },
+                { id: 'crossref_issn_works', label: 'Crossref Works — Artigos por ISSN', icon: Globe },
+                { id: 'doaj_issn', label: 'DOAJ — Periódicos por ISSN', icon: Globe },
+                { id: 'doaj_articles_issn', label: 'DOAJ — Artigos por ISSN', icon: Globe },
+                { id: 'hathitrust_issn', label: 'HathiTrust — Periódicos por ISSN', icon: Globe },
+                { id: 'nlm_catalog_issn', label: 'NLM Catalog (NCBI) — Periódicos por ISSN', icon: Globe },
+                { id: 'europepmc_issn', label: 'Europe PMC — Artigos por ISSN', icon: Globe },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>

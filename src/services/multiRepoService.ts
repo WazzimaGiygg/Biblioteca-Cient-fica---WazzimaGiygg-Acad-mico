@@ -14774,6 +14774,188 @@ export async function searchDiseaseShCountries(params: RepoSearchParams): Promis
   });
 }
 
+export async function searchBrasilApiIsbn(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/brasilapi_isbn',
+    idPrefix: 'brasilapi_isbn',
+    sourceRepo: 'BrasilAPI / CBL (ISBN)',
+    defaultJournal: 'BrasilAPI / CBL',
+    defaultDesc: 'Metadados oficiais de livros brasileiros por ISBN.',
+    defaultLanguage: 'pt',
+    defaultType: 'book',
+    portalUrlBuilder: () => 'https://brasilapi.com.br/',
+  });
+}
+
+export async function searchOpenLibraryIsbn(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/openlibrary_isbn',
+    idPrefix: 'openlibrary_isbn',
+    sourceRepo: 'Open Library (ISBN)',
+    defaultJournal: 'Open Library',
+    defaultDesc: 'Consulta direta de livros por ISBN-10 ou ISBN-13.',
+    defaultLanguage: 'en',
+    defaultType: 'book',
+    portalUrlBuilder: () => 'https://openlibrary.org/',
+  });
+}
+
+export async function searchCrossrefIsbn(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/crossref_isbn',
+    idPrefix: 'crossref_isbn',
+    sourceRepo: 'Crossref Works (ISBN)',
+    defaultJournal: 'Crossref',
+    defaultDesc: 'Livros e capítulos acadêmicos registrados na Crossref por ISBN.',
+    defaultLanguage: 'en',
+    defaultType: 'book',
+    portalUrlBuilder: () => 'https://search.crossref.org/',
+  });
+}
+
+export async function searchHathiTrustIsbn(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hathitrust_isbn',
+    idPrefix: 'hathitrust_isbn',
+    sourceRepo: 'HathiTrust (ISBN)',
+    defaultJournal: 'HathiTrust Digital Library',
+    defaultDesc: 'Registros bibliográficos digitalizados no HathiTrust por ISBN.',
+    defaultLanguage: 'en',
+    defaultType: 'book',
+    portalUrlBuilder: () => 'https://catalog.hathitrust.org/',
+  });
+}
+
+export async function searchInventaireIsbn(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/inventaire_isbn',
+    idPrefix: 'inventaire_isbn',
+    sourceRepo: 'Inventaire (ISBN)',
+    defaultJournal: 'Inventaire',
+    defaultDesc: 'Grafo aberto de livros e edições indexados por ISBN.',
+    defaultLanguage: 'en',
+    defaultType: 'book',
+    portalUrlBuilder: () => 'https://inventaire.io/',
+  });
+}
+
+export async function searchOpenBdIsbn(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/openbd_isbn',
+    idPrefix: 'openbd_isbn',
+    sourceRepo: 'OpenBD ONIX (ISBN)',
+    defaultJournal: 'OpenBD',
+    defaultDesc: 'Metadados editoriais ONIX para livros por ISBN.',
+    defaultLanguage: 'ja',
+    defaultType: 'book',
+    portalUrlBuilder: () => 'https://openbd.jp/',
+  });
+}
+
+export async function searchLocBooksIsbn(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/loc_books_isbn',
+    idPrefix: 'loc_books_isbn',
+    sourceRepo: 'Library of Congress (ISBN)',
+    defaultJournal: 'Library of Congress',
+    defaultDesc: 'Registros catalográficos de livros da Biblioteca do Congresso por ISBN.',
+    defaultLanguage: 'en',
+    defaultType: 'book',
+    portalUrlBuilder: () => 'https://www.loc.gov/books/',
+  });
+}
+
+export async function searchCrossrefIssn(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/crossref_issn',
+    idPrefix: 'crossref_issn',
+    sourceRepo: 'Crossref Journals (ISSN)',
+    defaultJournal: 'Crossref Journals',
+    defaultDesc: 'Ficha oficial de periódicos científicos por ISSN.',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: () => 'https://search.crossref.org/',
+  });
+}
+
+export async function searchCrossrefIssnWorks(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/crossref_issn_works',
+    idPrefix: 'crossref_issn_works',
+    sourceRepo: 'Crossref Works (ISSN)',
+    defaultJournal: 'Crossref',
+    defaultDesc: 'Artigos científicos de um periódico identificado por ISSN.',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: () => 'https://search.crossref.org/',
+  });
+}
+
+export async function searchDoajIssn(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/doaj_issn',
+    idPrefix: 'doaj_issn',
+    sourceRepo: 'DOAJ Periódicos (ISSN)',
+    defaultJournal: 'DOAJ',
+    defaultDesc: 'Periódicos de acesso aberto localizados por ISSN.',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: () => 'https://doaj.org/',
+  });
+}
+
+export async function searchDoajArticlesIssn(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/doaj_articles_issn',
+    idPrefix: 'doaj_articles_issn',
+    sourceRepo: 'DOAJ Artigos (ISSN)',
+    defaultJournal: 'DOAJ',
+    defaultDesc: 'Artigos de acesso aberto de um periódico por ISSN.',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: () => 'https://doaj.org/',
+  });
+}
+
+export async function searchHathiTrustIssn(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hathitrust_issn',
+    idPrefix: 'hathitrust_issn',
+    sourceRepo: 'HathiTrust (ISSN)',
+    defaultJournal: 'HathiTrust Digital Library',
+    defaultDesc: 'Periódicos e volumes seriados digitalizados por ISSN.',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: () => 'https://catalog.hathitrust.org/',
+  });
+}
+
+export async function searchNlmCatalogIssn(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/nlm_catalog_issn',
+    idPrefix: 'nlm_catalog_issn',
+    sourceRepo: 'NLM Catalog NCBI (ISSN)',
+    defaultJournal: 'NLM Catalog',
+    defaultDesc: 'Periódicos biomédicos da National Library of Medicine por ISSN.',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: () => 'https://www.ncbi.nlm.nih.gov/nlmcatalog/',
+  });
+}
+
+export async function searchEuropePmcIssn(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/europepmc_issn',
+    idPrefix: 'europepmc_issn',
+    sourceRepo: 'Europe PMC (ISSN)',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Artigos biomédicos de um periódico específico por ISSN.',
+    defaultLanguage: 'en',
+    defaultType: 'article',
+    portalUrlBuilder: () => 'https://europepmc.org/',
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -18235,6 +18417,62 @@ export async function searchAllActiveReposStreaming(
     disease_sh_countries: {
       label: 'Disease.sh (COVID-19)',
       fn: () => searchDiseaseShCountries({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    brasilapi_isbn: {
+      label: 'BrasilAPI / CBL (ISBN)',
+      fn: () => searchBrasilApiIsbn({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    openlibrary_isbn: {
+      label: 'Open Library (ISBN)',
+      fn: () => searchOpenLibraryIsbn({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    crossref_isbn: {
+      label: 'Crossref Works (ISBN)',
+      fn: () => searchCrossrefIsbn({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hathitrust_isbn: {
+      label: 'HathiTrust (ISBN)',
+      fn: () => searchHathiTrustIsbn({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    inventaire_isbn: {
+      label: 'Inventaire (ISBN)',
+      fn: () => searchInventaireIsbn({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    openbd_isbn: {
+      label: 'OpenBD ONIX (ISBN)',
+      fn: () => searchOpenBdIsbn({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    loc_books_isbn: {
+      label: 'Library of Congress (ISBN)',
+      fn: () => searchLocBooksIsbn({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    crossref_issn: {
+      label: 'Crossref Journals (ISSN)',
+      fn: () => searchCrossrefIssn({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    crossref_issn_works: {
+      label: 'Crossref Works (ISSN)',
+      fn: () => searchCrossrefIssnWorks({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    doaj_issn: {
+      label: 'DOAJ Periódicos (ISSN)',
+      fn: () => searchDoajIssn({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    doaj_articles_issn: {
+      label: 'DOAJ Artigos (ISSN)',
+      fn: () => searchDoajArticlesIssn({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hathitrust_issn: {
+      label: 'HathiTrust (ISSN)',
+      fn: () => searchHathiTrustIssn({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    nlm_catalog_issn: {
+      label: 'NLM Catalog NCBI (ISSN)',
+      fn: () => searchNlmCatalogIssn({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    europepmc_issn: {
+      label: 'Europe PMC (ISSN)',
+      fn: () => searchEuropePmcIssn({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 

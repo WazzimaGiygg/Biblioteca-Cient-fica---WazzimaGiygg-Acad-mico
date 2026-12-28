@@ -882,7 +882,21 @@ export type DataSourceMode =
   | 'ols4_ncit'
   | 'ols4_hp'
   | 'ols4_so'
-  | 'disease_sh_countries';
+  | 'disease_sh_countries'
+  | 'brasilapi_isbn'
+  | 'openlibrary_isbn'
+  | 'crossref_isbn'
+  | 'hathitrust_isbn'
+  | 'inventaire_isbn'
+  | 'openbd_isbn'
+  | 'loc_books_isbn'
+  | 'crossref_issn'
+  | 'crossref_issn_works'
+  | 'doaj_issn'
+  | 'doaj_articles_issn'
+  | 'hathitrust_issn'
+  | 'nlm_catalog_issn'
+  | 'europepmc_issn';
 
 export type AppRoute =
   | { page: 'home'; initialQuery?: string }

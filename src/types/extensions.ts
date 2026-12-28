@@ -873,6 +873,20 @@ export type ExtensionId =
   | 'ext_search_ols4_hp'
   | 'ext_search_ols4_so'
   | 'ext_search_disease_sh_countries'
+  | 'ext_search_brasilapi_isbn'
+  | 'ext_search_openlibrary_isbn'
+  | 'ext_search_crossref_isbn'
+  | 'ext_search_hathitrust_isbn'
+  | 'ext_search_inventaire_isbn'
+  | 'ext_search_openbd_isbn'
+  | 'ext_search_loc_books_isbn'
+  | 'ext_search_crossref_issn'
+  | 'ext_search_crossref_issn_works'
+  | 'ext_search_doaj_issn'
+  | 'ext_search_doaj_articles_issn'
+  | 'ext_search_hathitrust_issn'
+  | 'ext_search_nlm_catalog_issn'
+  | 'ext_search_europepmc_issn'
   | 'ext_realtime_unified'
   | 'ext_duplicate_bots'
   | 'ext_scholar_importer'
@@ -9692,6 +9706,146 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
     required: false,
     defaultEnabled: true,
     repoMode: 'disease_sh_countries',
+  },
+  {
+    id: 'ext_search_brasilapi_isbn',
+    name: 'Buscador BrasilAPI / CBL — Livros por ISBN',
+    description: 'Consulta metadados oficiais de livros brasileiros por ISBN-10 ou ISBN-13 (Câmara Brasileira do Livro via BrasilAPI).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'brasilapi_isbn',
+  },
+  {
+    id: 'ext_search_openlibrary_isbn',
+    name: 'Buscador Open Library — Livros por ISBN',
+    description: 'Consulta direta de livros, edições, editoras e assuntos por ISBN-10 ou ISBN-13 na Open Library.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'openlibrary_isbn',
+  },
+  {
+    id: 'ext_search_crossref_isbn',
+    name: 'Buscador Crossref Works — Livros & Capítulos por ISBN',
+    description: 'Busca livros acadêmicos, monografias e capítulos com DOI registrados na Crossref por ISBN.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'crossref_isbn',
+  },
+  {
+    id: 'ext_search_hathitrust_isbn',
+    name: 'Buscador HathiTrust — Acervo Bibliográfico por ISBN',
+    description: 'Consulta volumes e registros bibliográficos universitários digitalizados no HathiTrust por ISBN.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'hathitrust_isbn',
+  },
+  {
+    id: 'ext_search_inventaire_isbn',
+    name: 'Buscador Inventaire — Livros & Edições por ISBN',
+    description: 'Grafo aberto de edições e obras literárias e científicas indexadas por ISBN.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'inventaire_isbn',
+  },
+  {
+    id: 'ext_search_openbd_isbn',
+    name: 'Buscador OpenBD (ONIX) — Livros por ISBN',
+    description: 'Catálogo aberto de metadados editoriais ONIX para livros e séries científicas por ISBN.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'openbd_isbn',
+  },
+  {
+    id: 'ext_search_loc_books_isbn',
+    name: 'Buscador Library of Congress — Livros por ISBN',
+    description: 'Busca registros catalográficos da Biblioteca do Congresso dos EUA por número ISBN.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'loc_books_isbn',
+  },
+  {
+    id: 'ext_search_crossref_issn',
+    name: 'Buscador Crossref Journals — Periódicos por ISSN',
+    description: 'Consulta ficha oficial de periódicos científicos, editora, áreas e volume de DOIs por ISSN.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'crossref_issn',
+  },
+  {
+    id: 'ext_search_crossref_issn_works',
+    name: 'Buscador Crossref Works — Artigos por ISSN',
+    description: 'Lista artigos científicos e publicações recentes de um periódico identificado por ISSN na Crossref.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'crossref_issn_works',
+  },
+  {
+    id: 'ext_search_doaj_issn',
+    name: 'Buscador DOAJ — Periódicos Abertos por ISSN',
+    description: 'Localiza periódicos científicos de acesso aberto e suas diretrizes editoriais no DOAJ por ISSN.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'doaj_issn',
+  },
+  {
+    id: 'ext_search_doaj_articles_issn',
+    name: 'Buscador DOAJ — Artigos por ISSN',
+    description: 'Busca artigos completos de acesso aberto publicados em um periódico específico por ISSN no DOAJ.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'doaj_articles_issn',
+  },
+  {
+    id: 'ext_search_hathitrust_issn',
+    name: 'Buscador HathiTrust — Periódicos & Séries por ISSN',
+    description: 'Consulta coleções históricas e volumes seriados de periódicos digitalizados no HathiTrust por ISSN.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'hathitrust_issn',
+  },
+  {
+    id: 'ext_search_nlm_catalog_issn',
+    name: 'Buscador NLM Catalog (NCBI) — Periódicos por ISSN',
+    description: 'Metadados bibliográficos biomédicos de revistas e séries indexadas na National Library of Medicine por ISSN.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'nlm_catalog_issn',
+  },
+  {
+    id: 'ext_search_europepmc_issn',
+    name: 'Buscador Europe PMC — Artigos por ISSN',
+    description: 'Consulta artigos biomédicos e de ciências da vida de um periódico específico por ISSN no Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'europepmc_issn',
   },
   {
     id: 'ext_realtime_unified',
