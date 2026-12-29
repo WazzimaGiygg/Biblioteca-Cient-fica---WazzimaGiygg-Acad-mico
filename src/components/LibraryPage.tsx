@@ -848,6 +848,35 @@ import {
   searchEpmcDataset,
   searchEpmcSystematicOa,
   searchEpmcCaseOa,
+  searchHfDatasets,
+  searchHfModels,
+  searchHfSpaces,
+  searchOpenmlDatasets,
+  searchOpenmlTasks,
+  searchOpenmlFlows,
+  searchGithubSciRepos,
+  searchCratesSci,
+  searchOpenaireOaDatasets,
+  searchOpenaireOaSoftware,
+  searchPlosBiology,
+  searchPlosMedicine,
+  searchPlosGenetics,
+  searchPlosPathogens,
+  searchPlosCompbiol,
+  searchPlosNtd,
+  searchPlosOneOa,
+  searchPlosResearchArticles,
+  searchPlosReviews,
+  searchEpmcClinicalConf,
+  searchEpmcGuidelineOa,
+  searchEpmcRctOa,
+  searchEpmcReviewOa,
+  searchEpmcClinicalOa,
+  searchEpmcNonusFunded,
+  searchEpmcNihFunded,
+  searchEpmcNews,
+  searchEpmcLecture,
+  searchEpmcIntroJournal,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -2365,7 +2394,36 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'epmc_clinical_study' ||
     dataSource === 'epmc_dataset' ||
     dataSource === 'epmc_systematic_oa' ||
-    dataSource === 'epmc_case_oa';
+    dataSource === 'epmc_case_oa' ||
+    dataSource === 'hf_datasets' ||
+    dataSource === 'hf_models' ||
+    dataSource === 'hf_spaces' ||
+    dataSource === 'openml_datasets' ||
+    dataSource === 'openml_tasks' ||
+    dataSource === 'openml_flows' ||
+    dataSource === 'github_sci_repos' ||
+    dataSource === 'crates_sci' ||
+    dataSource === 'openaire_oa_datasets' ||
+    dataSource === 'openaire_oa_software' ||
+    dataSource === 'plos_biology' ||
+    dataSource === 'plos_medicine' ||
+    dataSource === 'plos_genetics' ||
+    dataSource === 'plos_pathogens' ||
+    dataSource === 'plos_compbiol' ||
+    dataSource === 'plos_ntd' ||
+    dataSource === 'plos_one_oa' ||
+    dataSource === 'plos_research_articles' ||
+    dataSource === 'plos_reviews' ||
+    dataSource === 'epmc_clinical_conf' ||
+    dataSource === 'epmc_guideline_oa' ||
+    dataSource === 'epmc_rct_oa' ||
+    dataSource === 'epmc_review_oa' ||
+    dataSource === 'epmc_clinical_oa' ||
+    dataSource === 'epmc_nonus_funded' ||
+    dataSource === 'epmc_nih_funded' ||
+    dataSource === 'epmc_news' ||
+    dataSource === 'epmc_lecture' ||
+    dataSource === 'epmc_intro_journal';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -10705,6 +10763,93 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       if (dataSource === 'epmc_case_oa') {
         return searchEpmcCaseOa({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
       }
+      if (dataSource === 'hf_datasets') {
+        return searchHfDatasets({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hf_models') {
+        return searchHfModels({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hf_spaces') {
+        return searchHfSpaces({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'openml_datasets') {
+        return searchOpenmlDatasets({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'openml_tasks') {
+        return searchOpenmlTasks({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'openml_flows') {
+        return searchOpenmlFlows({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'github_sci_repos') {
+        return searchGithubSciRepos({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'crates_sci') {
+        return searchCratesSci({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'openaire_oa_datasets') {
+        return searchOpenaireOaDatasets({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'openaire_oa_software') {
+        return searchOpenaireOaSoftware({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'plos_biology') {
+        return searchPlosBiology({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'plos_medicine') {
+        return searchPlosMedicine({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'plos_genetics') {
+        return searchPlosGenetics({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'plos_pathogens') {
+        return searchPlosPathogens({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'plos_compbiol') {
+        return searchPlosCompbiol({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'plos_ntd') {
+        return searchPlosNtd({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'plos_one_oa') {
+        return searchPlosOneOa({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'plos_research_articles') {
+        return searchPlosResearchArticles({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'plos_reviews') {
+        return searchPlosReviews({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_clinical_conf') {
+        return searchEpmcClinicalConf({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_guideline_oa') {
+        return searchEpmcGuidelineOa({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_rct_oa') {
+        return searchEpmcRctOa({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_review_oa') {
+        return searchEpmcReviewOa({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_clinical_oa') {
+        return searchEpmcClinicalOa({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_nonus_funded') {
+        return searchEpmcNonusFunded({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_nih_funded') {
+        return searchEpmcNihFunded({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_news') {
+        return searchEpmcNews({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_lecture') {
+        return searchEpmcLecture({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_intro_journal') {
+        return searchEpmcIntroJournal({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
 
       return { items: [], totalCount: 0 };
     };
@@ -11951,6 +12096,35 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'epmc_dataset' ||
       dataSource === 'epmc_systematic_oa' ||
       dataSource === 'epmc_case_oa' ||
+      dataSource === 'hf_datasets' ||
+      dataSource === 'hf_models' ||
+      dataSource === 'hf_spaces' ||
+      dataSource === 'openml_datasets' ||
+      dataSource === 'openml_tasks' ||
+      dataSource === 'openml_flows' ||
+      dataSource === 'github_sci_repos' ||
+      dataSource === 'crates_sci' ||
+      dataSource === 'openaire_oa_datasets' ||
+      dataSource === 'openaire_oa_software' ||
+      dataSource === 'plos_biology' ||
+      dataSource === 'plos_medicine' ||
+      dataSource === 'plos_genetics' ||
+      dataSource === 'plos_pathogens' ||
+      dataSource === 'plos_compbiol' ||
+      dataSource === 'plos_ntd' ||
+      dataSource === 'plos_one_oa' ||
+      dataSource === 'plos_research_articles' ||
+      dataSource === 'plos_reviews' ||
+      dataSource === 'epmc_clinical_conf' ||
+      dataSource === 'epmc_guideline_oa' ||
+      dataSource === 'epmc_rct_oa' ||
+      dataSource === 'epmc_review_oa' ||
+      dataSource === 'epmc_clinical_oa' ||
+      dataSource === 'epmc_nonus_funded' ||
+      dataSource === 'epmc_nih_funded' ||
+      dataSource === 'epmc_news' ||
+      dataSource === 'epmc_lecture' ||
+      dataSource === 'epmc_intro_journal' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -12261,8 +12435,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-7 shadow-sm border border-slate-200/80 dark:border-slate-800">
           {/* Top Data Source & Scholar Action Row */}
           {(() => {
-            const availableSources = (
-              [
+            const sourceList: { id: DataSourceMode; label: string; icon: typeof Layers }[] = [
                 { id: 'unified', label: 'Pesquisa Unificada', icon: Layers },
                 { id: 'local', label: 'Acervo WazzimaGiygg', icon: Database },
                 { id: 'scholar', label: 'Google Acadêmico', icon: GraduationCap },
@@ -13244,8 +13417,39 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'epmc_dataset', label: 'Europe PMC — Conjuntos de Dados', icon: Globe },
                 { id: 'epmc_systematic_oa', label: 'Europe PMC — Revisões Sistemáticas OA', icon: Globe },
                 { id: 'epmc_case_oa', label: 'Europe PMC — Relatos de Caso Open Access', icon: Globe },
-              ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
-            ).filter(
+            ];
+            sourceList.push(
+                { id: 'hf_datasets', label: 'Hugging Face — Datasets Científicos & IA', icon: Globe },
+                { id: 'hf_models', label: 'Hugging Face — Modelos Científicos & Biomédicos', icon: Globe },
+                { id: 'hf_spaces', label: 'Hugging Face — Spaces & Demos Científicas', icon: Globe },
+                { id: 'openml_datasets', label: 'OpenML — Datasets de Machine Learning', icon: Globe },
+                { id: 'openml_tasks', label: 'OpenML — Tarefas & Benchmarks ML', icon: Globe },
+                { id: 'openml_flows', label: 'OpenML — Algoritmos & Pipelines (Flows)', icon: Globe },
+                { id: 'github_sci_repos', label: 'GitHub — Repositórios de Computação Científica', icon: Globe },
+                { id: 'crates_sci', label: 'crates.io — Bibliotecas Científicas Rust', icon: Globe },
+                { id: 'openaire_oa_datasets', label: 'OpenAIRE Graph v2 — Datasets Open Access', icon: Globe },
+                { id: 'openaire_oa_software', label: 'OpenAIRE Graph v2 — Software Open Access', icon: Globe },
+                { id: 'plos_biology', label: 'PLOS Biology', icon: Globe },
+                { id: 'plos_medicine', label: 'PLOS Medicine', icon: Globe },
+                { id: 'plos_genetics', label: 'PLOS Genetics', icon: Globe },
+                { id: 'plos_pathogens', label: 'PLOS Pathogens', icon: Globe },
+                { id: 'plos_compbiol', label: 'PLOS Computational Biology', icon: Globe },
+                { id: 'plos_ntd', label: 'PLOS Neglected Tropical Diseases', icon: Globe },
+                { id: 'plos_one_oa', label: 'PLOS ONE (Acesso Aberto)', icon: Globe },
+                { id: 'plos_research_articles', label: 'PLOS — Artigos de Pesquisa', icon: Globe },
+                { id: 'plos_reviews', label: 'PLOS — Artigos de Revisão', icon: Globe },
+                { id: 'epmc_clinical_conf', label: 'Europe PMC — Conferências Clínicas', icon: Globe },
+                { id: 'epmc_guideline_oa', label: 'Europe PMC — Diretrizes Clínicas OA', icon: Globe },
+                { id: 'epmc_rct_oa', label: 'Europe PMC — Ensaios Randomizados OA', icon: Globe },
+                { id: 'epmc_review_oa', label: 'Europe PMC — Revisões Open Access', icon: Globe },
+                { id: 'epmc_clinical_oa', label: 'Europe PMC — Ensaios Clínicos OA', icon: Globe },
+                { id: 'epmc_nonus_funded', label: 'Europe PMC — Financiamento Internacional', icon: Globe },
+                { id: 'epmc_nih_funded', label: 'Europe PMC — Financiamento NIH Extramural', icon: Globe },
+                { id: 'epmc_news', label: 'Europe PMC — Notícias Científicas', icon: Globe },
+                { id: 'epmc_lecture', label: 'Europe PMC — Aulas & Palestras', icon: Globe },
+                { id: 'epmc_intro_journal', label: 'Europe PMC — Artigos Introdutórios', icon: Globe },
+            );
+            const availableSources = sourceList.filter(
               (src) =>
                 src.id === 'unified' ||
                 src.id === 'local' ||

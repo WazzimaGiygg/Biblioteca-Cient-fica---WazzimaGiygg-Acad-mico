@@ -23688,6 +23688,364 @@ async function startServer() {
   app.post('/api/repos/epmc_systematic_oa', makeEpmcSubsetHandler('PUB_TYPE:"Systematic Review" AND OPEN_ACCESS:y', 'epmc_sysoa', 'Europe PMC — Revisões Sistemáticas OA', 'cancer', 'Revisão Sistemática OA'));
   app.post('/api/repos/epmc_case_oa', makeEpmcSubsetHandler('PUB_TYPE:"Case Reports" AND OPEN_ACCESS:y', 'epmc_caseoa', 'Europe PMC — Relatos de Caso Open Access', 'neurology', 'Relato de Caso OA'));
 
+  // =========================================================================
+  // WAVE 82: +29 free, keyless scholarly search APIs (1,000+ search sources!)
+  // =========================================================================
+
+  // 1–3. Hugging Face Hub — Datasets, Modelos e Spaces Científicos
+  const makeHfHubHandler = (
+    kind: 'datasets' | 'models' | 'spaces',
+    routeId: string,
+    label: string,
+    defaultQuery: string,
+    kw: string,
+  ) => async (req: Request, res: Response) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 120) || defaultQuery;
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+      const fetchLimit = Math.min(100, page * perPage);
+      const url = `https://huggingface.co/api/${kind}?search=${encodeURIComponent(q)}&limit=${fetchLimit}&sort=downloads&direction=-1`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(15000),
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `${label} retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const all: any[] = Array.isArray(data) ? data : [];
+      const slice = all.slice((page - 1) * perPage, page * perPage);
+      const pathPrefix = kind === 'models' ? '' : `${kind}/`;
+      const items = slice.map((it, idx) => {
+        const repoId = stripEmailsW69(String(it?.id || it?.modelId || `${routeId}_${idx}`));
+        const author = stripEmailsW69(String(it?.author || (repoId.includes('/') ? repoId.split('/')[0] : 'Hugging Face')));
+        const desc = stripEmailsW69(String(it?.description || '')).replace(/<[^>]+>/g, '').slice(0, 900);
+        const tags: string[] = (Array.isArray(it?.tags) ? it.tags : []).map((t: any) => stripEmailsW69(String(t))).filter((t: string) => t && !t.includes(':')).slice(0, 4);
+        const landingUrl = `https://huggingface.co/${pathPrefix}${repoId}`;
+        return {
+          id: `${routeId}_${repoId.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 56)}`,
+          title: repoId,
+          summary: desc || [kw, `Autor: ${author}`, typeof it?.downloads === 'number' ? `Downloads: ${it.downloads}` : '', typeof it?.likes === 'number' ? `Curtidas: ${it.likes}` : ''].filter(Boolean).join(' · '),
+          authors: [author || 'Hugging Face'],
+          published: String(it?.createdAt || it?.lastModified || '').slice(0, 10),
+          landingUrl: isBlockedLinkW77(landingUrl) ? `https://huggingface.co/${kind}` : landingUrl,
+          keywords: ['Hugging Face', kw, ...tags].slice(0, 6),
+          journal: label,
+        };
+      });
+      res.json({ totalCount: all.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: `Falha ao consultar ${label}.` });
+    }
+  };
+  app.post('/api/repos/hf_datasets', makeHfHubHandler('datasets', 'hf_ds', 'Hugging Face — Datasets Científicos & IA', 'medical', 'Dataset IA'));
+  app.post('/api/repos/hf_models', makeHfHubHandler('models', 'hf_mod', 'Hugging Face — Modelos Científicos & Biomédicos', 'biomedical', 'Modelo IA'));
+  app.post('/api/repos/hf_spaces', makeHfHubHandler('spaces', 'hf_spc', 'Hugging Face — Spaces & Demos Científicas', 'science', 'Space Científico'));
+
+  // 4. OpenML — Datasets de Machine Learning
+  app.post('/api/repos/openml_datasets', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 80);
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+      const offset = (page - 1) * perPage;
+      const safeName = q.replace(/[^a-zA-Z0-9._-]/g, '');
+      const baseUrl = safeName
+        ? `https://www.openml.org/api/v1/json/data/list/limit/${perPage}/offset/${offset}/data_name/${encodeURIComponent(safeName)}`
+        : `https://www.openml.org/api/v1/json/data/list/limit/${perPage}/offset/${offset}`;
+      let upstream = await fetch(baseUrl, { signal: AbortSignal.timeout(15000), headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' } });
+      if (!upstream.ok && safeName) {
+        upstream = await fetch(`https://www.openml.org/api/v1/json/data/list/limit/${perPage}/offset/${offset}`, { signal: AbortSignal.timeout(15000), headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' } });
+      }
+      if (!upstream.ok) return res.status(502).json({ totalCount: 0, items: [], error: `OpenML retornou HTTP ${upstream.status}` });
+      const data: any = await upstream.json();
+      const raw: any[] = Array.isArray(data?.data?.dataset) ? data.data.dataset : [];
+      const items = raw.map((it, idx) => {
+        const did = String(it?.did || idx).replace(/[^0-9]/g, '');
+        const title = stripEmailsW69(String(it?.name || `Dataset OpenML ${did}`));
+        const landingUrl = did ? `https://www.openml.org/d/${did}` : 'https://www.openml.org/search?type=data';
+        return {
+          id: `openml_ds_${did || idx}`,
+          title: `${title} (OpenML #${did})`,
+          summary: stripEmailsW69([`Dataset de aprendizado de máquina OpenML`, `Formato: ${it?.format || 'ARFF'}`, `Versão: ${it?.version || '1'}`, `Status: ${it?.status || 'active'}`].join(' · ')),
+          authors: ['OpenML Community'],
+          published: '',
+          landingUrl,
+          keywords: ['OpenML', 'Dataset', 'Machine Learning', String(it?.format || 'ARFF')],
+          journal: 'OpenML Research Platform',
+        };
+      });
+      res.json({ totalCount: items.length >= perPage ? page * perPage + perPage : (page - 1) * perPage + items.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar OpenML Datasets.' });
+    }
+  });
+
+  // 5. OpenML — Tarefas & Benchmarks ML
+  app.post('/api/repos/openml_tasks', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 80);
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+      const offset = (page - 1) * perPage;
+      const safeName = q.replace(/[^a-zA-Z0-9._-]/g, '');
+      const baseUrl = safeName
+        ? `https://www.openml.org/api/v1/json/task/list/limit/${perPage}/offset/${offset}/data_name/${encodeURIComponent(safeName)}`
+        : `https://www.openml.org/api/v1/json/task/list/limit/${perPage}/offset/${offset}`;
+      let upstream = await fetch(baseUrl, { signal: AbortSignal.timeout(15000), headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' } });
+      if (!upstream.ok && safeName) {
+        upstream = await fetch(`https://www.openml.org/api/v1/json/task/list/limit/${perPage}/offset/${offset}`, { signal: AbortSignal.timeout(15000), headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' } });
+      }
+      if (!upstream.ok) return res.status(502).json({ totalCount: 0, items: [], error: `OpenML Tasks retornou HTTP ${upstream.status}` });
+      const data: any = await upstream.json();
+      const raw: any[] = Array.isArray(data?.tasks?.task) ? data.tasks.task : [];
+      const items = raw.map((it, idx) => {
+        const tid = String(it?.task_id || idx).replace(/[^0-9]/g, '');
+        const title = stripEmailsW69(String(it?.name || `Task OpenML ${tid}`));
+        const landingUrl = tid ? `https://www.openml.org/t/${tid}` : 'https://www.openml.org/search?type=task';
+        return {
+          id: `openml_task_${tid || idx}`,
+          title: `${title} — ${stripEmailsW69(String(it?.task_type || 'Benchmark'))}`,
+          summary: stripEmailsW69([`Tarefa/benchmark OpenML #${tid}`, `Tipo: ${it?.task_type || 'ML'}`, it?.did ? `Dataset #${it.did}` : '', `Formato: ${it?.format || 'ARFF'}`].filter(Boolean).join(' · ')),
+          authors: ['OpenML Community'],
+          published: '',
+          landingUrl,
+          keywords: ['OpenML', 'Benchmark', 'Machine Learning'],
+          journal: 'OpenML Research Platform',
+        };
+      });
+      res.json({ totalCount: items.length >= perPage ? page * perPage + perPage : (page - 1) * perPage + items.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar OpenML Tasks.' });
+    }
+  });
+
+  // 6. OpenML — Algoritmos & Pipelines (Flows)
+  app.post('/api/repos/openml_flows', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().toLowerCase().slice(0, 80);
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+      const fetchLimit = q ? 100 : perPage;
+      const offset = q ? 0 : (page - 1) * perPage;
+      const url = `https://www.openml.org/api/v1/json/flow/list/limit/${fetchLimit}/offset/${offset}`;
+      const upstream = await fetch(url, { signal: AbortSignal.timeout(15000), headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' } });
+      if (!upstream.ok) return res.status(502).json({ totalCount: 0, items: [], error: `OpenML Flows retornou HTTP ${upstream.status}` });
+      const data: any = await upstream.json();
+      let raw: any[] = Array.isArray(data?.flows?.flow) ? data.flows.flow : [];
+      if (q) {
+        const filtered = raw.filter((f) => String(f?.full_name || f?.name || '').toLowerCase().includes(q));
+        if (filtered.length > 0) raw = filtered;
+      }
+      const slice = q ? raw.slice((page - 1) * perPage, page * perPage) : raw;
+      const items = slice.map((it, idx) => {
+        const fid = String(it?.id || idx).replace(/[^0-9]/g, '');
+        const title = stripEmailsW69(String(it?.full_name || it?.name || `Flow OpenML ${fid}`));
+        const landingUrl = fid ? `https://www.openml.org/f/${fid}` : 'https://www.openml.org/search?type=flow';
+        return {
+          id: `openml_flow_${fid || idx}`,
+          title,
+          summary: stripEmailsW69([`Algoritmo / pipeline científico OpenML #${fid}`, it?.version ? `Versão: ${it.version}` : ''].filter(Boolean).join(' · ')),
+          authors: ['OpenML Community'],
+          published: '',
+          landingUrl,
+          keywords: ['OpenML', 'Algoritmo', 'Pipeline ML'],
+          journal: 'OpenML Research Platform',
+        };
+      });
+      res.json({ totalCount: raw.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar OpenML Flows.' });
+    }
+  });
+
+  // 7. GitHub — Repositórios de Computação Científica
+  app.post('/api/repos/github_sci_repos', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 100) || 'scientific';
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+      const queryExpr = `${q} topic:science`;
+      const url = `https://api.github.com/search/repositories?q=${encodeURIComponent(queryExpr)}&sort=stars&order=desc&page=${page}&per_page=${perPage}`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(15000),
+        headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+      });
+      if (!upstream.ok) return res.status(502).json({ totalCount: 0, items: [], error: `GitHub retornou HTTP ${upstream.status}` });
+      const data: any = await upstream.json();
+      const raw: any[] = Array.isArray(data?.items) ? data.items : [];
+      const items = raw.map((it, idx) => {
+        const fullName = stripEmailsW69(String(it?.full_name || `repo_${idx}`));
+        const owner = stripEmailsW69(String(it?.owner?.login || 'GitHub'));
+        const landingUrl = String(it?.html_url || `https://github.com/${fullName}`);
+        const topics: string[] = (Array.isArray(it?.topics) ? it.topics : []).map((t: any) => stripEmailsW69(String(t))).slice(0, 4);
+        return {
+          id: `ghsci_${String(it?.id || idx)}`,
+          title: fullName,
+          summary: stripEmailsW69([String(it?.description || 'Repositório científico aberto no GitHub'), typeof it?.stargazers_count === 'number' ? `Stars: ${it.stargazers_count}` : '', it?.language ? `Linguagem: ${it.language}` : ''].filter(Boolean).join(' · ')).slice(0, 900),
+          authors: [owner],
+          published: String(it?.created_at || it?.updated_at || '').slice(0, 10),
+          landingUrl: isBlockedLinkW77(landingUrl) ? 'https://github.com/' : landingUrl,
+          keywords: ['GitHub', 'Software Científico', ...topics].slice(0, 6),
+          journal: 'GitHub Open Source Science',
+        };
+      });
+      res.json({ totalCount: Math.min(1000, Number(data?.total_count || items.length)), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar GitHub Científico.' });
+    }
+  });
+
+  // 8. crates.io — Bibliotecas Científicas Rust
+  app.post('/api/repos/crates_sci', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 100) || 'science';
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+      const url = `https://crates.io/api/v1/crates?q=${encodeURIComponent(q)}&page=${page}&per_page=${perPage}`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(15000),
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+      });
+      if (!upstream.ok) return res.status(502).json({ totalCount: 0, items: [], error: `crates.io retornou HTTP ${upstream.status}` });
+      const data: any = await upstream.json();
+      const raw: any[] = Array.isArray(data?.crates) ? data.crates : [];
+      const items = raw.map((it, idx) => {
+        const name = stripEmailsW69(String(it?.name || `crate_${idx}`));
+        const landingUrl = `https://crates.io/crates/${encodeURIComponent(name)}`;
+        return {
+          id: `crates_${name.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48)}`,
+          title: `${name} (${stripEmailsW69(String(it?.newest_version || it?.max_version || '0.0.0'))})`,
+          summary: stripEmailsW69([String(it?.description || 'Biblioteca Rust'), typeof it?.downloads === 'number' ? `Downloads: ${it.downloads}` : ''].filter(Boolean).join(' · ')).slice(0, 900),
+          authors: ['crates.io Community'],
+          published: String(it?.updated_at || it?.created_at || '').slice(0, 10),
+          landingUrl,
+          keywords: ['crates.io', 'Rust', 'Software Científico'],
+          journal: 'crates.io (Rust Registry)',
+        };
+      });
+      res.json({ totalCount: Number(data?.meta?.total || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar crates.io.' });
+    }
+  });
+
+  // 9–10. OpenAIRE Graph v2 — Datasets e Software em Acesso Aberto irrestrito
+  const makeOpenaireOaTypeHandler = (
+    pType: 'dataset' | 'software',
+    routeId: string,
+    label: string,
+    defaultQuery: string,
+    kw: string,
+  ) => async (req: Request, res: Response) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 120) || defaultQuery;
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+      const url = `https://api.openaire.eu/graph/v2/researchProducts?search=${encodeURIComponent(q)}&type=${pType}&bestOpenAccessRightLabel=OPEN&page=${page}&pageSize=${perPage}`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(15000),
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+      });
+      if (!upstream.ok) return res.status(502).json({ totalCount: 0, items: [], error: `${label} retornou HTTP ${upstream.status}` });
+      const data: any = await upstream.json();
+      const raw: any[] = Array.isArray(data?.results) ? data.results : [];
+      const items = raw.map((it, idx) => {
+        const pids: any[] = Array.isArray(it?.pids) ? it.pids : [];
+        const doiObj = pids.find((p) => String(p?.scheme || '').toLowerCase() === 'doi');
+        const doi = stripEmailsW69(String(doiObj?.value || '')).replace(/^doi:/i, '');
+        const instUrls: string[] = Array.isArray(it?.instances?.[0]?.urls) ? it.instances[0].urls : [];
+        const candidateUrl = instUrls.find((u) => !isBlockedLinkW77(u)) || '';
+        const landingUrl = doi ? `https://doi.org/${encodeURIComponent(doi)}` : (candidateUrl || `https://explore.openaire.eu/search/find?keyword=${encodeURIComponent(q)}`);
+        const authors = (Array.isArray(it?.authors) ? it.authors : []).map((a: any) => stripEmailsW69(a?.fullName || [a?.name, a?.surname].filter(Boolean).join(' '))).filter(Boolean).slice(0, 8);
+        const desc = Array.isArray(it?.descriptions) ? stripEmailsW69(String(it.descriptions[0] || '')).replace(/<[^>]+>/g, '') : '';
+        return {
+          id: `${routeId}_${String(it?.id || idx).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48)}`,
+          title: stripEmailsW69(String(it?.mainTitle || label)).replace(/<[^>]+>/g, ''),
+          summary: (desc || [kw, 'Acesso Aberto', it?.publisher ? `Fonte: ${it.publisher}` : ''].filter(Boolean).join(' · ')).slice(0, 900),
+          authors: authors.length ? authors : ['OpenAIRE Graph'],
+          published: String(it?.publicationDate || '').slice(0, 10),
+          doi: doi || undefined,
+          landingUrl,
+          keywords: ['OpenAIRE', 'Acesso Aberto', kw],
+          journal: stripEmailsW69(String(it?.publisher || 'OpenAIRE Graph v2')),
+        };
+      });
+      res.json({ totalCount: Number(data?.header?.numFound || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: `Falha ao consultar ${label}.` });
+    }
+  };
+  app.post('/api/repos/openaire_oa_datasets', makeOpenaireOaTypeHandler('dataset', 'oa_oads', 'OpenAIRE Graph v2 — Datasets Open Access', 'climate', 'Dataset OA'));
+  app.post('/api/repos/openaire_oa_software', makeOpenaireOaTypeHandler('software', 'oa_oasw', 'OpenAIRE Graph v2 — Software Open Access', 'python', 'Software OA'));
+
+  // 11–19. PLOS — Periódicos Especializados e Tipos de Artigo (via api.plos.org)
+  const makePlosFilterHandler = (
+    filterExpr: string,
+    routeId: string,
+    label: string,
+    defaultQuery: string,
+    kw: string,
+  ) => async (req: Request, res: Response) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 120) || defaultQuery;
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+      const start = (page - 1) * perPage;
+      const fullQuery = `everything:${q} AND ${filterExpr}`;
+      const url = `https://api.plos.org/search?q=${encodeURIComponent(fullQuery)}&wt=json&rows=${perPage}&start=${start}&fl=id,title_display,author_display,abstract,publication_date,journal,article_type,eissn`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(15000),
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+      });
+      if (!upstream.ok) return res.status(502).json({ totalCount: 0, items: [], error: `${label} retornou HTTP ${upstream.status}` });
+      const data: any = await upstream.json();
+      const docs: any[] = Array.isArray(data?.response?.docs) ? data.response.docs : [];
+      const items = docs.map((d, idx) => {
+        const doi = stripEmailsW69(String(d?.id || '')).replace(/^doi:/i, '');
+        const authors = (Array.isArray(d?.author_display) ? d.author_display : []).map((a: any) => stripEmailsW69(String(a))).filter(Boolean).slice(0, 8);
+        const abs = Array.isArray(d?.abstract) ? stripEmailsW69(String(d.abstract[0] || '')).replace(/<[^>]+>/g, '').trim() : '';
+        const landingUrl = doi ? `https://doi.org/${encodeURIComponent(doi)}` : `https://journals.plos.org/plosone/search?q=${encodeURIComponent(q)}`;
+        return {
+          id: `${routeId}_${doi.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48) || idx}`,
+          title: stripEmailsW69(String(d?.title_display || label)).replace(/<[^>]+>/g, ''),
+          summary: abs.slice(0, 900) || [kw, d?.journal ? `Periódico: ${d.journal}` : ''].filter(Boolean).join(' · '),
+          authors: authors.length ? authors : [label],
+          published: String(d?.publication_date || '').slice(0, 10),
+          doi: doi || undefined,
+          landingUrl,
+          keywords: ['PLOS', 'Open Access', kw, d?.article_type ? String(d.article_type) : ''].filter(Boolean).slice(0, 6),
+          journal: stripEmailsW69(String(d?.journal || label)),
+        };
+      });
+      res.json({ totalCount: Number(data?.response?.numFound || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: `Falha ao consultar ${label}.` });
+    }
+  };
+  app.post('/api/repos/plos_biology', makePlosFilterHandler('journal_key:PLoSBiology', 'plos_bio', 'PLOS Biology', 'cell', 'Biologia'));
+  app.post('/api/repos/plos_medicine', makePlosFilterHandler('journal_key:PLoSMedicine', 'plos_med', 'PLOS Medicine', 'cancer', 'Medicina'));
+  app.post('/api/repos/plos_genetics', makePlosFilterHandler('journal_key:PLoSGenetics', 'plos_gen', 'PLOS Genetics', 'dna', 'Genética'));
+  app.post('/api/repos/plos_pathogens', makePlosFilterHandler('journal_key:PLoSPathogens', 'plos_path', 'PLOS Pathogens', 'virus', 'Patógenos'));
+  app.post('/api/repos/plos_compbiol', makePlosFilterHandler('journal_key:PLoSCompBiol', 'plos_cb', 'PLOS Computational Biology', 'neural', 'Biologia Computacional'));
+  app.post('/api/repos/plos_ntd', makePlosFilterHandler('journal_key:PLoSNTD', 'plos_ntd', 'PLOS Neglected Tropical Diseases', 'dengue', 'Doenças Tropicais'));
+  app.post('/api/repos/plos_one_oa', makePlosFilterHandler('journal_key:PLoSONE', 'plos_one', 'PLOS ONE (Acesso Aberto)', 'climate', 'PLOS ONE'));
+  app.post('/api/repos/plos_research_articles', makePlosFilterHandler('article_type:"Research Article"', 'plos_ra', 'PLOS — Artigos de Pesquisa', 'cancer', 'Artigo de Pesquisa'));
+  app.post('/api/repos/plos_reviews', makePlosFilterHandler('article_type:"Review"', 'plos_rev', 'PLOS — Artigos de Revisão', 'biology', 'Revisão'));
+
+  // 20–29. Europe PMC — Conferências Clínicas, Diretrizes/RCT/Revisões/Ensaios OA, Financiamento NIH/Internacional, Notícias, Aulas e Introdutórios
+  app.post('/api/repos/epmc_clinical_conf', makeEpmcSubsetHandler('PUB_TYPE:"Clinical Conference"', 'epmc_cconf', 'Europe PMC — Conferências Clínicas', 'cancer', 'Conferência Clínica'));
+  app.post('/api/repos/epmc_guideline_oa', makeEpmcSubsetHandler('PUB_TYPE:"Practice Guideline" AND OPEN_ACCESS:y', 'epmc_guidoa', 'Europe PMC — Diretrizes Clínicas OA', 'health', 'Diretriz Clínica OA'));
+  app.post('/api/repos/epmc_rct_oa', makeEpmcSubsetHandler('PUB_TYPE:"Randomized Controlled Trial" AND OPEN_ACCESS:y', 'epmc_rctoa', 'Europe PMC — Ensaios Randomizados OA', 'diabetes', 'RCT Open Access'));
+  app.post('/api/repos/epmc_review_oa', makeEpmcSubsetHandler('PUB_TYPE:"Review" AND OPEN_ACCESS:y', 'epmc_revoa', 'Europe PMC — Revisões Open Access', 'cancer', 'Revisão OA'));
+  app.post('/api/repos/epmc_clinical_oa', makeEpmcSubsetHandler('PUB_TYPE:"Clinical Trial" AND OPEN_ACCESS:y', 'epmc_clinoa', 'Europe PMC — Ensaios Clínicos OA', 'heart', 'Ensaio Clínico OA'));
+  app.post('/api/repos/epmc_nonus_funded', makeEpmcSubsetHandler('PUB_TYPE:"Research Support, Non-U.S. Gov\'t"', 'epmc_nonus', 'Europe PMC — Financiamento Internacional', 'climate', 'Financiamento Internacional'));
+  app.post('/api/repos/epmc_nih_funded', makeEpmcSubsetHandler('PUB_TYPE:"Research Support, N.I.H., Extramural"', 'epmc_nih', 'Europe PMC — Financiamento NIH Extramural', 'cancer', 'Financiado pelo NIH'));
+  app.post('/api/repos/epmc_news', makeEpmcSubsetHandler('PUB_TYPE:"News"', 'epmc_news', 'Europe PMC — Notícias Científicas', 'vaccine', 'Notícia Científica'));
+  app.post('/api/repos/epmc_lecture', makeEpmcSubsetHandler('PUB_TYPE:"Lecture"', 'epmc_lect', 'Europe PMC — Aulas & Palestras', 'biology', 'Palestra'));
+  app.post('/api/repos/epmc_intro_journal', makeEpmcSubsetHandler('PUB_TYPE:"Introductory Journal Article"', 'epmc_intro', 'Europe PMC — Artigos Introdutórios', 'cancer', 'Artigo Introdutório'));
+
   interface RobotsGroup {
     userAgents: string[];
     allow: string[];

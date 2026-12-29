@@ -16535,6 +16535,383 @@ export async function searchEpmcCaseOa(params: RepoSearchParams): Promise<RepoSe
   });
 }
 
+export async function searchHfDatasets(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hf_datasets',
+    idPrefix: 'hf_datasets',
+    sourceRepo: 'Hugging Face — Datasets Científicos & IA',
+    defaultJournal: 'Hugging Face Datasets',
+    defaultDesc: 'Conjunto de dados aberto no Hugging Face Hub.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://huggingface.co/datasets?search=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchHfModels(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hf_models',
+    idPrefix: 'hf_models',
+    sourceRepo: 'Hugging Face — Modelos Científicos & Biomédicos',
+    defaultJournal: 'Hugging Face Models',
+    defaultDesc: 'Modelo de IA aberto no Hugging Face Hub.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://huggingface.co/models?search=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchHfSpaces(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hf_spaces',
+    idPrefix: 'hf_spaces',
+    sourceRepo: 'Hugging Face — Spaces & Demos Científicas',
+    defaultJournal: 'Hugging Face Spaces',
+    defaultDesc: 'Aplicação ou demo científica aberta no Hugging Face Spaces.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://huggingface.co/spaces?search=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchOpenmlDatasets(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/openml_datasets',
+    idPrefix: 'openml_datasets',
+    sourceRepo: 'OpenML — Datasets de Machine Learning',
+    defaultJournal: 'OpenML',
+    defaultDesc: 'Dataset de aprendizado de máquina catalogado no OpenML.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://www.openml.org/search?type=data&q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchOpenmlTasks(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/openml_tasks',
+    idPrefix: 'openml_tasks',
+    sourceRepo: 'OpenML — Tarefas & Benchmarks ML',
+    defaultJournal: 'OpenML',
+    defaultDesc: 'Tarefa e benchmark de machine learning no OpenML.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://www.openml.org/search?type=task&q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchOpenmlFlows(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/openml_flows',
+    idPrefix: 'openml_flows',
+    sourceRepo: 'OpenML — Algoritmos & Pipelines (Flows)',
+    defaultJournal: 'OpenML',
+    defaultDesc: 'Algoritmo ou pipeline de machine learning documentado no OpenML.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://www.openml.org/search?type=flow&q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchGithubSciRepos(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/github_sci_repos',
+    idPrefix: 'github_sci_repos',
+    sourceRepo: 'GitHub — Repositórios de Computação Científica',
+    defaultJournal: 'GitHub',
+    defaultDesc: 'Repositório público de código científico no GitHub.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://github.com/search?type=repositories&q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchCratesSci(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/crates_sci',
+    idPrefix: 'crates_sci',
+    sourceRepo: 'crates.io — Bibliotecas Científicas Rust',
+    defaultJournal: 'crates.io',
+    defaultDesc: 'Biblioteca open source em Rust para computação científica.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://crates.io/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchOpenaireOaDatasets(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/openaire_oa_datasets',
+    idPrefix: 'openaire_oa_datasets',
+    sourceRepo: 'OpenAIRE Graph v2 — Datasets Open Access',
+    defaultJournal: 'OpenAIRE Graph v2',
+    defaultDesc: 'Dataset em acesso aberto indexado no OpenAIRE Graph v2.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://explore.openaire.eu/search/find/datasets?fv0=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchOpenaireOaSoftware(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/openaire_oa_software',
+    idPrefix: 'openaire_oa_software',
+    sourceRepo: 'OpenAIRE Graph v2 — Software Open Access',
+    defaultJournal: 'OpenAIRE Graph v2',
+    defaultDesc: 'Software científico em acesso aberto no OpenAIRE Graph v2.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://explore.openaire.eu/search/find/software?fv0=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchPlosBiology(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/plos_biology',
+    idPrefix: 'plos_biology',
+    sourceRepo: 'PLOS Biology',
+    defaultJournal: 'PLOS Biology',
+    defaultDesc: 'Artigo em acesso aberto publicado na revista PLOS Biology.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://journals.plos.org/plosbiology/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchPlosMedicine(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/plos_medicine',
+    idPrefix: 'plos_medicine',
+    sourceRepo: 'PLOS Medicine',
+    defaultJournal: 'PLOS Medicine',
+    defaultDesc: 'Artigo médico em acesso aberto na revista PLOS Medicine.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://journals.plos.org/plosmedicine/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchPlosGenetics(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/plos_genetics',
+    idPrefix: 'plos_genetics',
+    sourceRepo: 'PLOS Genetics',
+    defaultJournal: 'PLOS Genetics',
+    defaultDesc: 'Artigo de genética em acesso aberto na revista PLOS Genetics.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://journals.plos.org/plosgenetics/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchPlosPathogens(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/plos_pathogens',
+    idPrefix: 'plos_pathogens',
+    sourceRepo: 'PLOS Pathogens',
+    defaultJournal: 'PLOS Pathogens',
+    defaultDesc: 'Estudo sobre patógenos em acesso aberto na PLOS Pathogens.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://journals.plos.org/plospathogens/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchPlosCompbiol(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/plos_compbiol',
+    idPrefix: 'plos_compbiol',
+    sourceRepo: 'PLOS Computational Biology',
+    defaultJournal: 'PLOS Computational Biology',
+    defaultDesc: 'Artigo de biologia computacional na PLOS Computational Biology.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://journals.plos.org/ploscompbiol/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchPlosNtd(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/plos_ntd',
+    idPrefix: 'plos_ntd',
+    sourceRepo: 'PLOS Neglected Tropical Diseases',
+    defaultJournal: 'PLOS Neglected Tropical Diseases',
+    defaultDesc: 'Pesquisa sobre doenças tropicais negligenciadas na PLOS NTD.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://journals.plos.org/plosntds/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchPlosOneOa(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/plos_one_oa',
+    idPrefix: 'plos_one_oa',
+    sourceRepo: 'PLOS ONE (Acesso Aberto)',
+    defaultJournal: 'PLOS ONE',
+    defaultDesc: 'Artigo científico multidisciplinar em acesso aberto na PLOS ONE.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://journals.plos.org/plosone/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchPlosResearchArticles(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/plos_research_articles',
+    idPrefix: 'plos_research_articles',
+    sourceRepo: 'PLOS — Artigos de Pesquisa',
+    defaultJournal: 'PLOS',
+    defaultDesc: 'Artigo original de pesquisa nas revistas abertas da PLOS.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://journals.plos.org/plosone/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchPlosReviews(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/plos_reviews',
+    idPrefix: 'plos_reviews',
+    sourceRepo: 'PLOS — Artigos de Revisão',
+    defaultJournal: 'PLOS',
+    defaultDesc: 'Artigo de revisão publicado nas revistas abertas da PLOS.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://journals.plos.org/plosone/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcClinicalConf(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_clinical_conf',
+    idPrefix: 'epmc_clinical_conf',
+    sourceRepo: 'Europe PMC — Conferências Clínicas',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Registro de conferência clínica indexado no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcGuidelineOa(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_guideline_oa',
+    idPrefix: 'epmc_guideline_oa',
+    sourceRepo: 'Europe PMC — Diretrizes Clínicas OA',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Diretriz de prática clínica em acesso aberto no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcRctOa(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_rct_oa',
+    idPrefix: 'epmc_rct_oa',
+    sourceRepo: 'Europe PMC — Ensaios Randomizados OA',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Ensaio clínico randomizado em acesso aberto no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcReviewOa(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_review_oa',
+    idPrefix: 'epmc_review_oa',
+    sourceRepo: 'Europe PMC — Revisões Open Access',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Artigo de revisão em acesso aberto no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcClinicalOa(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_clinical_oa',
+    idPrefix: 'epmc_clinical_oa',
+    sourceRepo: 'Europe PMC — Ensaios Clínicos OA',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Ensaio clínico em acesso aberto no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcNonusFunded(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_nonus_funded',
+    idPrefix: 'epmc_nonus_funded',
+    sourceRepo: 'Europe PMC — Financiamento Internacional',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Pesquisa apoiada por agências governamentais internacionais no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcNihFunded(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_nih_funded',
+    idPrefix: 'epmc_nih_funded',
+    sourceRepo: 'Europe PMC — Financiamento NIH Extramural',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Estudo com financiamento extramural do NIH no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcNews(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_news',
+    idPrefix: 'epmc_news',
+    sourceRepo: 'Europe PMC — Notícias Científicas',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Notícia científica indexada no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcLecture(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_lecture',
+    idPrefix: 'epmc_lecture',
+    sourceRepo: 'Europe PMC — Aulas & Palestras',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Aula ou palestra científica indexada no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcIntroJournal(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_intro_journal',
+    idPrefix: 'epmc_intro_journal',
+    sourceRepo: 'Europe PMC — Artigos Introdutórios',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Artigo introdutório de periódico indexado no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -20472,6 +20849,122 @@ export async function searchAllActiveReposStreaming(
     epmc_case_oa: {
       label: 'Europe PMC — Relatos de Caso Open Access',
       fn: () => searchEpmcCaseOa({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hf_datasets: {
+      label: 'Hugging Face — Datasets Científicos & IA',
+      fn: () => searchHfDatasets({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hf_models: {
+      label: 'Hugging Face — Modelos Científicos & Biomédicos',
+      fn: () => searchHfModels({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hf_spaces: {
+      label: 'Hugging Face — Spaces & Demos Científicas',
+      fn: () => searchHfSpaces({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    openml_datasets: {
+      label: 'OpenML — Datasets de Machine Learning',
+      fn: () => searchOpenmlDatasets({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    openml_tasks: {
+      label: 'OpenML — Tarefas & Benchmarks ML',
+      fn: () => searchOpenmlTasks({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    openml_flows: {
+      label: 'OpenML — Algoritmos & Pipelines (Flows)',
+      fn: () => searchOpenmlFlows({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    github_sci_repos: {
+      label: 'GitHub — Repositórios de Computação Científica',
+      fn: () => searchGithubSciRepos({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    crates_sci: {
+      label: 'crates.io — Bibliotecas Científicas Rust',
+      fn: () => searchCratesSci({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    openaire_oa_datasets: {
+      label: 'OpenAIRE Graph v2 — Datasets Open Access',
+      fn: () => searchOpenaireOaDatasets({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    openaire_oa_software: {
+      label: 'OpenAIRE Graph v2 — Software Open Access',
+      fn: () => searchOpenaireOaSoftware({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    plos_biology: {
+      label: 'PLOS Biology',
+      fn: () => searchPlosBiology({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    plos_medicine: {
+      label: 'PLOS Medicine',
+      fn: () => searchPlosMedicine({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    plos_genetics: {
+      label: 'PLOS Genetics',
+      fn: () => searchPlosGenetics({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    plos_pathogens: {
+      label: 'PLOS Pathogens',
+      fn: () => searchPlosPathogens({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    plos_compbiol: {
+      label: 'PLOS Computational Biology',
+      fn: () => searchPlosCompbiol({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    plos_ntd: {
+      label: 'PLOS Neglected Tropical Diseases',
+      fn: () => searchPlosNtd({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    plos_one_oa: {
+      label: 'PLOS ONE (Acesso Aberto)',
+      fn: () => searchPlosOneOa({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    plos_research_articles: {
+      label: 'PLOS — Artigos de Pesquisa',
+      fn: () => searchPlosResearchArticles({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    plos_reviews: {
+      label: 'PLOS — Artigos de Revisão',
+      fn: () => searchPlosReviews({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_clinical_conf: {
+      label: 'Europe PMC — Conferências Clínicas',
+      fn: () => searchEpmcClinicalConf({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_guideline_oa: {
+      label: 'Europe PMC — Diretrizes Clínicas OA',
+      fn: () => searchEpmcGuidelineOa({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_rct_oa: {
+      label: 'Europe PMC — Ensaios Randomizados OA',
+      fn: () => searchEpmcRctOa({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_review_oa: {
+      label: 'Europe PMC — Revisões Open Access',
+      fn: () => searchEpmcReviewOa({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_clinical_oa: {
+      label: 'Europe PMC — Ensaios Clínicos OA',
+      fn: () => searchEpmcClinicalOa({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_nonus_funded: {
+      label: 'Europe PMC — Financiamento Internacional',
+      fn: () => searchEpmcNonusFunded({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_nih_funded: {
+      label: 'Europe PMC — Financiamento NIH Extramural',
+      fn: () => searchEpmcNihFunded({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_news: {
+      label: 'Europe PMC — Notícias Científicas',
+      fn: () => searchEpmcNews({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_lecture: {
+      label: 'Europe PMC — Aulas & Palestras',
+      fn: () => searchEpmcLecture({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_intro_journal: {
+      label: 'Europe PMC — Artigos Introdutórios',
+      fn: () => searchEpmcIntroJournal({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 

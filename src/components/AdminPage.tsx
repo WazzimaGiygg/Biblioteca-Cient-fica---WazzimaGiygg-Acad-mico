@@ -1851,6 +1851,35 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="epmc_dataset">Europe PMC — Conjuntos de Dados</option>
                 <option value="epmc_systematic_oa">Europe PMC — Revisões Sistemáticas OA</option>
                 <option value="epmc_case_oa">Europe PMC — Relatos de Caso Open Access</option>
+                <option value="hf_datasets">Hugging Face — Datasets Científicos &amp; IA</option>
+                <option value="hf_models">Hugging Face — Modelos Científicos &amp; Biomédicos</option>
+                <option value="hf_spaces">Hugging Face — Spaces &amp; Demos Científicas</option>
+                <option value="openml_datasets">OpenML — Datasets de Machine Learning</option>
+                <option value="openml_tasks">OpenML — Tarefas &amp; Benchmarks ML</option>
+                <option value="openml_flows">OpenML — Algoritmos &amp; Pipelines (Flows)</option>
+                <option value="github_sci_repos">GitHub — Repositórios de Computação Científica</option>
+                <option value="crates_sci">crates.io — Bibliotecas Científicas Rust</option>
+                <option value="openaire_oa_datasets">OpenAIRE Graph v2 — Datasets Open Access</option>
+                <option value="openaire_oa_software">OpenAIRE Graph v2 — Software Open Access</option>
+                <option value="plos_biology">PLOS Biology</option>
+                <option value="plos_medicine">PLOS Medicine</option>
+                <option value="plos_genetics">PLOS Genetics</option>
+                <option value="plos_pathogens">PLOS Pathogens</option>
+                <option value="plos_compbiol">PLOS Computational Biology</option>
+                <option value="plos_ntd">PLOS Neglected Tropical Diseases</option>
+                <option value="plos_one_oa">PLOS ONE (Acesso Aberto)</option>
+                <option value="plos_research_articles">PLOS — Artigos de Pesquisa</option>
+                <option value="plos_reviews">PLOS — Artigos de Revisão</option>
+                <option value="epmc_clinical_conf">Europe PMC — Conferências Clínicas</option>
+                <option value="epmc_guideline_oa">Europe PMC — Diretrizes Clínicas OA</option>
+                <option value="epmc_rct_oa">Europe PMC — Ensaios Randomizados OA</option>
+                <option value="epmc_review_oa">Europe PMC — Revisões Open Access</option>
+                <option value="epmc_clinical_oa">Europe PMC — Ensaios Clínicos OA</option>
+                <option value="epmc_nonus_funded">Europe PMC — Financiamento Internacional</option>
+                <option value="epmc_nih_funded">Europe PMC — Financiamento NIH Extramural</option>
+                <option value="epmc_news">Europe PMC — Notícias Científicas</option>
+                <option value="epmc_lecture">Europe PMC — Aulas &amp; Palestras</option>
+                <option value="epmc_intro_journal">Europe PMC — Artigos Introdutórios</option>
               </select>
             </div>
 

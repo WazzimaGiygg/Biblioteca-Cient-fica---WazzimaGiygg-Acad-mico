@@ -992,6 +992,35 @@ export type ExtensionId =
   | 'ext_search_epmc_dataset'
   | 'ext_search_epmc_systematic_oa'
   | 'ext_search_epmc_case_oa'
+  | 'ext_search_hf_datasets'
+  | 'ext_search_hf_models'
+  | 'ext_search_hf_spaces'
+  | 'ext_search_openml_datasets'
+  | 'ext_search_openml_tasks'
+  | 'ext_search_openml_flows'
+  | 'ext_search_github_sci_repos'
+  | 'ext_search_crates_sci'
+  | 'ext_search_openaire_oa_datasets'
+  | 'ext_search_openaire_oa_software'
+  | 'ext_search_plos_biology'
+  | 'ext_search_plos_medicine'
+  | 'ext_search_plos_genetics'
+  | 'ext_search_plos_pathogens'
+  | 'ext_search_plos_compbiol'
+  | 'ext_search_plos_ntd'
+  | 'ext_search_plos_one_oa'
+  | 'ext_search_plos_research_articles'
+  | 'ext_search_plos_reviews'
+  | 'ext_search_epmc_clinical_conf'
+  | 'ext_search_epmc_guideline_oa'
+  | 'ext_search_epmc_rct_oa'
+  | 'ext_search_epmc_review_oa'
+  | 'ext_search_epmc_clinical_oa'
+  | 'ext_search_epmc_nonus_funded'
+  | 'ext_search_epmc_nih_funded'
+  | 'ext_search_epmc_news'
+  | 'ext_search_epmc_lecture'
+  | 'ext_search_epmc_intro_journal'
   | 'ext_realtime_unified'
   | 'ext_duplicate_bots'
   | 'ext_scholar_importer'
@@ -11002,6 +11031,299 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
     defaultEnabled: true,
     repoMode: 'epmc_case_oa',
   },
+];
+
+EXTENSION_REGISTRY.push(
+  {
+    id: 'ext_search_hf_datasets',
+    name: 'Buscador Hugging Face — Datasets Científicos & IA',
+    description: 'Conjuntos de dados abertos de pesquisa, IA e ciência publicados no Hugging Face Hub.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'hf_datasets',
+  },
+  {
+    id: 'ext_search_hf_models',
+    name: 'Buscador Hugging Face — Modelos Científicos & Biomédicos',
+    description: 'Modelos abertos de inteligência artificial para ciência, biomedicina e pesquisa.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'hf_models',
+  },
+  {
+    id: 'ext_search_hf_spaces',
+    name: 'Buscador Hugging Face — Spaces & Demos Científicas',
+    description: 'Aplicações interativas e demonstrações científicas abertas no Hugging Face Spaces.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'hf_spaces',
+  },
+  {
+    id: 'ext_search_openml_datasets',
+    name: 'Buscador OpenML — Datasets de Machine Learning',
+    description: 'Bases de dados curadas e versionadas para experimentos de aprendizado de máquina.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'openml_datasets',
+  },
+  {
+    id: 'ext_search_openml_tasks',
+    name: 'Buscador OpenML — Tarefas & Benchmarks ML',
+    description: 'Tarefas padronizadas de classificação, regressão e avaliação reprodutível no OpenML.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'openml_tasks',
+  },
+  {
+    id: 'ext_search_openml_flows',
+    name: 'Buscador OpenML — Algoritmos & Pipelines (Flows)',
+    description: 'Algoritmos, modelos e pipelines de machine learning documentados no OpenML.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'openml_flows',
+  },
+  {
+    id: 'ext_search_github_sci_repos',
+    name: 'Buscador GitHub — Repositórios de Computação Científica',
+    description: 'Repositórios públicos de código aberto voltados à ciência, pesquisa e reprodutibilidade.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'github_sci_repos',
+  },
+  {
+    id: 'ext_search_crates_sci',
+    name: 'Buscador crates.io — Bibliotecas Científicas Rust',
+    description: 'Pacotes e bibliotecas open source em Rust para computação científica e análise numérica.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'crates_sci',
+  },
+  {
+    id: 'ext_search_openaire_oa_datasets',
+    name: 'Buscador OpenAIRE Graph v2 — Datasets Open Access',
+    description: 'Conjuntos de dados científicos em acesso aberto indexados pelo OpenAIRE Graph v2.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'openaire_oa_datasets',
+  },
+  {
+    id: 'ext_search_openaire_oa_software',
+    name: 'Buscador OpenAIRE Graph v2 — Software Open Access',
+    description: 'Software científico em acesso aberto catalogado no OpenAIRE Graph v2.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'openaire_oa_software',
+  },
+  {
+    id: 'ext_search_plos_biology',
+    name: 'Buscador PLOS Biology',
+    description: 'Artigos científicos revisados por pares da revista PLOS Biology em acesso aberto.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'plos_biology',
+  },
+  {
+    id: 'ext_search_plos_medicine',
+    name: 'Buscador PLOS Medicine',
+    description: 'Pesquisas médicas e de saúde pública da revista PLOS Medicine em acesso aberto.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'plos_medicine',
+  },
+  {
+    id: 'ext_search_plos_genetics',
+    name: 'Buscador PLOS Genetics',
+    description: 'Estudos de genética e genômica publicados em acesso aberto na PLOS Genetics.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'plos_genetics',
+  },
+  {
+    id: 'ext_search_plos_pathogens',
+    name: 'Buscador PLOS Pathogens',
+    description: 'Pesquisas sobre patógenos, virologia e microbiologia na PLOS Pathogens.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'plos_pathogens',
+  },
+  {
+    id: 'ext_search_plos_compbiol',
+    name: 'Buscador PLOS Computational Biology',
+    description: 'Artigos de biologia computacional e bioinformática em acesso aberto na PLOS.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'plos_compbiol',
+  },
+  {
+    id: 'ext_search_plos_ntd',
+    name: 'Buscador PLOS Neglected Tropical Diseases',
+    description: 'Estudos sobre doenças tropicais negligenciadas publicados em acesso aberto na PLOS.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'plos_ntd',
+  },
+  {
+    id: 'ext_search_plos_one_oa',
+    name: 'Buscador PLOS ONE (Acesso Aberto)',
+    description: 'Artigos multidisciplinares em acesso aberto publicados na revista PLOS ONE.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'plos_one_oa',
+  },
+  {
+    id: 'ext_search_plos_research_articles',
+    name: 'Buscador PLOS — Artigos de Pesquisa',
+    description: 'Artigos originais de pesquisa (Research Articles) nas revistas abertas da PLOS.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'plos_research_articles',
+  },
+  {
+    id: 'ext_search_plos_reviews',
+    name: 'Buscador PLOS — Artigos de Revisão',
+    description: 'Artigos de revisão científica publicados nas revistas de acesso aberto da PLOS.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'plos_reviews',
+  },
+  {
+    id: 'ext_search_epmc_clinical_conf',
+    name: 'Buscador Europe PMC — Conferências Clínicas',
+    description: 'Trabalhos e registros de conferências clínicas indexados no Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'epmc_clinical_conf',
+  },
+  {
+    id: 'ext_search_epmc_guideline_oa',
+    name: 'Buscador Europe PMC — Diretrizes Clínicas OA',
+    description: 'Diretrizes de prática clínica em acesso aberto indexadas no Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'epmc_guideline_oa',
+  },
+  {
+    id: 'ext_search_epmc_rct_oa',
+    name: 'Buscador Europe PMC — Ensaios Randomizados OA',
+    description: 'Ensaios clínicos controlados randomizados em acesso aberto no Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'epmc_rct_oa',
+  },
+  {
+    id: 'ext_search_epmc_review_oa',
+    name: 'Buscador Europe PMC — Revisões Open Access',
+    description: 'Artigos de revisão científica com acesso aberto completo no Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'epmc_review_oa',
+  },
+  {
+    id: 'ext_search_epmc_clinical_oa',
+    name: 'Buscador Europe PMC — Ensaios Clínicos OA',
+    description: 'Ensaios clínicos com texto completo em acesso aberto no Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'epmc_clinical_oa',
+  },
+  {
+    id: 'ext_search_epmc_nonus_funded',
+    name: 'Buscador Europe PMC — Financiamento Internacional',
+    description: 'Pesquisas biomédicas apoiadas por agências governamentais internacionais no Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'epmc_nonus_funded',
+  },
+  {
+    id: 'ext_search_epmc_nih_funded',
+    name: 'Buscador Europe PMC — Financiamento NIH Extramural',
+    description: 'Estudos científicos com financiamento extramural do NIH indexados no Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'epmc_nih_funded',
+  },
+  {
+    id: 'ext_search_epmc_news',
+    name: 'Buscador Europe PMC — Notícias Científicas',
+    description: 'Notas e notícias científicas publicadas em periódicos indexados no Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'epmc_news',
+  },
+  {
+    id: 'ext_search_epmc_lecture',
+    name: 'Buscador Europe PMC — Aulas & Palestras',
+    description: 'Transcrições e registros de aulas e palestras científicas no Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'epmc_lecture',
+  },
+  {
+    id: 'ext_search_epmc_intro_journal',
+    name: 'Buscador Europe PMC — Artigos Introdutórios',
+    description: 'Artigos introdutórios de periódicos científicos indexados no Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'epmc_intro_journal',
+  },
   {
     id: 'ext_realtime_unified',
     name: 'Streaming em Tempo Real na Busca Unificada',
@@ -11087,7 +11409,7 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
     required: false,
     defaultEnabled: true,
   },
-];
+);
 
 export function createDefaultExtensionStates(): Record<ExtensionId, boolean> {
   const states = {} as Record<ExtensionId, boolean>;

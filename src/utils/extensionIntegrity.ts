@@ -771,6 +771,35 @@ import {
   searchEpmcDataset,
   searchEpmcSystematicOa,
   searchEpmcCaseOa,
+  searchHfDatasets,
+  searchHfModels,
+  searchHfSpaces,
+  searchOpenmlDatasets,
+  searchOpenmlTasks,
+  searchOpenmlFlows,
+  searchGithubSciRepos,
+  searchCratesSci,
+  searchOpenaireOaDatasets,
+  searchOpenaireOaSoftware,
+  searchPlosBiology,
+  searchPlosMedicine,
+  searchPlosGenetics,
+  searchPlosPathogens,
+  searchPlosCompbiol,
+  searchPlosNtd,
+  searchPlosOneOa,
+  searchPlosResearchArticles,
+  searchPlosReviews,
+  searchEpmcClinicalConf,
+  searchEpmcGuidelineOa,
+  searchEpmcRctOa,
+  searchEpmcReviewOa,
+  searchEpmcClinicalOa,
+  searchEpmcNonusFunded,
+  searchEpmcNihFunded,
+  searchEpmcNews,
+  searchEpmcLecture,
+  searchEpmcIntroJournal,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -5936,6 +5965,151 @@ function verifySingleExtensionRuntime(
       return typeof searchEpmcCaseOa === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo Europe PMC Relatos de Caso OA indisponível' };
+
+    case 'ext_search_hf_datasets':
+      return typeof searchHfDatasets === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Hugging Face Datasets indisponível' };
+
+    case 'ext_search_hf_models':
+      return typeof searchHfModels === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Hugging Face Models indisponível' };
+
+    case 'ext_search_hf_spaces':
+      return typeof searchHfSpaces === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Hugging Face Spaces indisponível' };
+
+    case 'ext_search_openml_datasets':
+      return typeof searchOpenmlDatasets === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OpenML Datasets indisponível' };
+
+    case 'ext_search_openml_tasks':
+      return typeof searchOpenmlTasks === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OpenML Tarefas indisponível' };
+
+    case 'ext_search_openml_flows':
+      return typeof searchOpenmlFlows === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OpenML Flows indisponível' };
+
+    case 'ext_search_github_sci_repos':
+      return typeof searchGithubSciRepos === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo GitHub Computação Científica indisponível' };
+
+    case 'ext_search_crates_sci':
+      return typeof searchCratesSci === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo crates.io Bibliotecas Científicas Rust indisponível' };
+
+    case 'ext_search_openaire_oa_datasets':
+      return typeof searchOpenaireOaDatasets === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OpenAIRE Graph v2 Datasets OA indisponível' };
+
+    case 'ext_search_openaire_oa_software':
+      return typeof searchOpenaireOaSoftware === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OpenAIRE Graph v2 Software OA indisponível' };
+
+    case 'ext_search_plos_biology':
+      return typeof searchPlosBiology === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo PLOS Biology indisponível' };
+
+    case 'ext_search_plos_medicine':
+      return typeof searchPlosMedicine === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo PLOS Medicine indisponível' };
+
+    case 'ext_search_plos_genetics':
+      return typeof searchPlosGenetics === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo PLOS Genetics indisponível' };
+
+    case 'ext_search_plos_pathogens':
+      return typeof searchPlosPathogens === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo PLOS Pathogens indisponível' };
+
+    case 'ext_search_plos_compbiol':
+      return typeof searchPlosCompbiol === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo PLOS Computational Biology indisponível' };
+
+    case 'ext_search_plos_ntd':
+      return typeof searchPlosNtd === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo PLOS NTD indisponível' };
+
+    case 'ext_search_plos_one_oa':
+      return typeof searchPlosOneOa === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo PLOS ONE OA indisponível' };
+
+    case 'ext_search_plos_research_articles':
+      return typeof searchPlosResearchArticles === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo PLOS Artigos de Pesquisa indisponível' };
+
+    case 'ext_search_plos_reviews':
+      return typeof searchPlosReviews === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo PLOS Artigos de Revisão indisponível' };
+
+    case 'ext_search_epmc_clinical_conf':
+      return typeof searchEpmcClinicalConf === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Conferências Clínicas indisponível' };
+
+    case 'ext_search_epmc_guideline_oa':
+      return typeof searchEpmcGuidelineOa === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Diretrizes Clínicas OA indisponível' };
+
+    case 'ext_search_epmc_rct_oa':
+      return typeof searchEpmcRctOa === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Ensaios Randomizados OA indisponível' };
+
+    case 'ext_search_epmc_review_oa':
+      return typeof searchEpmcReviewOa === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Revisões OA indisponível' };
+
+    case 'ext_search_epmc_clinical_oa':
+      return typeof searchEpmcClinicalOa === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Ensaios Clínicos OA indisponível' };
+
+    case 'ext_search_epmc_nonus_funded':
+      return typeof searchEpmcNonusFunded === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Financiamento Internacional indisponível' };
+
+    case 'ext_search_epmc_nih_funded':
+      return typeof searchEpmcNihFunded === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Financiamento NIH indisponível' };
+
+    case 'ext_search_epmc_news':
+      return typeof searchEpmcNews === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Notícias Científicas indisponível' };
+
+    case 'ext_search_epmc_lecture':
+      return typeof searchEpmcLecture === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Aulas & Palestras indisponível' };
+
+    case 'ext_search_epmc_intro_journal':
+      return typeof searchEpmcIntroJournal === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Artigos Introdutórios indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {
