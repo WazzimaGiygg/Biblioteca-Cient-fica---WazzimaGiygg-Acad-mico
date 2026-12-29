@@ -666,6 +666,33 @@ import {
   searchHathiTrustIssn,
   searchNlmCatalogIssn,
   searchEuropePmcIssn,
+  searchOpenAireGraphV2,
+  searchJossPapers,
+  searchSciPostPubs,
+  searchHalTheses,
+  searchHalComm,
+  searchHalReport,
+  searchEpmcPreprints,
+  searchEpmcReviews,
+  searchEpmcClinical,
+  searchOpenCitationsRefs,
+  searchOpenCitationsMeta,
+  searchOrcidPublic,
+  searchDataciteDissertations,
+  searchDataciteConference,
+  searchZenodoSoftware,
+  searchZenodoPresentations,
+  searchZenodoPosters,
+  searchZenodoDatasets,
+  searchHalHdr,
+  searchHalBook,
+  searchHalChapter,
+  searchHalPreprint,
+  searchEpmcMeta,
+  searchEpmcSystematic,
+  searchEpmcCases,
+  searchEpmcHasPdf,
+  searchEpmcOpenAccess,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -5306,6 +5333,141 @@ function verifySingleExtensionRuntime(
       return typeof searchEuropePmcIssn === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo Europe PMC ISSN indisponível' };
+
+    case 'ext_search_openaire_graph_v2':
+      return typeof searchOpenAireGraphV2 === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OpenAIRE Graph v2 indisponível' };
+
+    case 'ext_search_joss_papers':
+      return typeof searchJossPapers === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo JOSS indisponível' };
+
+    case 'ext_search_scipost_pubs':
+      return typeof searchSciPostPubs === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo SciPost indisponível' };
+
+    case 'ext_search_hal_theses':
+      return typeof searchHalTheses === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HAL Teses indisponível' };
+
+    case 'ext_search_hal_comm':
+      return typeof searchHalComm === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HAL Conferências indisponível' };
+
+    case 'ext_search_hal_report':
+      return typeof searchHalReport === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HAL Relatórios indisponível' };
+
+    case 'ext_search_epmc_preprints':
+      return typeof searchEpmcPreprints === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Preprints indisponível' };
+
+    case 'ext_search_epmc_reviews':
+      return typeof searchEpmcReviews === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Revisões indisponível' };
+
+    case 'ext_search_epmc_clinical':
+      return typeof searchEpmcClinical === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Ensaios Clínicos indisponível' };
+
+    case 'ext_search_opencitations_refs':
+      return typeof searchOpenCitationsRefs === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OpenCitations Referências indisponível' };
+
+    case 'ext_search_opencitations_meta':
+      return typeof searchOpenCitationsMeta === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OpenCitations Meta indisponível' };
+
+    case 'ext_search_orcid_public':
+      return typeof searchOrcidPublic === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ORCID Public API indisponível' };
+
+    case 'ext_search_datacite_dissertations':
+      return typeof searchDataciteDissertations === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DataCite Teses indisponível' };
+
+    case 'ext_search_datacite_conference':
+      return typeof searchDataciteConference === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo DataCite Conferências indisponível' };
+
+    case 'ext_search_zenodo_software':
+      return typeof searchZenodoSoftware === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Zenodo Software indisponível' };
+
+    case 'ext_search_zenodo_presentations':
+      return typeof searchZenodoPresentations === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Zenodo Apresentações indisponível' };
+
+    case 'ext_search_zenodo_posters':
+      return typeof searchZenodoPosters === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Zenodo Pôsteres indisponível' };
+
+    case 'ext_search_zenodo_datasets':
+      return typeof searchZenodoDatasets === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Zenodo Datasets indisponível' };
+
+    case 'ext_search_hal_hdr':
+      return typeof searchHalHdr === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HAL Teses HDR indisponível' };
+
+    case 'ext_search_hal_book':
+      return typeof searchHalBook === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HAL Livros Acadêmicos indisponível' };
+
+    case 'ext_search_hal_chapter':
+      return typeof searchHalChapter === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HAL Capítulos de Livros indisponível' };
+
+    case 'ext_search_hal_preprint':
+      return typeof searchHalPreprint === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HAL Preprints indisponível' };
+
+    case 'ext_search_epmc_meta':
+      return typeof searchEpmcMeta === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Meta-Análises indisponível' };
+
+    case 'ext_search_epmc_systematic':
+      return typeof searchEpmcSystematic === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Revisões Sistemáticas indisponível' };
+
+    case 'ext_search_epmc_cases':
+      return typeof searchEpmcCases === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Relatos de Caso indisponível' };
+
+    case 'ext_search_epmc_haspdf':
+      return typeof searchEpmcHasPdf === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC PDF Aberto indisponível' };
+
+    case 'ext_search_epmc_openaccess':
+      return typeof searchEpmcOpenAccess === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Open Access indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

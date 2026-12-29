@@ -15,6 +15,8 @@ export function Header({ currentPage, onNavigate, forceMobile = false }: HeaderP
   const {
     user,
     isAdmin,
+    isBureaucrat,
+    canViewModerationPanel,
     isBanned,
     notifications,
     unreadCount,
@@ -121,7 +123,7 @@ export function Header({ currentPage, onNavigate, forceMobile = false }: HeaderP
           >
             {t.header.privacy}
           </button>
-          {isAdmin && (
+          {canViewModerationPanel && (
             <button
               type="button"
               onClick={() => onNavigate({ page: 'admin' })}
@@ -131,7 +133,7 @@ export function Header({ currentPage, onNavigate, forceMobile = false }: HeaderP
                   : 'text-amber-200 hover:text-white'
               }`}
             >
-              Painel Admin
+              {isAdmin ? 'Painel Admin' : isBureaucrat ? 'Painel Burocrata' : 'Painel Moderação'}
             </button>
           )}
         </nav>
@@ -246,9 +248,9 @@ export function Header({ currentPage, onNavigate, forceMobile = false }: HeaderP
                   <div className="text-[10px] text-slate-300 truncate">{user.email}</div>
                 )}
               </div>
-              {isAdmin && (
+              {canViewModerationPanel && (
                 <span className="hidden sm:inline-block text-[10px] font-bold text-rose-200 uppercase tracking-wider">
-                  {t.admin.adminBadge}
+                  {isAdmin ? t.admin.adminBadge : isBureaucrat ? 'Burocrata' : 'Moderação'}
                 </span>
               )}
               <button

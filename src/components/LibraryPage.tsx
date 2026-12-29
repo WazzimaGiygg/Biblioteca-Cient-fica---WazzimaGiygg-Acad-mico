@@ -743,6 +743,33 @@ import {
   searchHathiTrustIssn,
   searchNlmCatalogIssn,
   searchEuropePmcIssn,
+  searchOpenAireGraphV2,
+  searchJossPapers,
+  searchSciPostPubs,
+  searchHalTheses,
+  searchHalComm,
+  searchHalReport,
+  searchEpmcPreprints,
+  searchEpmcReviews,
+  searchEpmcClinical,
+  searchOpenCitationsRefs,
+  searchOpenCitationsMeta,
+  searchOrcidPublic,
+  searchDataciteDissertations,
+  searchDataciteConference,
+  searchZenodoSoftware,
+  searchZenodoPresentations,
+  searchZenodoPosters,
+  searchZenodoDatasets,
+  searchHalHdr,
+  searchHalBook,
+  searchHalChapter,
+  searchHalPreprint,
+  searchEpmcMeta,
+  searchEpmcSystematic,
+  searchEpmcCases,
+  searchEpmcHasPdf,
+  searchEpmcOpenAccess,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -1048,6 +1075,7 @@ import { GoogleScholarModal } from './GoogleScholarModal';
 import { UntrustedArticleModal, UntrustedWarningBanner } from './UntrustedArticleModal';
 import { findUntrustedArticle } from '../utils/untrustedArticles';
 import { reportClientRepoError } from '../services/repoErrorLogService';
+import { SearchSatisfactionSurvey } from './SearchSatisfactionSurvey';
 import { useToast } from './ToastContainer';
 
 interface LibraryPageProps {
@@ -2154,7 +2182,34 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'doaj_articles_issn' ||
     dataSource === 'hathitrust_issn' ||
     dataSource === 'nlm_catalog_issn' ||
-    dataSource === 'europepmc_issn';
+    dataSource === 'europepmc_issn' ||
+    dataSource === 'openaire_graph_v2' ||
+    dataSource === 'joss_papers' ||
+    dataSource === 'scipost_pubs' ||
+    dataSource === 'hal_theses' ||
+    dataSource === 'hal_comm' ||
+    dataSource === 'hal_report' ||
+    dataSource === 'epmc_preprints' ||
+    dataSource === 'epmc_reviews' ||
+    dataSource === 'epmc_clinical' ||
+    dataSource === 'opencitations_refs' ||
+    dataSource === 'opencitations_meta' ||
+    dataSource === 'orcid_public' ||
+    dataSource === 'datacite_dissertations' ||
+    dataSource === 'datacite_conference' ||
+    dataSource === 'zenodo_software' ||
+    dataSource === 'zenodo_presentations' ||
+    dataSource === 'zenodo_posters' ||
+    dataSource === 'zenodo_datasets' ||
+    dataSource === 'hal_hdr' ||
+    dataSource === 'hal_book' ||
+    dataSource === 'hal_chapter' ||
+    dataSource === 'hal_preprint' ||
+    dataSource === 'epmc_meta' ||
+    dataSource === 'epmc_systematic' ||
+    dataSource === 'epmc_cases' ||
+    dataSource === 'epmc_haspdf' ||
+    dataSource === 'epmc_openaccess';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -10179,6 +10234,88 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         });
       }
 
+      if (dataSource === 'openaire_graph_v2') {
+        return searchOpenAireGraphV2({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'joss_papers') {
+        return searchJossPapers({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'scipost_pubs') {
+        return searchSciPostPubs({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hal_theses') {
+        return searchHalTheses({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hal_comm') {
+        return searchHalComm({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hal_report') {
+        return searchHalReport({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_preprints') {
+        return searchEpmcPreprints({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_reviews') {
+        return searchEpmcReviews({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_clinical') {
+        return searchEpmcClinical({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'opencitations_refs') {
+        return searchOpenCitationsRefs({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'opencitations_meta') {
+        return searchOpenCitationsMeta({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'orcid_public') {
+        return searchOrcidPublic({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'datacite_dissertations') {
+        return searchDataciteDissertations({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'datacite_conference') {
+        return searchDataciteConference({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'zenodo_software') {
+        return searchZenodoSoftware({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'zenodo_presentations') {
+        return searchZenodoPresentations({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'zenodo_posters') {
+        return searchZenodoPosters({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'zenodo_datasets') {
+        return searchZenodoDatasets({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hal_hdr') {
+        return searchHalHdr({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hal_book') {
+        return searchHalBook({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hal_chapter') {
+        return searchHalChapter({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hal_preprint') {
+        return searchHalPreprint({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_meta') {
+        return searchEpmcMeta({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_systematic') {
+        return searchEpmcSystematic({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_cases') {
+        return searchEpmcCases({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_haspdf') {
+        return searchEpmcHasPdf({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_openaccess') {
+        return searchEpmcOpenAccess({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+
       return { items: [], totalCount: 0 };
     };
 
@@ -11319,6 +11456,33 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'hathitrust_issn' ||
       dataSource === 'nlm_catalog_issn' ||
       dataSource === 'europepmc_issn' ||
+      dataSource === 'openaire_graph_v2' ||
+      dataSource === 'joss_papers' ||
+      dataSource === 'scipost_pubs' ||
+      dataSource === 'hal_theses' ||
+      dataSource === 'hal_comm' ||
+      dataSource === 'hal_report' ||
+      dataSource === 'epmc_preprints' ||
+      dataSource === 'epmc_reviews' ||
+      dataSource === 'epmc_clinical' ||
+      dataSource === 'opencitations_refs' ||
+      dataSource === 'opencitations_meta' ||
+      dataSource === 'orcid_public' ||
+      dataSource === 'datacite_dissertations' ||
+      dataSource === 'datacite_conference' ||
+      dataSource === 'zenodo_software' ||
+      dataSource === 'zenodo_presentations' ||
+      dataSource === 'zenodo_posters' ||
+      dataSource === 'zenodo_datasets' ||
+      dataSource === 'hal_hdr' ||
+      dataSource === 'hal_book' ||
+      dataSource === 'hal_chapter' ||
+      dataSource === 'hal_preprint' ||
+      dataSource === 'epmc_meta' ||
+      dataSource === 'epmc_systematic' ||
+      dataSource === 'epmc_cases' ||
+      dataSource === 'epmc_haspdf' ||
+      dataSource === 'epmc_openaccess' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -12507,6 +12671,33 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'hathitrust_issn', label: 'HathiTrust — Periódicos por ISSN', icon: Globe },
                 { id: 'nlm_catalog_issn', label: 'NLM Catalog (NCBI) — Periódicos por ISSN', icon: Globe },
                 { id: 'europepmc_issn', label: 'Europe PMC — Artigos por ISSN', icon: Globe },
+                { id: 'openaire_graph_v2', label: 'OpenAIRE Graph v2 — Produtos de Pesquisa', icon: Globe },
+                { id: 'joss_papers', label: 'JOSS — Artigos de Software Científico', icon: Globe },
+                { id: 'scipost_pubs', label: 'SciPost — Publicações Diamond OA', icon: Globe },
+                { id: 'hal_theses', label: 'HAL Science Ouverte — Teses', icon: Globe },
+                { id: 'hal_comm', label: 'HAL Science Ouverte — Conferências', icon: Globe },
+                { id: 'hal_report', label: 'HAL Science Ouverte — Relatórios Técnicos', icon: Globe },
+                { id: 'epmc_preprints', label: 'Europe PMC — Preprints (bioRxiv / medRxiv)', icon: Globe },
+                { id: 'epmc_reviews', label: 'Europe PMC — Artigos de Revisão', icon: Globe },
+                { id: 'epmc_clinical', label: 'Europe PMC — Ensaios Clínicos', icon: Globe },
+                { id: 'opencitations_refs', label: 'OpenCitations v2 — Referências por DOI', icon: Globe },
+                { id: 'opencitations_meta', label: 'OpenCitations Meta v1 — Metadados por DOI', icon: Globe },
+                { id: 'orcid_public', label: 'ORCID Public API — Pesquisadores', icon: Globe },
+                { id: 'datacite_dissertations', label: 'DataCite Commons — Teses & Dissertações', icon: Globe },
+                { id: 'datacite_conference', label: 'DataCite Commons — Artigos de Conferência', icon: Globe },
+                { id: 'zenodo_software', label: 'Zenodo — Software Científico', icon: Globe },
+                { id: 'zenodo_presentations', label: 'Zenodo — Apresentações Científicas', icon: Globe },
+                { id: 'zenodo_posters', label: 'Zenodo — Pôsteres Científicos', icon: Globe },
+                { id: 'zenodo_datasets', label: 'Zenodo — Datasets Abertos', icon: Globe },
+                { id: 'hal_hdr', label: 'HAL Science Ouverte — Teses HDR', icon: Globe },
+                { id: 'hal_book', label: 'HAL Science Ouverte — Livros Acadêmicos', icon: Globe },
+                { id: 'hal_chapter', label: 'HAL Science Ouverte — Capítulos de Livros', icon: Globe },
+                { id: 'hal_preprint', label: 'HAL Science Ouverte — Preprints', icon: Globe },
+                { id: 'epmc_meta', label: 'Europe PMC — Meta-Análises', icon: Globe },
+                { id: 'epmc_systematic', label: 'Europe PMC — Revisões Sistemáticas', icon: Globe },
+                { id: 'epmc_cases', label: 'Europe PMC — Relatos de Caso Clínico', icon: Globe },
+                { id: 'epmc_haspdf', label: 'Europe PMC — Acesso Aberto com PDF', icon: Globe },
+                { id: 'epmc_openaccess', label: 'Europe PMC — Artigos Open Access', icon: Globe },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>
@@ -13516,6 +13707,19 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
               )}
             </div>
           )}
+
+          {/* Optional post-search satisfaction survey (visible only to moderation & bureaucrats) */}
+          <SearchSatisfactionSurvey
+            searchQuery={debouncedSearch}
+            searchSource={dataSource}
+            resultsCount={totalMatchesDisplay}
+            searchCompleted={
+              !savedOnly &&
+              debouncedSearch.trim().length > 0 &&
+              !isLoadingList &&
+              (dataSource !== 'unified' || !streamingStatus || streamingStatus.done)
+            }
+          />
 
           {(dataSource === 'scholar' || dataSource === 'scielo') && !savedOnly && (
             <div className="my-3 px-4 py-2.5 rounded-xl bg-sky-50/90 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 flex flex-wrap items-center justify-between gap-2 text-xs">

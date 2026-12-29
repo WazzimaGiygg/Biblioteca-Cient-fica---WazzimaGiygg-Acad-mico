@@ -520,6 +520,157 @@ async function startServer() {
     }, 300);
   }
 
+  // Pesquisa de satisfação pós-busca (acesso de leitura restrito a moderadores e burocratas)
+  interface SatisfactionSurveyRecord {
+    id: string;
+    timestamp: string;
+    rating: 1 | 2 | 3 | 4 | 5;
+    foundResults?: 'yes' | 'partial' | 'no';
+    speedRating?: 'fast' | 'normal' | 'slow';
+    comment: string;
+    searchQuery: string;
+    searchSource: string;
+    resultsCount?: number;
+    identified: boolean;
+    respondentName?: string;
+    respondentEmail?: string;
+    respondentUid?: string;
+  }
+
+  const SATISFACTION_SURVEYS_FILE_PATH = path.resolve(SETTINGS_DIR, 'satisfaction-surveys.json');
+  const MAX_SATISFACTION_SURVEYS = 1000;
+  let cachedSatisfactionSurveys: SatisfactionSurveyRecord[] | null = null;
+  let satisfactionWriteQueue: Promise<void> = Promise.resolve();
+  const satisfactionRateMap = new Map<string, { count: number; resetAt: number }>();
+
+  async function loadSatisfactionSurveys(): Promise<SatisfactionSurveyRecord[]> {
+    if (cachedSatisfactionSurveys) return cachedSatisfactionSurveys;
+    try {
+      const raw = await fs.readFile(SATISFACTION_SURVEYS_FILE_PATH, 'utf8');
+      const parsed = JSON.parse(raw) as unknown;
+      if (Array.isArray(parsed)) {
+        cachedSatisfactionSurveys = parsed
+          .filter(
+            (item): item is SatisfactionSurveyRecord =>
+              Boolean(
+                item &&
+                  typeof item === 'object' &&
+                  typeof (item as SatisfactionSurveyRecord).id === 'string' &&
+                  typeof (item as SatisfactionSurveyRecord).rating === 'number',
+              ),
+          )
+          .slice(0, MAX_SATISFACTION_SURVEYS);
+        return cachedSatisfactionSurveys;
+      }
+    } catch {
+      // Survey file not yet created
+    }
+    cachedSatisfactionSurveys = [];
+    return cachedSatisfactionSurveys;
+  }
+
+  function flushSatisfactionSurveysToDisk(): void {
+    const performWrite = async () => {
+      const snapshot = cachedSatisfactionSurveys ? [...cachedSatisfactionSurveys] : [];
+      try {
+        await fs.mkdir(SETTINGS_DIR, { recursive: true });
+        const tmpPath = `${SATISFACTION_SURVEYS_FILE_PATH}.tmp`;
+        await fs.writeFile(tmpPath, JSON.stringify(snapshot, null, 2), 'utf8');
+        await fs.rename(tmpPath, SATISFACTION_SURVEYS_FILE_PATH);
+      } catch {
+        // Keep in memory if filesystem is read-only
+      }
+    };
+    satisfactionWriteQueue = satisfactionWriteQueue.then(performWrite, performWrite);
+  }
+
+  async function recordSatisfactionSurvey(
+    entry: Omit<SatisfactionSurveyRecord, 'id' | 'timestamp'>,
+  ): Promise<SatisfactionSurveyRecord> {
+    const list = await loadSatisfactionSurveys();
+    const record: SatisfactionSurveyRecord = {
+      id: `sat-${Date.now().toString(36)}-${crypto.randomBytes(4).toString('hex')}`,
+      timestamp: new Date().toISOString(),
+      ...entry,
+    };
+    cachedSatisfactionSurveys = [record, ...list].slice(0, MAX_SATISFACTION_SURVEYS);
+    flushSatisfactionSurveysToDisk();
+    return record;
+  }
+
+  function computeServerSurveySummary(entries: SatisfactionSurveyRecord[]) {
+    const ratingDistribution: Record<'1' | '2' | '3' | '4' | '5', number> = {
+      '1': 0,
+      '2': 0,
+      '3': 0,
+      '4': 0,
+      '5': 0,
+    };
+    let ratingSum = 0;
+    let satisfiedCount = 0;
+    let identifiedCount = 0;
+    let anonymousCount = 0;
+    let last24hCount = 0;
+    let foundYesCount = 0;
+    let foundPartialCount = 0;
+    let foundNoCount = 0;
+    const sourceStats = new Map<string, { count: number; sum: number }>();
+    const dayAgoMs = Date.now() - 86_400_000;
+
+    for (const entry of entries) {
+      const r = Math.max(1, Math.min(5, Math.round(entry.rating))) as 1 | 2 | 3 | 4 | 5;
+      ratingDistribution[String(r) as '1' | '2' | '3' | '4' | '5'] += 1;
+      ratingSum += r;
+      if (r >= 4) satisfiedCount += 1;
+
+      if (entry.identified) identifiedCount += 1;
+      else anonymousCount += 1;
+
+      const ts = Date.parse(entry.timestamp);
+      if (Number.isFinite(ts) && ts >= dayAgoMs) last24hCount += 1;
+
+      if (entry.foundResults === 'yes') foundYesCount += 1;
+      else if (entry.foundResults === 'partial') foundPartialCount += 1;
+      else if (entry.foundResults === 'no') foundNoCount += 1;
+
+      const src = (entry.searchSource || 'geral').trim() || 'geral';
+      const prev = sourceStats.get(src);
+      if (prev) {
+        prev.count += 1;
+        prev.sum += r;
+      } else {
+        sourceStats.set(src, { count: 1, sum: r });
+      }
+    }
+
+    const total = entries.length;
+    const averageRating = total > 0 ? Math.round((ratingSum / total) * 100) / 100 : 0;
+    const satisfactionRate = total > 0 ? Math.round((satisfiedCount / total) * 100) : 0;
+    const topSources = [...sourceStats.entries()]
+      .map(([source, stat]) => ({
+        source,
+        count: stat.count,
+        avgRating: Math.round((stat.sum / stat.count) * 100) / 100,
+      }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 8);
+
+    return {
+      total,
+      averageRating,
+      satisfactionRate,
+      identifiedCount,
+      anonymousCount,
+      last24hCount,
+      foundYesCount,
+      foundPartialCount,
+      foundNoCount,
+      ratingDistribution,
+      topSources,
+    };
+  }
+
+
   async function recordRepoErrorLog(input: {
     repoId: string;
     repoLabel?: string;
@@ -726,7 +877,9 @@ async function startServer() {
       reqPath === '/sitemap.xml' ||
       reqPath === '/api/system/settings' ||
       reqPath === '/api/repo-errors/report' ||
-      reqPath.startsWith('/api/admin/repo-errors')
+      reqPath.startsWith('/api/admin/repo-errors') ||
+      reqPath === '/api/satisfaction-survey' ||
+      reqPath.startsWith('/api/admin/satisfaction-surveys')
     ) {
       next();
       return;
@@ -22467,6 +22620,524 @@ async function startServer() {
     }
   });
 
+  // =========================================================================
+  // WAVE 77: +14 free, keyless scholarly/preprint/thesis/citation open APIs
+  // =========================================================================
+  const isBlockedLinkW77 = (url: string): boolean =>
+    !url || !/^https?:\/\//i.test(url) || /(?:wikimedia\.org|archive\.org)/i.test(url);
+
+  const resolveDoiQueryW77 = (rawInput: unknown, fallbackDoi: string): { doi: string; skipped: boolean } => {
+    const raw = String(rawInput || '').trim().slice(0, 200);
+    if (!raw) return { doi: fallbackDoi, skipped: false };
+    const m = raw.match(/10\.\d{4,9}\/[-._;()/:A-Z0-9]+/i);
+    if (!m) return { doi: '', skipped: true };
+    return { doi: m[0].replace(/[.,;)\]]+$/, ''), skipped: false };
+  };
+
+  // 1. OpenAIRE Graph v2 — Research Products
+  app.post('/api/repos/openaire_graph_v2', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 120) || 'open science';
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+      const url = `https://api.openaire.eu/graph/v2/researchProducts?search=${encodeURIComponent(q)}&page=${page}&pageSize=${perPage}`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(15000),
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `OpenAIRE Graph v2 retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const raw: any[] = Array.isArray(data?.results) ? data.results : [];
+      const totalCount = Number(data?.header?.numFound || raw.length);
+      const items = raw.map((it, idx) => {
+        const pids: any[] = Array.isArray(it?.pids) ? it.pids : [];
+        const doiObj = pids.find((p) => String(p?.scheme || '').toLowerCase() === 'doi');
+        const doi = stripEmailsW69(String(doiObj?.value || '')).replace(/^doi:/i, '');
+        const instUrls: string[] = Array.isArray(it?.instances?.[0]?.urls) ? it.instances[0].urls : [];
+        const candidateUrl = instUrls.find((u) => !isBlockedLinkW77(u)) || '';
+        const landingUrl = doi
+          ? `https://doi.org/${encodeURIComponent(doi)}`
+          : (candidateUrl || `https://explore.openaire.eu/search/find?keyword=${encodeURIComponent(q)}`);
+        const authors = (Array.isArray(it?.authors) ? it.authors : [])
+          .map((a: any) => stripEmailsW69(a?.fullName || [a?.name, a?.surname].filter(Boolean).join(' ')))
+          .filter(Boolean)
+          .slice(0, 8);
+        const desc = Array.isArray(it?.descriptions) ? stripEmailsW69(String(it.descriptions[0] || '')) : '';
+        const subjects = (Array.isArray(it?.subjects) ? it.subjects : [])
+          .map((s: any) => stripEmailsW69(typeof s === 'string' ? s : s?.subject?.value || ''))
+          .filter(Boolean)
+          .slice(0, 5);
+        return {
+          id: `oa_v2_${String(it?.id || idx).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 64)}`,
+          title: stripEmailsW69(it?.mainTitle || 'OpenAIRE Research Product'),
+          summary: (desc || [it?.type ? `Tipo: ${it.type}` : '', it?.publisher ? `Editora: ${it.publisher}` : '', it?.publicationDate ? `Data: ${it.publicationDate}` : ''].filter(Boolean).join(' · ')).slice(0, 900),
+          authors: authors.length ? authors : ['OpenAIRE Graph'],
+          published: String(it?.publicationDate || '').slice(0, 10),
+          doi: doi || undefined,
+          landingUrl,
+          keywords: subjects.length ? subjects : ['OpenAIRE', 'Ciência Aberta'],
+          journal: stripEmailsW69(it?.publisher || 'OpenAIRE Graph v2'),
+        };
+      });
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar OpenAIRE Graph v2.' });
+    }
+  });
+
+  // 2. Journal of Open Source Software (JOSS)
+  app.post('/api/repos/joss_papers', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 120) || 'python';
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+      const url = `https://joss.theoj.org/papers/search?q=${encodeURIComponent(q)}&format=json`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(15000),
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `JOSS retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const raw: any[] = Array.isArray(data) ? data : [];
+      const items = raw.slice(0, perPage).map((it, idx) => {
+        const doi = stripEmailsW69(String(it?.doi || ''));
+        const authors = (Array.isArray(it?.authors) ? it.authors : [])
+          .map((a: any) => stripEmailsW69([a?.given_name, a?.middle_name, a?.last_name].filter(Boolean).join(' ')))
+          .filter(Boolean)
+          .slice(0, 8);
+        const langs = Array.isArray(it?.languages) ? it.languages.filter(Boolean).slice(0, 4) : [];
+        const tags = Array.isArray(it?.tags) ? it.tags.filter(Boolean).slice(0, 4) : [];
+        const pdfUrl = String(it?.pdf_url || '');
+        const landingUrl = doi
+          ? `https://doi.org/${encodeURIComponent(doi)}`
+          : (!isBlockedLinkW77(pdfUrl) ? pdfUrl : `https://joss.theoj.org/papers/search?q=${encodeURIComponent(q)}`);
+        return {
+          id: `joss_${(doi || String(idx)).replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title: stripEmailsW69(it?.title || 'Artigo JOSS'),
+          summary: stripEmailsW69([
+            'Artigo revisado por pares no Journal of Open Source Software (JOSS).',
+            it?.year ? `Ano: ${it.year}.` : '',
+            it?.volume ? `Vol. ${it.volume}` : '',
+            langs.length ? `Linguagens: ${langs.join(', ')}.` : '',
+            tags.length ? `Tópicos: ${tags.join(', ')}.` : '',
+          ].filter(Boolean).join(' ')).slice(0, 900),
+          authors: authors.length ? authors : ['JOSS'],
+          published: String(it?.published_at || '').slice(0, 10),
+          doi: doi || undefined,
+          landingUrl,
+          keywords: ['Software Científico', 'JOSS', 'Acesso Aberto', ...langs].slice(0, 6),
+          journal: 'Journal of Open Source Software (JOSS)',
+        };
+      });
+      res.json({ totalCount: raw.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar JOSS.' });
+    }
+  });
+
+  // 3. SciPost Publications (Diamond Open Access)
+  app.post('/api/repos/scipost_pubs', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 120) || 'quantum';
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+      const url = `https://scipost.org/api/publications/?format=json&search=${encodeURIComponent(q)}&page=${page}&page_size=${perPage}`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(18000),
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `SciPost retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const raw: any[] = Array.isArray(data?.results) ? data.results : [];
+      const items = raw.map((it, idx) => {
+        const doi = stripEmailsW69(String(it?.doi || ''));
+        const relUrl = String(it?.url || '');
+        const landingUrl = doi
+          ? `https://doi.org/${encodeURIComponent(doi)}`
+          : (relUrl.startsWith('/') ? `https://scipost.org${relUrl}` : 'https://scipost.org/journals/');
+        const authorList = stripEmailsW69(String(it?.author_list || ''));
+        const authors = authorList ? authorList.split(',').map((a) => a.trim()).filter(Boolean).slice(0, 8) : ['SciPost'];
+        return {
+          id: `scipost_${String(it?.doi_label || idx).replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title: stripEmailsW69(it?.title || 'Publicação SciPost'),
+          summary: stripEmailsW69(it?.abstract || it?.citation || 'Publicação científica Diamond Open Access no SciPost.').slice(0, 950),
+          authors,
+          published: String(it?.publication_date || it?.acceptance_date || it?.submission_date || '').slice(0, 10),
+          doi: doi || undefined,
+          landingUrl,
+          keywords: ['SciPost', 'Física', 'Matemática', 'Diamond OA'],
+          journal: stripEmailsW69(it?.in_volume ? `SciPost (${it.in_volume})` : 'SciPost Publications'),
+        };
+      });
+      res.json({ totalCount: Number(data?.count || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar SciPost.' });
+    }
+  });
+
+  // 4–6. HAL Science Ouverte — Teses, Conferências e Relatórios Técnicos
+  const makeHalSubTypeHandler = (docType: string, routeId: string, label: string, defaultQuery: string, kw: string) =>
+    async (req: express.Request, res: express.Response) => {
+      try {
+        const q = String(req.body?.queryText || '').trim().slice(0, 120) || defaultQuery;
+        const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+        const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+        const start = (page - 1) * perPage;
+        const url = new URL('https://api.archives-ouvertes.fr/search/');
+        url.searchParams.set('q', q);
+        url.searchParams.set('fq', `docType_s:${docType}`);
+        url.searchParams.set('wt', 'json');
+        url.searchParams.set('rows', String(perPage));
+        url.searchParams.set('start', String(start));
+        url.searchParams.set('fl', 'docid,title_s,authFullName_s,abstract_s,journalTitle_s,doiId_s,uri_s,publicationDateY_i');
+        const upstream = await fetch(url.toString(), {
+          signal: AbortSignal.timeout(12000),
+          headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        });
+        if (!upstream.ok) {
+          return res.status(502).json({ totalCount: 0, items: [], error: `${label} retornou HTTP ${upstream.status}` });
+        }
+        const data: any = await upstream.json();
+        const docs: any[] = Array.isArray(data?.response?.docs) ? data.response.docs : [];
+        const items = docs.map((d, idx) => {
+          const doi = stripEmailsW69(String(d?.doiId_s || ''));
+          const uri = String(d?.uri_s || '');
+          const landingUrl = !isBlockedLinkW77(uri)
+            ? uri
+            : (doi ? `https://doi.org/${encodeURIComponent(doi)}` : `https://hal.science/search/index?q=${encodeURIComponent(q)}`);
+          const title = stripEmailsW69(Array.isArray(d?.title_s) ? d.title_s[0] : d?.title_s || `${label} #${idx + 1}`);
+          const abs = stripEmailsW69(Array.isArray(d?.abstract_s) ? d.abstract_s[0] : d?.abstract_s || '');
+          const authors = (Array.isArray(d?.authFullName_s) ? d.authFullName_s : []).map((a: string) => stripEmailsW69(a)).filter(Boolean).slice(0, 8);
+          return {
+            id: `${routeId}_${String(d?.docid || idx).replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+            title,
+            summary: (abs || `${kw} registrado no arquivo aberto HAL Science Ouverte.`).slice(0, 950),
+            authors: authors.length ? authors : ['HAL Science Ouverte'],
+            published: d?.publicationDateY_i ? `${d.publicationDateY_i}-01-01` : '',
+            doi: doi || undefined,
+            landingUrl,
+            keywords: ['HAL', kw, 'Acesso Aberto'],
+            journal: stripEmailsW69(d?.journalTitle_s || label),
+          };
+        });
+        res.json({ totalCount: Number(data?.response?.numFound || items.length), items });
+      } catch {
+        res.status(502).json({ totalCount: 0, items: [], error: `Falha ao consultar ${label}.` });
+      }
+    };
+
+  app.post('/api/repos/hal_theses', makeHalSubTypeHandler('THESE', 'hal_theses', 'HAL Science Ouverte — Teses', 'climat', 'Tese'));
+  app.post('/api/repos/hal_comm', makeHalSubTypeHandler('COMM', 'hal_comm', 'HAL Science Ouverte — Conferências', 'neural', 'Conferência'));
+  app.post('/api/repos/hal_report', makeHalSubTypeHandler('REPORT', 'hal_report', 'HAL Science Ouverte — Relatórios', 'energy', 'Relatório Técnico'));
+
+  // 7–9. Europe PMC — Preprints, Revisões e Ensaios Clínicos
+  const makeEpmcSubsetHandler = (filterExpr: string, routeId: string, label: string, defaultQuery: string, kw: string) =>
+    async (req: express.Request, res: express.Response) => {
+      try {
+        const q = String(req.body?.queryText || '').trim().slice(0, 120) || defaultQuery;
+        const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+        const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+        const fullQ = `(${q}) AND ${filterExpr}`;
+        const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(fullQ)}&format=json&pageSize=${perPage}&page=${page}`;
+        const upstream = await fetch(url, {
+          signal: AbortSignal.timeout(15000),
+          headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        });
+        if (!upstream.ok) {
+          return res.status(502).json({ totalCount: 0, items: [], error: `${label} retornou HTTP ${upstream.status}` });
+        }
+        const data: any = await upstream.json();
+        const raw: any[] = Array.isArray(data?.resultList?.result) ? data.resultList.result : [];
+        const items = raw.map((it, idx) => {
+          const doi = stripEmailsW69(String(it?.doi || ''));
+          const src = String(it?.source || 'MED');
+          const id = String(it?.id || `${routeId}_${idx}`);
+          const authorStr = stripEmailsW69(String(it?.authorString || ''));
+          const authors = authorStr ? authorStr.split(',').map((a) => a.trim()).filter(Boolean).slice(0, 8) : ['Europe PMC'];
+          return {
+            id: `${routeId}_${id.replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+            title: stripEmailsW69(it?.title || label),
+            summary: stripEmailsW69([
+              it?.journalTitle ? `Veículo: ${it.journalTitle}.` : '',
+              it?.pubYear ? `Ano: ${it.pubYear}.` : '',
+              doi ? `DOI: ${doi}.` : '',
+              it?.citedByCount ? `Citações: ${it.citedByCount}.` : '',
+            ].filter(Boolean).join(' ') || `${kw} indexado no Europe PMC.`).slice(0, 900),
+            authors,
+            published: String(it?.firstPublicationDate || (it?.pubYear ? `${it.pubYear}-01-01` : '')).slice(0, 10),
+            doi: doi || undefined,
+            landingUrl: doi
+              ? `https://doi.org/${encodeURIComponent(doi)}`
+              : `https://europepmc.org/article/${encodeURIComponent(src)}/${encodeURIComponent(id)}`,
+            keywords: ['Europe PMC', kw, 'Ciências da Vida'],
+            journal: stripEmailsW69(it?.journalTitle || label),
+          };
+        });
+        res.json({ totalCount: Number(data?.hitCount || items.length), items });
+      } catch {
+        res.status(502).json({ totalCount: 0, items: [], error: `Falha ao consultar ${label}.` });
+      }
+    };
+
+  app.post('/api/repos/epmc_preprints', makeEpmcSubsetHandler('SRC:PPR', 'epmc_preprints', 'Europe PMC — Preprints (bioRxiv / medRxiv)', 'diabetes', 'Preprint'));
+  app.post('/api/repos/epmc_reviews', makeEpmcSubsetHandler('PUB_TYPE:"Review"', 'epmc_reviews', 'Europe PMC — Artigos de Revisão', 'dengue', 'Revisão'));
+  app.post('/api/repos/epmc_clinical', makeEpmcSubsetHandler('PUB_TYPE:"Clinical Trial"', 'epmc_clinical', 'Europe PMC — Ensaios Clínicos', 'hypertension', 'Ensaio Clínico'));
+
+  // 10. OpenCitations Index v2 — Referências Citadas por DOI
+  app.post('/api/repos/opencitations_refs', async (req, res) => {
+    try {
+      const { doi, skipped } = resolveDoiQueryW77(req.body?.queryText, '10.1038/nature12373');
+      if (skipped || !doi) return res.json({ totalCount: 0, items: [] });
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 12));
+      const upstream = await fetch(`https://api.opencitations.net/index/v2/references/doi:${encodeURIComponent(doi)}`, {
+        signal: AbortSignal.timeout(12000),
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `OpenCitations Referências retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const list: any[] = Array.isArray(data) ? data : [];
+      const start = (page - 1) * perPage;
+      const items = list.slice(start, start + perPage).map((r, idx) => {
+        const citedStr = String(r?.cited || '').trim();
+        const cDoi = citedStr.match(/doi:(\S+)/i)?.[1] || '';
+        const oci = String(r?.oci || `oci_ref_${start + idx}`).trim();
+        return {
+          id: `oc_ref_${oci.replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title: cDoi ? `Referência citada: doi:${cDoi}` : `Referência bibliográfica OCI ${oci}`,
+          summary: stripEmailsW69(`Obra referenciada pelo artigo DOI ${doi}. Identificadores: ${citedStr || oci}. Data: ${r?.creation || '—'}.`),
+          authors: ['OpenCitations Index v2'],
+          published: String(r?.creation || '').slice(0, 10),
+          doi: cDoi || undefined,
+          landingUrl: cDoi ? `https://doi.org/${encodeURIComponent(cDoi)}` : `https://opencitations.net/index/api/v2/references/doi:${encodeURIComponent(doi)}`,
+          keywords: ['Referências', 'DOI', 'OpenCitations', 'Bibliometria'],
+          journal: 'OpenCitations Index v2 — Referências',
+        };
+      });
+      res.json({ totalCount: list.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar OpenCitations Referências.' });
+    }
+  });
+
+  // 11. OpenCitations Meta v1 — Metadados Bibliográficos por DOI
+  app.post('/api/repos/opencitations_meta', async (req, res) => {
+    try {
+      const { doi, skipped } = resolveDoiQueryW77(req.body?.queryText, '10.1038/nature12373');
+      if (skipped || !doi) return res.json({ totalCount: 0, items: [] });
+      const upstream = await fetch(`https://api.opencitations.net/meta/v1/metadata/doi:${encodeURIComponent(doi)}`, {
+        signal: AbortSignal.timeout(12000),
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `OpenCitations Meta retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const list: any[] = Array.isArray(data) ? data : [];
+      const items = list.slice(0, 10).map((r, idx) => {
+        const cleanAuthor = (raw: string) => raw.replace(/\s*\[[^\]]*\]/g, '').trim();
+        const authors = String(r?.author || '').split(';').map(cleanAuthor).filter(Boolean).slice(0, 8);
+        const venue = stripEmailsW69(String(r?.venue || '').replace(/\s*\[[^\]]*\]/g, '').trim());
+        const publisher = stripEmailsW69(String(r?.publisher || '').replace(/\s*\[[^\]]*\]/g, '').trim());
+        return {
+          id: `oc_meta_${doi.replace(/[^a-zA-Z0-9_-]/g, '_')}_${idx}`,
+          title: stripEmailsW69(r?.title || `DOI ${doi}`),
+          summary: stripEmailsW69([
+            `DOI: ${doi}.`,
+            venue ? `Periódico: ${venue}.` : '',
+            r?.volume ? `Vol. ${r.volume}` : '',
+            r?.issue ? `No. ${r.issue}` : '',
+            r?.page ? `Págs. ${r.page}.` : '',
+            publisher ? `Editora: ${publisher}.` : '',
+          ].filter(Boolean).join(' ')).slice(0, 900),
+          authors: authors.length ? authors : ['OpenCitations Meta'],
+          published: String(r?.pub_date || '').slice(0, 10),
+          doi,
+          landingUrl: `https://doi.org/${encodeURIComponent(doi)}`,
+          keywords: ['Metadados', 'DOI', 'OpenCitations', 'Bibliometria'],
+          journal: venue || 'OpenCitations Meta v1',
+        };
+      });
+      res.json({ totalCount: list.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar OpenCitations Meta.' });
+    }
+  });
+
+  // 12. ORCID Public API — Perfis de Pesquisadores
+  app.post('/api/repos/orcid_public', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 120) || 'Yoshua Bengio';
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+      const start = (page - 1) * perPage;
+      const url = `https://pub.orcid.org/v3.0/expanded-search/?q=${encodeURIComponent(q)}&start=${start}&rows=${perPage}`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(12000),
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `ORCID retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const raw: any[] = Array.isArray(data?.['expanded-result']) ? data['expanded-result'] : [];
+      const items = raw.map((it) => {
+        const orcid = String(it?.['orcid-id'] || '').trim();
+        const name = stripEmailsW69(
+          it?.['credit-name'] || [it?.['given-names'], it?.['family-names']].filter(Boolean).join(' ') || orcid,
+        );
+        const insts: string[] = (Array.isArray(it?.['institution-name']) ? it['institution-name'] : [])
+          .map((x: string) => stripEmailsW69(x))
+          .filter(Boolean)
+          .slice(0, 6);
+        return {
+          id: `orcid_pub_${orcid.replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title: `${name} — ORCID ${orcid}`,
+          summary: insts.length
+            ? `Pesquisador(a) registrado(a) no ORCID. Afiliações: ${insts.join(', ')}.`
+            : `Perfil público de pesquisador(a) no registro ORCID (${orcid}).`,
+          authors: [name],
+          published: '',
+          landingUrl: `https://orcid.org/${encodeURIComponent(orcid)}`,
+          keywords: ['ORCID', 'Pesquisadores', 'Autores'],
+          journal: 'ORCID Public Registry',
+        };
+      });
+      res.json({ totalCount: Number(data?.['num-found'] || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar ORCID Public API.' });
+    }
+  });
+
+  // 13–14. DataCite Commons — Teses/Dissertações e Artigos de Conferência
+  const makeDataciteTypeHandler = (resourceType: string, routeId: string, label: string, defaultQuery: string, kw: string) =>
+    async (req: express.Request, res: express.Response) => {
+      try {
+        const q = String(req.body?.queryText || '').trim().slice(0, 120) || defaultQuery;
+        const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+        const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+        const url = `https://api.datacite.org/dois?query=${encodeURIComponent(q)}&resource-type-id=${encodeURIComponent(resourceType)}&page[number]=${page}&page[size]=${perPage}`;
+        const upstream = await fetch(url, {
+          signal: AbortSignal.timeout(15000),
+          headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        });
+        if (!upstream.ok) {
+          return res.status(502).json({ totalCount: 0, items: [], error: `${label} retornou HTTP ${upstream.status}` });
+        }
+        const data: any = await upstream.json();
+        const raw: any[] = Array.isArray(data?.data) ? data.data : [];
+        const items = raw.map((it, idx) => {
+          const attrs = it?.attributes || {};
+          const doi = stripEmailsW69(String(attrs?.doi || it?.id || ''));
+          const title = stripEmailsW69(attrs?.titles?.[0]?.title || doi || label);
+          const desc = stripEmailsW69(attrs?.descriptions?.[0]?.description || '');
+          const authors = (Array.isArray(attrs?.creators) ? attrs.creators : [])
+            .map((c: any) => stripEmailsW69(c?.name || [c?.givenName, c?.familyName].filter(Boolean).join(' ')))
+            .filter(Boolean)
+            .slice(0, 8);
+          const pubYear = attrs?.publicationYear ? String(attrs.publicationYear) : '';
+          return {
+            id: `${routeId}_${(doi || String(idx)).replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+            title,
+            summary: (desc || `${kw} catalogado(a) no DataCite Commons. ${attrs?.publisher ? `Instituição: ${stripEmailsW69(String(attrs.publisher))}.` : ''}`).slice(0, 950),
+            authors: authors.length ? authors : ['DataCite Commons'],
+            published: pubYear ? `${pubYear}-01-01` : '',
+            doi: doi || undefined,
+            landingUrl: doi ? `https://doi.org/${encodeURIComponent(doi)}` : `https://commons.datacite.org/doi.org?query=${encodeURIComponent(q)}`,
+            keywords: ['DataCite', kw, 'DOI'],
+            journal: stripEmailsW69(String(attrs?.publisher || label)),
+          };
+        });
+        res.json({ totalCount: Number(data?.meta?.total || items.length), items });
+      } catch {
+        res.status(502).json({ totalCount: 0, items: [], error: `Falha ao consultar ${label}.` });
+      }
+    };
+
+  app.post('/api/repos/datacite_dissertations', makeDataciteTypeHandler('dissertation', 'dc_diss', 'DataCite Commons — Teses & Dissertações', 'climate', 'Tese'));
+  app.post('/api/repos/datacite_conference', makeDataciteTypeHandler('conference-paper', 'dc_conf', 'DataCite Commons — Artigos de Conferência', 'neural', 'Conferência'));
+
+  // =========================================================================
+  // WAVE 78: +13 free, keyless scholarly search APIs
+  // =========================================================================
+
+  // 1–4. Zenodo — Software, Apresentações, Pôsteres e Datasets Abertos
+  const makeZenodoTypeHandler = (zType: string, routeId: string, label: string, defaultQuery: string, kw: string) =>
+    async (req: express.Request, res: express.Response) => {
+      try {
+        const q = String(req.body?.queryText || '').trim().slice(0, 120) || defaultQuery;
+        const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+        const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+        const url = `https://zenodo.org/api/records?q=${encodeURIComponent(q)}&type=${encodeURIComponent(zType)}&page=${page}&size=${perPage}`;
+        const upstream = await fetch(url, {
+          signal: AbortSignal.timeout(15000),
+          headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        });
+        if (!upstream.ok) {
+          return res.status(502).json({ totalCount: 0, items: [], error: `${label} retornou HTTP ${upstream.status}` });
+        }
+        const data: any = await upstream.json();
+        const raw: any[] = Array.isArray(data?.hits?.hits) ? data.hits.hits : [];
+        const items = raw.map((hit, idx) => {
+          const meta = hit?.metadata || {};
+          const doi = stripEmailsW69(String(hit?.doi || meta?.doi || ''));
+          const recId = String(hit?.id || idx);
+          const desc = stripEmailsW69(String(meta?.description || '')).replace(/<[^>]+>/g, '');
+          const authors = (Array.isArray(meta?.creators) ? meta.creators : [])
+            .map((c: any) => stripEmailsW69(String(c?.name || '')))
+            .filter(Boolean)
+            .slice(0, 8);
+          const htmlLink = String(hit?.links?.html || '');
+          const landingUrl = doi
+            ? `https://doi.org/${encodeURIComponent(doi)}`
+            : (!isBlockedLinkW77(htmlLink) ? htmlLink : `https://zenodo.org/records/${encodeURIComponent(recId)}`);
+          const kws = (Array.isArray(meta?.keywords) ? meta.keywords : [])
+            .map((k: string) => stripEmailsW69(String(k)))
+            .filter(Boolean)
+            .slice(0, 4);
+          return {
+            id: `${routeId}_${recId.replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+            title: stripEmailsW69(String(meta?.title || hit?.title || label)),
+            summary: (desc || `${kw} aberto publicado no repositório Zenodo (CERN).`).slice(0, 900),
+            authors: authors.length ? authors : ['Zenodo / CERN'],
+            published: String(meta?.publication_date || hit?.created || '').slice(0, 10),
+            doi: doi || undefined,
+            landingUrl,
+            keywords: ['Zenodo', kw, 'Acesso Aberto', ...kws].slice(0, 6),
+            journal: label,
+          };
+        });
+        res.json({ totalCount: Number(data?.hits?.total || items.length), items });
+      } catch {
+        res.status(502).json({ totalCount: 0, items: [], error: `Falha ao consultar ${label}.` });
+      }
+    };
+
+  app.post('/api/repos/zenodo_software', makeZenodoTypeHandler('software', 'zen_sw', 'Zenodo — Software Científico', 'python', 'Software'));
+  app.post('/api/repos/zenodo_presentations', makeZenodoTypeHandler('presentation', 'zen_pres', 'Zenodo — Apresentações Científicas', 'machine learning', 'Apresentação'));
+  app.post('/api/repos/zenodo_posters', makeZenodoTypeHandler('poster', 'zen_post', 'Zenodo — Pôsteres Científicos', 'quantum', 'Pôster'));
+  app.post('/api/repos/zenodo_datasets', makeZenodoTypeHandler('dataset', 'zen_data', 'Zenodo — Datasets Abertos', 'climate', 'Dataset'));
+
+  // 8–11. HAL Science Ouverte — HDR, Livros, Capítulos e Preprints
+  app.post('/api/repos/hal_hdr', makeHalSubTypeHandler('HDR', 'hal_hdr', 'HAL Science Ouverte — Teses HDR', 'physique', 'Tese HDR'));
+  app.post('/api/repos/hal_book', makeHalSubTypeHandler('OUV', 'hal_book', 'HAL Science Ouverte — Livros Acadêmicos', 'history', 'Livro'));
+  app.post('/api/repos/hal_chapter', makeHalSubTypeHandler('COUV', 'hal_chapter', 'HAL Science Ouverte — Capítulos de Livros', 'climate', 'Capítulo de Livro'));
+  app.post('/api/repos/hal_preprint', makeHalSubTypeHandler('UNDEFINED', 'hal_preprint', 'HAL Science Ouverte — Preprints', 'machine learning', 'Preprint'));
+
+  // 12–16. Europe PMC — Meta-Análises, Revisões Sistemáticas, Relatos de Caso, PDF OA e Open Access
+  app.post('/api/repos/epmc_meta', makeEpmcSubsetHandler('PUB_TYPE:"Meta-Analysis"', 'epmc_meta', 'Europe PMC — Meta-Análises', 'hypertension', 'Meta-Análise'));
+  app.post('/api/repos/epmc_systematic', makeEpmcSubsetHandler('PUB_TYPE:"Systematic Review"', 'epmc_systematic', 'Europe PMC — Revisões Sistemáticas', 'depression', 'Revisão Sistemática'));
+  app.post('/api/repos/epmc_cases', makeEpmcSubsetHandler('PUB_TYPE:"Case Reports"', 'epmc_cases', 'Europe PMC — Relatos de Caso Clínico', 'neurology', 'Relato de Caso'));
+  app.post('/api/repos/epmc_haspdf', makeEpmcSubsetHandler('OPEN_ACCESS:y AND HAS_PDF:y', 'epmc_haspdf', 'Europe PMC — Acesso Aberto com PDF', 'malaria', 'PDF Aberto'));
+  app.post('/api/repos/epmc_openaccess', makeEpmcSubsetHandler('OPEN_ACCESS:y', 'epmc_openaccess', 'Europe PMC — Artigos Open Access', 'genomics', 'Open Access'));
+
   interface RobotsGroup {
     userAgents: string[];
     allow: string[];
@@ -22824,6 +23495,105 @@ async function startServer() {
       throw new Error('Acesso restrito a administradores.');
     }
     return { uid: payload.sub, email: payload.email };
+  }
+
+  async function verifyFirebaseIdToken(
+    authHeader: string | undefined,
+  ): Promise<{ uid: string; email?: string; token: string }> {
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      throw new Error('Token de autenticação ausente.');
+    }
+    const token = authHeader.slice(7).trim();
+    const parts = token.split('.');
+    if (parts.length !== 3) {
+      throw new Error('Formato de token inválido.');
+    }
+    const [headerB64, payloadB64, sigB64] = parts;
+    const header = JSON.parse(Buffer.from(headerB64, 'base64url').toString('utf8')) as {
+      alg?: string;
+      kid?: string;
+    };
+    const payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as {
+      aud?: string;
+      iss?: string;
+      sub?: string;
+      exp?: number;
+      iat?: number;
+      email?: string;
+    };
+
+    if (header.alg !== 'RS256' || !header.kid) {
+      throw new Error('Cabeçalho criptográfico inválido.');
+    }
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (
+      payload.aud !== FIREBASE_PROJECT_ID ||
+      payload.iss !== `https://securetoken.google.com/${FIREBASE_PROJECT_ID}` ||
+      typeof payload.exp !== 'number' ||
+      payload.exp <= nowSec ||
+      typeof payload.iat !== 'number' ||
+      payload.iat > nowSec + 300 ||
+      !payload.sub
+    ) {
+      throw new Error('Sessão expirada ou inválida.');
+    }
+
+    const certs = await getFirebasePublicCerts();
+    const cert = certs[header.kid];
+    if (!cert) {
+      throw new Error('Chave pública de assinatura não encontrada.');
+    }
+    const verifier = crypto.createVerify('RSA-SHA256');
+    verifier.update(`${headerB64}.${payloadB64}`);
+    verifier.end();
+    if (!verifier.verify(cert, sigB64, 'base64url')) {
+      throw new Error('Assinatura do token inválida.');
+    }
+    return { uid: payload.sub, email: payload.email, token };
+  }
+
+  async function verifyFirebaseModeratorOrBureaucratBearer(
+    authHeader: string | undefined,
+  ): Promise<{ uid: string; email?: string; role: 'bureaucrat' | 'moderator' | 'admin' }> {
+    const verified = await verifyFirebaseIdToken(authHeader);
+    if (FIREBASE_ADMIN_UIDS.has(verified.uid)) {
+      return { uid: verified.uid, email: verified.email, role: 'bureaucrat' };
+    }
+
+    try {
+      const fsUrl = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/users/${encodeURIComponent(verified.uid)}`;
+      const resp = await fetch(fsUrl, {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${verified.token}`,
+          Accept: 'application/json',
+        },
+        signal: AbortSignal.timeout(6000),
+      });
+      if (resp.ok) {
+        const docData = (await resp.json()) as {
+          fields?: Record<string, { booleanValue?: boolean; stringValue?: string }>;
+        };
+        const fields = docData.fields || {};
+        const roleStr = String(fields.role?.stringValue || '').toLowerCase();
+        const isBanned = fields.isBanned?.booleanValue === true || fields.isBan?.booleanValue === true;
+        if (!isBanned) {
+          if (fields.isBureaucrat?.booleanValue === true || roleStr === 'bureaucrat' || roleStr === 'burocrata') {
+            return { uid: verified.uid, email: verified.email, role: 'bureaucrat' };
+          }
+          if (fields.isModerator?.booleanValue === true || roleStr === 'moderator' || roleStr === 'moderador') {
+            return { uid: verified.uid, email: verified.email, role: 'moderator' };
+          }
+          if (fields.isAdmin?.booleanValue === true || roleStr === 'admin') {
+            return { uid: verified.uid, email: verified.email, role: 'admin' };
+          }
+        }
+      }
+    } catch {
+      // Fall through to forbidden error
+    }
+
+    throw new Error('Acesso restrito à moderação e burocratas.');
   }
 
   function sanitizeIncomingSystemSettings(raw: unknown): Record<string, unknown> {
@@ -23284,6 +24054,192 @@ async function startServer() {
     cachedRepoErrorLogs = next;
     flushRepoErrorLogsToDisk(true);
     res.json({ ok: true });
+  });
+
+  // Envio opcional de pesquisa de satisfação pós-busca (público, com limite de taxa e anonimização estrita)
+  app.post('/api/satisfaction-survey', async (req: Request, res: Response) => {
+    const clientIp = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown')
+      .split(',')[0]
+      .trim();
+    const now = Date.now();
+    const bucket = satisfactionRateMap.get(clientIp);
+    if (!bucket || now >= bucket.resetAt) {
+      satisfactionRateMap.set(clientIp, { count: 1, resetAt: now + 600_000 });
+    } else if (bucket.count >= 15) {
+      res.status(429).json({ ok: false, error: 'Muitas avaliações enviadas recentemente. Tente novamente em alguns minutos.' });
+      return;
+    } else {
+      bucket.count += 1;
+    }
+    if (satisfactionRateMap.size > 2000) {
+      for (const [ip, b] of satisfactionRateMap.entries()) {
+        if (now >= b.resetAt) satisfactionRateMap.delete(ip);
+      }
+    }
+
+    const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body)
+      ? (req.body as Record<string, unknown>)
+      : null;
+    if (!body) {
+      res.status(400).json({ ok: false, error: 'Payload inválido.' });
+      return;
+    }
+
+    const rawRating = Number(body.rating);
+    if (!Number.isInteger(rawRating) || rawRating < 1 || rawRating > 5) {
+      res.status(400).json({ ok: false, error: 'A nota geral deve ser um número inteiro de 1 a 5.' });
+      return;
+    }
+    const rating = rawRating as 1 | 2 | 3 | 4 | 5;
+    const foundResults =
+      body.foundResults === 'yes' || body.foundResults === 'partial' || body.foundResults === 'no'
+        ? body.foundResults
+        : undefined;
+    const speedRating =
+      body.speedRating === 'fast' || body.speedRating === 'normal' || body.speedRating === 'slow'
+        ? body.speedRating
+        : undefined;
+    const comment = sanitizeLogText(body.comment, 800);
+    const searchQuery = sanitizeLogText(body.searchQuery, 200);
+    const searchSource = sanitizeLogText(body.searchSource, 64) || 'unified';
+    const rawCount = Number(body.resultsCount);
+    const resultsCount =
+      Number.isFinite(rawCount) && rawCount >= 0 ? Math.min(100_000_000, Math.round(rawCount)) : undefined;
+
+    const identify = body.identify === true;
+    let respondentName: string | undefined;
+    let respondentEmail: string | undefined;
+    let respondentUid: string | undefined;
+
+    if (identify) {
+      const cleanName = sanitizeLogText(body.respondentName, 100);
+      if (cleanName) respondentName = cleanName;
+      const cleanEmail = sanitizeLogText(body.respondentEmail, 120);
+      if (cleanEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        respondentEmail = cleanEmail;
+      }
+      // Verify UID only via cryptographic Bearer token — never trust body UID
+      if (req.headers.authorization?.startsWith('Bearer ')) {
+        try {
+          const verified = await verifyFirebaseIdToken(req.headers.authorization);
+          respondentUid = verified.uid;
+        } catch {
+          // Non-blocking: ignore invalid optional token
+        }
+      }
+    }
+
+    const record = await recordSatisfactionSurvey({
+      rating,
+      ...(foundResults ? { foundResults } : {}),
+      ...(speedRating ? { speedRating } : {}),
+      comment,
+      searchQuery,
+      searchSource,
+      ...(resultsCount !== undefined ? { resultsCount } : {}),
+      identified: identify,
+      ...(identify && respondentName ? { respondentName } : {}),
+      ...(identify && respondentEmail ? { respondentEmail } : {}),
+      ...(identify && respondentUid ? { respondentUid } : {}),
+    });
+
+    res.status(201).json({ ok: true, id: record.id });
+  });
+
+  // Leitura das pesquisas de satisfação — ESTRITAMENTE restrito à moderação e burocratas
+  app.get('/api/admin/satisfaction-surveys', async (req: Request, res: Response) => {
+    try {
+      await verifyFirebaseModeratorOrBureaucratBearer(req.headers.authorization);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Não autorizado.';
+      const status = msg.includes('restrito') ? 403 : 401;
+      res.status(status).json({ error: msg });
+      return;
+    }
+
+    const all = await loadSatisfactionSurveys();
+    const ratingParam = typeof req.query.rating === 'string' && req.query.rating.trim() ? Number(req.query.rating) : NaN;
+    const foundFilter =
+      req.query.foundResults === 'yes' || req.query.foundResults === 'partial' || req.query.foundResults === 'no'
+        ? req.query.foundResults
+        : '';
+    const idFilter =
+      req.query.identification === 'identified' || req.query.identification === 'anonymous'
+        ? req.query.identification
+        : '';
+    const sourceFilter = sanitizeLogText(req.query.source, 64).toLowerCase();
+    const textFilter = sanitizeLogText(req.query.q, 120).toLowerCase();
+    const rawLimit = Number(req.query.limit);
+    const limit = Number.isInteger(rawLimit) && rawLimit >= 1 && rawLimit <= MAX_SATISFACTION_SURVEYS ? rawLimit : 250;
+
+    const filtered = all.filter((entry) => {
+      if (!Number.isNaN(ratingParam) && entry.rating !== ratingParam) return false;
+      if (foundFilter && entry.foundResults !== foundFilter) return false;
+      if (idFilter === 'identified' && !entry.identified) return false;
+      if (idFilter === 'anonymous' && entry.identified) return false;
+      if (sourceFilter && entry.searchSource.toLowerCase() !== sourceFilter) return false;
+      if (textFilter) {
+        const hay = [
+          entry.comment,
+          entry.searchQuery,
+          entry.searchSource,
+          entry.identified ? entry.respondentName || '' : '',
+          entry.identified ? entry.respondentEmail || '' : '',
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (!hay.includes(textFilter)) return false;
+      }
+      return true;
+    });
+
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      surveys: filtered.slice(0, limit).map((s) => ({ ...s, storageSource: 'server' })),
+      totalCount: filtered.length,
+      totalStored: all.length,
+      summary: computeServerSurveySummary(all),
+      storageSource: 'server',
+    });
+  });
+
+  app.delete('/api/admin/satisfaction-surveys/:id', async (req: Request, res: Response) => {
+    try {
+      await verifyFirebaseModeratorOrBureaucratBearer(req.headers.authorization);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Não autorizado.';
+      const status = msg.includes('restrito') ? 403 : 401;
+      res.status(status).json({ error: msg });
+      return;
+    }
+
+    const targetId = sanitizeLogText(req.params.id, 80);
+    const list = await loadSatisfactionSurveys();
+    const next = list.filter((item) => item.id !== targetId);
+    if (next.length === list.length) {
+      res.status(404).json({ ok: false, error: 'Avaliação não encontrada.' });
+      return;
+    }
+    cachedSatisfactionSurveys = next;
+    flushSatisfactionSurveysToDisk();
+    res.json({ ok: true });
+  });
+
+  app.delete('/api/admin/satisfaction-surveys', async (req: Request, res: Response) => {
+    try {
+      await verifyFirebaseAdminBearer(req.headers.authorization);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Não autorizado.';
+      const status = msg.includes('restrito') ? 403 : 401;
+      res.status(status).json({ error: msg });
+      return;
+    }
+
+    const list = await loadSatisfactionSurveys();
+    const removedCount = list.length;
+    cachedSatisfactionSurveys = [];
+    flushSatisfactionSurveysToDisk();
+    res.json({ ok: true, removedCount });
   });
 
   if (process.env.NODE_ENV !== 'production') {

@@ -23,6 +23,7 @@ import {
   Save,
   HardDrive,
   Users,
+  MessageSquareHeart,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useExtensions } from '../context/ExtensionContext';
@@ -61,6 +62,8 @@ import { UserManagementPanel } from './UserManagementPanel';
 import { UntrustedArticlesPanel } from './UntrustedArticlesPanel';
 import { RepoErrorLogsPanel } from './RepoErrorLogsPanel';
 import { fetchAdminRepoErrorLogs } from '../services/repoErrorLogService';
+import { SatisfactionSurveysPanel } from './SatisfactionSurveysPanel';
+import { fetchModerationSatisfactionSurveys } from '../services/satisfactionSurveyService';
 
 interface AdminPageProps {
   onNavigate: (route: AppRoute) => void;
@@ -72,12 +75,13 @@ type AdminTab =
   | 'users'
   | 'bots'
   | 'error-logs'
+  | 'surveys'
   | 'untrusted'
   | 'settings'
   | 'changelog';
 
 export function AdminPage({ onNavigate }: AdminPageProps) {
-  const { user, isAdmin, openLoginModal } = useAuth();
+  const { user, isAdmin, isBureaucrat, canViewModerationPanel, openLoginModal } = useAuth();
   const {
     settings,
     syncedWithCloud,
@@ -91,7 +95,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
   } = useExtensions();
   const { showToast } = useToast();
 
-  const [activeTab, setActiveTab] = useState<AdminTab>('extensions');
+  const [activeTab, setActiveTab] = useState<AdminTab>(isAdmin ? 'extensions' : 'surveys');
   const [explorerSegments, setExplorerSegments] = useState<string[]>([]);
   const [explorerOpenDocId, setExplorerOpenDocId] = useState<string | undefined>(undefined);
   const [explorerNonce, setExplorerNonce] = useState(0);
@@ -103,6 +107,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
   const [cleaningId, setCleaningId] = useState<string | null>(null);
   const [botReport, setBotReport] = useState<DuplicateBotReport | null>(null);
   const [errorLogsCount, setErrorLogsCount] = useState<number>(0);
+  const [surveysCount, setSurveysCount] = useState<number>(0);
 
   // Centralized Importer & Tools modals (WAD.08.H0.01)
   const [importerOpen, setImporterOpen] = useState(false);
@@ -155,6 +160,13 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
   }, [showToast]);
 
   useEffect(() => {
+    if (canViewModerationPanel) {
+      void fetchModerationSatisfactionSurveys({ limit: 1 })
+        .then((res) => setSurveysCount(res.summary.total))
+        .catch(() => {
+          // Non-blocking badge fetch
+        });
+    }
     if (isAdmin) {
       void loadArticles();
       void fetchAdminRepoErrorLogs({ limit: 1 })
@@ -165,21 +177,30 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
       if (settings.autoRunDuplicateBotsOnLoad && isExtensionEnabled('ext_duplicate_bots')) {
         void handleRunDuplicateBots();
       }
+    } else if (canViewModerationPanel) {
+      setActiveTab('surveys');
     }
-  }, [isAdmin, loadArticles, settings.autoRunDuplicateBotsOnLoad, isExtensionEnabled, handleRunDuplicateBots]);
+  }, [
+    isAdmin,
+    canViewModerationPanel,
+    loadArticles,
+    settings.autoRunDuplicateBotsOnLoad,
+    isExtensionEnabled,
+    handleRunDuplicateBots,
+  ]);
 
-  if (!user || !isAdmin) {
+  if (!user || !canViewModerationPanel) {
     return (
       <main className="max-w-3xl mx-auto px-3 sm:px-6 py-8 sm:py-14">
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-8 text-center">
           <ShieldCheck className="w-12 h-12 text-[#1a5f7a] dark:text-[#61a5c2] mx-auto mb-3" />
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-2">
-            Página do Administrador ({APP_UPDATE_CYCLE})
+            Painel de Administração &amp; Moderação ({APP_UPDATE_CYCLE})
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-300 mb-6">
             {!user
-              ? 'Faça login com uma conta administradora autorizada para gerenciar extensões, robôs anti-duplicatas e configurações globais.'
-              : 'Sua conta atual não possui privilégios de administrador no sistema.'}
+              ? 'Faça login com uma conta de administração, moderação ou burocrata autorizada para acessar este painel.'
+              : 'Sua conta atual não possui privilégios de administração, moderação ou burocrata no sistema.'}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             {!user && (
@@ -317,17 +338,24 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
             </button>
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="text-xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-                Painel & Configurações do Administrador
+                {isAdmin
+                  ? 'Painel & Configurações do Administrador'
+                  : isBureaucrat
+                    ? 'Painel dos Burocratas'
+                    : 'Painel da Moderação'}
               </h1>
               <span className="px-2.5 py-0.5 rounded-md bg-[#1a5f7a] text-white text-xs font-mono font-bold">
                 {APP_UPDATE_CYCLE}
               </span>
             </div>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-              Central unificada de extensões modulares, regra de boot obrigatório, robôs anti-duplicatas no Firestore, importadores e ciclo {APP_UPDATE_CYCLE}.
+              {isAdmin
+                ? `Central unificada de extensões modulares, regra de boot obrigatório, robôs anti-duplicatas, pesquisas de satisfação e ciclo ${APP_UPDATE_CYCLE}.`
+                : 'Acompanhamento restrito das pesquisas de satisfação pós-busca enviadas pelos usuários.'}
             </p>
           </div>
 
+          {isAdmin && (
           <div className="w-full lg:w-auto flex lg:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
             <button
               type="button"
@@ -362,9 +390,11 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
               <span>Novo Artigo</span>
             </button>
           </div>
+          )}
         </div>
 
         {/* Summary KPIs */}
+        {isAdmin && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mt-4 sm:mt-5 pt-4 sm:pt-5 border-t border-slate-100 dark:border-slate-800 text-xs">
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
             <span className="text-slate-500 dark:text-slate-400 block">Extensões Ativas</span>
@@ -397,31 +427,45 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
             </span>
           </div>
         </div>
+        )}
 
-        {/* Admin Sub-Tabs */}
+        {/* Admin / Moderation Sub-Tabs */}
         <div className="flex sm:flex-wrap items-center gap-2 mt-4 sm:mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
           {(
             [
-              { id: 'extensions', label: 'Extensões & Regra de Boot', icon: Puzzle },
-              { id: 'database', label: 'Gerenciador Firebase (Arquivos)', icon: HardDrive },
-              { id: 'users', label: 'Gerenciamento de Usuários', icon: Users },
+              ...(isAdmin
+                ? [
+                    { id: 'extensions', label: 'Extensões & Regra de Boot', icon: Puzzle },
+                    { id: 'database', label: 'Gerenciador Firebase (Arquivos)', icon: HardDrive },
+                    { id: 'users', label: 'Gerenciamento de Usuários', icon: Users },
+                    {
+                      id: 'bots',
+                      label: `Robôs Anti-Duplicatas (${botReport?.totalRedundantDocs ?? 0})`,
+                      icon: Bot,
+                    },
+                    {
+                      id: 'error-logs',
+                      label: `Logs de Erros (${errorLogsCount})`,
+                      icon: AlertTriangle,
+                    },
+                  ]
+                : []),
               {
-                id: 'bots',
-                label: `Robôs Anti-Duplicatas (${botReport?.totalRedundantDocs ?? 0})`,
-                icon: Bot,
+                id: 'surveys',
+                label: `Pesquisas de Satisfação (${surveysCount})`,
+                icon: MessageSquareHeart,
               },
-              {
-                id: 'error-logs',
-                label: `Logs de Erros (${errorLogsCount})`,
-                icon: AlertTriangle,
-              },
-              {
-                id: 'untrusted',
-                label: `Não Confiáveis (${untrustedArticles.length})`,
-                icon: ShieldAlert,
-              },
-              { id: 'settings', label: 'Configurações Gerais & Tempo Real', icon: Sliders },
-              { id: 'changelog', label: `Ciclo de Updates ${APP_UPDATE_CYCLE}`, icon: History },
+              ...(isAdmin
+                ? [
+                    {
+                      id: 'untrusted',
+                      label: `Não Confiáveis (${untrustedArticles.length})`,
+                      icon: ShieldAlert,
+                    },
+                    { id: 'settings', label: 'Configurações Gerais & Tempo Real', icon: Sliders },
+                    { id: 'changelog', label: `Ciclo de Updates ${APP_UPDATE_CYCLE}`, icon: History },
+                  ]
+                : []),
             ] as { id: AdminTab; label: string; icon: typeof Puzzle }[]
           ).map((tab) => {
             const Icon = tab.icon;
@@ -446,7 +490,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
       </div>
 
       {/* TAB 1: EXTENSIONS & BOOT GATE (WAD.08.PY.01 & WAD.08.GJ.01) */}
-      {activeTab === 'extensions' && (
+      {isAdmin && activeTab === 'extensions' && (
         <div className="space-y-5 sm:space-y-6">
           {/* Boot Gate Status Card */}
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6">
@@ -497,7 +541,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
       )}
 
       {/* TAB 2: FIREBASE OS FILE EXPLORER */}
-      {activeTab === 'database' && (
+      {isAdmin && activeTab === 'database' && (
         <FirebaseFileExplorer
           key={`db-explorer-${explorerNonce}`}
           initialSegments={explorerSegments}
@@ -509,7 +553,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
       )}
 
       {/* TAB 2.5: USER MANAGEMENT (/users) & OS SYSTEM FILE EXPLORER */}
-      {activeTab === 'users' && (
+      {isAdmin && activeTab === 'users' && (
         <div className="space-y-5 sm:space-y-6">
           <UserManagementPanel
             onOpenUserInExplorer={(uid) => {
@@ -533,7 +577,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
       )}
 
       {/* TAB 3: DUPLICATE BOTS IN FIRESTORE (WAD.08.HM.01) */}
-      {activeTab === 'bots' && (
+      {isAdmin && activeTab === 'bots' && (
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
             <div>
@@ -711,7 +755,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
       )}
 
       {/* TAB 3: ALL ADMIN CONFIGURATIONS CENTRALIZED (WAD.08.H0.01) */}
-      {activeTab === 'settings' && (
+      {isAdmin && activeTab === 'settings' && (
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
             <div>
@@ -1702,6 +1746,33 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="hathitrust_issn">HathiTrust — Periódicos & Séries por ISSN</option>
                 <option value="nlm_catalog_issn">NLM Catalog (NCBI) — Periódicos por ISSN</option>
                 <option value="europepmc_issn">Europe PMC — Artigos por ISSN</option>
+                <option value="openaire_graph_v2">OpenAIRE Graph v2 — Produtos de Pesquisa</option>
+                <option value="joss_papers">JOSS — Artigos de Software Científico</option>
+                <option value="scipost_pubs">SciPost — Publicações Diamond OA</option>
+                <option value="hal_theses">HAL Science Ouverte — Teses</option>
+                <option value="hal_comm">HAL Science Ouverte — Conferências</option>
+                <option value="hal_report">HAL Science Ouverte — Relatórios Técnicos</option>
+                <option value="epmc_preprints">Europe PMC — Preprints (bioRxiv / medRxiv)</option>
+                <option value="epmc_reviews">Europe PMC — Artigos de Revisão</option>
+                <option value="epmc_clinical">Europe PMC — Ensaios Clínicos</option>
+                <option value="opencitations_refs">OpenCitations v2 — Referências por DOI</option>
+                <option value="opencitations_meta">OpenCitations Meta v1 — Metadados por DOI</option>
+                <option value="orcid_public">ORCID Public API — Pesquisadores</option>
+                <option value="datacite_dissertations">DataCite Commons — Teses & Dissertações</option>
+                <option value="datacite_conference">DataCite Commons — Artigos de Conferência</option>
+                <option value="zenodo_software">Zenodo — Software Científico</option>
+                <option value="zenodo_presentations">Zenodo — Apresentações Científicas</option>
+                <option value="zenodo_posters">Zenodo — Pôsteres Científicos</option>
+                <option value="zenodo_datasets">Zenodo — Datasets Abertos</option>
+                <option value="hal_hdr">HAL Science Ouverte — Teses HDR</option>
+                <option value="hal_book">HAL Science Ouverte — Livros Acadêmicos</option>
+                <option value="hal_chapter">HAL Science Ouverte — Capítulos de Livros</option>
+                <option value="hal_preprint">HAL Science Ouverte — Preprints</option>
+                <option value="epmc_meta">Europe PMC — Meta-Análises</option>
+                <option value="epmc_systematic">Europe PMC — Revisões Sistemáticas</option>
+                <option value="epmc_cases">Europe PMC — Relatos de Caso Clínico</option>
+                <option value="epmc_haspdf">Europe PMC — Acesso Aberto com PDF</option>
+                <option value="epmc_openaccess">Europe PMC — Artigos Open Access</option>
               </select>
             </div>
 
@@ -1826,15 +1897,20 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
       )}
 
       {/* TAB: REPO ERROR LOGS (ADMIN ONLY) */}
-      {activeTab === 'error-logs' && (
+      {isAdmin && activeTab === 'error-logs' && (
         <RepoErrorLogsPanel onTotalChange={setErrorLogsCount} />
       )}
 
+      {/* TAB: SATISFACTION SURVEYS (MODERATION, BUREAUCRATS & ADMINS) */}
+      {activeTab === 'surveys' && (
+        <SatisfactionSurveysPanel onTotalChange={setSurveysCount} />
+      )}
+
       {/* TAB: UNTRUSTED ARTICLES */}
-      {activeTab === 'untrusted' && <UntrustedArticlesPanel />}
+      {isAdmin && activeTab === 'untrusted' && <UntrustedArticlesPanel />}
 
       {/* TAB 4: WAD.08 UPDATE CYCLE CHANGELOG (WAD.08.6S.01) */}
-      {activeTab === 'changelog' && (
+      {isAdmin && activeTab === 'changelog' && (
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
             <div>

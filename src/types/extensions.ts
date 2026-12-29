@@ -887,6 +887,33 @@ export type ExtensionId =
   | 'ext_search_hathitrust_issn'
   | 'ext_search_nlm_catalog_issn'
   | 'ext_search_europepmc_issn'
+  | 'ext_search_openaire_graph_v2'
+  | 'ext_search_joss_papers'
+  | 'ext_search_scipost_pubs'
+  | 'ext_search_hal_theses'
+  | 'ext_search_hal_comm'
+  | 'ext_search_hal_report'
+  | 'ext_search_epmc_preprints'
+  | 'ext_search_epmc_reviews'
+  | 'ext_search_epmc_clinical'
+  | 'ext_search_opencitations_refs'
+  | 'ext_search_opencitations_meta'
+  | 'ext_search_orcid_public'
+  | 'ext_search_datacite_dissertations'
+  | 'ext_search_datacite_conference'
+  | 'ext_search_zenodo_software'
+  | 'ext_search_zenodo_presentations'
+  | 'ext_search_zenodo_posters'
+  | 'ext_search_zenodo_datasets'
+  | 'ext_search_hal_hdr'
+  | 'ext_search_hal_book'
+  | 'ext_search_hal_chapter'
+  | 'ext_search_hal_preprint'
+  | 'ext_search_epmc_meta'
+  | 'ext_search_epmc_systematic'
+  | 'ext_search_epmc_cases'
+  | 'ext_search_epmc_haspdf'
+  | 'ext_search_epmc_openaccess'
   | 'ext_realtime_unified'
   | 'ext_duplicate_bots'
   | 'ext_scholar_importer'
@@ -9846,6 +9873,276 @@ export const EXTENSION_REGISTRY: ExtensionDefinition[] = [
     required: false,
     defaultEnabled: true,
     repoMode: 'europepmc_issn',
+  },
+  {
+    id: 'ext_search_openaire_graph_v2',
+    name: 'Buscador OpenAIRE Graph v2 (Produtos de Pesquisa)',
+    description: 'Pesquisa aberta no grafo europeu e global OpenAIRE v2 (artigos, preprints, conjuntos de dados e relatórios).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'openaire_graph_v2',
+  },
+  {
+    id: 'ext_search_joss_papers',
+    name: 'Buscador JOSS (Journal of Open Source Software)',
+    description: 'Artigos científicos revisados por pares de software de código aberto para pesquisa.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'joss_papers',
+  },
+  {
+    id: 'ext_search_scipost_pubs',
+    name: 'Buscador SciPost (Publicações Diamond OA)',
+    description: 'Artigos científicos de acesso aberto diamante em física, astronomia, matemática e química.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'scipost_pubs',
+  },
+  {
+    id: 'ext_search_hal_theses',
+    name: 'Buscador HAL Science Ouverte — Teses',
+    description: 'Teses de doutorado de acesso aberto indexadas no repositório francês HAL.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'hal_theses',
+  },
+  {
+    id: 'ext_search_hal_comm',
+    name: 'Buscador HAL Science Ouverte — Conferências',
+    description: 'Comunicações e artigos publicados em anais de conferências no HAL.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'hal_comm',
+  },
+  {
+    id: 'ext_search_hal_report',
+    name: 'Buscador HAL Science Ouverte — Relatórios Técnicos',
+    description: 'Relatórios técnicos e científicos de instituições de pesquisa no HAL.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'hal_report',
+  },
+  {
+    id: 'ext_search_epmc_preprints',
+    name: 'Buscador Europe PMC — Preprints (bioRxiv / medRxiv)',
+    description: 'Preprints biomédicos e de ciências da vida (bioRxiv, medRxiv, Research Square e outros) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'epmc_preprints',
+  },
+  {
+    id: 'ext_search_epmc_reviews',
+    name: 'Buscador Europe PMC — Artigos de Revisão',
+    description: 'Revisões sistemáticas e artigos de revisão indexados no Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'epmc_reviews',
+  },
+  {
+    id: 'ext_search_epmc_clinical',
+    name: 'Buscador Europe PMC — Ensaios Clínicos',
+    description: 'Publicações científicas de ensaios clínicos indexadas no Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'epmc_clinical',
+  },
+  {
+    id: 'ext_search_opencitations_refs',
+    name: 'Buscador OpenCitations v2 — Referências por DOI',
+    description: 'Lista de obras citadas (referências de saída) por um artigo científico a partir do seu DOI.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'opencitations_refs',
+  },
+  {
+    id: 'ext_search_opencitations_meta',
+    name: 'Buscador OpenCitations Meta v1 — Metadados por DOI',
+    description: 'Metadados bibliográficos abertos (autores, periódico, volume, páginas e data) a partir de um DOI.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'opencitations_meta',
+  },
+  {
+    id: 'ext_search_orcid_public',
+    name: 'Buscador ORCID Public API — Pesquisadores',
+    description: 'Consulta pública de perfis de pesquisadores, IDs ORCID e afiliações institucionais.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'orcid_public',
+  },
+  {
+    id: 'ext_search_datacite_dissertations',
+    name: 'Buscador DataCite Commons — Teses & Dissertações',
+    description: 'Teses e dissertações acadêmicas registradas com DOI no DataCite Commons.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'datacite_dissertations',
+  },
+  {
+    id: 'ext_search_datacite_conference',
+    name: 'Buscador DataCite Commons — Artigos de Conferência',
+    description: 'Artigos de eventos e anais de conferência registrados com DOI no DataCite Commons.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'datacite_conference',
+  },
+  {
+    id: 'ext_search_zenodo_software',
+    name: 'Buscador Zenodo — Software Científico',
+    description: 'Repositórios e pacotes de software de pesquisa com DOI registrados no Zenodo / CERN.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'zenodo_software',
+  },
+  {
+    id: 'ext_search_zenodo_presentations',
+    name: 'Buscador Zenodo — Apresentações Científicas',
+    description: 'Slides e apresentações de conferências científicas publicados em acesso aberto no Zenodo.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'zenodo_presentations',
+  },
+  {
+    id: 'ext_search_zenodo_posters',
+    name: 'Buscador Zenodo — Pôsteres Científicos',
+    description: 'Pôsteres de congressos e encontros acadêmicos disponibilizados em acesso aberto no Zenodo.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'zenodo_posters',
+  },
+  {
+    id: 'ext_search_zenodo_datasets',
+    name: 'Buscador Zenodo — Datasets Abertos',
+    description: 'Conjuntos de dados científicos abertos com DOI e metadados curados no Zenodo / CERN.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'zenodo_datasets',
+  },
+  {
+    id: 'ext_search_hal_hdr',
+    name: 'Buscador HAL Science Ouverte — Teses HDR',
+    description: 'Teses de habilitação à orientação de pesquisa (HDR) depositadas no arquivo aberto HAL.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'hal_hdr',
+  },
+  {
+    id: 'ext_search_hal_book',
+    name: 'Buscador HAL Science Ouverte — Livros Acadêmicos',
+    description: 'Livros e obras acadêmicas completas depositadas no arquivo aberto HAL Science Ouverte.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'hal_book',
+  },
+  {
+    id: 'ext_search_hal_chapter',
+    name: 'Buscador HAL Science Ouverte — Capítulos de Livros',
+    description: 'Capítulos de obras coletivas e livros acadêmicos indexados no HAL Science Ouverte.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'hal_chapter',
+  },
+  {
+    id: 'ext_search_hal_preprint',
+    name: 'Buscador HAL Science Ouverte — Preprints',
+    description: 'Manuscritos e preprints científicos em acesso aberto no arquivo HAL Science Ouverte.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'hal_preprint',
+  },
+  {
+    id: 'ext_search_epmc_meta',
+    name: 'Buscador Europe PMC — Meta-Análises',
+    description: 'Meta-análises biomédicas e clínicas revisadas por pares indexadas no Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'epmc_meta',
+  },
+  {
+    id: 'ext_search_epmc_systematic',
+    name: 'Buscador Europe PMC — Revisões Sistemáticas',
+    description: 'Revisões sistemáticas da literatura biomédica e de saúde pública no Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'epmc_systematic',
+  },
+  {
+    id: 'ext_search_epmc_cases',
+    name: 'Buscador Europe PMC — Relatos de Caso Clínico',
+    description: 'Relatos de casos clínicos publicados em periódicos biomédicos indexados no Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'epmc_cases',
+  },
+  {
+    id: 'ext_search_epmc_haspdf',
+    name: 'Buscador Europe PMC — Acesso Aberto com PDF',
+    description: 'Artigos científicos de acesso aberto com texto integral em PDF disponível no Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'epmc_haspdf',
+  },
+  {
+    id: 'ext_search_epmc_openaccess',
+    name: 'Buscador Europe PMC — Artigos Open Access',
+    description: 'Mais de 500 mil artigos científicos em acesso aberto irrestrito indexados no Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'epmc_openaccess',
   },
   {
     id: 'ext_realtime_unified',

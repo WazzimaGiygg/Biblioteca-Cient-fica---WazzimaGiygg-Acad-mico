@@ -14,7 +14,7 @@ export function MobileBottomNav({
   onNavigate,
   forceMobile = false,
 }: MobileBottomNavProps) {
-  const { isAdmin } = useAuth();
+  const { isAdmin, canViewModerationPanel } = useAuth();
   const { t } = useI18n();
 
   const items: Array<{
@@ -30,10 +30,10 @@ export function MobileBottomNav({
     { id: 'privacy', label: 'Privacidade', icon: Shield, route: { page: 'privacy' } },
   ];
 
-  if (isAdmin) {
+  if (canViewModerationPanel) {
     items.push({
       id: 'admin',
-      label: 'Admin',
+      label: isAdmin ? 'Admin' : 'Moderação',
       icon: Sliders,
       route: { page: 'admin' },
       isAdminTab: true,

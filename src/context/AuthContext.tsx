@@ -126,6 +126,9 @@ interface AuthContextValue {
   user: User | null;
   authReady: boolean;
   isAdmin: boolean;
+  isModerator: boolean;
+  isBureaucrat: boolean;
+  canViewModerationPanel: boolean;
   isBanned: boolean;
   banReason?: string;
   notifications: NotificationItem[];
@@ -147,6 +150,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isModerator, setIsModerator] = useState(false);
+  const [isBureaucrat, setIsBureaucrat] = useState(false);
   const [isBanned, setIsBanned] = useState(false);
   const [banReason, setBanReason] = useState<string | undefined>(undefined);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
@@ -172,6 +177,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setIsBanned(true);
           setBanReason(flags.banReason);
           setIsAdmin(false);
+          setIsModerator(false);
+          setIsBureaucrat(false);
           setNotifications([]);
           setAuthReady(true);
           return;
@@ -181,6 +188,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setIsBanned(false);
         setBanReason(undefined);
         setIsAdmin(flags.isAdmin);
+        setIsModerator(flags.isModerator);
+        setIsBureaucrat(flags.isBureaucrat);
         setAuthReady(true);
 
         unsubNotifs = subscribeUserNotifications(firebaseUser.uid, (items) => {
@@ -189,6 +198,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } else {
         setUser(null);
         setIsAdmin(false);
+        setIsModerator(false);
+        setIsBureaucrat(false);
         setIsBanned(false);
         setBanReason(undefined);
         setNotifications([]);
@@ -212,6 +223,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     setIsAdmin(flags.isAdmin);
+    setIsModerator(flags.isModerator);
+    setIsBureaucrat(flags.isBureaucrat);
     setLoginModalOpen(false);
   }, []);
 
@@ -229,6 +242,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await signOutUser();
     setUser(null);
     setIsAdmin(false);
+    setIsModerator(false);
+    setIsBureaucrat(false);
     setIsBanned(false);
     setBanReason(undefined);
     setNotifications([]);
@@ -254,6 +269,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         authReady,
         isAdmin,
+        isModerator,
+        isBureaucrat,
+        canViewModerationPanel: isAdmin || isModerator || isBureaucrat,
         isBanned,
         banReason,
         notifications,

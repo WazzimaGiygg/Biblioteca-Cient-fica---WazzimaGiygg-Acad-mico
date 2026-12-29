@@ -97,8 +97,17 @@ function mapDocToArticle(id: string, data: Record<string, unknown>): Article {
 
 export async function fetchUserAccessFlags(
   user: User,
-): Promise<{ isAdmin: boolean; isBanned: boolean; banReason?: string }> {
-  let isAdmin = ADMIN_UIDS.includes(user.uid);
+): Promise<{
+  isAdmin: boolean;
+  isModerator: boolean;
+  isBureaucrat: boolean;
+  isBanned: boolean;
+  banReason?: string;
+}> {
+  const isRoot = ADMIN_UIDS.includes(user.uid);
+  let isAdmin = isRoot;
+  let isModerator = false;
+  let isBureaucrat = isRoot;
   let isBanned = false;
   let banReason: string | undefined;
 
@@ -106,7 +115,22 @@ export async function fetchUserAccessFlags(
     const userDoc = await getDoc(doc(db, 'users', user.uid));
     if (userDoc.exists()) {
       const data = userDoc.data();
-      if (data.isAdmin === true) isAdmin = true;
+      const roleStr = typeof data.role === 'string' ? data.role.trim().toLowerCase() : '';
+      if (data.isAdmin === true || roleStr === 'admin') isAdmin = true;
+      if (
+        data.isModerator === true ||
+        roleStr === 'moderator' ||
+        roleStr === 'moderador'
+      ) {
+        isModerator = true;
+      }
+      if (
+        data.isBureaucrat === true ||
+        roleStr === 'bureaucrat' ||
+        roleStr === 'burocrata'
+      ) {
+        isBureaucrat = true;
+      }
       if (data.isBanned === true || data.isBan === true) isBanned = true;
       if (typeof data.banReason === 'string' && data.banReason) {
         banReason = data.banReason;
@@ -116,7 +140,7 @@ export async function fetchUserAccessFlags(
     console.warn('Could not read user flags from Firestore:', buildFirestoreError(error, OperationType.GET, `users/${user.uid}`).message);
   }
 
-  return { isAdmin, isBanned, banReason };
+  return { isAdmin, isModerator, isBureaucrat, isBanned, banReason };
 }
 
 export async function signInWithGoogle(cookieConsent: CookieConsent | null): Promise<User> {

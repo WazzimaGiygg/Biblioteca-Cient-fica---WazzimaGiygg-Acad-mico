@@ -62,7 +62,9 @@ export const IDENTIFIER_PRESETS: IdentifierPreset[] = [
     example: '10.1186/1756-8722-6-59',
     hint: 'Artigos e citações (código 10.xxxx/... ou link doi.org)',
     recommendedSources: [
-      { mode: 'opencitations_index', label: 'OpenCitations v2' },
+      { mode: 'opencitations_index', label: 'OpenCitations Citações' },
+      { mode: 'opencitations_refs', label: 'OpenCitations Referências' },
+      { mode: 'opencitations_meta', label: 'OpenCitations Meta' },
       { mode: 'crossref', label: 'Crossref DOI' },
       { mode: 'global', label: 'OpenAlex' },
     ],
