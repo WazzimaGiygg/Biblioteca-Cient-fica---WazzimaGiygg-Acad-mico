@@ -15518,6 +15518,1023 @@ export async function searchEpmcOpenAccess(params: RepoSearchParams): Promise<Re
   });
 }
 
+// WAVE 79: +23 free, keyless scholarly search APIs
+export async function searchCordisProjects(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/cordis_projects',
+    idPrefix: 'cordis_projects',
+    sourceRepo: 'CORDIS / UE — Projetos',
+    defaultJournal: 'CORDIS — European Commission',
+    defaultDesc: 'Projeto científico financiado pela União Europeia no CORDIS.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://cordis.europa.eu/search/en?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchCordisResults(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/cordis_results',
+    idPrefix: 'cordis_results',
+    sourceRepo: 'CORDIS / UE — Resultados',
+    defaultJournal: 'CORDIS — European Commission',
+    defaultDesc: 'Resultado científico público de projeto da União Europeia no CORDIS.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://cordis.europa.eu/search/en?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchLocSubjects(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/loc_subjects',
+    idPrefix: 'loc_subjects',
+    sourceRepo: 'Library of Congress — LCSH',
+    defaultJournal: 'Library of Congress Subject Headings',
+    defaultDesc: 'Cabeçalho de assunto controlado da Library of Congress.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://id.loc.gov/search/?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchLocNames(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/loc_names',
+    idPrefix: 'loc_names',
+    sourceRepo: 'Library of Congress — LCNAF',
+    defaultJournal: 'Library of Congress Name Authority File',
+    defaultDesc: 'Registro de autoridade de nome da Library of Congress.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://id.loc.gov/search/?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchViafAuthorities(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/viaf_authorities',
+    idPrefix: 'viaf_authorities',
+    sourceRepo: 'VIAF / OCLC',
+    defaultJournal: 'Virtual International Authority File',
+    defaultDesc: 'Registro internacional de autoridade no VIAF.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://viaf.org/viaf/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchOpenaireDatasets(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/openaire_datasets',
+    idPrefix: 'openaire_datasets',
+    sourceRepo: 'OpenAIRE — Datasets',
+    defaultJournal: 'OpenAIRE Graph v2',
+    defaultDesc: 'Conjunto de dados científicos abertos no OpenAIRE Graph v2.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://explore.openaire.eu/search/find?keyword=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchOpenaireSoftware(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/openaire_software',
+    idPrefix: 'openaire_software',
+    sourceRepo: 'OpenAIRE — Software',
+    defaultJournal: 'OpenAIRE Graph v2',
+    defaultDesc: 'Software científico aberto no OpenAIRE Graph v2.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://explore.openaire.eu/search/find?keyword=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchOpenaireOther(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/openaire_other',
+    idPrefix: 'openaire_other',
+    sourceRepo: 'OpenAIRE — Outros Produtos',
+    defaultJournal: 'OpenAIRE Graph v2',
+    defaultDesc: 'Produto de pesquisa aberto no OpenAIRE Graph v2.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://explore.openaire.eu/search/find?keyword=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchHalSoftware(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hal_software',
+    idPrefix: 'hal_software',
+    sourceRepo: 'HAL — Software',
+    defaultJournal: 'HAL Science Ouverte',
+    defaultDesc: 'Software científico aberto depositado no HAL.',
+    defaultLanguage: 'fr-FR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://hal.science/search/index/?q=${encodeURIComponent(q)}&docType_s=SOFTWARE`,
+  });
+}
+
+export async function searchHalPoster(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hal_poster',
+    idPrefix: 'hal_poster',
+    sourceRepo: 'HAL — Pôsteres',
+    defaultJournal: 'HAL Science Ouverte',
+    defaultDesc: 'Pôster científico depositado no repositório HAL.',
+    defaultLanguage: 'fr-FR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://hal.science/search/index/?q=${encodeURIComponent(q)}&docType_s=POSTER`,
+  });
+}
+
+export async function searchHalLecture(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hal_lecture',
+    idPrefix: 'hal_lecture',
+    sourceRepo: 'HAL — Aulas & Cursos',
+    defaultJournal: 'HAL Science Ouverte',
+    defaultDesc: 'Material de aula ou curso acadêmico depositado no HAL.',
+    defaultLanguage: 'fr-FR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://hal.science/search/index/?q=${encodeURIComponent(q)}&docType_s=LECTURE`,
+  });
+}
+
+export async function searchHalMem(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hal_mem',
+    idPrefix: 'hal_mem',
+    sourceRepo: 'HAL — Dissertações & Memórias',
+    defaultJournal: 'HAL Science Ouverte',
+    defaultDesc: 'Dissertação ou memória acadêmica depositada no HAL.',
+    defaultLanguage: 'fr-FR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://hal.science/search/index/?q=${encodeURIComponent(q)}&docType_s=MEM`,
+  });
+}
+
+export async function searchHalPatent(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hal_patent',
+    idPrefix: 'hal_patent',
+    sourceRepo: 'HAL — Patentes',
+    defaultJournal: 'HAL Science Ouverte',
+    defaultDesc: 'Patente científica registrada no repositório HAL.',
+    defaultLanguage: 'fr-FR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://hal.science/search/index/?q=${encodeURIComponent(q)}&docType_s=PATENT`,
+  });
+}
+
+export async function searchZenodoImages(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/zenodo_images',
+    idPrefix: 'zenodo_images',
+    sourceRepo: 'Zenodo — Figuras & Imagens',
+    defaultJournal: 'Zenodo / CERN',
+    defaultDesc: 'Figura ou imagem científica com DOI registrada no Zenodo.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://zenodo.org/search?q=${encodeURIComponent(q)}&type=image`,
+  });
+}
+
+export async function searchZenodoVideos(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/zenodo_videos',
+    idPrefix: 'zenodo_videos',
+    sourceRepo: 'Zenodo — Vídeos & Palestras',
+    defaultJournal: 'Zenodo / CERN',
+    defaultDesc: 'Vídeo ou palestra científica registrada no Zenodo.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://zenodo.org/search?q=${encodeURIComponent(q)}&type=video`,
+  });
+}
+
+export async function searchZenodoLessons(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/zenodo_lessons',
+    idPrefix: 'zenodo_lessons',
+    sourceRepo: 'Zenodo — Materiais Didáticos',
+    defaultJournal: 'Zenodo / CERN',
+    defaultDesc: 'Lição ou material didático aberto registrado no Zenodo.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://zenodo.org/search?q=${encodeURIComponent(q)}&type=lesson`,
+  });
+}
+
+export async function searchZenodoWorkflow(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/zenodo_workflow',
+    idPrefix: 'zenodo_workflow',
+    sourceRepo: 'Zenodo — Workflows',
+    defaultJournal: 'Zenodo / CERN',
+    defaultDesc: 'Fluxo de trabalho científico reprodutível registrado no Zenodo.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://zenodo.org/search?q=${encodeURIComponent(q)}&type=workflow`,
+  });
+}
+
+export async function searchEpmcRct(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_rct',
+    idPrefix: 'epmc_rct',
+    sourceRepo: 'Europe PMC — Ensaios Randomizados',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Ensaio controlado randomizado (RCT) indexado no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcGuideline(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_guideline',
+    idPrefix: 'epmc_guideline',
+    sourceRepo: 'Europe PMC — Diretrizes Clínicas',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Diretriz de prática clínica indexada no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcComparative(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_comparative',
+    idPrefix: 'epmc_comparative',
+    sourceRepo: 'Europe PMC — Estudos Comparativos',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Estudo comparativo indexado no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcMulticenter(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_multicenter',
+    idPrefix: 'epmc_multicenter',
+    sourceRepo: 'Europe PMC — Estudos Multicêntricos',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Estudo multicêntrico indexado no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcObservational(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_observational',
+    idPrefix: 'epmc_observational',
+    sourceRepo: 'Europe PMC — Estudos Observacionais',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Estudo observacional indexado no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcValidation(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_validation',
+    idPrefix: 'epmc_validation',
+    sourceRepo: 'Europe PMC — Estudos de Validação',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Estudo de validação científica indexado no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+// WAVE 80: +24 free, keyless scholarly search APIs
+export async function searchOpenaireOaPubs(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/openaire_oa_pubs',
+    idPrefix: 'openaire_oa_pubs',
+    sourceRepo: 'OpenAIRE — Publicações OA',
+    defaultJournal: 'OpenAIRE Graph v2',
+    defaultDesc: 'Publicação científica em acesso aberto no OpenAIRE Graph v2.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://explore.openaire.eu/search/find?keyword=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchZenodoArticle(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/zenodo_article',
+    idPrefix: 'zenodo_article',
+    sourceRepo: 'Zenodo — Artigos',
+    defaultJournal: 'Zenodo / CERN',
+    defaultDesc: 'Artigo científico revisado por pares no Zenodo.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://zenodo.org/search?q=${encodeURIComponent(q)}&type=publication&subtype=article`,
+  });
+}
+
+export async function searchZenodoPreprint(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/zenodo_preprint',
+    idPrefix: 'zenodo_preprint',
+    sourceRepo: 'Zenodo — Preprints',
+    defaultJournal: 'Zenodo / CERN',
+    defaultDesc: 'Preprint científico registrado no Zenodo.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://zenodo.org/search?q=${encodeURIComponent(q)}&type=publication&subtype=preprint`,
+  });
+}
+
+export async function searchZenodoReport(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/zenodo_report',
+    idPrefix: 'zenodo_report',
+    sourceRepo: 'Zenodo — Relatórios',
+    defaultJournal: 'Zenodo / CERN',
+    defaultDesc: 'Relatório técnico científico registrado no Zenodo.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://zenodo.org/search?q=${encodeURIComponent(q)}&type=publication&subtype=report`,
+  });
+}
+
+export async function searchZenodoConfpaper(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/zenodo_confpaper',
+    idPrefix: 'zenodo_confpaper',
+    sourceRepo: 'Zenodo — Conferências',
+    defaultJournal: 'Zenodo / CERN',
+    defaultDesc: 'Artigo de conferência científica registrado no Zenodo.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://zenodo.org/search?q=${encodeURIComponent(q)}&type=publication&subtype=conferencepaper`,
+  });
+}
+
+export async function searchZenodoWorkingpaper(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/zenodo_workingpaper',
+    idPrefix: 'zenodo_workingpaper',
+    sourceRepo: 'Zenodo — Working Papers',
+    defaultJournal: 'Zenodo / CERN',
+    defaultDesc: 'Working paper científico registrado no Zenodo.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://zenodo.org/search?q=${encodeURIComponent(q)}&type=publication&subtype=workingpaper`,
+  });
+}
+
+export async function searchHalArt(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hal_art',
+    idPrefix: 'hal_art',
+    sourceRepo: 'HAL — Artigos',
+    defaultJournal: 'HAL Science Ouverte',
+    defaultDesc: 'Artigo científico publicado em periódico no HAL.',
+    defaultLanguage: 'fr-FR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://hal.science/search/index/?q=${encodeURIComponent(q)}&docType_s=ART`,
+  });
+}
+
+export async function searchHalProceedings(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hal_proceedings',
+    idPrefix: 'hal_proceedings',
+    sourceRepo: 'HAL — Anais',
+    defaultJournal: 'HAL Science Ouverte',
+    defaultDesc: 'Anais de conferência científica depositados no HAL.',
+    defaultLanguage: 'fr-FR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://hal.science/search/index/?q=${encodeURIComponent(q)}&docType_s=PROCEEDINGS`,
+  });
+}
+
+export async function searchHalIssue(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hal_issue',
+    idPrefix: 'hal_issue',
+    sourceRepo: 'HAL — Números Especiais',
+    defaultJournal: 'HAL Science Ouverte',
+    defaultDesc: 'Número especial de periódico científico no HAL.',
+    defaultLanguage: 'fr-FR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://hal.science/search/index/?q=${encodeURIComponent(q)}&docType_s=ISSUE`,
+  });
+}
+
+export async function searchHalBlog(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hal_blog',
+    idPrefix: 'hal_blog',
+    sourceRepo: 'HAL — Blogs Científicos',
+    defaultJournal: 'HAL Science Ouverte',
+    defaultDesc: 'Artigo de divulgação científica no repositório HAL.',
+    defaultLanguage: 'fr-FR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://hal.science/search/index/?q=${encodeURIComponent(q)}&docType_s=BLOG`,
+  });
+}
+
+export async function searchHalImg(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hal_img',
+    idPrefix: 'hal_img',
+    sourceRepo: 'HAL — Imagens Científicas',
+    defaultJournal: 'HAL Science Ouverte',
+    defaultDesc: 'Imagem ou registro visual científico no HAL.',
+    defaultLanguage: 'fr-FR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://hal.science/search/index/?q=${encodeURIComponent(q)}&docType_s=IMG`,
+  });
+}
+
+export async function searchHalMap(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hal_map',
+    idPrefix: 'hal_map',
+    sourceRepo: 'HAL — Mapas Cartográficos',
+    defaultJournal: 'HAL Science Ouverte',
+    defaultDesc: 'Mapa científico ou histórico depositado no HAL.',
+    defaultLanguage: 'fr-FR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://hal.science/search/index/?q=${encodeURIComponent(q)}&docType_s=MAP`,
+  });
+}
+
+export async function searchHalVideo(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hal_video',
+    idPrefix: 'hal_video',
+    sourceRepo: 'HAL — Vídeos Científicos',
+    defaultJournal: 'HAL Science Ouverte',
+    defaultDesc: 'Vídeo científico ou palestra depositada no HAL.',
+    defaultLanguage: 'fr-FR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://hal.science/search/index/?q=${encodeURIComponent(q)}&docType_s=VIDEO`,
+  });
+}
+
+export async function searchHalSon(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hal_son',
+    idPrefix: 'hal_son',
+    sourceRepo: 'HAL — Áudios Acadêmicos',
+    defaultJournal: 'HAL Science Ouverte',
+    defaultDesc: 'Registro em áudio de seminário ou conferência no HAL.',
+    defaultLanguage: 'fr-FR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://hal.science/search/index/?q=${encodeURIComponent(q)}&docType_s=SON`,
+  });
+}
+
+export async function searchEpmcEditorial(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_editorial',
+    idPrefix: 'epmc_editorial',
+    sourceRepo: 'Europe PMC — Editoriais',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Editorial científico indexado no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcLetter(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_letter',
+    idPrefix: 'epmc_letter',
+    sourceRepo: 'Europe PMC — Cartas',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Carta científica indexada no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcEvaluation(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_evaluation',
+    idPrefix: 'epmc_evaluation',
+    sourceRepo: 'Europe PMC — Estudos de Avaliação',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Estudo de avaliação científica indexado no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcPragmatic(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_pragmatic',
+    idPrefix: 'epmc_pragmatic',
+    sourceRepo: 'Europe PMC — Ensaios Pragmáticos',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Ensaio clínico pragmático indexado no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcPhase1(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_phase1',
+    idPrefix: 'epmc_phase1',
+    sourceRepo: 'Europe PMC — Fase I',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Ensaio clínico de fase I indexado no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcPhase2(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_phase2',
+    idPrefix: 'epmc_phase2',
+    sourceRepo: 'Europe PMC — Fase II',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Ensaio clínico de fase II indexado no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcPhase3(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_phase3',
+    idPrefix: 'epmc_phase3',
+    sourceRepo: 'Europe PMC — Fase III',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Ensaio clínico de fase III indexado no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcHistorical(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_historical',
+    idPrefix: 'epmc_historical',
+    sourceRepo: 'Europe PMC — Artigos Históricos',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Artigo histórico da ciência e medicina no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcTechreport(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_techreport',
+    idPrefix: 'epmc_techreport',
+    sourceRepo: 'Europe PMC — Relatórios Técnicos',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Relatório técnico indexado no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcConsensus(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_consensus',
+    idPrefix: 'epmc_consensus',
+    sourceRepo: 'Europe PMC — Consensos Clínicos',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Documento de conferência de consenso clínico no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+// WAVE 81: +31 free, keyless scholarly search APIs
+export async function searchIdrefSudoc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/idref_sudoc',
+    idPrefix: 'idref_sudoc',
+    sourceRepo: 'IdRef / ABES — Autoridades Acadêmicas',
+    defaultJournal: 'IdRef / ABES',
+    defaultDesc: 'Registro de autoridade acadêmica do sistema universitário francês SUDOC/IdRef.',
+    defaultLanguage: 'fr-FR',
+    defaultType: 'outro',
+    portalUrlBuilder: (q) => `https://www.idref.fr/autorites/autorites.html?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchDataGouvFr(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/data_gouv_fr',
+    idPrefix: 'data_gouv_fr',
+    sourceRepo: 'data.gouv.fr — Datasets Públicos',
+    defaultJournal: 'data.gouv.fr',
+    defaultDesc: 'Dataset científico e público aberto no portal nacional da França.',
+    defaultLanguage: 'fr-FR',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://www.data.gouv.fr/fr/datasets/?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUkDataGov(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uk_data_gov',
+    idPrefix: 'uk_data_gov',
+    sourceRepo: 'data.gov.uk — Dados Abertos',
+    defaultJournal: 'data.gov.uk',
+    defaultDesc: 'Conjunto de dados públicos e de pesquisa do Reino Unido.',
+    defaultLanguage: 'en-GB',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://www.data.gov.uk/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchCaOpenGov(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ca_open_gov',
+    idPrefix: 'ca_open_gov',
+    sourceRepo: 'Open Government Canada — Dados Científicos',
+    defaultJournal: 'Government of Canada',
+    defaultDesc: 'Conjunto de dados científicos e ambientais abertos do Canadá.',
+    defaultLanguage: 'en-CA',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://search.open.canada.ca/opendata/?search_text=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchZenodoDatamanagementplan(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/zenodo_datamanagementplan',
+    idPrefix: 'zenodo_datamanagementplan',
+    sourceRepo: 'Zenodo — Planos de Gestão de Dados',
+    defaultJournal: 'Zenodo / CERN',
+    defaultDesc: 'Plano de gestão de dados científicos depositado no Zenodo.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://zenodo.org/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchZenodoProposal(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/zenodo_proposal',
+    idPrefix: 'zenodo_proposal',
+    sourceRepo: 'Zenodo — Propostas de Pesquisa',
+    defaultJournal: 'Zenodo / CERN',
+    defaultDesc: 'Proposta de pesquisa científica publicada no Zenodo.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://zenodo.org/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchZenodoSoftwaredoc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/zenodo_softwaredoc',
+    idPrefix: 'zenodo_softwaredoc',
+    sourceRepo: 'Zenodo — Documentação de Software',
+    defaultJournal: 'Zenodo / CERN',
+    defaultDesc: 'Documentação técnica de software científico depositada no Zenodo.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://zenodo.org/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchZenodoTaxonomictreatment(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/zenodo_taxonomictreatment',
+    idPrefix: 'zenodo_taxonomictreatment',
+    sourceRepo: 'Zenodo — Tratamentos Taxonômicos',
+    defaultJournal: 'Zenodo / CERN',
+    defaultDesc: 'Tratamento taxonômico em biodiversidade indexado no Zenodo.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://zenodo.org/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchZenodoBookSection(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/zenodo_book_section',
+    idPrefix: 'zenodo_book_section',
+    sourceRepo: 'Zenodo — Capítulos de Livro',
+    defaultJournal: 'Zenodo / CERN',
+    defaultDesc: 'Capítulo de livro acadêmico em acesso aberto no Zenodo.',
+    defaultLanguage: 'en-US',
+    defaultType: 'livro',
+    portalUrlBuilder: (q) => `https://zenodo.org/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchZenodoDeliverable(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/zenodo_deliverable',
+    idPrefix: 'zenodo_deliverable',
+    sourceRepo: 'Zenodo — Entregáveis de Projeto',
+    defaultJournal: 'Zenodo / CERN',
+    defaultDesc: 'Entregável de projeto científico depositado no Zenodo.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://zenodo.org/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchZenodoAnnotation(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/zenodo_annotation',
+    idPrefix: 'zenodo_annotation',
+    sourceRepo: 'Zenodo — Coleções de Anotações',
+    defaultJournal: 'Zenodo / CERN',
+    defaultDesc: 'Coleção de anotações científicas depositada no Zenodo.',
+    defaultLanguage: 'en-US',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://zenodo.org/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchZenodoDiagram(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/zenodo_diagram',
+    idPrefix: 'zenodo_diagram',
+    sourceRepo: 'Zenodo — Diagramas Científicos',
+    defaultJournal: 'Zenodo / CERN',
+    defaultDesc: 'Diagrama científico em acesso aberto no Zenodo.',
+    defaultLanguage: 'en-US',
+    defaultType: 'outro',
+    portalUrlBuilder: (q) => `https://zenodo.org/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchZenodoPhoto(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/zenodo_photo',
+    idPrefix: 'zenodo_photo',
+    sourceRepo: 'Zenodo — Fotografias Científicas',
+    defaultJournal: 'Zenodo / CERN',
+    defaultDesc: 'Fotografia científica depositada com DOI no Zenodo.',
+    defaultLanguage: 'en-US',
+    defaultType: 'outro',
+    portalUrlBuilder: (q) => `https://zenodo.org/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchZenodoPlot(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/zenodo_plot',
+    idPrefix: 'zenodo_plot',
+    sourceRepo: 'Zenodo — Gráficos & Plots',
+    defaultJournal: 'Zenodo / CERN',
+    defaultDesc: 'Gráfico científico ou visualização de dados no Zenodo.',
+    defaultLanguage: 'en-US',
+    defaultType: 'outro',
+    portalUrlBuilder: (q) => `https://zenodo.org/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchZenodoOther(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/zenodo_other',
+    idPrefix: 'zenodo_other',
+    sourceRepo: 'Zenodo — Outros Recursos Científicos',
+    defaultJournal: 'Zenodo / CERN',
+    defaultDesc: 'Recurso científico complementar depositado no Zenodo.',
+    defaultLanguage: 'en-US',
+    defaultType: 'outro',
+    portalUrlBuilder: (q) => `https://zenodo.org/search?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchHalNotice(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hal_notice',
+    idPrefix: 'hal_notice',
+    sourceRepo: 'HAL Science Ouverte — Registros Bibliográficos',
+    defaultJournal: 'HAL Science Ouverte',
+    defaultDesc: 'Registro bibliográfico indexado no arquivo aberto HAL.',
+    defaultLanguage: 'fr-FR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://hal.science/search/index?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchHalOther(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hal_other',
+    idPrefix: 'hal_other',
+    sourceRepo: 'HAL Science Ouverte — Outras Publicações',
+    defaultJournal: 'HAL Science Ouverte',
+    defaultDesc: 'Publicação acadêmica arquivada no portal aberto HAL.',
+    defaultLanguage: 'fr-FR',
+    defaultType: 'outro',
+    portalUrlBuilder: (q) => `https://hal.science/search/index?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchHalTrad(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hal_trad',
+    idPrefix: 'hal_trad',
+    sourceRepo: 'HAL Science Ouverte — Traduções Acadêmicas',
+    defaultJournal: 'HAL Science Ouverte',
+    defaultDesc: 'Tradução acadêmica depositada no repositório aberto HAL.',
+    defaultLanguage: 'fr-FR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://hal.science/search/index?q=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcComment(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_comment',
+    idPrefix: 'epmc_comment',
+    sourceRepo: 'Europe PMC — Comentários Científicos',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Comentário científico indexado no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcErratum(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_erratum',
+    idPrefix: 'epmc_erratum',
+    sourceRepo: 'Europe PMC — Erratas Publicadas',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Errata ou correção oficial publicada no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcPhase4(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_phase4',
+    idPrefix: 'epmc_phase4',
+    sourceRepo: 'Europe PMC — Ensaios Clínicos Fase IV',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Ensaio clínico de fase IV indexado no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcControlledTrial(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_controlled_trial',
+    idPrefix: 'epmc_controlled_trial',
+    sourceRepo: 'Europe PMC — Ensaios Clínicos Controlados',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Ensaio clínico controlado indexado no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcBiography(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_biography',
+    idPrefix: 'epmc_biography',
+    sourceRepo: 'Europe PMC — Biografias Científicas',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Biografia científica indexada no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcRetracted(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_retracted',
+    idPrefix: 'epmc_retracted',
+    sourceRepo: 'Europe PMC — Publicações Retratadas',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Registro de publicação retratada para verificação no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcMetaOa(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_meta_oa',
+    idPrefix: 'epmc_meta_oa',
+    sourceRepo: 'Europe PMC — Meta-Análises Open Access',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Meta-análise em acesso aberto no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcTwinStudy(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_twin_study',
+    idPrefix: 'epmc_twin_study',
+    sourceRepo: 'Europe PMC — Estudos com Gêmeos',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Estudo científico com gêmeos indexado no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcEquivalenceTrial(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_equivalence_trial',
+    idPrefix: 'epmc_equivalence_trial',
+    sourceRepo: 'Europe PMC — Ensaios de Equivalência',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Ensaio clínico de equivalência indexado no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcClinicalStudy(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_clinical_study',
+    idPrefix: 'epmc_clinical_study',
+    sourceRepo: 'Europe PMC — Estudos Clínicos',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Estudo clínico indexado no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcDataset(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_dataset',
+    idPrefix: 'epmc_dataset',
+    sourceRepo: 'Europe PMC — Conjuntos de Dados',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Conjunto de dados científicos indexado no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'dataset',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcSystematicOa(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_systematic_oa',
+    idPrefix: 'epmc_systematic_oa',
+    sourceRepo: 'Europe PMC — Revisões Sistemáticas OA',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Revisão sistemática em acesso aberto no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchEpmcCaseOa(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/epmc_case_oa',
+    idPrefix: 'epmc_case_oa',
+    sourceRepo: 'Europe PMC — Relatos de Caso Open Access',
+    defaultJournal: 'Europe PMC',
+    defaultDesc: 'Relato de caso clínico em acesso aberto no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -19143,6 +20160,318 @@ export async function searchAllActiveReposStreaming(
     epmc_openaccess: {
       label: 'Europe PMC — Open Access',
       fn: () => searchEpmcOpenAccess({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    cordis_projects: {
+      label: 'CORDIS / UE — Projetos',
+      fn: () => searchCordisProjects({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    cordis_results: {
+      label: 'CORDIS / UE — Resultados',
+      fn: () => searchCordisResults({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    loc_subjects: {
+      label: 'Library of Congress — LCSH',
+      fn: () => searchLocSubjects({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    loc_names: {
+      label: 'Library of Congress — LCNAF',
+      fn: () => searchLocNames({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    viaf_authorities: {
+      label: 'VIAF / OCLC',
+      fn: () => searchViafAuthorities({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    openaire_datasets: {
+      label: 'OpenAIRE — Datasets',
+      fn: () => searchOpenaireDatasets({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    openaire_software: {
+      label: 'OpenAIRE — Software',
+      fn: () => searchOpenaireSoftware({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    openaire_other: {
+      label: 'OpenAIRE — Outros Produtos',
+      fn: () => searchOpenaireOther({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hal_software: {
+      label: 'HAL — Software',
+      fn: () => searchHalSoftware({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hal_poster: {
+      label: 'HAL — Pôsteres',
+      fn: () => searchHalPoster({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hal_lecture: {
+      label: 'HAL — Aulas & Cursos',
+      fn: () => searchHalLecture({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hal_mem: {
+      label: 'HAL — Dissertações & Memórias',
+      fn: () => searchHalMem({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hal_patent: {
+      label: 'HAL — Patentes',
+      fn: () => searchHalPatent({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    zenodo_images: {
+      label: 'Zenodo — Figuras & Imagens',
+      fn: () => searchZenodoImages({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    zenodo_videos: {
+      label: 'Zenodo — Vídeos & Palestras',
+      fn: () => searchZenodoVideos({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    zenodo_lessons: {
+      label: 'Zenodo — Materiais Didáticos',
+      fn: () => searchZenodoLessons({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    zenodo_workflow: {
+      label: 'Zenodo — Workflows',
+      fn: () => searchZenodoWorkflow({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_rct: {
+      label: 'Europe PMC — Ensaios Randomizados',
+      fn: () => searchEpmcRct({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_guideline: {
+      label: 'Europe PMC — Diretrizes Clínicas',
+      fn: () => searchEpmcGuideline({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_comparative: {
+      label: 'Europe PMC — Estudos Comparativos',
+      fn: () => searchEpmcComparative({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_multicenter: {
+      label: 'Europe PMC — Estudos Multicêntricos',
+      fn: () => searchEpmcMulticenter({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_observational: {
+      label: 'Europe PMC — Estudos Observacionais',
+      fn: () => searchEpmcObservational({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_validation: {
+      label: 'Europe PMC — Estudos de Validação',
+      fn: () => searchEpmcValidation({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    openaire_oa_pubs: {
+      label: 'OpenAIRE — Publicações OA',
+      fn: () => searchOpenaireOaPubs({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    zenodo_article: {
+      label: 'Zenodo — Artigos',
+      fn: () => searchZenodoArticle({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    zenodo_preprint: {
+      label: 'Zenodo — Preprints',
+      fn: () => searchZenodoPreprint({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    zenodo_report: {
+      label: 'Zenodo — Relatórios',
+      fn: () => searchZenodoReport({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    zenodo_confpaper: {
+      label: 'Zenodo — Conferências',
+      fn: () => searchZenodoConfpaper({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    zenodo_workingpaper: {
+      label: 'Zenodo — Working Papers',
+      fn: () => searchZenodoWorkingpaper({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hal_art: {
+      label: 'HAL — Artigos',
+      fn: () => searchHalArt({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hal_proceedings: {
+      label: 'HAL — Anais',
+      fn: () => searchHalProceedings({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hal_issue: {
+      label: 'HAL — Números Especiais',
+      fn: () => searchHalIssue({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hal_blog: {
+      label: 'HAL — Blogs Científicos',
+      fn: () => searchHalBlog({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hal_img: {
+      label: 'HAL — Imagens Científicas',
+      fn: () => searchHalImg({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hal_map: {
+      label: 'HAL — Mapas Cartográficos',
+      fn: () => searchHalMap({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hal_video: {
+      label: 'HAL — Vídeos Científicos',
+      fn: () => searchHalVideo({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hal_son: {
+      label: 'HAL — Áudios Acadêmicos',
+      fn: () => searchHalSon({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_editorial: {
+      label: 'Europe PMC — Editoriais',
+      fn: () => searchEpmcEditorial({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_letter: {
+      label: 'Europe PMC — Cartas',
+      fn: () => searchEpmcLetter({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_evaluation: {
+      label: 'Europe PMC — Estudos de Avaliação',
+      fn: () => searchEpmcEvaluation({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_pragmatic: {
+      label: 'Europe PMC — Ensaios Pragmáticos',
+      fn: () => searchEpmcPragmatic({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_phase1: {
+      label: 'Europe PMC — Fase I',
+      fn: () => searchEpmcPhase1({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_phase2: {
+      label: 'Europe PMC — Fase II',
+      fn: () => searchEpmcPhase2({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_phase3: {
+      label: 'Europe PMC — Fase III',
+      fn: () => searchEpmcPhase3({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_historical: {
+      label: 'Europe PMC — Artigos Históricos',
+      fn: () => searchEpmcHistorical({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_techreport: {
+      label: 'Europe PMC — Relatórios Técnicos',
+      fn: () => searchEpmcTechreport({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_consensus: {
+      label: 'Europe PMC — Consensos Clínicos',
+      fn: () => searchEpmcConsensus({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    idref_sudoc: {
+      label: 'IdRef / ABES — Autoridades Acadêmicas',
+      fn: () => searchIdrefSudoc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    data_gouv_fr: {
+      label: 'data.gouv.fr — Datasets Públicos',
+      fn: () => searchDataGouvFr({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uk_data_gov: {
+      label: 'data.gov.uk — Dados Abertos',
+      fn: () => searchUkDataGov({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ca_open_gov: {
+      label: 'Open Government Canada — Dados Científicos',
+      fn: () => searchCaOpenGov({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    zenodo_datamanagementplan: {
+      label: 'Zenodo — Planos de Gestão de Dados',
+      fn: () => searchZenodoDatamanagementplan({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    zenodo_proposal: {
+      label: 'Zenodo — Propostas de Pesquisa',
+      fn: () => searchZenodoProposal({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    zenodo_softwaredoc: {
+      label: 'Zenodo — Documentação de Software',
+      fn: () => searchZenodoSoftwaredoc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    zenodo_taxonomictreatment: {
+      label: 'Zenodo — Tratamentos Taxonômicos',
+      fn: () => searchZenodoTaxonomictreatment({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    zenodo_book_section: {
+      label: 'Zenodo — Capítulos de Livro',
+      fn: () => searchZenodoBookSection({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    zenodo_deliverable: {
+      label: 'Zenodo — Entregáveis de Projeto',
+      fn: () => searchZenodoDeliverable({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    zenodo_annotation: {
+      label: 'Zenodo — Coleções de Anotações',
+      fn: () => searchZenodoAnnotation({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    zenodo_diagram: {
+      label: 'Zenodo — Diagramas Científicos',
+      fn: () => searchZenodoDiagram({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    zenodo_photo: {
+      label: 'Zenodo — Fotografias Científicas',
+      fn: () => searchZenodoPhoto({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    zenodo_plot: {
+      label: 'Zenodo — Gráficos & Plots',
+      fn: () => searchZenodoPlot({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    zenodo_other: {
+      label: 'Zenodo — Outros Recursos Científicos',
+      fn: () => searchZenodoOther({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hal_notice: {
+      label: 'HAL Science Ouverte — Registros Bibliográficos',
+      fn: () => searchHalNotice({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hal_other: {
+      label: 'HAL Science Ouverte — Outras Publicações',
+      fn: () => searchHalOther({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hal_trad: {
+      label: 'HAL Science Ouverte — Traduções Acadêmicas',
+      fn: () => searchHalTrad({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_comment: {
+      label: 'Europe PMC — Comentários Científicos',
+      fn: () => searchEpmcComment({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_erratum: {
+      label: 'Europe PMC — Erratas Publicadas',
+      fn: () => searchEpmcErratum({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_phase4: {
+      label: 'Europe PMC — Ensaios Clínicos Fase IV',
+      fn: () => searchEpmcPhase4({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_controlled_trial: {
+      label: 'Europe PMC — Ensaios Clínicos Controlados',
+      fn: () => searchEpmcControlledTrial({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_biography: {
+      label: 'Europe PMC — Biografias Científicas',
+      fn: () => searchEpmcBiography({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_retracted: {
+      label: 'Europe PMC — Publicações Retratadas',
+      fn: () => searchEpmcRetracted({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_meta_oa: {
+      label: 'Europe PMC — Meta-Análises Open Access',
+      fn: () => searchEpmcMetaOa({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_twin_study: {
+      label: 'Europe PMC — Estudos com Gêmeos',
+      fn: () => searchEpmcTwinStudy({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_equivalence_trial: {
+      label: 'Europe PMC — Ensaios de Equivalência',
+      fn: () => searchEpmcEquivalenceTrial({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_clinical_study: {
+      label: 'Europe PMC — Estudos Clínicos',
+      fn: () => searchEpmcClinicalStudy({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_dataset: {
+      label: 'Europe PMC — Conjuntos de Dados',
+      fn: () => searchEpmcDataset({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_systematic_oa: {
+      label: 'Europe PMC — Revisões Sistemáticas OA',
+      fn: () => searchEpmcSystematicOa({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    epmc_case_oa: {
+      label: 'Europe PMC — Relatos de Caso Open Access',
+      fn: () => searchEpmcCaseOa({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 

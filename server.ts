@@ -23069,13 +23069,14 @@ async function startServer() {
   // =========================================================================
 
   // 1–4. Zenodo — Software, Apresentações, Pôsteres e Datasets Abertos
-  const makeZenodoTypeHandler = (zType: string, routeId: string, label: string, defaultQuery: string, kw: string) =>
+  const makeZenodoTypeHandler = (zType: string, routeId: string, label: string, defaultQuery: string, kw: string, zSubtype?: string) =>
     async (req: express.Request, res: express.Response) => {
       try {
         const q = String(req.body?.queryText || '').trim().slice(0, 120) || defaultQuery;
         const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
         const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
-        const url = `https://zenodo.org/api/records?q=${encodeURIComponent(q)}&type=${encodeURIComponent(zType)}&page=${page}&size=${perPage}`;
+        const subtypePart = zSubtype ? `&subtype=${encodeURIComponent(zSubtype)}` : '';
+        const url = `https://zenodo.org/api/records?q=${encodeURIComponent(q)}&type=${encodeURIComponent(zType)}${subtypePart}&page=${page}&size=${perPage}`;
         const upstream = await fetch(url, {
           signal: AbortSignal.timeout(15000),
           headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
@@ -23137,6 +23138,555 @@ async function startServer() {
   app.post('/api/repos/epmc_cases', makeEpmcSubsetHandler('PUB_TYPE:"Case Reports"', 'epmc_cases', 'Europe PMC — Relatos de Caso Clínico', 'neurology', 'Relato de Caso'));
   app.post('/api/repos/epmc_haspdf', makeEpmcSubsetHandler('OPEN_ACCESS:y AND HAS_PDF:y', 'epmc_haspdf', 'Europe PMC — Acesso Aberto com PDF', 'malaria', 'PDF Aberto'));
   app.post('/api/repos/epmc_openaccess', makeEpmcSubsetHandler('OPEN_ACCESS:y', 'epmc_openaccess', 'Europe PMC — Artigos Open Access', 'genomics', 'Open Access'));
+
+  // =========================================================================
+  // WAVE 79: +23 free, keyless scholarly search APIs
+  // =========================================================================
+
+  // 1–2. CORDIS / União Europeia — Projetos e Resultados Científicos
+  const makeCordisHandler = (contentType: 'project' | 'result', routeId: string, label: string, defaultQuery: string, kw: string) =>
+    async (req: express.Request, res: express.Response) => {
+      try {
+        const q = String(req.body?.queryText || '').trim().slice(0, 120) || defaultQuery;
+        const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+        const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+        const expr = `contenttype='${contentType}' AND '${q.replace(/'/g, ' ')}'`;
+        const url = `https://cordis.europa.eu/search/en?q=${encodeURIComponent(expr)}&p=${page}&num=${perPage}&format=json`;
+        const upstream = await fetch(url, {
+          signal: AbortSignal.timeout(15000),
+          headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        });
+        if (!upstream.ok) {
+          return res.status(502).json({ totalCount: 0, items: [], error: `${label} retornou HTTP ${upstream.status}` });
+        }
+        const data: any = await upstream.json();
+        const pay = data?.content?.payload || data?.content || {};
+        const hits: any[] = Array.isArray(pay?.hits) ? pay.hits : [];
+        const items = hits.map((h, idx) => {
+          const src = h?.source || h || {};
+          const id = String(src?.id || src?.rcn || idx);
+          const title = stripEmailsW69(String(src?.title || label)).replace(/<[^>]+>/g, '');
+          const descRaw = stripEmailsW69(String(src?.teaser || src?.objective || src?.description || '')).replace(/<[^>]+>/g, '');
+          const pubRaw = String(src?.startDate || src?.contentCreationDate || src?.lastUpdateDate || '');
+          const published = /^\d{4}-\d{2}-\d{2}/.test(pubRaw) ? pubRaw.slice(0, 10) : '';
+          const landingUrl = contentType === 'project'
+            ? `https://cordis.europa.eu/project/id/${encodeURIComponent(id)}`
+            : `https://cordis.europa.eu/search/en?q=${encodeURIComponent(id)}`;
+          return {
+            id: `${routeId}_${id.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48)}`,
+            title,
+            summary: (descRaw || `Registro científico financiado pela União Europeia no CORDIS (${src?.acronym || kw}).`).slice(0, 900),
+            authors: [src?.acronym ? `CORDIS · ${stripEmailsW69(String(src.acronym))}` : 'União Europeia / CORDIS'],
+            published,
+            landingUrl,
+            keywords: ['CORDIS', 'União Europeia', kw],
+            journal: 'CORDIS — European Commission',
+          };
+        });
+        res.json({ totalCount: Number(pay?.header?.total || items.length), items });
+      } catch {
+        res.status(502).json({ totalCount: 0, items: [], error: `Falha ao consultar ${label}.` });
+      }
+    };
+
+  app.post('/api/repos/cordis_projects', makeCordisHandler('project', 'cordis_proj', 'CORDIS / UE — Projetos Científicos', 'climate', 'Projeto Europeu'));
+  app.post('/api/repos/cordis_results', makeCordisHandler('result', 'cordis_res', 'CORDIS / UE — Resultados & Entregáveis', 'climate', 'Resultado Científico'));
+
+  // 4. Library of Congress — Cabeçalhos de Assunto (LCSH)
+  app.post('/api/repos/loc_subjects', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 120) || 'climate';
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+      const url = `https://id.loc.gov/authorities/subjects/suggest2/?q=${encodeURIComponent(q)}&count=${perPage}`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(12000),
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `LOC Subjects retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const hits: any[] = Array.isArray(data?.hits) ? data.hits : [];
+      const items = hits.map((h, idx) => {
+        const token = String(h?.token || idx);
+        const label = stripEmailsW69(String(h?.aLabel || h?.suggestLabel || 'Assunto LCSH'));
+        const rawUri = String(h?.uri || '').replace(/^http:\/\//i, 'https://');
+        const landingUrl = rawUri && !isBlockedLinkW77(rawUri) ? rawUri : `https://id.loc.gov/search/?q=${encodeURIComponent(q)}`;
+        const notes = Array.isArray(h?.more?.notes) ? h.more.notes.map((n: any) => stripEmailsW69(String(n || ''))).filter(Boolean) : [];
+        const types = Array.isArray(h?.more?.rdftypes) ? h.more.rdftypes.map((t: any) => stripEmailsW69(String(t || ''))).filter(Boolean).slice(0, 3) : [];
+        const lastmod = String(h?.more?.lastmods?.[0] || '').slice(0, 10);
+        return {
+          id: `loc_subj_${token.replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title: label,
+          summary: (notes.join(' ') || `Cabeçalho de assunto controlado (LCSH) da Library of Congress. Código: ${token}.`).slice(0, 900),
+          authors: ['Library of Congress (LCSH)'],
+          published: /^\d{4}-\d{2}-\d{2}$/.test(lastmod) ? lastmod : '',
+          landingUrl,
+          keywords: ['LCSH', 'Library of Congress', 'Taxonomia', ...types].slice(0, 6),
+          journal: 'Library of Congress Subject Headings',
+        };
+      });
+      res.json({ totalCount: Number(data?.count || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Library of Congress (LCSH).' });
+    }
+  });
+
+  // 5. Library of Congress — Autoridades de Nomes (LCNAF)
+  app.post('/api/repos/loc_names', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 120) || 'einstein';
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+      const url = `https://id.loc.gov/authorities/names/suggest2/?q=${encodeURIComponent(q)}&count=${perPage}`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(12000),
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `LOC Names retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const hits: any[] = Array.isArray(data?.hits) ? data.hits : [];
+      const items = hits.map((h, idx) => {
+        const token = String(h?.token || idx);
+        const label = stripEmailsW69(String(h?.aLabel || h?.suggestLabel || 'Autoridade LCNAF'));
+        const rawUri = String(h?.uri || '').replace(/^http:\/\//i, 'https://');
+        const landingUrl = rawUri && !isBlockedLinkW77(rawUri) ? rawUri : `https://id.loc.gov/search/?q=${encodeURIComponent(q)}`;
+        const variants = Array.isArray(h?.more?.variantLabels) ? h.more.variantLabels.slice(0, 3).map((v: any) => stripEmailsW69(String(v || ''))).filter(Boolean) : [];
+        const sources = Array.isArray(h?.more?.sources) ? h.more.sources.slice(0, 2).map((s: any) => stripEmailsW69(String(s || ''))).filter(Boolean) : [];
+        const types = Array.isArray(h?.more?.rdftypes) ? h.more.rdftypes.map((t: any) => stripEmailsW69(String(t || ''))).filter(Boolean).slice(0, 3) : [];
+        const lastmod = String(h?.more?.lastmods?.[0] || '').slice(0, 10);
+        return {
+          id: `loc_name_${token.replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title: label,
+          summary: ([
+            variants.length ? `Variantes: ${variants.join('; ')}.` : '',
+            sources.length ? sources.join(' ') : '',
+          ].filter(Boolean).join(' ') || `Registro de autoridade de nome (LCNAF) da Library of Congress. Código: ${token}.`).slice(0, 900),
+          authors: ['Library of Congress (LCNAF)'],
+          published: /^\d{4}-\d{2}-\d{2}$/.test(lastmod) ? lastmod : '',
+          landingUrl,
+          keywords: ['LCNAF', 'Library of Congress', 'Autoridade', ...types].slice(0, 6),
+          journal: 'Library of Congress Name Authority File',
+        };
+      });
+      res.json({ totalCount: Number(data?.count || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Library of Congress (LCNAF).' });
+    }
+  });
+
+  // 6. VIAF — Virtual International Authority File
+  app.post('/api/repos/viaf_authorities', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 120) || 'einstein';
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+      const url = `https://viaf.org/viaf/AutoSuggest?query=${encodeURIComponent(q)}`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(12000),
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `VIAF retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const raw: any[] = Array.isArray(data?.result) ? data.result : [];
+      const items = raw.slice(0, perPage).map((it, idx) => {
+        const viafId = String(it?.viafid || it?.recordID || idx);
+        const name = stripEmailsW69(String(it?.displayForm || it?.term || 'Autoridade VIAF'));
+        const refs = [
+          it?.lc ? `LC: ${it.lc}` : '',
+          it?.dnb ? `DNB: ${it.dnb}` : '',
+          it?.bnf ? `BNF: ${it.bnf}` : '',
+          it?.ptbnp ? `PTBNP: ${it.ptbnp}` : '',
+        ].filter(Boolean);
+        return {
+          id: `viaf_${viafId.replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title: name,
+          summary: ([
+            `Identificador internacional VIAF: ${viafId}.`,
+            it?.nametype ? `Tipo: ${it.nametype}.` : '',
+            refs.length ? `Bases vinculadas: ${refs.join(', ')}.` : '',
+          ].filter(Boolean).join(' ')).slice(0, 900),
+          authors: ['VIAF / OCLC'],
+          published: '',
+          landingUrl: `https://viaf.org/viaf/${encodeURIComponent(viafId)}/`,
+          keywords: ['VIAF', 'Autoridade Internacional', 'Autores'],
+          journal: 'Virtual International Authority File',
+        };
+      });
+      res.json({ totalCount: raw.length, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar VIAF.' });
+    }
+  });
+
+  // 7–9. OpenAIRE Graph v2 — Datasets, Software e Outros Produtos
+  const makeOpenaireTypeHandler = (oaType: string, routeId: string, label: string, defaultQuery: string, kw: string) =>
+    async (req: express.Request, res: express.Response) => {
+      try {
+        const q = String(req.body?.queryText || '').trim().slice(0, 120) || defaultQuery;
+        const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+        const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+        const url = `https://api.openaire.eu/graph/v2/researchProducts?search=${encodeURIComponent(q)}&type=${encodeURIComponent(oaType)}&page=${page}&pageSize=${perPage}`;
+        const upstream = await fetch(url, {
+          signal: AbortSignal.timeout(15000),
+          headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+        });
+        if (!upstream.ok) {
+          return res.status(502).json({ totalCount: 0, items: [], error: `${label} retornou HTTP ${upstream.status}` });
+        }
+        const data: any = await upstream.json();
+        const raw: any[] = Array.isArray(data?.results) ? data.results : [];
+        const items = raw.map((it, idx) => {
+          const pids: any[] = Array.isArray(it?.pids) ? it.pids : [];
+          const doiObj = pids.find((p) => String(p?.scheme || '').toLowerCase() === 'doi');
+          const doi = stripEmailsW69(String(doiObj?.value || '')).replace(/^doi:/i, '');
+          const instUrls: string[] = Array.isArray(it?.instances?.[0]?.urls) ? it.instances[0].urls : [];
+          const candidateUrl = instUrls.find((u) => !isBlockedLinkW77(u)) || '';
+          const landingUrl = doi
+            ? `https://doi.org/${encodeURIComponent(doi)}`
+            : (candidateUrl || `https://explore.openaire.eu/search/find?keyword=${encodeURIComponent(q)}`);
+          const authors = (Array.isArray(it?.authors) ? it.authors : [])
+            .map((a: any) => stripEmailsW69(a?.fullName || [a?.name, a?.surname].filter(Boolean).join(' ')))
+            .filter(Boolean)
+            .slice(0, 8);
+          const desc = Array.isArray(it?.descriptions) ? stripEmailsW69(String(it.descriptions[0] || '')).replace(/<[^>]+>/g, '') : '';
+          return {
+            id: `${routeId}_${String(it?.id || idx).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48)}`,
+            title: stripEmailsW69(String(it?.mainTitle || label)).replace(/<[^>]+>/g, ''),
+            summary: (desc || [kw, it?.publisher ? `Editora: ${it.publisher}` : '', it?.publicationDate ? `Data: ${it.publicationDate}` : ''].filter(Boolean).join(' · ')).slice(0, 900),
+            authors: authors.length ? authors : ['OpenAIRE Graph'],
+            published: String(it?.publicationDate || '').slice(0, 10),
+            doi: doi || undefined,
+            landingUrl,
+            keywords: ['OpenAIRE', kw, 'Ciência Aberta'],
+            journal: stripEmailsW69(String(it?.publisher || label)),
+          };
+        });
+        res.json({ totalCount: Number(data?.header?.numFound || items.length), items });
+      } catch {
+        res.status(502).json({ totalCount: 0, items: [], error: `Falha ao consultar ${label}.` });
+      }
+    };
+
+  app.post('/api/repos/openaire_datasets', makeOpenaireTypeHandler('dataset', 'oa_data', 'OpenAIRE Graph v2 — Datasets Científicos', 'climate', 'Dataset'));
+  app.post('/api/repos/openaire_software', makeOpenaireTypeHandler('software', 'oa_sw', 'OpenAIRE Graph v2 — Software Científico', 'python', 'Software'));
+  app.post('/api/repos/openaire_other', makeOpenaireTypeHandler('other', 'oa_oth', 'OpenAIRE Graph v2 — Outros Produtos', 'climate', 'Produto de Pesquisa'));
+
+  // 10–14. HAL Science Ouverte — Software, Pôsteres, Aulas, Memórias e Patentes
+  app.post('/api/repos/hal_software', makeHalSubTypeHandler('SOFTWARE', 'hal_sw', 'HAL Science Ouverte — Software Científico', 'python', 'Software'));
+  app.post('/api/repos/hal_poster', makeHalSubTypeHandler('POSTER', 'hal_post', 'HAL Science Ouverte — Pôsteres Científicos', 'cancer', 'Pôster'));
+  app.post('/api/repos/hal_lecture', makeHalSubTypeHandler('LECTURE', 'hal_lect', 'HAL Science Ouverte — Aulas & Cursos', 'math', 'Aula / Curso'));
+  app.post('/api/repos/hal_mem', makeHalSubTypeHandler('MEM', 'hal_mem', 'HAL Science Ouverte — Dissertações & Memórias', 'histoire', 'Memória / Dissertação'));
+  app.post('/api/repos/hal_patent', makeHalSubTypeHandler('PATENT', 'hal_pat', 'HAL Science Ouverte — Patentes', 'energy', 'Patente'));
+
+  // 15–18. Zenodo — Figuras, Vídeos, Lições e Fluxos de Trabalho
+  app.post('/api/repos/zenodo_images', makeZenodoTypeHandler('image', 'zen_img', 'Zenodo — Figuras & Imagens Científicas', 'galaxy', 'Imagem Científica'));
+  app.post('/api/repos/zenodo_videos', makeZenodoTypeHandler('video', 'zen_vid', 'Zenodo — Vídeos & Palestras', 'physics', 'Vídeo Científico'));
+  app.post('/api/repos/zenodo_lessons', makeZenodoTypeHandler('lesson', 'zen_les', 'Zenodo — Materiais Didáticos & Lições', 'python', 'Material Didático'));
+  app.post('/api/repos/zenodo_workflow', makeZenodoTypeHandler('workflow', 'zen_wf', 'Zenodo — Fluxos de Trabalho Científicos', 'rna', 'Workflow'));
+
+  // 19–24. Europe PMC — RCT, Diretrizes, Estudos Comparativos, Multicêntricos, Observacionais e Validação
+  app.post('/api/repos/epmc_rct', makeEpmcSubsetHandler('PUB_TYPE:"Randomized Controlled Trial"', 'epmc_rct', 'Europe PMC — Ensaios Controlados Randomizados', 'diabetes', 'Ensaio Randomizado'));
+  app.post('/api/repos/epmc_guideline', makeEpmcSubsetHandler('PUB_TYPE:"Practice Guideline"', 'epmc_guide', 'Europe PMC — Diretrizes Clínicas', 'asthma', 'Diretriz Clínica'));
+  app.post('/api/repos/epmc_comparative', makeEpmcSubsetHandler('PUB_TYPE:"Comparative Study"', 'epmc_comp', 'Europe PMC — Estudos Comparativos', 'surgery', 'Estudo Comparativo'));
+  app.post('/api/repos/epmc_multicenter', makeEpmcSubsetHandler('PUB_TYPE:"Multicenter Study"', 'epmc_multi', 'Europe PMC — Estudos Multicêntricos', 'cardiac', 'Estudo Multicêntrico'));
+  app.post('/api/repos/epmc_observational', makeEpmcSubsetHandler('PUB_TYPE:"Observational Study"', 'epmc_obs', 'Europe PMC — Estudos Observacionais', 'vaccine', 'Estudo Observacional'));
+  app.post('/api/repos/epmc_validation', makeEpmcSubsetHandler('PUB_TYPE:"Validation Study"', 'epmc_val', 'Europe PMC — Estudos de Validação', 'diagnostic', 'Estudo de Validação'));
+
+  // =========================================================================
+  // WAVE 80: +24 free, keyless scholarly search APIs
+  // =========================================================================
+
+  // 1. OpenAIRE Graph v2 — Publicações em Acesso Aberto
+  app.post('/api/repos/openaire_oa_pubs', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 120) || 'climate';
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+      const url = `https://api.openaire.eu/graph/v2/researchProducts?search=${encodeURIComponent(q)}&type=publication&bestOpenAccessRightLabel=OPEN&page=${page}&pageSize=${perPage}`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(15000),
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `OpenAIRE Open Access retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const raw: any[] = Array.isArray(data?.results) ? data.results : [];
+      const items = raw.map((it, idx) => {
+        const pids: any[] = Array.isArray(it?.pids) ? it.pids : [];
+        const doiObj = pids.find((p) => String(p?.scheme || '').toLowerCase() === 'doi');
+        const doi = stripEmailsW69(String(doiObj?.value || '')).replace(/^doi:/i, '');
+        const instUrls: string[] = Array.isArray(it?.instances?.[0]?.urls) ? it.instances[0].urls : [];
+        const candidateUrl = instUrls.find((u) => !isBlockedLinkW77(u)) || '';
+        const landingUrl = doi
+          ? `https://doi.org/${encodeURIComponent(doi)}`
+          : (candidateUrl || `https://explore.openaire.eu/search/find?keyword=${encodeURIComponent(q)}`);
+        const authors = (Array.isArray(it?.authors) ? it.authors : [])
+          .map((a: any) => stripEmailsW69(a?.fullName || [a?.name, a?.surname].filter(Boolean).join(' ')))
+          .filter(Boolean)
+          .slice(0, 8);
+        const desc = Array.isArray(it?.descriptions) ? stripEmailsW69(String(it.descriptions[0] || '')).replace(/<[^>]+>/g, '') : '';
+        return {
+          id: `oa_oa_${String(it?.id || idx).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48)}`,
+          title: stripEmailsW69(String(it?.mainTitle || 'Publicação OpenAIRE OA')).replace(/<[^>]+>/g, ''),
+          summary: (desc || ['Publicação em Acesso Aberto', it?.publisher ? `Editora: ${it.publisher}` : '', it?.publicationDate ? `Data: ${it.publicationDate}` : ''].filter(Boolean).join(' · ')).slice(0, 900),
+          authors: authors.length ? authors : ['OpenAIRE Graph'],
+          published: String(it?.publicationDate || '').slice(0, 10),
+          doi: doi || undefined,
+          landingUrl,
+          keywords: ['OpenAIRE', 'Acesso Aberto', 'Publicação Científica'],
+          journal: stripEmailsW69(String(it?.publisher || 'OpenAIRE Graph v2')),
+        };
+      });
+      res.json({ totalCount: Number(data?.header?.numFound || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar OpenAIRE Open Access.' });
+    }
+  });
+
+  // 2–6. Zenodo — Subtipos de Publicações (Artigos, Preprints, Relatórios, Conferências e Working Papers)
+  app.post('/api/repos/zenodo_article', makeZenodoTypeHandler('publication', 'zen_art', 'Zenodo — Artigos Científicos', 'cancer', 'Artigo', 'article'));
+  app.post('/api/repos/zenodo_preprint', makeZenodoTypeHandler('publication', 'zen_prep', 'Zenodo — Preprints Científicos', 'quantum', 'Preprint', 'preprint'));
+  app.post('/api/repos/zenodo_report', makeZenodoTypeHandler('publication', 'zen_rep', 'Zenodo — Relatórios Técnicos', 'energy', 'Relatório Técnico', 'report'));
+  app.post('/api/repos/zenodo_confpaper', makeZenodoTypeHandler('publication', 'zen_conf', 'Zenodo — Artigos de Conferência', 'neural', 'Conferência', 'conferencepaper'));
+  app.post('/api/repos/zenodo_workingpaper', makeZenodoTypeHandler('publication', 'zen_wp', 'Zenodo — Working Papers', 'economics', 'Working Paper', 'workingpaper'));
+
+  // 7–14. HAL Science Ouverte — Artigos, Anais, Números Especiais, Blogs, Imagens, Mapas, Vídeos e Áudios
+  app.post('/api/repos/hal_art', makeHalSubTypeHandler('ART', 'hal_art', 'HAL Science Ouverte — Artigos de Periódicos', 'quantum', 'Artigo de Periódico'));
+  app.post('/api/repos/hal_proceedings', makeHalSubTypeHandler('PROCEEDINGS', 'hal_proc', 'HAL Science Ouverte — Anais de Conferência', 'neural', 'Anais'));
+  app.post('/api/repos/hal_issue', makeHalSubTypeHandler('ISSUE', 'hal_iss', 'HAL Science Ouverte — Números Especiais', 'climate', 'Número Especial'));
+  app.post('/api/repos/hal_blog', makeHalSubTypeHandler('BLOG', 'hal_blog', 'HAL Science Ouverte — Blogs Científicos', 'history', 'Blog Científico'));
+  app.post('/api/repos/hal_img', makeHalSubTypeHandler('IMG', 'hal_img', 'HAL Science Ouverte — Imagens Científicas', 'roman', 'Imagem'));
+  app.post('/api/repos/hal_map', makeHalSubTypeHandler('MAP', 'hal_map', 'HAL Science Ouverte — Mapas Cartográficos', 'paris', 'Mapa'));
+  app.post('/api/repos/hal_video', makeHalSubTypeHandler('VIDEO', 'hal_vid', 'HAL Science Ouverte — Vídeos Científicos', 'physics', 'Vídeo'));
+  app.post('/api/repos/hal_son', makeHalSubTypeHandler('SON', 'hal_son', 'HAL Science Ouverte — Registros em Áudio', 'histoire', 'Áudio Acadêmico'));
+
+  // 15–24. Europe PMC — Editoriais, Cartas, Avaliação, Ensaios Pragmáticos, Fases I–III, Históricos, Relatórios e Consensos
+  app.post('/api/repos/epmc_editorial', makeEpmcSubsetHandler('PUB_TYPE:"Editorial"', 'epmc_edit', 'Europe PMC — Editoriais Científicos', 'health', 'Editorial'));
+  app.post('/api/repos/epmc_letter', makeEpmcSubsetHandler('PUB_TYPE:"Letter"', 'epmc_let', 'Europe PMC — Cartas Científicas', 'cancer', 'Carta'));
+  app.post('/api/repos/epmc_evaluation', makeEpmcSubsetHandler('PUB_TYPE:"Evaluation Study"', 'epmc_eval', 'Europe PMC — Estudos de Avaliação', 'therapy', 'Estudo de Avaliação'));
+  app.post('/api/repos/epmc_pragmatic', makeEpmcSubsetHandler('PUB_TYPE:"Pragmatic Clinical Trial"', 'epmc_prag', 'Europe PMC — Ensaios Clínicos Pragmáticos', 'care', 'Ensaio Pragmático'));
+  app.post('/api/repos/epmc_phase1', makeEpmcSubsetHandler('PUB_TYPE:"Clinical Trial, Phase I"', 'epmc_ph1', 'Europe PMC — Ensaios Clínicos Fase I', 'cancer', 'Fase I'));
+  app.post('/api/repos/epmc_phase2', makeEpmcSubsetHandler('PUB_TYPE:"Clinical Trial, Phase II"', 'epmc_ph2', 'Europe PMC — Ensaios Clínicos Fase II', 'cancer', 'Fase II'));
+  app.post('/api/repos/epmc_phase3', makeEpmcSubsetHandler('PUB_TYPE:"Clinical Trial, Phase III"', 'epmc_ph3', 'Europe PMC — Ensaios Clínicos Fase III', 'cancer', 'Fase III'));
+  app.post('/api/repos/epmc_historical', makeEpmcSubsetHandler('PUB_TYPE:"Historical Article"', 'epmc_hist', 'Europe PMC — Artigos Históricos', 'medicine', 'História da Ciência'));
+  app.post('/api/repos/epmc_techreport', makeEpmcSubsetHandler('PUB_TYPE:"Technical Report"', 'epmc_trep', 'Europe PMC — Relatórios Técnicos', 'genomics', 'Relatório Técnico'));
+  app.post('/api/repos/epmc_consensus', makeEpmcSubsetHandler('PUB_TYPE:"Consensus Development Conference"', 'epmc_cons', 'Europe PMC — Conferências de Consenso', 'diabetes', 'Consenso Clínico'));
+
+  // =========================================================================
+  // WAVE 81: +31 free, keyless scholarly search APIs
+  // =========================================================================
+
+  // 1. IdRef / ABES — Autoridades Acadêmicas & Pesquisadores (França)
+  app.post('/api/repos/idref_sudoc', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 120) || 'Einstein';
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+      const start = (page - 1) * perPage;
+      const url = `https://www.idref.fr/Sru/Solr?q=${encodeURIComponent(`all:(${q})`)}&wt=json&rows=${perPage}&start=${start}`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(15000),
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `IdRef retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const docs: any[] = Array.isArray(data?.response?.docs) ? data.response.docs : [];
+      const items = docs.map((d, idx) => {
+        const ppn = stripEmailsW69(String(d?.ppn_z || d?.id || idx)).replace(/[^a-zA-Z0-9_-]/g, '');
+        const title = stripEmailsW69(String(d?.affcourt_z || (Array.isArray(d?.affcourt_r) ? d.affcourt_r[0] : '') || 'Registro IdRef'));
+        const birth = Array.isArray(d?.naissance_s) ? d.naissance_s[0] : '';
+        const langs = Array.isArray(d?.langue_s) ? d.langue_s.slice(0, 3).join(', ') : '';
+        const recType = String(d?.recordtype_z || '').trim();
+        const landingUrl = ppn ? `https://www.idref.fr/${encodeURIComponent(ppn)}` : `https://www.idref.fr/`;
+        return {
+          id: `idref_${ppn || idx}`,
+          title,
+          summary: stripEmailsW69([
+            'Registro de autoridade acadêmica IdRef / ABES (SUDOC)',
+            ppn ? `PPN: ${ppn}` : '',
+            recType ? `Tipo: ${recType}` : '',
+            birth ? `Ano: ${birth}` : '',
+            langs ? `Idioma: ${langs}` : '',
+          ].filter(Boolean).join(' · ')).slice(0, 900),
+          authors: [title],
+          published: String(d?.datecre_z || d?.dateetat_dt || '').slice(0, 10),
+          landingUrl: isBlockedLinkW77(landingUrl) ? `https://www.idref.fr/` : landingUrl,
+          keywords: ['IdRef', 'ABES', 'SUDOC', 'Autoridade Acadêmica'],
+          journal: 'IdRef / ABES (França)',
+        };
+      });
+      res.json({ totalCount: Number(data?.response?.numFound || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar IdRef / ABES.' });
+    }
+  });
+
+  // 2. data.gouv.fr — Datasets Científicos & Públicos (França)
+  app.post('/api/repos/data_gouv_fr', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 120) || 'climate';
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+      const url = `https://www.data.gouv.fr/api/1/datasets/?q=${encodeURIComponent(q)}&page=${page}&page_size=${perPage}`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(15000),
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `data.gouv.fr retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const raw: any[] = Array.isArray(data?.data) ? data.data : [];
+      const items = raw.map((it, idx) => {
+        const orgName = stripEmailsW69(String(it?.organization?.name || it?.owner?.last_name || 'data.gouv.fr'));
+        const pageUrl = String(it?.page || '');
+        const landingUrl = pageUrl && !isBlockedLinkW77(pageUrl) ? pageUrl : `https://www.data.gouv.fr/fr/datasets/?q=${encodeURIComponent(q)}`;
+        const doi = stripEmailsW69(String(it?.doi || '')).replace(/^doi:/i, '');
+        const tags = (Array.isArray(it?.tags) ? it.tags : []).map((t: any) => stripEmailsW69(String(t))).filter(Boolean).slice(0, 4);
+        return {
+          id: `dgfr_${String(it?.id || idx).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48)}`,
+          title: stripEmailsW69(String(it?.title || 'Dataset data.gouv.fr')).replace(/<[^>]+>/g, ''),
+          summary: stripEmailsW69(String(it?.description_short || it?.description || '')).replace(/<[^>]+>/g, '').slice(0, 900) || `Dataset aberto publicado por ${orgName}`,
+          authors: [orgName],
+          published: String(it?.created_at || it?.last_update || '').slice(0, 10),
+          doi: doi || undefined,
+          landingUrl,
+          keywords: ['data.gouv.fr', 'Dataset', 'Dados Abertos', ...tags].slice(0, 6),
+          journal: orgName || 'data.gouv.fr',
+        };
+      });
+      res.json({ totalCount: Number(data?.total || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar data.gouv.fr.' });
+    }
+  });
+
+  // 3. data.gov.uk — Dados Abertos de Pesquisa & Saúde (Reino Unido)
+  app.post('/api/repos/uk_data_gov', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 120) || 'health';
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+      const start = (page - 1) * perPage;
+      const url = `https://data.gov.uk/api/3/action/package_search?q=${encodeURIComponent(q)}&rows=${perPage}&start=${start}`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(15000),
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `data.gov.uk retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const raw: any[] = Array.isArray(data?.result?.results) ? data.result.results : [];
+      const items = raw.map((it, idx) => {
+        const orgName = stripEmailsW69(String(it?.organization?.title || it?.organization?.name || 'data.gov.uk'));
+        const slug = String(it?.name || it?.id || '').replace(/[^a-zA-Z0-9_-]/g, '');
+        const fallbackUrl = slug ? `https://www.data.gov.uk/dataset/${encodeURIComponent(slug)}` : 'https://www.data.gov.uk/';
+        const rawUrl = String(it?.url || '');
+        const landingUrl = rawUrl && /^https?:\/\//i.test(rawUrl) && !isBlockedLinkW77(rawUrl) ? rawUrl : fallbackUrl;
+        const tags = (Array.isArray(it?.tags) ? it.tags : []).map((t: any) => stripEmailsW69(String(t?.display_name || t?.name || ''))).filter(Boolean).slice(0, 4);
+        return {
+          id: `ukdg_${String(it?.id || idx).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48)}`,
+          title: stripEmailsW69(String(it?.title || 'Dataset data.gov.uk')).replace(/<[^>]+>/g, ''),
+          summary: stripEmailsW69(String(it?.notes || '')).replace(/<[^>]+>/g, '').slice(0, 900) || `Conjunto de dados públicos do Reino Unido (${orgName})`,
+          authors: [orgName],
+          published: String(it?.metadata_modified || it?.metadata_created || '').slice(0, 10),
+          landingUrl,
+          keywords: ['data.gov.uk', 'Reino Unido', 'Dados Abertos', ...tags].slice(0, 6),
+          journal: orgName || 'data.gov.uk',
+        };
+      });
+      res.json({ totalCount: Number(data?.result?.count || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar data.gov.uk.' });
+    }
+  });
+
+  // 4. Open Government Canada — Dados Científicos & Ambientais
+  app.post('/api/repos/ca_open_gov', async (req, res) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 120) || 'environment';
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+      const start = (page - 1) * perPage;
+      const url = `https://open.canada.ca/data/api/3/action/package_search?q=${encodeURIComponent(q)}&rows=${perPage}&start=${start}`;
+      const upstream = await fetch(url, {
+        signal: AbortSignal.timeout(15000),
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/1.0' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ totalCount: 0, items: [], error: `Open Canada retornou HTTP ${upstream.status}` });
+      }
+      const data: any = await upstream.json();
+      const raw: any[] = Array.isArray(data?.result?.results) ? data.result.results : [];
+      const items = raw.map((it, idx) => {
+        const orgTitle = it?.organization?.title;
+        const orgName = stripEmailsW69(String(typeof orgTitle === 'string' ? orgTitle : (it?.org_title_at_publication?.en || it?.organization?.name || 'Government of Canada')));
+        const rawTitle = typeof it?.title === 'string' ? it.title : (it?.title_translated?.en || it?.title_translated?.fr || 'Dataset Open Canada');
+        const rawNotes = typeof it?.notes === 'string' ? it.notes : (it?.notes_translated?.en || it?.notes_translated?.fr || '');
+        const doi = stripEmailsW69(String(it?.digital_object_identifier || '')).replace(/^doi:/i, '');
+        const pkgId = String(it?.id || '').replace(/[^a-zA-Z0-9_-]/g, '');
+        const landingUrl = doi
+          ? `https://doi.org/${encodeURIComponent(doi)}`
+          : (pkgId ? `https://open.canada.ca/data/en/dataset/${encodeURIComponent(pkgId)}` : 'https://open.canada.ca/data/');
+        const authorName = stripEmailsW69(String(it?.author || orgName || 'Government of Canada'));
+        const keywordsEn: string[] = Array.isArray(it?.keywords?.en) ? it.keywords.en.slice(0, 3).map((k: any) => stripEmailsW69(String(k))) : [];
+        return {
+          id: `cagov_${String(it?.id || idx).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48)}`,
+          title: stripEmailsW69(String(rawTitle)).replace(/<[^>]+>/g, ''),
+          summary: stripEmailsW69(String(rawNotes)).replace(/<[^>]+>/g, '').slice(0, 900) || `Conjunto de dados científicos abertos do Canadá (${orgName})`,
+          authors: [authorName],
+          published: String(it?.date_published || it?.metadata_modified || it?.metadata_created || '').slice(0, 10),
+          doi: doi || undefined,
+          landingUrl: isBlockedLinkW77(landingUrl) ? 'https://open.canada.ca/data/' : landingUrl,
+          keywords: ['Open Canada', 'Dados Científicos', ...keywordsEn].filter(Boolean).slice(0, 6),
+          journal: orgName || 'Open Government Canada',
+        };
+      });
+      res.json({ totalCount: Number(data?.result?.count || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: 'Falha ao consultar Open Government Canada.' });
+    }
+  });
+
+  // 5–15. Zenodo — Planos de Gestão, Propostas, Docs de Software, Tratamentos Taxonômicos, Capítulos, Entregáveis, Anotações, Diagramas, Fotos, Gráficos e Outros
+  app.post('/api/repos/zenodo_datamanagementplan', makeZenodoTypeHandler('publication', 'zen_dmp', 'Zenodo — Planos de Gestão de Dados', 'climate', 'Plano de Gestão', 'datamanagementplan'));
+  app.post('/api/repos/zenodo_proposal', makeZenodoTypeHandler('publication', 'zen_prop', 'Zenodo — Propostas de Pesquisa', 'research', 'Proposta de Pesquisa', 'proposal'));
+  app.post('/api/repos/zenodo_softwaredoc', makeZenodoTypeHandler('publication', 'zen_swdoc', 'Zenodo — Documentação de Software', 'python', 'Documentação de Software', 'softwaredocumentation'));
+  app.post('/api/repos/zenodo_taxonomictreatment', makeZenodoTypeHandler('publication', 'zen_tax', 'Zenodo — Tratamentos Taxonômicos', 'species', 'Taxonomia', 'taxonomictreatment'));
+  app.post('/api/repos/zenodo_book_section', makeZenodoTypeHandler('publication', 'zen_sec', 'Zenodo — Capítulos de Livro', 'history', 'Capítulo de Livro', 'section'));
+  app.post('/api/repos/zenodo_deliverable', makeZenodoTypeHandler('publication', 'zen_deliv', 'Zenodo — Entregáveis de Projeto', 'climate', 'Entregável', 'deliverable'));
+  app.post('/api/repos/zenodo_annotation', makeZenodoTypeHandler('publication', 'zen_annot', 'Zenodo — Coleções de Anotações', 'text', 'Anotação Científica', 'annotationcollection'));
+  app.post('/api/repos/zenodo_diagram', makeZenodoTypeHandler('image', 'zen_diag', 'Zenodo — Diagramas Científicos', 'model', 'Diagrama', 'diagram'));
+  app.post('/api/repos/zenodo_photo', makeZenodoTypeHandler('image', 'zen_photo', 'Zenodo — Fotografias Científicas', 'forest', 'Fotografia Científica', 'photo'));
+  app.post('/api/repos/zenodo_plot', makeZenodoTypeHandler('image', 'zen_plot', 'Zenodo — Gráficos & Plots', 'energy', 'Gráfico Científico', 'plot'));
+  app.post('/api/repos/zenodo_other', makeZenodoTypeHandler('other', 'zen_other', 'Zenodo — Outros Recursos Científicos', 'quantum', 'Recurso Científico'));
+
+  // 16–18. HAL Science Ouverte — Notices, Outros Documentos e Traduções
+  app.post('/api/repos/hal_notice', makeHalSubTypeHandler('NOTICE', 'hal_not', 'HAL Science Ouverte — Registros Bibliográficos', 'histoire', 'Registro Bibliográfico'));
+  app.post('/api/repos/hal_other', makeHalSubTypeHandler('OTHER', 'hal_oth', 'HAL Science Ouverte — Outras Publicações', 'climate', 'Publicação'));
+  app.post('/api/repos/hal_trad', makeHalSubTypeHandler('TRAD', 'hal_trad', 'HAL Science Ouverte — Traduções Acadêmicas', 'philosophy', 'Tradução'));
+
+  // 19–31. Europe PMC — Comentários, Erratas, Fase IV, Controlados, Biografias, Retratações, Meta-Análises OA, Gêmeos, Equivalência, Clínicos, Datasets, Revisões Sistemáticas OA e Relatos de Caso OA
+  app.post('/api/repos/epmc_comment', makeEpmcSubsetHandler('PUB_TYPE:"Comment"', 'epmc_comm', 'Europe PMC — Comentários Científicos', 'health', 'Comentário'));
+  app.post('/api/repos/epmc_erratum', makeEpmcSubsetHandler('PUB_TYPE:"Published Erratum"', 'epmc_err', 'Europe PMC — Erratas Publicadas', 'gene', 'Errata'));
+  app.post('/api/repos/epmc_phase4', makeEpmcSubsetHandler('PUB_TYPE:"Clinical Trial, Phase IV"', 'epmc_ph4', 'Europe PMC — Ensaios Clínicos Fase IV', 'cancer', 'Fase IV'));
+  app.post('/api/repos/epmc_controlled_trial', makeEpmcSubsetHandler('PUB_TYPE:"Controlled Clinical Trial"', 'epmc_cct', 'Europe PMC — Ensaios Clínicos Controlados', 'diabetes', 'Ensaio Controlado'));
+  app.post('/api/repos/epmc_biography', makeEpmcSubsetHandler('PUB_TYPE:"Biography"', 'epmc_bio', 'Europe PMC — Biografias Científicas', 'medicine', 'Biografia'));
+  app.post('/api/repos/epmc_retracted', makeEpmcSubsetHandler('PUB_TYPE:"Retracted Publication"', 'epmc_ret', 'Europe PMC — Publicações Retratadas', 'cancer', 'Retratação'));
+  app.post('/api/repos/epmc_meta_oa', makeEpmcSubsetHandler('PUB_TYPE:"Meta-Analysis" AND OPEN_ACCESS:y', 'epmc_metaoa', 'Europe PMC — Meta-Análises Open Access', 'covid', 'Meta-Análise OA'));
+  app.post('/api/repos/epmc_twin_study', makeEpmcSubsetHandler('PUB_TYPE:"Twin Study"', 'epmc_twin', 'Europe PMC — Estudos com Gêmeos', 'genetics', 'Estudo com Gêmeos'));
+  app.post('/api/repos/epmc_equivalence_trial', makeEpmcSubsetHandler('PUB_TYPE:"Equivalence Trial"', 'epmc_eq', 'Europe PMC — Ensaios de Equivalência', 'drug', 'Equivalência'));
+  app.post('/api/repos/epmc_clinical_study', makeEpmcSubsetHandler('PUB_TYPE:"Clinical Study"', 'epmc_cstud', 'Europe PMC — Estudos Clínicos', 'heart', 'Estudo Clínico'));
+  app.post('/api/repos/epmc_dataset', makeEpmcSubsetHandler('PUB_TYPE:"Dataset"', 'epmc_dset', 'Europe PMC — Conjuntos de Dados', 'protein', 'Dataset'));
+  app.post('/api/repos/epmc_systematic_oa', makeEpmcSubsetHandler('PUB_TYPE:"Systematic Review" AND OPEN_ACCESS:y', 'epmc_sysoa', 'Europe PMC — Revisões Sistemáticas OA', 'cancer', 'Revisão Sistemática OA'));
+  app.post('/api/repos/epmc_case_oa', makeEpmcSubsetHandler('PUB_TYPE:"Case Reports" AND OPEN_ACCESS:y', 'epmc_caseoa', 'Europe PMC — Relatos de Caso Open Access', 'neurology', 'Relato de Caso OA'));
 
   interface RobotsGroup {
     userAgents: string[];

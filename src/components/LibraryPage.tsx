@@ -770,6 +770,84 @@ import {
   searchEpmcCases,
   searchEpmcHasPdf,
   searchEpmcOpenAccess,
+  searchCordisProjects,
+  searchCordisResults,
+  searchLocSubjects,
+  searchLocNames,
+  searchViafAuthorities,
+  searchOpenaireDatasets,
+  searchOpenaireSoftware,
+  searchOpenaireOther,
+  searchHalSoftware,
+  searchHalPoster,
+  searchHalLecture,
+  searchHalMem,
+  searchHalPatent,
+  searchZenodoImages,
+  searchZenodoVideos,
+  searchZenodoLessons,
+  searchZenodoWorkflow,
+  searchEpmcRct,
+  searchEpmcGuideline,
+  searchEpmcComparative,
+  searchEpmcMulticenter,
+  searchEpmcObservational,
+  searchEpmcValidation,
+  searchOpenaireOaPubs,
+  searchZenodoArticle,
+  searchZenodoPreprint,
+  searchZenodoReport,
+  searchZenodoConfpaper,
+  searchZenodoWorkingpaper,
+  searchHalArt,
+  searchHalProceedings,
+  searchHalIssue,
+  searchHalBlog,
+  searchHalImg,
+  searchHalMap,
+  searchHalVideo,
+  searchHalSon,
+  searchEpmcEditorial,
+  searchEpmcLetter,
+  searchEpmcEvaluation,
+  searchEpmcPragmatic,
+  searchEpmcPhase1,
+  searchEpmcPhase2,
+  searchEpmcPhase3,
+  searchEpmcHistorical,
+  searchEpmcTechreport,
+  searchEpmcConsensus,
+  searchIdrefSudoc,
+  searchDataGouvFr,
+  searchUkDataGov,
+  searchCaOpenGov,
+  searchZenodoDatamanagementplan,
+  searchZenodoProposal,
+  searchZenodoSoftwaredoc,
+  searchZenodoTaxonomictreatment,
+  searchZenodoBookSection,
+  searchZenodoDeliverable,
+  searchZenodoAnnotation,
+  searchZenodoDiagram,
+  searchZenodoPhoto,
+  searchZenodoPlot,
+  searchZenodoOther,
+  searchHalNotice,
+  searchHalOther,
+  searchHalTrad,
+  searchEpmcComment,
+  searchEpmcErratum,
+  searchEpmcPhase4,
+  searchEpmcControlledTrial,
+  searchEpmcBiography,
+  searchEpmcRetracted,
+  searchEpmcMetaOa,
+  searchEpmcTwinStudy,
+  searchEpmcEquivalenceTrial,
+  searchEpmcClinicalStudy,
+  searchEpmcDataset,
+  searchEpmcSystematicOa,
+  searchEpmcCaseOa,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -2209,7 +2287,85 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'epmc_systematic' ||
     dataSource === 'epmc_cases' ||
     dataSource === 'epmc_haspdf' ||
-    dataSource === 'epmc_openaccess';
+    dataSource === 'epmc_openaccess' ||
+    dataSource === 'cordis_projects' ||
+    dataSource === 'cordis_results' ||
+    dataSource === 'loc_subjects' ||
+    dataSource === 'loc_names' ||
+    dataSource === 'viaf_authorities' ||
+    dataSource === 'openaire_datasets' ||
+    dataSource === 'openaire_software' ||
+    dataSource === 'openaire_other' ||
+    dataSource === 'hal_software' ||
+    dataSource === 'hal_poster' ||
+    dataSource === 'hal_lecture' ||
+    dataSource === 'hal_mem' ||
+    dataSource === 'hal_patent' ||
+    dataSource === 'zenodo_images' ||
+    dataSource === 'zenodo_videos' ||
+    dataSource === 'zenodo_lessons' ||
+    dataSource === 'zenodo_workflow' ||
+    dataSource === 'epmc_rct' ||
+    dataSource === 'epmc_guideline' ||
+    dataSource === 'epmc_comparative' ||
+    dataSource === 'epmc_multicenter' ||
+    dataSource === 'epmc_observational' ||
+    dataSource === 'epmc_validation' ||
+    dataSource === 'openaire_oa_pubs' ||
+    dataSource === 'zenodo_article' ||
+    dataSource === 'zenodo_preprint' ||
+    dataSource === 'zenodo_report' ||
+    dataSource === 'zenodo_confpaper' ||
+    dataSource === 'zenodo_workingpaper' ||
+    dataSource === 'hal_art' ||
+    dataSource === 'hal_proceedings' ||
+    dataSource === 'hal_issue' ||
+    dataSource === 'hal_blog' ||
+    dataSource === 'hal_img' ||
+    dataSource === 'hal_map' ||
+    dataSource === 'hal_video' ||
+    dataSource === 'hal_son' ||
+    dataSource === 'epmc_editorial' ||
+    dataSource === 'epmc_letter' ||
+    dataSource === 'epmc_evaluation' ||
+    dataSource === 'epmc_pragmatic' ||
+    dataSource === 'epmc_phase1' ||
+    dataSource === 'epmc_phase2' ||
+    dataSource === 'epmc_phase3' ||
+    dataSource === 'epmc_historical' ||
+    dataSource === 'epmc_techreport' ||
+    dataSource === 'epmc_consensus' ||
+    dataSource === 'idref_sudoc' ||
+    dataSource === 'data_gouv_fr' ||
+    dataSource === 'uk_data_gov' ||
+    dataSource === 'ca_open_gov' ||
+    dataSource === 'zenodo_datamanagementplan' ||
+    dataSource === 'zenodo_proposal' ||
+    dataSource === 'zenodo_softwaredoc' ||
+    dataSource === 'zenodo_taxonomictreatment' ||
+    dataSource === 'zenodo_book_section' ||
+    dataSource === 'zenodo_deliverable' ||
+    dataSource === 'zenodo_annotation' ||
+    dataSource === 'zenodo_diagram' ||
+    dataSource === 'zenodo_photo' ||
+    dataSource === 'zenodo_plot' ||
+    dataSource === 'zenodo_other' ||
+    dataSource === 'hal_notice' ||
+    dataSource === 'hal_other' ||
+    dataSource === 'hal_trad' ||
+    dataSource === 'epmc_comment' ||
+    dataSource === 'epmc_erratum' ||
+    dataSource === 'epmc_phase4' ||
+    dataSource === 'epmc_controlled_trial' ||
+    dataSource === 'epmc_biography' ||
+    dataSource === 'epmc_retracted' ||
+    dataSource === 'epmc_meta_oa' ||
+    dataSource === 'epmc_twin_study' ||
+    dataSource === 'epmc_equivalence_trial' ||
+    dataSource === 'epmc_clinical_study' ||
+    dataSource === 'epmc_dataset' ||
+    dataSource === 'epmc_systematic_oa' ||
+    dataSource === 'epmc_case_oa';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -10315,6 +10471,240 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       if (dataSource === 'epmc_openaccess') {
         return searchEpmcOpenAccess({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
       }
+      if (dataSource === 'cordis_projects') {
+        return searchCordisProjects({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'cordis_results') {
+        return searchCordisResults({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'loc_subjects') {
+        return searchLocSubjects({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'loc_names') {
+        return searchLocNames({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'viaf_authorities') {
+        return searchViafAuthorities({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'openaire_datasets') {
+        return searchOpenaireDatasets({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'openaire_software') {
+        return searchOpenaireSoftware({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'openaire_other') {
+        return searchOpenaireOther({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hal_software') {
+        return searchHalSoftware({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hal_poster') {
+        return searchHalPoster({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hal_lecture') {
+        return searchHalLecture({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hal_mem') {
+        return searchHalMem({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hal_patent') {
+        return searchHalPatent({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'zenodo_images') {
+        return searchZenodoImages({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'zenodo_videos') {
+        return searchZenodoVideos({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'zenodo_lessons') {
+        return searchZenodoLessons({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'zenodo_workflow') {
+        return searchZenodoWorkflow({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_rct') {
+        return searchEpmcRct({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_guideline') {
+        return searchEpmcGuideline({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_comparative') {
+        return searchEpmcComparative({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_multicenter') {
+        return searchEpmcMulticenter({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_observational') {
+        return searchEpmcObservational({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_validation') {
+        return searchEpmcValidation({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'openaire_oa_pubs') {
+        return searchOpenaireOaPubs({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'zenodo_article') {
+        return searchZenodoArticle({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'zenodo_preprint') {
+        return searchZenodoPreprint({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'zenodo_report') {
+        return searchZenodoReport({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'zenodo_confpaper') {
+        return searchZenodoConfpaper({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'zenodo_workingpaper') {
+        return searchZenodoWorkingpaper({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hal_art') {
+        return searchHalArt({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hal_proceedings') {
+        return searchHalProceedings({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hal_issue') {
+        return searchHalIssue({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hal_blog') {
+        return searchHalBlog({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hal_img') {
+        return searchHalImg({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hal_map') {
+        return searchHalMap({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hal_video') {
+        return searchHalVideo({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hal_son') {
+        return searchHalSon({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_editorial') {
+        return searchEpmcEditorial({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_letter') {
+        return searchEpmcLetter({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_evaluation') {
+        return searchEpmcEvaluation({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_pragmatic') {
+        return searchEpmcPragmatic({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_phase1') {
+        return searchEpmcPhase1({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_phase2') {
+        return searchEpmcPhase2({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_phase3') {
+        return searchEpmcPhase3({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_historical') {
+        return searchEpmcHistorical({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_techreport') {
+        return searchEpmcTechreport({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_consensus') {
+        return searchEpmcConsensus({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'idref_sudoc') {
+        return searchIdrefSudoc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'data_gouv_fr') {
+        return searchDataGouvFr({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'uk_data_gov') {
+        return searchUkDataGov({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'ca_open_gov') {
+        return searchCaOpenGov({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'zenodo_datamanagementplan') {
+        return searchZenodoDatamanagementplan({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'zenodo_proposal') {
+        return searchZenodoProposal({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'zenodo_softwaredoc') {
+        return searchZenodoSoftwaredoc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'zenodo_taxonomictreatment') {
+        return searchZenodoTaxonomictreatment({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'zenodo_book_section') {
+        return searchZenodoBookSection({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'zenodo_deliverable') {
+        return searchZenodoDeliverable({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'zenodo_annotation') {
+        return searchZenodoAnnotation({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'zenodo_diagram') {
+        return searchZenodoDiagram({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'zenodo_photo') {
+        return searchZenodoPhoto({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'zenodo_plot') {
+        return searchZenodoPlot({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'zenodo_other') {
+        return searchZenodoOther({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hal_notice') {
+        return searchHalNotice({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hal_other') {
+        return searchHalOther({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hal_trad') {
+        return searchHalTrad({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_comment') {
+        return searchEpmcComment({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_erratum') {
+        return searchEpmcErratum({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_phase4') {
+        return searchEpmcPhase4({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_controlled_trial') {
+        return searchEpmcControlledTrial({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_biography') {
+        return searchEpmcBiography({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_retracted') {
+        return searchEpmcRetracted({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_meta_oa') {
+        return searchEpmcMetaOa({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_twin_study') {
+        return searchEpmcTwinStudy({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_equivalence_trial') {
+        return searchEpmcEquivalenceTrial({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_clinical_study') {
+        return searchEpmcClinicalStudy({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_dataset') {
+        return searchEpmcDataset({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_systematic_oa') {
+        return searchEpmcSystematicOa({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'epmc_case_oa') {
+        return searchEpmcCaseOa({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
 
       return { items: [], totalCount: 0 };
     };
@@ -11483,6 +11873,84 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'epmc_cases' ||
       dataSource === 'epmc_haspdf' ||
       dataSource === 'epmc_openaccess' ||
+      dataSource === 'cordis_projects' ||
+      dataSource === 'cordis_results' ||
+      dataSource === 'loc_subjects' ||
+      dataSource === 'loc_names' ||
+      dataSource === 'viaf_authorities' ||
+      dataSource === 'openaire_datasets' ||
+      dataSource === 'openaire_software' ||
+      dataSource === 'openaire_other' ||
+      dataSource === 'hal_software' ||
+      dataSource === 'hal_poster' ||
+      dataSource === 'hal_lecture' ||
+      dataSource === 'hal_mem' ||
+      dataSource === 'hal_patent' ||
+      dataSource === 'zenodo_images' ||
+      dataSource === 'zenodo_videos' ||
+      dataSource === 'zenodo_lessons' ||
+      dataSource === 'zenodo_workflow' ||
+      dataSource === 'epmc_rct' ||
+      dataSource === 'epmc_guideline' ||
+      dataSource === 'epmc_comparative' ||
+      dataSource === 'epmc_multicenter' ||
+      dataSource === 'epmc_observational' ||
+      dataSource === 'epmc_validation' ||
+      dataSource === 'openaire_oa_pubs' ||
+      dataSource === 'zenodo_article' ||
+      dataSource === 'zenodo_preprint' ||
+      dataSource === 'zenodo_report' ||
+      dataSource === 'zenodo_confpaper' ||
+      dataSource === 'zenodo_workingpaper' ||
+      dataSource === 'hal_art' ||
+      dataSource === 'hal_proceedings' ||
+      dataSource === 'hal_issue' ||
+      dataSource === 'hal_blog' ||
+      dataSource === 'hal_img' ||
+      dataSource === 'hal_map' ||
+      dataSource === 'hal_video' ||
+      dataSource === 'hal_son' ||
+      dataSource === 'epmc_editorial' ||
+      dataSource === 'epmc_letter' ||
+      dataSource === 'epmc_evaluation' ||
+      dataSource === 'epmc_pragmatic' ||
+      dataSource === 'epmc_phase1' ||
+      dataSource === 'epmc_phase2' ||
+      dataSource === 'epmc_phase3' ||
+      dataSource === 'epmc_historical' ||
+      dataSource === 'epmc_techreport' ||
+      dataSource === 'epmc_consensus' ||
+      dataSource === 'idref_sudoc' ||
+      dataSource === 'data_gouv_fr' ||
+      dataSource === 'uk_data_gov' ||
+      dataSource === 'ca_open_gov' ||
+      dataSource === 'zenodo_datamanagementplan' ||
+      dataSource === 'zenodo_proposal' ||
+      dataSource === 'zenodo_softwaredoc' ||
+      dataSource === 'zenodo_taxonomictreatment' ||
+      dataSource === 'zenodo_book_section' ||
+      dataSource === 'zenodo_deliverable' ||
+      dataSource === 'zenodo_annotation' ||
+      dataSource === 'zenodo_diagram' ||
+      dataSource === 'zenodo_photo' ||
+      dataSource === 'zenodo_plot' ||
+      dataSource === 'zenodo_other' ||
+      dataSource === 'hal_notice' ||
+      dataSource === 'hal_other' ||
+      dataSource === 'hal_trad' ||
+      dataSource === 'epmc_comment' ||
+      dataSource === 'epmc_erratum' ||
+      dataSource === 'epmc_phase4' ||
+      dataSource === 'epmc_controlled_trial' ||
+      dataSource === 'epmc_biography' ||
+      dataSource === 'epmc_retracted' ||
+      dataSource === 'epmc_meta_oa' ||
+      dataSource === 'epmc_twin_study' ||
+      dataSource === 'epmc_equivalence_trial' ||
+      dataSource === 'epmc_clinical_study' ||
+      dataSource === 'epmc_dataset' ||
+      dataSource === 'epmc_systematic_oa' ||
+      dataSource === 'epmc_case_oa' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -12698,6 +13166,84 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'epmc_cases', label: 'Europe PMC — Relatos de Caso Clínico', icon: Globe },
                 { id: 'epmc_haspdf', label: 'Europe PMC — Acesso Aberto com PDF', icon: Globe },
                 { id: 'epmc_openaccess', label: 'Europe PMC — Artigos Open Access', icon: Globe },
+                { id: 'cordis_projects', label: 'CORDIS / UE — Projetos Científicos', icon: Globe },
+                { id: 'cordis_results', label: 'CORDIS / UE — Resultados & Entregáveis', icon: Globe },
+                { id: 'loc_subjects', label: 'Library of Congress — Assuntos (LCSH)', icon: Globe },
+                { id: 'loc_names', label: 'Library of Congress — Autoridades (LCNAF)', icon: Globe },
+                { id: 'viaf_authorities', label: 'VIAF — Arquivo Virtual de Autoridades', icon: Globe },
+                { id: 'openaire_datasets', label: 'OpenAIRE Graph v2 — Datasets Científicos', icon: Globe },
+                { id: 'openaire_software', label: 'OpenAIRE Graph v2 — Software Científico', icon: Globe },
+                { id: 'openaire_other', label: 'OpenAIRE Graph v2 — Outros Produtos', icon: Globe },
+                { id: 'hal_software', label: 'HAL Science Ouverte — Software Científico', icon: Globe },
+                { id: 'hal_poster', label: 'HAL Science Ouverte — Pôsteres Científicos', icon: Globe },
+                { id: 'hal_lecture', label: 'HAL Science Ouverte — Aulas & Cursos', icon: Globe },
+                { id: 'hal_mem', label: 'HAL Science Ouverte — Dissertações & Memórias', icon: Globe },
+                { id: 'hal_patent', label: 'HAL Science Ouverte — Patentes', icon: Globe },
+                { id: 'zenodo_images', label: 'Zenodo — Figuras & Imagens Científicas', icon: Globe },
+                { id: 'zenodo_videos', label: 'Zenodo — Vídeos & Palestras', icon: Globe },
+                { id: 'zenodo_lessons', label: 'Zenodo — Materiais Didáticos & Lições', icon: Globe },
+                { id: 'zenodo_workflow', label: 'Zenodo — Fluxos de Trabalho Científicos', icon: Globe },
+                { id: 'epmc_rct', label: 'Europe PMC — Ensaios Randomizados (RCT)', icon: Globe },
+                { id: 'epmc_guideline', label: 'Europe PMC — Diretrizes Clínicas', icon: Globe },
+                { id: 'epmc_comparative', label: 'Europe PMC — Estudos Comparativos', icon: Globe },
+                { id: 'epmc_multicenter', label: 'Europe PMC — Estudos Multicêntricos', icon: Globe },
+                { id: 'epmc_observational', label: 'Europe PMC — Estudos Observacionais', icon: Globe },
+                { id: 'epmc_validation', label: 'Europe PMC — Estudos de Validação', icon: Globe },
+                { id: 'openaire_oa_pubs', label: 'OpenAIRE Graph v2 — Publicações Open Access', icon: Globe },
+                { id: 'zenodo_article', label: 'Zenodo — Artigos Científicos', icon: Globe },
+                { id: 'zenodo_preprint', label: 'Zenodo — Preprints Científicos', icon: Globe },
+                { id: 'zenodo_report', label: 'Zenodo — Relatórios Técnicos', icon: Globe },
+                { id: 'zenodo_confpaper', label: 'Zenodo — Artigos de Conferência', icon: Globe },
+                { id: 'zenodo_workingpaper', label: 'Zenodo — Working Papers', icon: Globe },
+                { id: 'hal_art', label: 'HAL Science Ouverte — Artigos de Periódicos', icon: Globe },
+                { id: 'hal_proceedings', label: 'HAL Science Ouverte — Anais de Conferência', icon: Globe },
+                { id: 'hal_issue', label: 'HAL Science Ouverte — Números Especiais', icon: Globe },
+                { id: 'hal_blog', label: 'HAL Science Ouverte — Blogs Científicos', icon: Globe },
+                { id: 'hal_img', label: 'HAL Science Ouverte — Imagens Científicas', icon: Globe },
+                { id: 'hal_map', label: 'HAL Science Ouverte — Mapas Cartográficos', icon: Globe },
+                { id: 'hal_video', label: 'HAL Science Ouverte — Vídeos Científicos', icon: Globe },
+                { id: 'hal_son', label: 'HAL Science Ouverte — Registros em Áudio', icon: Globe },
+                { id: 'epmc_editorial', label: 'Europe PMC — Editoriais Científicos', icon: Globe },
+                { id: 'epmc_letter', label: 'Europe PMC — Cartas Científicas', icon: Globe },
+                { id: 'epmc_evaluation', label: 'Europe PMC — Estudos de Avaliação', icon: Globe },
+                { id: 'epmc_pragmatic', label: 'Europe PMC — Ensaios Clínicos Pragmáticos', icon: Globe },
+                { id: 'epmc_phase1', label: 'Europe PMC — Ensaios Clínicos Fase I', icon: Globe },
+                { id: 'epmc_phase2', label: 'Europe PMC — Ensaios Clínicos Fase II', icon: Globe },
+                { id: 'epmc_phase3', label: 'Europe PMC — Ensaios Clínicos Fase III', icon: Globe },
+                { id: 'epmc_historical', label: 'Europe PMC — Artigos Históricos', icon: Globe },
+                { id: 'epmc_techreport', label: 'Europe PMC — Relatórios Técnicos', icon: Globe },
+                { id: 'epmc_consensus', label: 'Europe PMC — Conferências de Consenso', icon: Globe },
+                { id: 'idref_sudoc', label: 'IdRef / ABES — Autoridades Acadêmicas (França)', icon: Globe },
+                { id: 'data_gouv_fr', label: 'data.gouv.fr — Datasets Científicos & Públicos', icon: Globe },
+                { id: 'uk_data_gov', label: 'data.gov.uk — Dados Abertos (Reino Unido)', icon: Globe },
+                { id: 'ca_open_gov', label: 'Open Government Canada — Dados Científicos', icon: Globe },
+                { id: 'zenodo_datamanagementplan', label: 'Zenodo — Planos de Gestão de Dados (DMP)', icon: Globe },
+                { id: 'zenodo_proposal', label: 'Zenodo — Propostas de Pesquisa', icon: Globe },
+                { id: 'zenodo_softwaredoc', label: 'Zenodo — Documentação de Software', icon: Globe },
+                { id: 'zenodo_taxonomictreatment', label: 'Zenodo — Tratamentos Taxonômicos', icon: Globe },
+                { id: 'zenodo_book_section', label: 'Zenodo — Capítulos de Livro', icon: Globe },
+                { id: 'zenodo_deliverable', label: 'Zenodo — Entregáveis de Projeto', icon: Globe },
+                { id: 'zenodo_annotation', label: 'Zenodo — Coleções de Anotações', icon: Globe },
+                { id: 'zenodo_diagram', label: 'Zenodo — Diagramas Científicos', icon: Globe },
+                { id: 'zenodo_photo', label: 'Zenodo — Fotografias Científicas', icon: Globe },
+                { id: 'zenodo_plot', label: 'Zenodo — Gráficos & Plots', icon: Globe },
+                { id: 'zenodo_other', label: 'Zenodo — Outros Recursos Científicos', icon: Globe },
+                { id: 'hal_notice', label: 'HAL Science Ouverte — Registros Bibliográficos', icon: Globe },
+                { id: 'hal_other', label: 'HAL Science Ouverte — Outras Publicações', icon: Globe },
+                { id: 'hal_trad', label: 'HAL Science Ouverte — Traduções Acadêmicas', icon: Globe },
+                { id: 'epmc_comment', label: 'Europe PMC — Comentários Científicos', icon: Globe },
+                { id: 'epmc_erratum', label: 'Europe PMC — Erratas Publicadas', icon: Globe },
+                { id: 'epmc_phase4', label: 'Europe PMC — Ensaios Clínicos Fase IV', icon: Globe },
+                { id: 'epmc_controlled_trial', label: 'Europe PMC — Ensaios Clínicos Controlados', icon: Globe },
+                { id: 'epmc_biography', label: 'Europe PMC — Biografias Científicas', icon: Globe },
+                { id: 'epmc_retracted', label: 'Europe PMC — Publicações Retratadas', icon: Globe },
+                { id: 'epmc_meta_oa', label: 'Europe PMC — Meta-Análises Open Access', icon: Globe },
+                { id: 'epmc_twin_study', label: 'Europe PMC — Estudos com Gêmeos', icon: Globe },
+                { id: 'epmc_equivalence_trial', label: 'Europe PMC — Ensaios de Equivalência', icon: Globe },
+                { id: 'epmc_clinical_study', label: 'Europe PMC — Estudos Clínicos', icon: Globe },
+                { id: 'epmc_dataset', label: 'Europe PMC — Conjuntos de Dados', icon: Globe },
+                { id: 'epmc_systematic_oa', label: 'Europe PMC — Revisões Sistemáticas OA', icon: Globe },
+                { id: 'epmc_case_oa', label: 'Europe PMC — Relatos de Caso Open Access', icon: Globe },
               ] as { id: DataSourceMode; label: string; icon: typeof Layers }[]
             ).filter(
               (src) =>

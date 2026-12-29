@@ -693,6 +693,84 @@ import {
   searchEpmcCases,
   searchEpmcHasPdf,
   searchEpmcOpenAccess,
+  searchCordisProjects,
+  searchCordisResults,
+  searchLocSubjects,
+  searchLocNames,
+  searchViafAuthorities,
+  searchOpenaireDatasets,
+  searchOpenaireSoftware,
+  searchOpenaireOther,
+  searchHalSoftware,
+  searchHalPoster,
+  searchHalLecture,
+  searchHalMem,
+  searchHalPatent,
+  searchZenodoImages,
+  searchZenodoVideos,
+  searchZenodoLessons,
+  searchZenodoWorkflow,
+  searchEpmcRct,
+  searchEpmcGuideline,
+  searchEpmcComparative,
+  searchEpmcMulticenter,
+  searchEpmcObservational,
+  searchEpmcValidation,
+  searchOpenaireOaPubs,
+  searchZenodoArticle,
+  searchZenodoPreprint,
+  searchZenodoReport,
+  searchZenodoConfpaper,
+  searchZenodoWorkingpaper,
+  searchHalArt,
+  searchHalProceedings,
+  searchHalIssue,
+  searchHalBlog,
+  searchHalImg,
+  searchHalMap,
+  searchHalVideo,
+  searchHalSon,
+  searchEpmcEditorial,
+  searchEpmcLetter,
+  searchEpmcEvaluation,
+  searchEpmcPragmatic,
+  searchEpmcPhase1,
+  searchEpmcPhase2,
+  searchEpmcPhase3,
+  searchEpmcHistorical,
+  searchEpmcTechreport,
+  searchEpmcConsensus,
+  searchIdrefSudoc,
+  searchDataGouvFr,
+  searchUkDataGov,
+  searchCaOpenGov,
+  searchZenodoDatamanagementplan,
+  searchZenodoProposal,
+  searchZenodoSoftwaredoc,
+  searchZenodoTaxonomictreatment,
+  searchZenodoBookSection,
+  searchZenodoDeliverable,
+  searchZenodoAnnotation,
+  searchZenodoDiagram,
+  searchZenodoPhoto,
+  searchZenodoPlot,
+  searchZenodoOther,
+  searchHalNotice,
+  searchHalOther,
+  searchHalTrad,
+  searchEpmcComment,
+  searchEpmcErratum,
+  searchEpmcPhase4,
+  searchEpmcControlledTrial,
+  searchEpmcBiography,
+  searchEpmcRetracted,
+  searchEpmcMetaOa,
+  searchEpmcTwinStudy,
+  searchEpmcEquivalenceTrial,
+  searchEpmcClinicalStudy,
+  searchEpmcDataset,
+  searchEpmcSystematicOa,
+  searchEpmcCaseOa,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -5468,6 +5546,396 @@ function verifySingleExtensionRuntime(
       return typeof searchEpmcOpenAccess === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo Europe PMC Open Access indisponível' };
+
+    case 'ext_search_cordis_projects':
+      return typeof searchCordisProjects === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo CORDIS Projetos indisponível' };
+
+    case 'ext_search_cordis_results':
+      return typeof searchCordisResults === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo CORDIS Resultados indisponível' };
+
+    case 'ext_search_loc_subjects':
+      return typeof searchLocSubjects === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo LOC Subjects indisponível' };
+
+    case 'ext_search_loc_names':
+      return typeof searchLocNames === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo LOC Names indisponível' };
+
+    case 'ext_search_viaf_authorities':
+      return typeof searchViafAuthorities === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo VIAF indisponível' };
+
+    case 'ext_search_openaire_datasets':
+      return typeof searchOpenaireDatasets === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OpenAIRE Datasets indisponível' };
+
+    case 'ext_search_openaire_software':
+      return typeof searchOpenaireSoftware === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OpenAIRE Software indisponível' };
+
+    case 'ext_search_openaire_other':
+      return typeof searchOpenaireOther === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OpenAIRE Outros Produtos indisponível' };
+
+    case 'ext_search_hal_software':
+      return typeof searchHalSoftware === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HAL Software indisponível' };
+
+    case 'ext_search_hal_poster':
+      return typeof searchHalPoster === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HAL Pôsteres indisponível' };
+
+    case 'ext_search_hal_lecture':
+      return typeof searchHalLecture === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HAL Aulas indisponível' };
+
+    case 'ext_search_hal_mem':
+      return typeof searchHalMem === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HAL Dissertações indisponível' };
+
+    case 'ext_search_hal_patent':
+      return typeof searchHalPatent === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HAL Patentes indisponível' };
+
+    case 'ext_search_zenodo_images':
+      return typeof searchZenodoImages === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Zenodo Imagens indisponível' };
+
+    case 'ext_search_zenodo_videos':
+      return typeof searchZenodoVideos === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Zenodo Vídeos indisponível' };
+
+    case 'ext_search_zenodo_lessons':
+      return typeof searchZenodoLessons === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Zenodo Materiais Didáticos indisponível' };
+
+    case 'ext_search_zenodo_workflow':
+      return typeof searchZenodoWorkflow === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Zenodo Workflows indisponível' };
+
+    case 'ext_search_epmc_rct':
+      return typeof searchEpmcRct === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC RCT indisponível' };
+
+    case 'ext_search_epmc_guideline':
+      return typeof searchEpmcGuideline === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Diretrizes indisponível' };
+
+    case 'ext_search_epmc_comparative':
+      return typeof searchEpmcComparative === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Comparativos indisponível' };
+
+    case 'ext_search_epmc_multicenter':
+      return typeof searchEpmcMulticenter === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Multicêntricos indisponível' };
+
+    case 'ext_search_epmc_observational':
+      return typeof searchEpmcObservational === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Observacionais indisponível' };
+
+    case 'ext_search_epmc_validation':
+      return typeof searchEpmcValidation === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Validação indisponível' };
+
+    case 'ext_search_openaire_oa_pubs':
+      return typeof searchOpenaireOaPubs === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo OpenAIRE Publicações OA indisponível' };
+
+    case 'ext_search_zenodo_article':
+      return typeof searchZenodoArticle === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Zenodo Artigos indisponível' };
+
+    case 'ext_search_zenodo_preprint':
+      return typeof searchZenodoPreprint === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Zenodo Preprints indisponível' };
+
+    case 'ext_search_zenodo_report':
+      return typeof searchZenodoReport === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Zenodo Relatórios indisponível' };
+
+    case 'ext_search_zenodo_confpaper':
+      return typeof searchZenodoConfpaper === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Zenodo Conferências indisponível' };
+
+    case 'ext_search_zenodo_workingpaper':
+      return typeof searchZenodoWorkingpaper === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Zenodo Working Papers indisponível' };
+
+    case 'ext_search_hal_art':
+      return typeof searchHalArt === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HAL Artigos indisponível' };
+
+    case 'ext_search_hal_proceedings':
+      return typeof searchHalProceedings === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HAL Anais indisponível' };
+
+    case 'ext_search_hal_issue':
+      return typeof searchHalIssue === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HAL Números Especiais indisponível' };
+
+    case 'ext_search_hal_blog':
+      return typeof searchHalBlog === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HAL Blogs indisponível' };
+
+    case 'ext_search_hal_img':
+      return typeof searchHalImg === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HAL Imagens indisponível' };
+
+    case 'ext_search_hal_map':
+      return typeof searchHalMap === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HAL Mapas indisponível' };
+
+    case 'ext_search_hal_video':
+      return typeof searchHalVideo === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HAL Vídeos indisponível' };
+
+    case 'ext_search_hal_son':
+      return typeof searchHalSon === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HAL Áudios indisponível' };
+
+    case 'ext_search_epmc_editorial':
+      return typeof searchEpmcEditorial === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Editoriais indisponível' };
+
+    case 'ext_search_epmc_letter':
+      return typeof searchEpmcLetter === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Cartas indisponível' };
+
+    case 'ext_search_epmc_evaluation':
+      return typeof searchEpmcEvaluation === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Avaliação indisponível' };
+
+    case 'ext_search_epmc_pragmatic':
+      return typeof searchEpmcPragmatic === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Pragmáticos indisponível' };
+
+    case 'ext_search_epmc_phase1':
+      return typeof searchEpmcPhase1 === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Fase I indisponível' };
+
+    case 'ext_search_epmc_phase2':
+      return typeof searchEpmcPhase2 === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Fase II indisponível' };
+
+    case 'ext_search_epmc_phase3':
+      return typeof searchEpmcPhase3 === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Fase III indisponível' };
+
+    case 'ext_search_epmc_historical':
+      return typeof searchEpmcHistorical === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Históricos indisponível' };
+
+    case 'ext_search_epmc_techreport':
+      return typeof searchEpmcTechreport === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Relatórios Técnicos indisponível' };
+
+    case 'ext_search_epmc_consensus':
+      return typeof searchEpmcConsensus === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Consensos indisponível' };
+
+    case 'ext_search_idref_sudoc':
+      return typeof searchIdrefSudoc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IdRef / ABES indisponível' };
+
+    case 'ext_search_data_gouv_fr':
+      return typeof searchDataGouvFr === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo data.gouv.fr indisponível' };
+
+    case 'ext_search_uk_data_gov':
+      return typeof searchUkDataGov === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo data.gov.uk indisponível' };
+
+    case 'ext_search_ca_open_gov':
+      return typeof searchCaOpenGov === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Open Government Canada indisponível' };
+
+    case 'ext_search_zenodo_datamanagementplan':
+      return typeof searchZenodoDatamanagementplan === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Zenodo DMP indisponível' };
+
+    case 'ext_search_zenodo_proposal':
+      return typeof searchZenodoProposal === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Zenodo Propostas indisponível' };
+
+    case 'ext_search_zenodo_softwaredoc':
+      return typeof searchZenodoSoftwaredoc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Zenodo Docs Software indisponível' };
+
+    case 'ext_search_zenodo_taxonomictreatment':
+      return typeof searchZenodoTaxonomictreatment === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Zenodo Taxonomia indisponível' };
+
+    case 'ext_search_zenodo_book_section':
+      return typeof searchZenodoBookSection === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Zenodo Capítulos indisponível' };
+
+    case 'ext_search_zenodo_deliverable':
+      return typeof searchZenodoDeliverable === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Zenodo Entregáveis indisponível' };
+
+    case 'ext_search_zenodo_annotation':
+      return typeof searchZenodoAnnotation === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Zenodo Anotações indisponível' };
+
+    case 'ext_search_zenodo_diagram':
+      return typeof searchZenodoDiagram === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Zenodo Diagramas indisponível' };
+
+    case 'ext_search_zenodo_photo':
+      return typeof searchZenodoPhoto === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Zenodo Fotografias indisponível' };
+
+    case 'ext_search_zenodo_plot':
+      return typeof searchZenodoPlot === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Zenodo Gráficos indisponível' };
+
+    case 'ext_search_zenodo_other':
+      return typeof searchZenodoOther === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Zenodo Outros indisponível' };
+
+    case 'ext_search_hal_notice':
+      return typeof searchHalNotice === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HAL Registros Bibliográficos indisponível' };
+
+    case 'ext_search_hal_other':
+      return typeof searchHalOther === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HAL Outras Publicações indisponível' };
+
+    case 'ext_search_hal_trad':
+      return typeof searchHalTrad === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HAL Traduções indisponível' };
+
+    case 'ext_search_epmc_comment':
+      return typeof searchEpmcComment === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Comentários indisponível' };
+
+    case 'ext_search_epmc_erratum':
+      return typeof searchEpmcErratum === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Erratas indisponível' };
+
+    case 'ext_search_epmc_phase4':
+      return typeof searchEpmcPhase4 === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Fase IV indisponível' };
+
+    case 'ext_search_epmc_controlled_trial':
+      return typeof searchEpmcControlledTrial === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Ensaios Controlados indisponível' };
+
+    case 'ext_search_epmc_biography':
+      return typeof searchEpmcBiography === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Biografias indisponível' };
+
+    case 'ext_search_epmc_retracted':
+      return typeof searchEpmcRetracted === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Retratações indisponível' };
+
+    case 'ext_search_epmc_meta_oa':
+      return typeof searchEpmcMetaOa === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Meta-Análises OA indisponível' };
+
+    case 'ext_search_epmc_twin_study':
+      return typeof searchEpmcTwinStudy === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Gêmeos indisponível' };
+
+    case 'ext_search_epmc_equivalence_trial':
+      return typeof searchEpmcEquivalenceTrial === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Equivalência indisponível' };
+
+    case 'ext_search_epmc_clinical_study':
+      return typeof searchEpmcClinicalStudy === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Estudos Clínicos indisponível' };
+
+    case 'ext_search_epmc_dataset':
+      return typeof searchEpmcDataset === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Datasets indisponível' };
+
+    case 'ext_search_epmc_systematic_oa':
+      return typeof searchEpmcSystematicOa === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Revisões Sistemáticas OA indisponível' };
+
+    case 'ext_search_epmc_case_oa':
+      return typeof searchEpmcCaseOa === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Europe PMC Relatos de Caso OA indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {
