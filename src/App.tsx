@@ -11,6 +11,7 @@ import { ArticleReaderPage } from './components/ArticleReaderPage';
 import { ArticleEditorPage } from './components/ArticleEditorPage';
 import { PrivacyPage } from './components/PrivacyPage';
 import { ScholarMetricsPage } from './components/ScholarMetricsPage';
+import { DictionarySearchPage } from './components/DictionarySearchPage';
 import { AdminPage } from './components/AdminPage';
 import { Wrench } from 'lucide-react';
 import { ExtensionGateScreen } from './components/ExtensionGateScreen';
@@ -50,6 +51,9 @@ function parseRouteFromLocation(): AppRoute {
   if (pageParam === 'privacy' || path.includes('privacidade') || path.includes('about')) {
     return { page: 'privacy' };
   }
+  if (pageParam === 'dictionaries' || path.includes('dicionario') || path.includes('dictionary')) {
+    return { page: 'dictionaries', initialWord: q };
+  }
   if (pageParam === 'metrics' || path.includes('metrics') || path.includes('metricas')) {
     return { page: 'metrics' };
   }
@@ -70,6 +74,10 @@ function buildUrlForRoute(route: AppRoute): string {
       return route.initialQuery
         ? `/?page=articles&q=${encodeURIComponent(route.initialQuery)}`
         : '/?page=articles';
+    case 'dictionaries':
+      return route.initialWord
+        ? `/?page=dictionaries&q=${encodeURIComponent(route.initialWord)}`
+        : '/?page=dictionaries';
     case 'metrics':
       return '/?page=metrics';
     case 'admin':
@@ -266,6 +274,9 @@ function AppShell() {
         )}
         {route.page === 'articles' && (
           <LibraryPage mode="articles" initialQuery={route.initialQuery} onNavigate={navigate} />
+        )}
+        {route.page === 'dictionaries' && (
+          <DictionarySearchPage initialWord={route.initialWord} onNavigate={navigate} />
         )}
         {route.page === 'metrics' && <ScholarMetricsPage onNavigate={navigate} />}
         {route.page === 'admin' && <AdminPage onNavigate={navigate} />}

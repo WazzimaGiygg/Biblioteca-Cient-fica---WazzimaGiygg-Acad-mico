@@ -103,6 +103,17 @@ export function Header({ currentPage, onNavigate, forceMobile = false }: HeaderP
           </button>
           <button
             type="button"
+            onClick={() => onNavigate({ page: 'dictionaries' })}
+            className={`whitespace-nowrap shrink-0 pb-0.5 transition-colors cursor-pointer ${
+              currentPage === 'dictionaries'
+                ? 'text-white border-b-2 border-[#61a5c2]'
+                : 'hover:text-white'
+            }`}
+          >
+            Dicionários
+          </button>
+          <button
+            type="button"
             onClick={() => onNavigate({ page: 'metrics' })}
             className={`whitespace-nowrap shrink-0 pb-0.5 transition-colors cursor-pointer ${
               currentPage === 'metrics'

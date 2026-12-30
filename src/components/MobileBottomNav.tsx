@@ -1,4 +1,4 @@
-import { Home, BookOpen, BarChart3, Shield, Sliders } from 'lucide-react';
+import { Home, BookOpen, BookA, BarChart3, Shield, Sliders } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
 import type { AppRoute } from '../types/academico';
@@ -26,6 +26,7 @@ export function MobileBottomNav({
   }> = [
     { id: 'home', label: t.header.home, icon: Home, route: { page: 'home' } },
     { id: 'articles', label: t.header.articles, icon: BookOpen, route: { page: 'articles' } },
+    { id: 'dictionaries', label: 'Dicionários', icon: BookA, route: { page: 'dictionaries' } },
     { id: 'metrics', label: 'Métricas', icon: BarChart3, route: { page: 'metrics' } },
     { id: 'privacy', label: 'Privacidade', icon: Shield, route: { page: 'privacy' } },
   ];
@@ -48,7 +49,7 @@ export function MobileBottomNav({
       }`}
     >
       <div
-        className={`grid ${items.length === 5 ? 'grid-cols-5' : 'grid-cols-4'} h-14 items-center`}
+        className={`grid ${items.length >= 6 ? 'grid-cols-6' : 'grid-cols-5'} h-14 items-center`}
       >
         {items.map((item) => {
           const Icon = item.icon;

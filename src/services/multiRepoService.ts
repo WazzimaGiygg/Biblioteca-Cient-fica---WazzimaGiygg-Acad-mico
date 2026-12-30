@@ -16912,6 +16912,2482 @@ export async function searchEpmcIntroJournal(params: RepoSearchParams): Promise<
   });
 }
 
+// Wave 83: Repositórios de Universidades & Institutos de São Paulo (SP)
+export async function searchFgvSpDspace(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fgv_sp_dspace',
+    idPrefix: 'fgv_sp_dspace',
+    sourceRepo: 'FGV Repositório Digital (SP)',
+    defaultJournal: 'FGV Repositório Digital',
+    defaultDesc: 'Produção acadêmica e teses da Fundação Getulio Vargas (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://repositorio.fgv.br/search?query=${encodeURIComponent(q)}`,
+  });
+}
+
+export async function searchUspOasisbr(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/usp_oasisbr',
+    idPrefix: 'usp_oasisbr',
+    sourceRepo: 'USP — Universidade de São Paulo',
+    defaultJournal: 'USP / OASISBR',
+    defaultDesc: 'Artigos, teses e dissertações da Universidade de São Paulo (USP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://oasisbr.ibict.br/vufind/Search/Results?lookfor=${encodeURIComponent(q)}&filter[]=institution%3A%22USP%22`,
+  });
+}
+
+export async function searchUnicampOasisbr(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unicamp_oasisbr',
+    idPrefix: 'unicamp_oasisbr',
+    sourceRepo: 'Unicamp — Univ. Estadual de Campinas',
+    defaultJournal: 'Unicamp / OASISBR',
+    defaultDesc: 'Produção científica e teses da Universidade Estadual de Campinas.',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://oasisbr.ibict.br/vufind/Search/Results?lookfor=${encodeURIComponent(q)}&filter[]=institution%3A%22UNICAMP%22`,
+  });
+}
+
+export async function searchUnespOasisbr(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_oasisbr',
+    idPrefix: 'unesp_oasisbr',
+    sourceRepo: 'UNESP — Produção & Teses (SP)',
+    defaultJournal: 'UNESP / OASISBR',
+    defaultDesc: 'Produção acadêmica e teses da Universidade Estadual Paulista (UNESP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://oasisbr.ibict.br/vufind/Search/Results?lookfor=${encodeURIComponent(q)}&filter[]=institution%3A%22UNESP%22`,
+  });
+}
+
+export async function searchPucspOasisbr(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/pucsp_oasisbr',
+    idPrefix: 'pucsp_oasisbr',
+    sourceRepo: 'PUC-SP — Pontifícia Univ. Católica de SP',
+    defaultJournal: 'PUC-SP / OASISBR',
+    defaultDesc: 'Teses, dissertações e artigos da PUC-SP.',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'dissertacao',
+    portalUrlBuilder: (q) => `https://oasisbr.ibict.br/vufind/Search/Results?lookfor=${encodeURIComponent(q)}&filter[]=institution%3A%22PUC_SP%22`,
+  });
+}
+
+export async function searchUfscarOasisbr(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ufscar_oasisbr',
+    idPrefix: 'ufscar_oasisbr',
+    sourceRepo: 'UFSCar — Produção Científica (SP)',
+    defaultJournal: 'UFSCar / OASISBR',
+    defaultDesc: 'Produção acadêmica e teses da Universidade Federal de São Carlos.',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://oasisbr.ibict.br/vufind/Search/Results?lookfor=${encodeURIComponent(q)}&filter[]=institution%3A%22UFSCAR%22`,
+  });
+}
+
+export async function searchIpenSpOasisbr(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ipen_sp_oasisbr',
+    idPrefix: 'ipen_sp_oasisbr',
+    sourceRepo: 'IPEN/USP — Energia e Tecnologia Nuclear',
+    defaultJournal: 'IPEN/USP / OASISBR',
+    defaultDesc: 'Pesquisas do Instituto de Pesquisas Energéticas e Nucleares (IPEN/USP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://oasisbr.ibict.br/vufind/Search/Results?lookfor=${encodeURIComponent(q)}&filter[]=institution%3A%22IPEN%22`,
+  });
+}
+
+export async function searchIfspOasisbr(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ifsp_oasisbr',
+    idPrefix: 'ifsp_oasisbr',
+    sourceRepo: 'IFSP — Instituto Federal de São Paulo',
+    defaultJournal: 'IFSP / OASISBR',
+    defaultDesc: 'Produção científica e tecnológica do Instituto Federal de São Paulo.',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://oasisbr.ibict.br/vufind/Search/Results?lookfor=${encodeURIComponent(q)}&filter[]=institution%3A%22IFSP%22`,
+  });
+}
+
+export async function searchUnoesteSpOasisbr(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unoeste_sp_oasisbr',
+    idPrefix: 'unoeste_sp_oasisbr',
+    sourceRepo: 'UNOESTE — Univ. do Oeste Paulista',
+    defaultJournal: 'UNOESTE / OASISBR',
+    defaultDesc: 'Produção científica da Universidade do Oeste Paulista (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://oasisbr.ibict.br/vufind/Search/Results?lookfor=${encodeURIComponent(q)}&filter[]=institution%3A%22UNOESTE%22`,
+  });
+}
+
+export async function searchUnitauSpOasisbr(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unitau_sp_oasisbr',
+    idPrefix: 'unitau_sp_oasisbr',
+    sourceRepo: 'UNITAU — Universidade de Taubaté',
+    defaultJournal: 'UNITAU / OASISBR',
+    defaultDesc: 'Teses, dissertações e artigos da Universidade de Taubaté (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://oasisbr.ibict.br/vufind/Search/Results?lookfor=${encodeURIComponent(q)}&filter[]=institution%3A%22UNITAU%22`,
+  });
+}
+
+export async function searchFamerpSpOasisbr(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/famerp_sp_oasisbr',
+    idPrefix: 'famerp_sp_oasisbr',
+    sourceRepo: 'FAMERP — Fac. de Medicina de SJRP',
+    defaultJournal: 'FAMERP / OASISBR',
+    defaultDesc: 'Produção científica da Faculdade de Medicina de São José do Rio Preto (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://oasisbr.ibict.br/vufind/Search/Results?lookfor=${encodeURIComponent(q)}&filter[]=institution%3A%22FAMERP%22`,
+  });
+}
+
+export async function searchUnisoSpOasisbr(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uniso_sp_oasisbr',
+    idPrefix: 'uniso_sp_oasisbr',
+    sourceRepo: 'UNISO — Universidade de Sorocaba',
+    defaultJournal: 'UNISO / OASISBR',
+    defaultDesc: 'Pesquisas e dissertações da Universidade de Sorocaba (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://oasisbr.ibict.br/vufind/Search/Results?lookfor=${encodeURIComponent(q)}&filter[]=institution%3A%22UNISO%22`,
+  });
+}
+
+export async function searchUnifespEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifesp_epmc',
+    idPrefix: 'unifesp_epmc',
+    sourceRepo: 'UNIFESP — Univ. Federal de São Paulo',
+    defaultJournal: 'UNIFESP / Europe PMC',
+    defaultDesc: 'Artigos científicos afiliados à UNIFESP indexados no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"Universidade Federal de Sao Paulo"`)}`,
+  });
+}
+
+export async function searchUfabcEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ufabc_epmc',
+    idPrefix: 'ufabc_epmc',
+    sourceRepo: 'UFABC — Univ. Federal do ABC',
+    defaultJournal: 'UFABC / Europe PMC',
+    defaultDesc: 'Artigos científicos afiliados à UFABC (SP) indexados no Europe PMC.',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"Universidade Federal do ABC"`)}`,
+  });
+}
+
+export async function searchButantanEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/butantan_epmc',
+    idPrefix: 'butantan_epmc',
+    sourceRepo: 'Instituto Butantan (SP)',
+    defaultJournal: 'Instituto Butantan / Europe PMC',
+    defaultDesc: 'Pesquisas biomédicas e em vacinas do Instituto Butantan (SP).',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"Instituto Butantan"`)}`,
+  });
+}
+
+export async function searchEinsteinSpEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/einstein_sp_epmc',
+    idPrefix: 'einstein_sp_epmc',
+    sourceRepo: 'Hospital Israelita Albert Einstein (SP)',
+    defaultJournal: 'Albert Einstein SP / Europe PMC',
+    defaultDesc: 'Artigos clínicos e científicos do Hospital Israelita Albert Einstein (SP).',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"Albert Einstein" AND AFF:"Sao Paulo"`)}`,
+  });
+}
+
+export async function searchItaSpCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ita_sp_crossref',
+    idPrefix: 'ita_sp_crossref',
+    sourceRepo: 'ITA — Inst. Tecnológico de Aeronáutica',
+    defaultJournal: 'ITA / Crossref',
+    defaultDesc: 'Artigos científicos afiliados ao ITA (São José dos Campos/SP).',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Instituto Tecnológico de Aeronáutica`)}`,
+  });
+}
+
+export async function searchInpeSpCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/inpe_sp_crossref',
+    idPrefix: 'inpe_sp_crossref',
+    sourceRepo: 'INPE — Pesquisas Espaciais (SP)',
+    defaultJournal: 'INPE / Crossref',
+    defaultDesc: 'Produção científica do Instituto Nacional de Pesquisas Espaciais (SP).',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Instituto Nacional de Pesquisas Espaciais`)}`,
+  });
+}
+
+export async function searchInsperSpCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/insper_sp_crossref',
+    idPrefix: 'insper_sp_crossref',
+    sourceRepo: 'Insper — Ensino e Pesquisa (SP)',
+    defaultJournal: 'Insper / Crossref',
+    defaultDesc: 'Pesquisas em economia, gestão, direito e engenharia do Insper (SP).',
+    defaultLanguage: 'en-US',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Insper`)}`,
+  });
+}
+
+export async function searchUnipSpCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unip_sp_crossref',
+    idPrefix: 'unip_sp_crossref',
+    sourceRepo: 'UNIP — Universidade Paulista',
+    defaultJournal: 'UNIP / Crossref',
+    defaultDesc: 'Produção científica afiliada à Universidade Paulista (UNIP/SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Universidade Paulista`)}`,
+  });
+}
+
+export async function searchUnifafibeNwspOasisbr(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifafibe_nwsp_oasisbr',
+    idPrefix: 'unifafibe_nwsp_oasisbr',
+    sourceRepo: 'UNIFAFIBE — Bebedouro (Noroeste SP)',
+    defaultJournal: 'UNIFAFIBE / OASISBR',
+    defaultDesc: 'Produção acadêmica do Centro Universitário UNIFAFIBE (Bebedouro/SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://oasisbr.ibict.br/vufind/Search/Results?lookfor=${encodeURIComponent(q)}&filter%5B%5D=institution%3A%22UNIFAFIBE%22`,
+  });
+}
+
+export async function searchFaceresNwspOasisbr(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/faceres_nwsp_oasisbr',
+    idPrefix: 'faceres_nwsp_oasisbr',
+    sourceRepo: 'FACERES — Medicina SJRP (Noroeste SP)',
+    defaultJournal: 'FACERES / OASISBR',
+    defaultDesc: 'Produção médica e científica da Faculdade de Medicina FACERES (São José do Rio Preto/SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://oasisbr.ibict.br/vufind/Search/Results?lookfor=${encodeURIComponent(q)}&filter%5B%5D=institution%3A%22FACERES%22`,
+  });
+}
+
+export async function searchFatecNwspOasisbr(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fatec_nwsp_oasisbr',
+    idPrefix: 'fatec_nwsp_oasisbr',
+    sourceRepo: 'FATEC / CPS — Faculdades de Tecnologia (SP)',
+    defaultJournal: 'FATEC / OASISBR',
+    defaultDesc: 'Produção tecnológica das FATECs (incl. SJRP, Araçatuba, Catanduva, Jales e Bebedouro).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://oasisbr.ibict.br/vufind/Search/Results?lookfor=${encodeURIComponent(q)}&filter%5B%5D=institution%3A%22FATEC%22`,
+  });
+}
+
+export async function searchHospitalAmorBarretosEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hospital_amor_barretos_epmc',
+    idPrefix: 'hospital_amor_barretos_epmc',
+    sourceRepo: 'Hospital de Amor / Fund. Pio XII (Barretos)',
+    defaultJournal: 'Hospital de Amor / Europe PMC',
+    defaultDesc: 'Pesquisas em oncologia e saúde pública do Hospital de Amor (Barretos/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"Barretos Cancer Hospital"`)}`,
+  });
+}
+
+export async function searchUnespIbilceEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_ibilce_epmc',
+    idPrefix: 'unesp_ibilce_epmc',
+    sourceRepo: 'UNESP IBILCE — São José do Rio Preto',
+    defaultJournal: 'UNESP IBILCE / Europe PMC',
+    defaultDesc: 'Pesquisas científicas do Instituto de Biociências, Letras e Ciências Exatas (UNESP/SJRP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"IBILCE"`)}`,
+  });
+}
+
+export async function searchUnespIlhaSolteiraEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_ilha_solteira_epmc',
+    idPrefix: 'unesp_ilha_solteira_epmc',
+    sourceRepo: 'UNESP FEIS — Ilha Solteira (Noroeste SP)',
+    defaultJournal: 'UNESP Ilha Solteira / Europe PMC',
+    defaultDesc: 'Produção científica da Faculdade de Engenharia de Ilha Solteira (UNESP/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"Ilha Solteira" AFF:"UNESP"`)}`,
+  });
+}
+
+export async function searchFacisbBarretosEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/facisb_barretos_epmc',
+    idPrefix: 'facisb_barretos_epmc',
+    sourceRepo: 'FACISB — Ciências da Saúde de Barretos',
+    defaultJournal: 'FACISB / Europe PMC',
+    defaultDesc: 'Artigos em medicina e ciências da saúde da FACISB (Barretos/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"FACISB"`)}`,
+  });
+}
+
+export async function searchUnifipaCatanduvaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifipa_catanduva_epmc',
+    idPrefix: 'unifipa_catanduva_epmc',
+    sourceRepo: 'UNIFIPA / FAMECA — Catanduva (Noroeste SP)',
+    defaultJournal: 'UNIFIPA / Europe PMC',
+    defaultDesc: 'Publicações médicas e científicas do Centro Universitário Padre Albino (Catanduva/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"UNIFIPA"`)}`,
+  });
+}
+
+export async function searchUnilagoSjrpEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unilago_sjrp_epmc',
+    idPrefix: 'unilago_sjrp_epmc',
+    sourceRepo: 'UNILAGO — Grandes Lagos (SJRP)',
+    defaultJournal: 'UNILAGO / Europe PMC',
+    defaultDesc: 'Artigos científicos da União das Faculdades dos Grandes Lagos (São José do Rio Preto/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"UNILAGO"`)}`,
+  });
+}
+
+export async function searchUnespAracatubaCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_aracatuba_crossref',
+    idPrefix: 'unesp_aracatuba_crossref',
+    sourceRepo: 'UNESP Araçatuba (FOA / FMVA)',
+    defaultJournal: 'UNESP Araçatuba / Crossref',
+    defaultDesc: 'Pesquisas em odontologia, veterinária e saúde da UNESP Araçatuba (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Araçatuba UNESP`)}`,
+  });
+}
+
+export async function searchUnirpSjrpCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unirp_sjrp_crossref',
+    idPrefix: 'unirp_sjrp_crossref',
+    sourceRepo: 'UNIRP — Rio Preto (Noroeste SP)',
+    defaultJournal: 'UNIRP / Crossref',
+    defaultDesc: 'Artigos afiliados ao Centro Universitário de Rio Preto (UNIRP/SJRP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} UNIRP`)}`,
+  });
+}
+
+export async function searchUnifebBarretosCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifeb_barretos_crossref',
+    idPrefix: 'unifeb_barretos_crossref',
+    sourceRepo: 'UNIFEB — Barretos (Noroeste SP)',
+    defaultJournal: 'UNIFEB / Crossref',
+    defaultDesc: 'Artigos afiliados ao Centro Universitário da Fundação Educacional de Barretos (UNIFEB).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} UNIFEB`)}`,
+  });
+}
+
+export async function searchUnisalesianoAracatubaCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unisalesiano_aracatuba_crossref',
+    idPrefix: 'unisalesiano_aracatuba_crossref',
+    sourceRepo: 'UniSALESIANO — Araçatuba e Região',
+    defaultJournal: 'UniSALESIANO / Crossref',
+    defaultDesc: 'Produção acadêmica afiliada ao UniSALESIANO (Araçatuba e Lins/SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} UniSALESIANO`)}`,
+  });
+}
+
+export async function searchUnitoledoAracatubaCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unitoledo_aracatuba_crossref',
+    idPrefix: 'unitoledo_aracatuba_crossref',
+    sourceRepo: 'UniToledo — Araçatuba (Noroeste SP)',
+    defaultJournal: 'UniToledo / Crossref',
+    defaultDesc: 'Artigos com afiliação em Toledo / Araçatuba (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Toledo Araçatuba`)}`,
+  });
+}
+
+export async function searchUnivBrasilFernandopolisCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/univ_brasil_fernandopolis_crossref',
+    idPrefix: 'univ_brasil_fernandopolis_crossref',
+    sourceRepo: 'Universidade Brasil — Fernandópolis (SP)',
+    defaultJournal: 'Univ. Brasil / Crossref',
+    defaultDesc: 'Artigos afiliados à Universidade Brasil e instituições de Fernandópolis (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Fernandópolis`)}`,
+  });
+}
+
+export async function searchUnijalesNwspCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unijales_nwsp_crossref',
+    idPrefix: 'unijales_nwsp_crossref',
+    sourceRepo: 'Polo Acadêmico de Jales (Noroeste SP)',
+    defaultJournal: 'Jales / Crossref',
+    defaultDesc: 'Artigos com afiliação em Jales (UNIJALES, Fundação Pio XII e faculdades regionais).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Jales`)}`,
+  });
+}
+
+export async function searchCatanduvaNwspCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/catanduva_nwsp_crossref',
+    idPrefix: 'catanduva_nwsp_crossref',
+    sourceRepo: 'Polo Acadêmico de Catanduva (Noroeste SP)',
+    defaultJournal: 'Catanduva / Crossref',
+    defaultDesc: 'Artigos com afiliação em Catanduva (FATEC, IMES, UNIFIPA e instituições locais).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Catanduva`)}`,
+  });
+}
+
+export async function searchBiriguiNwspCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/birigui_nwsp_crossref',
+    idPrefix: 'birigui_nwsp_crossref',
+    sourceRepo: 'Polo Acadêmico de Birigui (Noroeste SP)',
+    defaultJournal: 'Birigui / Crossref',
+    defaultDesc: 'Artigos com afiliação em Birigui (IFSP Campus Birigui, FATEB e instituições locais).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Birigui`)}`,
+  });
+}
+
+export async function searchUniaraNwspOasisbr(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uniara_nwsp_oasisbr',
+    idPrefix: 'uniara_nwsp_oasisbr',
+    sourceRepo: 'UNIARA — Universidade de Araraquara',
+    defaultJournal: 'UNIARA / OASISBR',
+    defaultDesc: 'Produção acadêmica da Universidade de Araraquara (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://oasisbr.ibict.br/vufind/Search/Results?lookfor=${encodeURIComponent(q)}&filter%5B%5D=institution%3A%22UNIARA%22`,
+  });
+}
+
+export async function searchUnespJaboticabalEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_jaboticabal_epmc',
+    idPrefix: 'unesp_jaboticabal_epmc',
+    sourceRepo: 'UNESP FCAV — Jaboticabal',
+    defaultJournal: 'UNESP Jaboticabal / Europe PMC',
+    defaultDesc: 'Pesquisas em agronomia, veterinária e zootecnia da UNESP Jaboticabal (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"Jaboticabal" AFF:"UNESP"`)}`,
+  });
+}
+
+export async function searchFunfarmeHbSjrpEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/funfarme_hb_sjrp_epmc',
+    idPrefix: 'funfarme_hb_sjrp_epmc',
+    sourceRepo: 'Hospital de Base / FUNFARME (SJRP)',
+    defaultJournal: 'FUNFARME / Europe PMC',
+    defaultDesc: 'Estudos clínicos e biomédicos do Hospital de Base / FUNFARME (São José do Rio Preto/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"FUNFARME"`)}`,
+  });
+}
+
+export async function searchSantaCasaSjrpEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/santa_casa_sjrp_epmc',
+    idPrefix: 'santa_casa_sjrp_epmc',
+    sourceRepo: 'Santa Casa de São José do Rio Preto',
+    defaultJournal: 'Santa Casa SJRP / Europe PMC',
+    defaultDesc: 'Artigos clínicos da Santa Casa de Misericórdia de São José do Rio Preto (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"Santa Casa" AFF:"Rio Preto"`)}`,
+  });
+}
+
+export async function searchSantaCasaBarretosEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/santa_casa_barretos_epmc',
+    idPrefix: 'santa_casa_barretos_epmc',
+    sourceRepo: 'Santa Casa de Barretos (Noroeste SP)',
+    defaultJournal: 'Santa Casa Barretos / Europe PMC',
+    defaultDesc: 'Publicações médicas e clínicas da Santa Casa de Barretos (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"Santa Casa" AFF:"Barretos"`)}`,
+  });
+}
+
+export async function searchAdolfoLutzSjrpEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/adolfo_lutz_sjrp_epmc',
+    idPrefix: 'adolfo_lutz_sjrp_epmc',
+    sourceRepo: 'Instituto Adolfo Lutz — SJRP',
+    defaultJournal: 'Adolfo Lutz SJRP / Europe PMC',
+    defaultDesc: 'Pesquisas em epidemiologia e saúde pública do Instituto Adolfo Lutz (SJRP/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"Adolfo Lutz" AFF:"Rio Preto"`)}`,
+  });
+}
+
+export async function searchAptaNwspEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/apta_nwsp_epmc',
+    idPrefix: 'apta_nwsp_epmc',
+    sourceRepo: 'APTA — Polo Regional Noroeste Paulista',
+    defaultJournal: 'APTA Noroeste / Europe PMC',
+    defaultDesc: 'Pesquisa agropecuária dos polos APTA em Votuporanga, Araçatuba, Colina e Pindorama (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"APTA" AFF:"Votuporanga"`)}`,
+  });
+}
+
+export async function searchUnorpSjrpEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unorp_sjrp_epmc',
+    idPrefix: 'unorp_sjrp_epmc',
+    sourceRepo: 'UNORP — Norte Paulista (SJRP)',
+    defaultJournal: 'UNORP / Europe PMC',
+    defaultDesc: 'Artigos científicos afiliados ao Centro Universitário do Norte Paulista (UNORP/SJRP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"UNORP"`)}`,
+  });
+}
+
+export async function searchUnifunecSfsCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifunec_sfs_crossref',
+    idPrefix: 'unifunec_sfs_crossref',
+    sourceRepo: 'UNIFUNEC — Santa Fé do Sul',
+    defaultJournal: 'UNIFUNEC / Crossref',
+    defaultDesc: 'Produção científica afiliada ao Centro Universitário de Santa Fé do Sul (UNIFUNEC/SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Unifunec`)}`,
+  });
+}
+
+export async function searchFunepePenapolisCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/funepe_penapolis_crossref',
+    idPrefix: 'funepe_penapolis_crossref',
+    sourceRepo: 'FUNEPE — Penápolis (Noroeste SP)',
+    defaultJournal: 'FUNEPE / Crossref',
+    defaultDesc: 'Artigos afiliados à Fundação Educacional de Penápolis (FUNEPE/SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Penápolis FUNEPE`)}`,
+  });
+}
+
+export async function searchAndradinaFeaCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/andradina_fea_crossref',
+    idPrefix: 'andradina_fea_crossref',
+    sourceRepo: 'Polo Acadêmico de Andradina (FEA / UNESP)',
+    defaultJournal: 'Andradina / Crossref',
+    defaultDesc: 'Artigos científicos com afiliação em Andradina (Noroeste SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Andradina`)}`,
+  });
+}
+
+export async function searchTaquaritingaFatecCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/taquaritinga_fatec_crossref',
+    idPrefix: 'taquaritinga_fatec_crossref',
+    sourceRepo: 'FATEC / ITQ — Taquaritinga',
+    defaultJournal: 'Taquaritinga / Crossref',
+    defaultDesc: 'Publicações tecnológicas e acadêmicas com afiliação em Taquaritinga (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Taquaritinga Fatec`)}`,
+  });
+}
+
+export async function searchIfspBarretosCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ifsp_barretos_crossref',
+    idPrefix: 'ifsp_barretos_crossref',
+    sourceRepo: 'IFSP — Câmpus Barretos',
+    defaultJournal: 'IFSP Barretos / Crossref',
+    defaultDesc: 'Produção científica e tecnológica do Instituto Federal de SP — Câmpus Barretos.',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} IFSP Barretos`)}`,
+  });
+}
+
+export async function searchIfspVotuporangaCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ifsp_votuporanga_crossref',
+    idPrefix: 'ifsp_votuporanga_crossref',
+    sourceRepo: 'IFSP — Câmpus Votuporanga',
+    defaultJournal: 'IFSP Votuporanga / Crossref',
+    defaultDesc: 'Artigos científicos do Instituto Federal de SP — Câmpus Votuporanga.',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} IFSP Votuporanga`)}`,
+  });
+}
+
+export async function searchFatecAracatubaCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fatec_aracatuba_crossref',
+    idPrefix: 'fatec_aracatuba_crossref',
+    sourceRepo: 'FATEC Araçatuba (Noroeste SP)',
+    defaultJournal: 'FATEC Araçatuba / Crossref',
+    defaultDesc: 'Artigos em biocombustíveis, tecnologia e gestão da FATEC Araçatuba (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Fatec Araçatuba`)}`,
+  });
+}
+
+export async function searchFatecJalesCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fatec_jales_crossref',
+    idPrefix: 'fatec_jales_crossref',
+    sourceRepo: 'FATEC Jales (Noroeste SP)',
+    defaultJournal: 'FATEC Jales / Crossref',
+    defaultDesc: 'Artigos em sistemas, agronegócio e tecnologia da FATEC Jales (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Fatec Jales`)}`,
+  });
+}
+
+export async function searchFatecRioPretoEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fatec_rio_preto_epmc',
+    idPrefix: 'fatec_rio_preto_epmc',
+    sourceRepo: 'FATEC São José do Rio Preto',
+    defaultJournal: 'FATEC SJRP / Europe PMC',
+    defaultDesc: 'Artigos científicos e tecnológicos afiliados à FATEC de São José do Rio Preto (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"FATEC" AFF:"Rio Preto"`)}`,
+  });
+}
+
+export async function searchSantaCasaVotuporangaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/santa_casa_votuporanga_epmc',
+    idPrefix: 'santa_casa_votuporanga_epmc',
+    sourceRepo: 'Santa Casa de Votuporanga (Noroeste SP)',
+    defaultJournal: 'Santa Casa Votuporanga / Europe PMC',
+    defaultDesc: 'Pesquisas médicas e ensino em saúde da Santa Casa de Votuporanga (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"Santa Casa" AFF:"Votuporanga"`)}`,
+  });
+}
+
+export async function searchSantaCasaCatanduvaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/santa_casa_catanduva_epmc',
+    idPrefix: 'santa_casa_catanduva_epmc',
+    sourceRepo: 'Santa Casa de Catanduva (Noroeste SP)',
+    defaultJournal: 'Santa Casa Catanduva / Europe PMC',
+    defaultDesc: 'Publicações clínicas e hospitalares da Santa Casa de Catanduva (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"Santa Casa" AFF:"Catanduva"`)}`,
+  });
+}
+
+export async function searchBeneficenciaPortSjrpEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/beneficencia_port_sjrp_epmc',
+    idPrefix: 'beneficencia_port_sjrp_epmc',
+    sourceRepo: 'Beneficência Portuguesa de SJRP',
+    defaultJournal: 'Beneficência SJRP / Europe PMC',
+    defaultDesc: 'Relatos de caso e estudos médicos da Beneficência Portuguesa de São José do Rio Preto (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"Beneficencia Portuguesa" AFF:"Rio Preto"`)}`,
+  });
+}
+
+export async function searchUnespAraraquaraEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_araraquara_epmc',
+    idPrefix: 'unesp_araraquara_epmc',
+    sourceRepo: 'UNESP Araraquara (FOAr / FCF / IQ / FCLAr)',
+    defaultJournal: 'UNESP Araraquara / Europe PMC',
+    defaultDesc: 'Produção científica dos campi da UNESP em Araraquara (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"Araraquara" AFF:"UNESP"`)}`,
+  });
+}
+
+export async function searchImesCatanduvaCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/imes_catanduva_crossref',
+    idPrefix: 'imes_catanduva_crossref',
+    sourceRepo: 'IMES Catanduva (Noroeste SP)',
+    defaultJournal: 'IMES Catanduva / Crossref',
+    defaultDesc: 'Publicações acadêmicas do Instituto Municipal de Ensino Superior de Catanduva (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} IMES Catanduva`)}`,
+  });
+}
+
+export async function searchFatecCatanduvaCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fatec_catanduva_crossref',
+    idPrefix: 'fatec_catanduva_crossref',
+    sourceRepo: 'FATEC Catanduva (Noroeste SP)',
+    defaultJournal: 'FATEC Catanduva / Crossref',
+    defaultDesc: 'Artigos em tecnologia, gestão e automação da FATEC Catanduva (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Fatec Catanduva`)}`,
+  });
+}
+
+export async function searchFatecBebedouroCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fatec_bebedouro_crossref',
+    idPrefix: 'fatec_bebedouro_crossref',
+    sourceRepo: 'FATEC Bebedouro (Noroeste SP)',
+    defaultJournal: 'FATEC Bebedouro / Crossref',
+    defaultDesc: 'Produção tecnológica e aplicada da FATEC Bebedouro (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Fatec Bebedouro`)}`,
+  });
+}
+
+export async function searchFatecJaboticabalCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fatec_jaboticabal_crossref',
+    idPrefix: 'fatec_jaboticabal_crossref',
+    sourceRepo: 'FATEC Jaboticabal (SP)',
+    defaultJournal: 'FATEC Jaboticabal / Crossref',
+    defaultDesc: 'Artigos em biocombustíveis, agronegócio e tecnologia da FATEC Jaboticabal (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Fatec Jaboticabal`)}`,
+  });
+}
+
+export async function searchFatecMataoCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fatec_matao_crossref',
+    idPrefix: 'fatec_matao_crossref',
+    sourceRepo: 'FATEC Matão (SP)',
+    defaultJournal: 'FATEC Matão / Crossref',
+    defaultDesc: 'Publicações em processos químicos, alimentos e tecnologia da FATEC Matão (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Fatec Matão`)}`,
+  });
+}
+
+export async function searchIfspCatanduvaCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ifsp_catanduva_crossref',
+    idPrefix: 'ifsp_catanduva_crossref',
+    sourceRepo: 'IFSP — Câmpus Catanduva',
+    defaultJournal: 'IFSP Catanduva / Crossref',
+    defaultDesc: 'Artigos científicos e tecnológicos do Instituto Federal de SP — Câmpus Catanduva.',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} IFSP Catanduva`)}`,
+  });
+}
+
+export async function searchIfspBiriguiCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ifsp_birigui_crossref',
+    idPrefix: 'ifsp_birigui_crossref',
+    sourceRepo: 'IFSP — Câmpus Birigui',
+    defaultJournal: 'IFSP Birigui / Crossref',
+    defaultDesc: 'Produção científica e tecnológica do Instituto Federal de SP — Câmpus Birigui.',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} IFSP Birigui`)}`,
+  });
+}
+
+export async function searchAptaColinaCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/apta_colina_crossref',
+    idPrefix: 'apta_colina_crossref',
+    sourceRepo: 'APTA Colina — Polo Regional (Noroeste SP)',
+    defaultJournal: 'APTA Colina / Crossref',
+    defaultDesc: 'Pesquisa pecuária e agrária do Polo APTA de Colina (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} APTA Colina`)}`,
+  });
+}
+
+export async function searchAptaPindoramaCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/apta_pindorama_crossref',
+    idPrefix: 'apta_pindorama_crossref',
+    sourceRepo: 'APTA Pindorama — Polo Regional (Noroeste SP)',
+    defaultJournal: 'APTA Pindorama / Crossref',
+    defaultDesc: 'Pesquisas em solos, citros e agricultura do Polo APTA de Pindorama (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} APTA Pindorama`)}`,
+  });
+}
+
+export async function searchFaframItuveravaCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fafram_ituverava_crossref',
+    idPrefix: 'fafram_ituverava_crossref',
+    sourceRepo: 'FAFRAM — Ituverava (SP)',
+    defaultJournal: 'FAFRAM / Crossref',
+    defaultDesc: 'Artigos afiliados à Faculdade Dr. Francisco Maeda (FAFRAM / Ituverava).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} FAFRAM`)}`,
+  });
+}
+
+export async function searchBebedouroPoloCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/bebedouro_polo_crossref',
+    idPrefix: 'bebedouro_polo_crossref',
+    sourceRepo: 'Polo Acadêmico de Bebedouro (Noroeste SP)',
+    defaultJournal: 'Bebedouro / Crossref',
+    defaultDesc: 'Artigos com afiliação em Bebedouro (IMESB, FATEC e faculdades regionais).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Bebedouro`)}`,
+  });
+}
+
+export async function searchUnespBauruEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_bauru_epmc',
+    idPrefix: 'unesp_bauru_epmc',
+    sourceRepo: 'UNESP Bauru (FEB / FC / FAAC)',
+    defaultJournal: 'UNESP Bauru / Europe PMC',
+    defaultDesc: 'Produção científica dos campi da UNESP em Bauru (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"Bauru" AFF:"UNESP"`)}`,
+  });
+}
+
+export async function searchUnespPrudenteEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_prudente_epmc',
+    idPrefix: 'unesp_prudente_epmc',
+    sourceRepo: 'UNESP Presidente Prudente (FCT)',
+    defaultJournal: 'UNESP Prudente / Europe PMC',
+    defaultDesc: 'Artigos científicos da FCT / UNESP Presidente Prudente (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"Presidente Prudente" AFF:"UNESP"`)}`,
+  });
+}
+
+export async function searchUnaerpRpEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unaerp_rp_epmc',
+    idPrefix: 'unaerp_rp_epmc',
+    sourceRepo: 'UNAERP — Ribeirão Preto',
+    defaultJournal: 'UNAERP / Europe PMC',
+    defaultDesc: 'Publicações científicas da Universidade de Ribeirão Preto (UNAERP/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"UNAERP"`)}`,
+  });
+}
+
+export async function searchUnespAssisEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_assis_epmc',
+    idPrefix: 'unesp_assis_epmc',
+    sourceRepo: 'UNESP Assis (FCL)',
+    defaultJournal: 'UNESP Assis / Europe PMC',
+    defaultDesc: 'Pesquisas em biotecnologia, biociências e humanas da UNESP Assis (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"Assis" AFF:"UNESP"`)}`,
+  });
+}
+
+export async function searchLauroSouzaLimaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/lauro_souza_lima_epmc',
+    idPrefix: 'lauro_souza_lima_epmc',
+    sourceRepo: 'Instituto Lauro de Souza Lima (Bauru)',
+    defaultJournal: 'ILSL / Europe PMC',
+    defaultDesc: 'Estudos em dermatologia sanitária e saúde pública do ILSL (Bauru/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"Lauro de Souza Lima"`)}`,
+  });
+}
+
+export async function searchFamemaMariliaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/famema_marilia_epmc',
+    idPrefix: 'famema_marilia_epmc',
+    sourceRepo: 'FAMEMA — Medicina de Marília',
+    defaultJournal: 'FAMEMA / Europe PMC',
+    defaultDesc: 'Artigos em medicina e enfermagem da Faculdade de Medicina de Marília (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"FAMEMA"`)}`,
+  });
+}
+
+export async function searchUnespDracenaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_dracena_epmc',
+    idPrefix: 'unesp_dracena_epmc',
+    sourceRepo: 'UNESP Dracena (FCAT)',
+    defaultJournal: 'UNESP Dracena / Europe PMC',
+    defaultDesc: 'Publicações em zootecnia, agronomia e ciências agrárias da UNESP Dracena (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"Dracena" AFF:"UNESP"`)}`,
+  });
+}
+
+export async function searchUnespMariliaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_marilia_epmc',
+    idPrefix: 'unesp_marilia_epmc',
+    sourceRepo: 'UNESP Marília (FFC)',
+    defaultJournal: 'UNESP Marília / Europe PMC',
+    defaultDesc: 'Pesquisas em saúde, educação e filosofia da UNESP Marília (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"Marilia" AFF:"UNESP"`)}`,
+  });
+}
+
+export async function searchUnespFrancaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_franca_epmc',
+    idPrefix: 'unesp_franca_epmc',
+    sourceRepo: 'UNESP Franca (FCHS)',
+    defaultJournal: 'UNESP Franca / Europe PMC',
+    defaultDesc: 'Artigos em saúde coletiva e ciências humanas da UNESP Franca (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"Franca" AFF:"UNESP"`)}`,
+  });
+}
+
+export async function searchUnicepSaoCarlosEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unicep_sao_carlos_epmc',
+    idPrefix: 'unicep_sao_carlos_epmc',
+    sourceRepo: 'UNICEP — São Carlos',
+    defaultJournal: 'UNICEP / Europe PMC',
+    defaultDesc: 'Publicações científicas do Centro Universitário Central Paulista (UNICEP/São Carlos).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"UNICEP"`)}`,
+  });
+}
+
+export async function searchUnifaiAdamantinaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifai_adamantina_epmc',
+    idPrefix: 'unifai_adamantina_epmc',
+    sourceRepo: 'UNIFAI — Adamantina',
+    defaultJournal: 'UNIFAI / Europe PMC',
+    defaultDesc: 'Artigos científicos do Centro Universitário de Adamantina (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"UNIFAI" AFF:"Adamantina"`)}`,
+  });
+}
+
+export async function searchFemaAssisEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fema_assis_epmc',
+    idPrefix: 'fema_assis_epmc',
+    sourceRepo: 'FEMA — Assis',
+    defaultJournal: 'FEMA Assis / Europe PMC',
+    defaultDesc: 'Pesquisas científicas da Fundação Educacional do Município de Assis (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`${q} AFF:"FEMA" AFF:"Assis"`)}`,
+  });
+}
+
+export async function searchFatecLinsCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fatec_lins_crossref',
+    idPrefix: 'fatec_lins_crossref',
+    sourceRepo: 'FATEC Lins',
+    defaultJournal: 'FATEC Lins / Crossref',
+    defaultDesc: 'Artigos em tecnologia, logística e gestão da FATEC Lins (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Fatec Lins`)}`,
+  });
+}
+
+export async function searchFatecBauruCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fatec_bauru_crossref',
+    idPrefix: 'fatec_bauru_crossref',
+    sourceRepo: 'FATEC Bauru',
+    defaultJournal: 'FATEC Bauru / Crossref',
+    defaultDesc: 'Publicações em computação, sistemas biomédicos e tecnologia da FATEC Bauru (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Fatec Bauru`)}`,
+  });
+}
+
+export async function searchFatecMariliaCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fatec_marilia_crossref',
+    idPrefix: 'fatec_marilia_crossref',
+    sourceRepo: 'FATEC Marília',
+    defaultJournal: 'FATEC Marília / Crossref',
+    defaultDesc: 'Artigos em alimentos, gestão e tecnologia da FATEC Marília (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Fatec Marília`)}`,
+  });
+}
+
+export async function searchFatecSertaozinhoCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fatec_sertaozinho_crossref',
+    idPrefix: 'fatec_sertaozinho_crossref',
+    sourceRepo: 'FATEC Sertãozinho',
+    defaultJournal: 'FATEC Sertãozinho / Crossref',
+    defaultDesc: 'Produção tecnológica em biocombustíveis e engenharia da FATEC Sertãozinho (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Fatec Sertãozinho`)}`,
+  });
+}
+
+export async function searchIfspAraraquaraCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ifsp_araraquara_crossref',
+    idPrefix: 'ifsp_araraquara_crossref',
+    sourceRepo: 'IFSP — Câmpus Araraquara',
+    defaultJournal: 'IFSP Araraquara / Crossref',
+    defaultDesc: 'Artigos científicos e tecnológicos do Instituto Federal de SP — Câmpus Araraquara.',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} IFSP Araraquara`)}`,
+  });
+}
+
+export async function searchIfspMataoCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ifsp_matao_crossref',
+    idPrefix: 'ifsp_matao_crossref',
+    sourceRepo: 'IFSP — Câmpus Matão',
+    defaultJournal: 'IFSP Matão / Crossref',
+    defaultDesc: 'Publicações científicas do Instituto Federal de SP — Câmpus Matão.',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} IFSP Matão`)}`,
+  });
+}
+
+export async function searchFibBauruCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fib_bauru_crossref',
+    idPrefix: 'fib_bauru_crossref',
+    sourceRepo: 'FIB — Faculdades Integradas de Bauru',
+    defaultJournal: 'FIB Bauru / Crossref',
+    defaultDesc: 'Produção acadêmica afiliada às Faculdades Integradas de Bauru (FIB/SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} FIB-Bauru`)}`,
+  });
+}
+
+export async function searchMouraLacerdaRpCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/moura_lacerda_rp_crossref',
+    idPrefix: 'moura_lacerda_rp_crossref',
+    sourceRepo: 'Moura Lacerda — Ribeirão Preto',
+    defaultJournal: 'Moura Lacerda / Crossref',
+    defaultDesc: 'Artigos afiliados ao Centro Universitário Moura Lacerda (Ribeirão Preto/SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Moura Lacerda`)}`,
+  });
+}
+
+// ── WAVE 88: Campi USP Interior, UNESP, FATECs, IFSP & Universidades do Interior/Noroeste SP ──
+export async function searchUnespBotucatuEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_botucatu_epmc',
+    idPrefix: 'unesp_botucatu_epmc',
+    sourceRepo: 'UNESP Botucatu',
+    defaultJournal: 'UNESP Botucatu / Europe PMC',
+    defaultDesc: 'Produção científica afiliada à UNESP Botucatu (FMB / FMVZ / FCA / IBB).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Botucatu" AND AFF:"UNESP")`)}`,
+  });
+}
+
+export async function searchUspFobBauruEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/usp_fob_bauru_epmc',
+    idPrefix: 'usp_fob_bauru_epmc',
+    sourceRepo: 'USP FOB Bauru',
+    defaultJournal: 'USP FOB / Europe PMC',
+    defaultDesc: 'Publicações da Faculdade de Odontologia de Bauru (FOB-USP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"FOB-USP" OR AFF:"Bauru School of Dentistry")`)}`,
+  });
+}
+
+export async function searchUnespRioClaroEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_rio_claro_epmc',
+    idPrefix: 'unesp_rio_claro_epmc',
+    sourceRepo: 'UNESP Rio Claro',
+    defaultJournal: 'UNESP Rio Claro / Europe PMC',
+    defaultDesc: 'Artigos afiliados à UNESP Rio Claro (IB / IGCE).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Rio Claro" AND AFF:"UNESP")`)}`,
+  });
+}
+
+export async function searchUspFfclrpRpEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/usp_ffclrp_rp_epmc',
+    idPrefix: 'usp_ffclrp_rp_epmc',
+    sourceRepo: 'USP FFCLRP',
+    defaultJournal: 'USP FFCLRP / Europe PMC',
+    defaultDesc: 'Produção acadêmica da FFCLRP-USP (Ribeirão Preto).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"FFCLRP")`)}`,
+  });
+}
+
+export async function searchUspFcfrpRpEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/usp_fcfrp_rp_epmc',
+    idPrefix: 'usp_fcfrp_rp_epmc',
+    sourceRepo: 'USP FCFRP',
+    defaultJournal: 'USP FCFRP / Europe PMC',
+    defaultDesc: 'Publicações da Faculdade de Ciências Farmacêuticas de Ribeirão Preto (FCFRP-USP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"FCFRP")`)}`,
+  });
+}
+
+export async function searchUspFmrpRpEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/usp_fmrp_rp_epmc',
+    idPrefix: 'usp_fmrp_rp_epmc',
+    sourceRepo: 'USP FMRP',
+    defaultJournal: 'USP FMRP / Europe PMC',
+    defaultDesc: 'Artigos da Faculdade de Medicina de Ribeirão Preto (FMRP-USP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"FMRP" AND AFF:"Ribeirao Preto")`)}`,
+  });
+}
+
+export async function searchUspHracBauruEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/usp_hrac_bauru_epmc',
+    idPrefix: 'usp_hrac_bauru_epmc',
+    sourceRepo: 'USP HRAC Bauru',
+    defaultJournal: 'USP HRAC / Europe PMC',
+    defaultDesc: 'Pesquisas do Hospital de Reabilitação de Anomalias Craniofaciais (Centrinho/USP Bauru).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"HRAC" AND AFF:"Bauru")`)}`,
+  });
+}
+
+export async function searchUnisagradoBauruEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unisagrado_bauru_epmc',
+    idPrefix: 'unisagrado_bauru_epmc',
+    sourceRepo: 'UNISAGRADO',
+    defaultJournal: 'UNISAGRADO / Europe PMC',
+    defaultDesc: 'Produção científica do UNISAGRADO (Bauru/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"UNISAGRADO" OR (AFF:"Sagrado Coracao" AND AFF:"Bauru"))`)}`,
+  });
+}
+
+export async function searchUnifioOurinhosEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifio_ourinhos_epmc',
+    idPrefix: 'unifio_ourinhos_epmc',
+    sourceRepo: 'UNIFIO',
+    defaultJournal: 'UNIFIO / Europe PMC',
+    defaultDesc: 'Artigos afiliados ao Centro Universitário das Faculdades Integradas de Ourinhos (UNIFIO/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"UNIFIO" OR (AFF:"Ourinhos" AND AFF:"Faculdades Integradas"))`)}`,
+  });
+}
+
+export async function searchUspIfscSaoCarlosEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/usp_ifsc_sao_carlos_epmc',
+    idPrefix: 'usp_ifsc_sao_carlos_epmc',
+    sourceRepo: 'USP IFSC',
+    defaultJournal: 'USP IFSC / Europe PMC',
+    defaultDesc: 'Publicações do Instituto de Física de São Carlos (IFSC-USP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"IFSC" AND AFF:"Sao Carlos")`)}`,
+  });
+}
+
+export async function searchUspForpRpEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/usp_forp_rp_epmc',
+    idPrefix: 'usp_forp_rp_epmc',
+    sourceRepo: 'USP FORP',
+    defaultJournal: 'USP FORP / Europe PMC',
+    defaultDesc: 'Artigos da Faculdade de Odontologia de Ribeirão Preto (FORP-USP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"FORP" AND AFF:"Ribeirao Preto")`)}`,
+  });
+}
+
+export async function searchUspIqscSaoCarlosEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/usp_iqsc_sao_carlos_epmc',
+    idPrefix: 'usp_iqsc_sao_carlos_epmc',
+    sourceRepo: 'USP IQSC',
+    defaultJournal: 'USP IQSC / Europe PMC',
+    defaultDesc: 'Publicações do Instituto de Química de São Carlos (IQSC-USP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"IQSC" AND AFF:"Sao Carlos")`)}`,
+  });
+}
+
+export async function searchUnespRosanaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_rosana_epmc',
+    idPrefix: 'unesp_rosana_epmc',
+    sourceRepo: 'UNESP Rosana',
+    defaultJournal: 'UNESP Rosana / Europe PMC',
+    defaultDesc: 'Produção acadêmica afiliada à UNESP Câmpus de Rosana (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Rosana" AND AFF:"UNESP")`)}`,
+  });
+}
+
+export async function searchUnifacefFrancaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifacef_franca_epmc',
+    idPrefix: 'unifacef_franca_epmc',
+    sourceRepo: 'Uni-FACEF',
+    defaultJournal: 'Uni-FACEF / Europe PMC',
+    defaultDesc: 'Publicações do Centro Universitário Municipal de Franca (Uni-FACEF/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Uni-FACEF")`)}`,
+  });
+}
+
+export async function searchFatecGarcaCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fatec_garca_crossref',
+    idPrefix: 'fatec_garca_crossref',
+    sourceRepo: 'FATEC Garça',
+    defaultJournal: 'FATEC Garça / Crossref',
+    defaultDesc: 'Artigos afiliados à FATEC Garça (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Fatec Garça`)}`,
+  });
+}
+
+export async function searchFatecAdamantinaCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fatec_adamantina_crossref',
+    idPrefix: 'fatec_adamantina_crossref',
+    sourceRepo: 'FATEC Adamantina',
+    defaultJournal: 'FATEC Adamantina / Crossref',
+    defaultDesc: 'Artigos afiliados à FATEC Adamantina (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Fatec Adamantina`)}`,
+  });
+}
+
+export async function searchFatecJahuCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fatec_jahu_crossref',
+    idPrefix: 'fatec_jahu_crossref',
+    sourceRepo: 'FATEC Jahu',
+    defaultJournal: 'FATEC Jahu / Crossref',
+    defaultDesc: 'Artigos afiliados à FATEC Jahu (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Fatec Jahu`)}`,
+  });
+}
+
+export async function searchIfspSertaozinhoCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ifsp_sertaozinho_crossref',
+    idPrefix: 'ifsp_sertaozinho_crossref',
+    sourceRepo: 'IFSP Sertãozinho',
+    defaultJournal: 'IFSP Sertãozinho / Crossref',
+    defaultDesc: 'Produção científica afiliada ao IFSP — Câmpus Sertãozinho (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} IFSP Sertãozinho`)}`,
+  });
+}
+
+export async function searchFaccatTupaCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/faccat_tupa_crossref',
+    idPrefix: 'faccat_tupa_crossref',
+    sourceRepo: 'FACCAT Tupã',
+    defaultJournal: 'FACCAT Tupã / Crossref',
+    defaultDesc: 'Artigos afiliados às Faculdades de Tupã (FACCAT/SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} FACCAT Tupã`)}`,
+  });
+}
+
+export async function searchUnivemMariliaCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/univem_marilia_crossref',
+    idPrefix: 'univem_marilia_crossref',
+    sourceRepo: 'UNIVEM',
+    defaultJournal: 'UNIVEM / Crossref',
+    defaultDesc: 'Artigos afiliados ao Centro Universitário Eurípides de Marília (UNIVEM/SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} UNIVEM`)}`,
+  });
+}
+
+// ── WAVE 89: UNIFEV, UNIMAR, UNIFRAN, Santas Casas, Hospitais, FATECs, IFSP & UNESP (Noroeste/Interior SP) ──
+export async function searchUnifevVotuporangaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifev_votuporanga_epmc',
+    idPrefix: 'unifev_votuporanga_epmc',
+    sourceRepo: 'UNIFEV Votuporanga',
+    defaultJournal: 'UNIFEV / Europe PMC',
+    defaultDesc: 'Produção acadêmica afiliada ao Centro Universitário de Votuporanga (UNIFEV/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"UNIFEV" OR (AFF:"Votuporanga" AND AFF:"Centro Universitario"))`)}`,
+  });
+}
+
+export async function searchSantaCasaJalesEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/santa_casa_jales_epmc',
+    idPrefix: 'santa_casa_jales_epmc',
+    sourceRepo: 'Santa Casa Jales',
+    defaultJournal: 'Santa Casa de Jales / Europe PMC',
+    defaultDesc: 'Artigos clínicos afiliados à Santa Casa de Jales (Noroeste SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Santa Casa" AND AFF:"Jales")`)}`,
+  });
+}
+
+export async function searchUnimarMariliaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unimar_marilia_epmc',
+    idPrefix: 'unimar_marilia_epmc',
+    sourceRepo: 'UNIMAR Marília',
+    defaultJournal: 'UNIMAR / Europe PMC',
+    defaultDesc: 'Pesquisas afiliadas à Universidade de Marília (UNIMAR/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"UNIMAR" AND AFF:"Marilia")`)}`,
+  });
+}
+
+export async function searchUnifranFrancaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifran_franca_epmc',
+    idPrefix: 'unifran_franca_epmc',
+    sourceRepo: 'UNIFRAN Franca',
+    defaultJournal: 'UNIFRAN / Europe PMC',
+    defaultDesc: 'Publicações científicas da Universidade de Franca (UNIFRAN/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"UNIFRAN" OR (AFF:"Franca" AND AFF:"Universidade de Franca"))`)}`,
+  });
+}
+
+export async function searchBaraoMauaRpEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/barao_maua_rp_epmc',
+    idPrefix: 'barao_maua_rp_epmc',
+    sourceRepo: 'Barão de Mauá',
+    defaultJournal: 'Barão de Mauá / Europe PMC',
+    defaultDesc: 'Artigos afiliados ao Centro Universitário Barão de Mauá (Ribeirão Preto/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Barao de Maua" AND AFF:"Ribeirao Preto")`)}`,
+  });
+}
+
+export async function searchHospitalAmaralCarvalhoEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hospital_amaral_carvalho_epmc',
+    idPrefix: 'hospital_amaral_carvalho_epmc',
+    sourceRepo: 'Amaral Carvalho',
+    defaultJournal: 'Hospital Amaral Carvalho / Europe PMC',
+    defaultDesc: 'Pesquisas oncológicas e clínicas do Hospital Amaral Carvalho (Jaú/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Amaral Carvalho" AND AFF:"Jau")`)}`,
+  });
+}
+
+export async function searchSantaCasaAraraquaraEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/santa_casa_araraquara_epmc',
+    idPrefix: 'santa_casa_araraquara_epmc',
+    sourceRepo: 'Santa Casa Araraquara',
+    defaultJournal: 'Santa Casa de Araraquara / Europe PMC',
+    defaultDesc: 'Publicações clínicas da Santa Casa de Araraquara (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Santa Casa" AND AFF:"Araraquara")`)}`,
+  });
+}
+
+export async function searchSantaCasaBauruEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/santa_casa_bauru_epmc',
+    idPrefix: 'santa_casa_bauru_epmc',
+    sourceRepo: 'Santa Casa Bauru',
+    defaultJournal: 'Santa Casa de Bauru / Europe PMC',
+    defaultDesc: 'Artigos afiliados à Santa Casa de Bauru (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Santa Casa" AND AFF:"Bauru")`)}`,
+  });
+}
+
+export async function searchHeBauruEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/he_bauru_epmc',
+    idPrefix: 'he_bauru_epmc',
+    sourceRepo: 'Hospital Estadual Bauru',
+    defaultJournal: 'Hospital Estadual de Bauru / Europe PMC',
+    defaultDesc: 'Estudos clínicos afiliados ao Hospital Estadual de Bauru (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Hospital Estadual" AND AFF:"Bauru")`)}`,
+  });
+}
+
+export async function searchSantaCasaMariliaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/santa_casa_marilia_epmc',
+    idPrefix: 'santa_casa_marilia_epmc',
+    sourceRepo: 'Santa Casa Marília',
+    defaultJournal: 'Santa Casa de Marília / Europe PMC',
+    defaultDesc: 'Publicações clínicas afiliadas à Santa Casa de Marília (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Santa Casa" AND AFF:"Marilia")`)}`,
+  });
+}
+
+export async function searchSantaCasaRpEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/santa_casa_rp_epmc',
+    idPrefix: 'santa_casa_rp_epmc',
+    sourceRepo: 'Santa Casa RP',
+    defaultJournal: 'Santa Casa de Ribeirão Preto / Europe PMC',
+    defaultDesc: 'Artigos médicos afiliados à Santa Casa de Ribeirão Preto (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Santa Casa" AND AFF:"Ribeirao Preto")`)}`,
+  });
+}
+
+export async function searchHcrpUspEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hcrp_usp_epmc',
+    idPrefix: 'hcrp_usp_epmc',
+    sourceRepo: 'HCFMRP USP',
+    defaultJournal: 'HC-FMRP-USP / Europe PMC',
+    defaultDesc: 'Pesquisas do Hospital das Clínicas de Ribeirão Preto (HC-FMRP-USP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"HCFMRP" OR (AFF:"Hospital das Clinicas" AND AFF:"Ribeirao Preto"))`)}`,
+  });
+}
+
+export async function searchUnespOurinhosEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_ourinhos_epmc',
+    idPrefix: 'unesp_ourinhos_epmc',
+    sourceRepo: 'UNESP Ourinhos',
+    defaultJournal: 'UNESP Ourinhos / Europe PMC',
+    defaultDesc: 'Produção acadêmica afiliada à UNESP Câmpus de Ourinhos (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Ourinhos" AND AFF:"UNESP")`)}`,
+  });
+}
+
+export async function searchUnipAraraquaraEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unip_araraquara_epmc',
+    idPrefix: 'unip_araraquara_epmc',
+    sourceRepo: 'UNIP Araraquara',
+    defaultJournal: 'UNIP Araraquara / Europe PMC',
+    defaultDesc: 'Artigos científicos afiliados à UNIP Câmpus Araraquara (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"UNIP" AND AFF:"Araraquara")`)}`,
+  });
+}
+
+export async function searchFatecBarretosCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fatec_barretos_crossref',
+    idPrefix: 'fatec_barretos_crossref',
+    sourceRepo: 'FATEC Barretos',
+    defaultJournal: 'FATEC Barretos / Crossref',
+    defaultDesc: 'Produção tecnológica afiliada à FATEC Barretos (Noroeste SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Fatec Barretos`)}`,
+  });
+}
+
+export async function searchFatecAraraquaraCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fatec_araraquara_crossref',
+    idPrefix: 'fatec_araraquara_crossref',
+    sourceRepo: 'FATEC Araraquara',
+    defaultJournal: 'FATEC Araraquara / Crossref',
+    defaultDesc: 'Artigos afiliados à FATEC Araraquara (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} Fatec Araraquara`)}`,
+  });
+}
+
+export async function searchIfspIlhaSolteiraCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ifsp_ilha_solteira_crossref',
+    idPrefix: 'ifsp_ilha_solteira_crossref',
+    sourceRepo: 'IFSP Ilha Solteira',
+    defaultJournal: 'IFSP Ilha Solteira / Crossref',
+    defaultDesc: 'Produção acadêmica afiliada ao IFSP Câmpus Ilha Solteira (Noroeste SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} IFSP Ilha Solteira`)}`,
+  });
+}
+
+export async function searchIfspEpitacioCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ifsp_epitacio_crossref',
+    idPrefix: 'ifsp_epitacio_crossref',
+    sourceRepo: 'IFSP Epitácio',
+    defaultJournal: 'IFSP Presidente Epitácio / Crossref',
+    defaultDesc: 'Artigos afiliados ao IFSP Câmpus Presidente Epitácio (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} IFSP Presidente Epitácio`)}`,
+  });
+}
+
+export async function searchIfspBotucatuCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ifsp_botucatu_crossref',
+    idPrefix: 'ifsp_botucatu_crossref',
+    sourceRepo: 'IFSP Botucatu',
+    defaultJournal: 'IFSP Botucatu / Crossref',
+    defaultDesc: 'Publicações afiliadas ao IFSP Câmpus Botucatu (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} IFSP Botucatu`)}`,
+  });
+}
+
+export async function searchUnespTupaCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_tupa_crossref',
+    idPrefix: 'unesp_tupa_crossref',
+    sourceRepo: 'UNESP Tupã',
+    defaultJournal: 'UNESP Tupã / Crossref',
+    defaultDesc: 'Artigos afiliados à UNESP Câmpus de Tupã (FCE / Alta Paulista).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} UNESP Tupã`)}`,
+  });
+}
+
+// ── WAVE 90: USP Interior, UNESP, Hospitais, Embrapa, Santas Casas, IFSP & Faculdades (Interior/Entorno Noroeste SP) ──
+export async function searchUspEerpRpEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/usp_eerp_rp_epmc',
+    idPrefix: 'usp_eerp_rp_epmc',
+    sourceRepo: 'USP EERP',
+    defaultJournal: 'USP EERP / Europe PMC',
+    defaultDesc: 'Publicações da Escola de Enfermagem de Ribeirão Preto (EERP-USP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"EERP" AND AFF:"Ribeirao Preto")`)}`,
+  });
+}
+
+export async function searchUspFearpRpEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/usp_fearp_rp_epmc',
+    idPrefix: 'usp_fearp_rp_epmc',
+    sourceRepo: 'USP FEA-RP',
+    defaultJournal: 'USP FEA-RP / Europe PMC',
+    defaultDesc: 'Artigos da FEA-RP (Economia, Administração e Contabilidade USP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"FEA-RP" OR (AFF:"FEARP" AND AFF:"Ribeirao Preto"))`)}`,
+  });
+}
+
+export async function searchHemocentroRpEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hemocentro_rp_epmc',
+    idPrefix: 'hemocentro_rp_epmc',
+    sourceRepo: 'Hemocentro RP',
+    defaultJournal: 'Hemocentro de Ribeirão Preto / Europe PMC',
+    defaultDesc: 'Pesquisas em hematologia e terapia celular do Hemocentro de Ribeirão Preto.',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Hemocentro" AND AFF:"Ribeirao Preto")`)}`,
+  });
+}
+
+export async function searchUspEescSaoCarlosEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/usp_eesc_sao_carlos_epmc',
+    idPrefix: 'usp_eesc_sao_carlos_epmc',
+    sourceRepo: 'USP EESC',
+    defaultJournal: 'USP EESC / Europe PMC',
+    defaultDesc: 'Produção acadêmica da Escola de Engenharia de São Carlos (EESC-USP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"EESC" AND AFF:"Sao Carlos")`)}`,
+  });
+}
+
+export async function searchEmbrapaPecSudesteEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/embrapa_pec_sudeste_epmc',
+    idPrefix: 'embrapa_pec_sudeste_epmc',
+    sourceRepo: 'Embrapa Pecuária Sudeste',
+    defaultJournal: 'Embrapa Pecuária Sudeste / Europe PMC',
+    defaultDesc: 'Estudos agropecuários da Embrapa Pecuária Sudeste (São Carlos/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Embrapa Pecuaria Sudeste")`)}`,
+  });
+}
+
+export async function searchSantaCasaFrancaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/santa_casa_franca_epmc',
+    idPrefix: 'santa_casa_franca_epmc',
+    sourceRepo: 'Santa Casa Franca',
+    defaultJournal: 'Santa Casa de Franca / Europe PMC',
+    defaultDesc: 'Artigos clínicos afiliados à Santa Casa de Franca (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Santa Casa" AND AFF:"Franca")`)}`,
+  });
+}
+
+export async function searchAnhangueraRpEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/anhanguera_rp_epmc',
+    idPrefix: 'anhanguera_rp_epmc',
+    sourceRepo: 'Anhanguera RP',
+    defaultJournal: 'Anhanguera Ribeirão Preto / Europe PMC',
+    defaultDesc: 'Publicações afiliadas à Faculdade Anhanguera (Ribeirão Preto/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Anhanguera" AND AFF:"Ribeirao Preto")`)}`,
+  });
+}
+
+export async function searchEstacioRpEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/estacio_rp_epmc',
+    idPrefix: 'estacio_rp_epmc',
+    sourceRepo: 'Estácio RP',
+    defaultJournal: 'Estácio Ribeirão Preto / Europe PMC',
+    defaultDesc: 'Artigos afiliados ao Centro Universitário Estácio (Ribeirão Preto/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Estacio" AND AFF:"Ribeirao Preto")`)}`,
+  });
+}
+
+export async function searchHcBotucatuEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hc_botucatu_epmc',
+    idPrefix: 'hc_botucatu_epmc',
+    sourceRepo: 'HC Botucatu',
+    defaultJournal: 'HC-FMB-UNESP / Europe PMC',
+    defaultDesc: 'Pesquisas do Hospital das Clínicas de Botucatu (UNESP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Hospital das Clinicas" AND AFF:"Botucatu")`)}`,
+  });
+}
+
+export async function searchHcMariliaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hc_marilia_epmc',
+    idPrefix: 'hc_marilia_epmc',
+    sourceRepo: 'HC Marília',
+    defaultJournal: 'HC-FAMEMA / Europe PMC',
+    defaultDesc: 'Estudos clínicos do Hospital das Clínicas de Marília (FAMEMA).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Hospital das Clinicas" AND AFF:"Marilia")`)}`,
+  });
+}
+
+export async function searchHbBauruEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hb_bauru_epmc',
+    idPrefix: 'hb_bauru_epmc',
+    sourceRepo: 'Hospital de Base Bauru',
+    defaultJournal: 'Hospital de Base de Bauru / Europe PMC',
+    defaultDesc: 'Publicações médicas afiliadas ao Hospital de Base de Bauru (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Hospital de Base" AND AFF:"Bauru")`)}`,
+  });
+}
+
+export async function searchFamespBotucatuEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/famesp_botucatu_epmc',
+    idPrefix: 'famesp_botucatu_epmc',
+    sourceRepo: 'FAMESP Botucatu',
+    defaultJournal: 'FAMESP / Europe PMC',
+    defaultDesc: 'Artigos afiliados à FAMESP (Botucatu/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"FAMESP" AND AFF:"Botucatu")`)}`,
+  });
+}
+
+export async function searchUnespSorocabaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_sorocaba_epmc',
+    idPrefix: 'unesp_sorocaba_epmc',
+    sourceRepo: 'UNESP Sorocaba',
+    defaultJournal: 'UNESP Sorocaba / Europe PMC',
+    defaultDesc: 'Produção científica da UNESP Câmpus de Sorocaba (ICTS).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Sorocaba" AND AFF:"UNESP")`)}`,
+  });
+}
+
+export async function searchUnespSjcEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_sjc_epmc',
+    idPrefix: 'unesp_sjc_epmc',
+    sourceRepo: 'UNESP SJC',
+    defaultJournal: 'UNESP ICT SJC / Europe PMC',
+    defaultDesc: 'Publicações do Instituto de Ciência e Tecnologia da UNESP (SJC).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Sao Jose dos Campos" AND AFF:"UNESP")`)}`,
+  });
+}
+
+export async function searchUnespRegistroEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_registro_epmc',
+    idPrefix: 'unesp_registro_epmc',
+    sourceRepo: 'UNESP Registro',
+    defaultJournal: 'UNESP Registro / Europe PMC',
+    defaultDesc: 'Artigos afiliados à UNESP Câmpus de Registro (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Registro" AND AFF:"UNESP")`)}`,
+  });
+}
+
+export async function searchUnespItapevaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_itapeva_epmc',
+    idPrefix: 'unesp_itapeva_epmc',
+    sourceRepo: 'UNESP Itapeva',
+    defaultJournal: 'UNESP Itapeva / Europe PMC',
+    defaultDesc: 'Pesquisas afiliadas à UNESP Câmpus de Itapeva (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Itapeva" AND AFF:"UNESP")`)}`,
+  });
+}
+
+export async function searchUnespGuaratinguetaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_guaratingueta_epmc',
+    idPrefix: 'unesp_guaratingueta_epmc',
+    sourceRepo: 'UNESP Guaratinguetá',
+    defaultJournal: 'UNESP FEG / Europe PMC',
+    defaultDesc: 'Artigos da Faculdade de Engenharia de Guaratinguetá (FEG-UNESP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Guaratingueta" AND AFF:"UNESP")`)}`,
+  });
+}
+
+export async function searchUnifeobSjbgEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifeob_sjbg_epmc',
+    idPrefix: 'unifeob_sjbg_epmc',
+    sourceRepo: 'UNIFEOB',
+    defaultJournal: 'UNIFEOB / Europe PMC',
+    defaultDesc: 'Publicações do Centro Universitário Octávio Bastos (UNIFEOB/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"UNIFEOB")`)}`,
+  });
+}
+
+export async function searchIfspPiracicabaCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ifsp_piracicaba_crossref',
+    idPrefix: 'ifsp_piracicaba_crossref',
+    sourceRepo: 'IFSP Piracicaba',
+    defaultJournal: 'IFSP Piracicaba / Crossref',
+    defaultDesc: 'Produção acadêmica afiliada ao IFSP Câmpus Piracicaba (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} IFSP Piracicaba`)}`,
+  });
+}
+
+export async function searchIfspRegistroCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ifsp_registro_crossref',
+    idPrefix: 'ifsp_registro_crossref',
+    sourceRepo: 'IFSP Registro',
+    defaultJournal: 'IFSP Registro / Crossref',
+    defaultDesc: 'Artigos afiliados ao IFSP Câmpus Registro (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q} IFSP Registro`)}`,
+  });
+}
+
+// ── WAVE 91: Faculdades UNESP/USP/UNICAMP do Noroeste & Interior SP, Barretos CPOM, Embrapa, ITAL & OASISBR ──
+export async function searchHaBarretosIrcEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ha_barretos_irc_epmc',
+    idPrefix: 'ha_barretos_irc_epmc',
+    sourceRepo: 'CPOM Barretos',
+    defaultJournal: 'CPOM Barretos / Europe PMC',
+    defaultDesc: 'Pesquisas do Centro de Pesquisa em Oncologia Molecular de Barretos (Noroeste SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Molecular Oncology Research Center" AND AFF:"Barretos")`)}`,
+  });
+}
+
+export async function searchUnespFeisEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_feis_epmc',
+    idPrefix: 'unesp_feis_epmc',
+    sourceRepo: 'UNESP FEIS',
+    defaultJournal: 'UNESP FEIS / Europe PMC',
+    defaultDesc: 'Produção científica da Faculdade de Engenharia de Ilha Solteira (FEIS-UNESP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"FEIS" AND AFF:"Ilha Solteira")`)}`,
+  });
+}
+
+export async function searchUnespFcavEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_fcav_epmc',
+    idPrefix: 'unesp_fcav_epmc',
+    sourceRepo: 'UNESP FCAV',
+    defaultJournal: 'UNESP FCAV / Europe PMC',
+    defaultDesc: 'Artigos da Faculdade de Ciências Agrárias e Veterinárias (FCAV-UNESP Jaboticabal).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"FCAV" AND AFF:"Jaboticabal")`)}`,
+  });
+}
+
+export async function searchUnespFclAraraquaraEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_fcl_araraquara_epmc',
+    idPrefix: 'unesp_fcl_araraquara_epmc',
+    sourceRepo: 'UNESP FCLAr',
+    defaultJournal: 'UNESP FCLAr / Europe PMC',
+    defaultDesc: 'Publicações da Faculdade de Ciências e Letras de Araraquara (FCLAr-UNESP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Araraquara" AND AFF:"UNESP" AND (AFF:"Letters" OR AFF:"Humanities"))`)}`,
+  });
+}
+
+export async function searchUnespBauruFcEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_bauru_fc_epmc',
+    idPrefix: 'unesp_bauru_fc_epmc',
+    sourceRepo: 'UNESP FC Bauru',
+    defaultJournal: 'UNESP FC Bauru / Europe PMC',
+    defaultDesc: 'Artigos da Faculdade de Ciências de Bauru (FC-UNESP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Faculty of Sciences" AND AFF:"Bauru" AND AFF:"UNESP")`)}`,
+  });
+}
+
+export async function searchUnespFmvzBotucatuEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_fmvz_botucatu_epmc',
+    idPrefix: 'unesp_fmvz_botucatu_epmc',
+    sourceRepo: 'UNESP FMVZ',
+    defaultJournal: 'UNESP FMVZ / Europe PMC',
+    defaultDesc: 'Pesquisas da Faculdade de Medicina Veterinária e Zootecnia (FMVZ-UNESP Botucatu).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"FMVZ" AND AFF:"Botucatu")`)}`,
+  });
+}
+
+export async function searchUnespIbbBotucatuEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_ibb_botucatu_epmc',
+    idPrefix: 'unesp_ibb_botucatu_epmc',
+    sourceRepo: 'UNESP IBB',
+    defaultJournal: 'UNESP IBB / Europe PMC',
+    defaultDesc: 'Artigos do Instituto de Biociências de Botucatu (IBB-UNESP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Biosciences" AND AFF:"Botucatu" AND AFF:"UNESP")`)}`,
+  });
+}
+
+export async function searchUnespFcaBotucatuEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_fca_botucatu_epmc',
+    idPrefix: 'unesp_fca_botucatu_epmc',
+    sourceRepo: 'UNESP FCA',
+    defaultJournal: 'UNESP FCA / Europe PMC',
+    defaultDesc: 'Publicações da Faculdade de Ciências Agronômicas (FCA-UNESP Botucatu).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Agronomic Sciences" AND AFF:"Botucatu")`)}`,
+  });
+}
+
+export async function searchUnespFctEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_fct_epmc',
+    idPrefix: 'unesp_fct_epmc',
+    sourceRepo: 'UNESP FCT',
+    defaultJournal: 'UNESP FCT / Europe PMC',
+    defaultDesc: 'Estudos da Faculdade de Ciências e Tecnologia (FCT-UNESP Presidente Prudente).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"FCT" AND AFF:"Presidente Prudente")`)}`,
+  });
+}
+
+export async function searchFatecBotucatuEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fatec_botucatu_epmc',
+    idPrefix: 'fatec_botucatu_epmc',
+    sourceRepo: 'FATEC Botucatu',
+    defaultJournal: 'FATEC Botucatu / Europe PMC',
+    defaultDesc: 'Produção tecnológica afiliada à FATEC Botucatu (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"FATEC" AND AFF:"Botucatu")`)}`,
+  });
+}
+
+export async function searchUspEsalqPiracicabaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/usp_esalq_piracicaba_epmc',
+    idPrefix: 'usp_esalq_piracicaba_epmc',
+    sourceRepo: 'USP ESALQ',
+    defaultJournal: 'USP ESALQ / Europe PMC',
+    defaultDesc: 'Artigos da Escola Superior de Agricultura Luiz de Queiroz (ESALQ-USP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"ESALQ" AND AFF:"Piracicaba")`)}`,
+  });
+}
+
+export async function searchUspCenaPiracicabaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/usp_cena_piracicaba_epmc',
+    idPrefix: 'usp_cena_piracicaba_epmc',
+    sourceRepo: 'USP CENA',
+    defaultJournal: 'USP CENA / Europe PMC',
+    defaultDesc: 'Pesquisas do Centro de Energia Nuclear na Agricultura (CENA-USP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"CENA" AND AFF:"Piracicaba")`)}`,
+  });
+}
+
+export async function searchFopUnicampEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fop_unicamp_epmc',
+    idPrefix: 'fop_unicamp_epmc',
+    sourceRepo: 'FOP UNICAMP',
+    defaultJournal: 'FOP-UNICAMP / Europe PMC',
+    defaultDesc: 'Publicações da Faculdade de Odontologia de Piracicaba (FOP-UNICAMP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Piracicaba Dental School" OR AFF:"FOP-UNICAMP")`)}`,
+  });
+}
+
+export async function searchPuccampEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/puccamp_epmc',
+    idPrefix: 'puccamp_epmc',
+    sourceRepo: 'PUC-Campinas',
+    defaultJournal: 'PUC-Campinas / Europe PMC',
+    defaultDesc: 'Artigos afiliados à Pontifícia Universidade Católica de Campinas.',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"PUC-Campinas" OR AFF:"Pontificia Universidade Catolica de Campinas")`)}`,
+  });
+}
+
+export async function searchUnimepPiracicabaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unimep_piracicaba_epmc',
+    idPrefix: 'unimep_piracicaba_epmc',
+    sourceRepo: 'UNIMEP',
+    defaultJournal: 'UNIMEP / Europe PMC',
+    defaultDesc: 'Publicações da Universidade Metodista de Piracicaba (UNIMEP/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"UNIMEP" OR AFF:"Metodista de Piracicaba")`)}`,
+  });
+}
+
+export async function searchSlmandicCampinasEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/slmandic_campinas_epmc',
+    idPrefix: 'slmandic_campinas_epmc',
+    sourceRepo: 'SLMandic',
+    defaultJournal: 'São Leopoldo Mandic / Europe PMC',
+    defaultDesc: 'Artigos da Faculdade São Leopoldo Mandic (Campinas/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Sao Leopoldo Mandic" AND AFF:"Campinas")`)}`,
+  });
+}
+
+export async function searchItalCampinasEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ital_campinas_epmc',
+    idPrefix: 'ital_campinas_epmc',
+    sourceRepo: 'ITAL Campinas',
+    defaultJournal: 'ITAL / Europe PMC',
+    defaultDesc: 'Pesquisas do Instituto de Tecnologia de Alimentos (ITAL/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Instituto de Tecnologia de Alimentos" AND AFF:"Campinas")`)}`,
+  });
+}
+
+export async function searchEmbrapaMeioAmbEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/embrapa_meio_amb_epmc',
+    idPrefix: 'embrapa_meio_amb_epmc',
+    sourceRepo: 'Embrapa Meio Ambiente',
+    defaultJournal: 'Embrapa Meio Ambiente / Europe PMC',
+    defaultDesc: 'Estudos da Embrapa Meio Ambiente (Jaguariúna/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Embrapa Meio Ambiente")`)}`,
+  });
+}
+
+export async function searchUsfOasisbr(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/usf_oasisbr',
+    idPrefix: 'usf_oasisbr',
+    sourceRepo: 'USF — Universidade São Francisco',
+    defaultJournal: 'USF / OASISBR',
+    defaultDesc: 'Dissertações, teses e artigos da Universidade São Francisco (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://oasisbr.ibict.br/vufind/Search/Results?lookfor=${encodeURIComponent(`${q} institution:"USF"`)}`,
+  });
+}
+
+export async function searchUnisantosOasisbr(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unisantos_oasisbr',
+    idPrefix: 'unisantos_oasisbr',
+    sourceRepo: 'UNISANTOS',
+    defaultJournal: 'UNISANTOS / OASISBR',
+    defaultDesc: 'Produção científica e jurídica da Universidade Católica de Santos (SP).',
+    defaultLanguage: 'pt-BR',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://oasisbr.ibict.br/vufind/Search/Results?lookfor=${encodeURIComponent(`${q} institution:"UNISANTOS"`)}`,
+  });
+}
+
+// ── WAVE 92: Faculdades UNESP (Araraquara/Botucatu/Bauru/Assis/Rio Claro), Noroeste SP via Europe PMC, CNPEM, IAC, FMJ & IFSP Campinas ──
+export async function searchUnespFcfarEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_fcfar_epmc',
+    idPrefix: 'unesp_fcfar_epmc',
+    sourceRepo: 'UNESP FCFAr',
+    defaultJournal: 'UNESP FCFAr / Europe PMC',
+    defaultDesc: 'Pesquisas da Faculdade de Ciências Farmacêuticas (FCFAr-UNESP Araraquara).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"FCFAR" OR (AFF:"Pharmaceutical Sciences" AND AFF:"Araraquara"))`)}`,
+  });
+}
+
+export async function searchUnespFoarEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_foar_epmc',
+    idPrefix: 'unesp_foar_epmc',
+    sourceRepo: 'UNESP FOAr',
+    defaultJournal: 'UNESP FOAr / Europe PMC',
+    defaultDesc: 'Publicações da Faculdade de Odontologia de Araraquara (FOAr-UNESP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"FOAr" OR (AFF:"Araraquara School of Dentistry"))`)}`,
+  });
+}
+
+export async function searchUnespIqAraraquaraEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_iq_araraquara_epmc',
+    idPrefix: 'unesp_iq_araraquara_epmc',
+    sourceRepo: 'UNESP IQ Araraquara',
+    defaultJournal: 'UNESP IQAr / Europe PMC',
+    defaultDesc: 'Artigos do Instituto de Química de Araraquara (IQ-UNESP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Institute of Chemistry" AND AFF:"Araraquara")`)}`,
+  });
+}
+
+export async function searchUnespAraraquaraBioEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_araraquara_bio_epmc',
+    idPrefix: 'unesp_araraquara_bio_epmc',
+    sourceRepo: 'UNESP Bioquímica',
+    defaultJournal: 'UNESP Araraquara / Europe PMC',
+    defaultDesc: 'Estudos de bioquímica e biotecnologia da UNESP Araraquara.',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Biochemistry" AND AFF:"Araraquara" AND AFF:"UNESP")`)}`,
+  });
+}
+
+export async function searchUnespFmbBotucatuEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_fmb_botucatu_epmc',
+    idPrefix: 'unesp_fmb_botucatu_epmc',
+    sourceRepo: 'UNESP FMB',
+    defaultJournal: 'UNESP FMB / Europe PMC',
+    defaultDesc: 'Artigos da Faculdade de Medicina de Botucatu (FMB-UNESP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"FMB" AND AFF:"Botucatu")`)}`,
+  });
+}
+
+export async function searchUnespFebBauruEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_feb_bauru_epmc',
+    idPrefix: 'unesp_feb_bauru_epmc',
+    sourceRepo: 'UNESP FEB',
+    defaultJournal: 'UNESP FEB Bauru / Europe PMC',
+    defaultDesc: 'Pesquisas da Faculdade de Engenharia de Bauru (FEB-UNESP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"FEB" AND AFF:"Bauru" AND AFF:"UNESP")`)}`,
+  });
+}
+
+export async function searchUnespFclAssisEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_fcl_assis_epmc',
+    idPrefix: 'unesp_fcl_assis_epmc',
+    sourceRepo: 'UNESP FCL Assis',
+    defaultJournal: 'UNESP FCL Assis / Europe PMC',
+    defaultDesc: 'Produção científica da Faculdade de Ciências e Letras de Assis (FCL-UNESP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"FCL" AND AFF:"Assis" AND AFF:"UNESP")`)}`,
+  });
+}
+
+export async function searchUnespIbRcEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_ib_rc_epmc',
+    idPrefix: 'unesp_ib_rc_epmc',
+    sourceRepo: 'UNESP IB Rio Claro',
+    defaultJournal: 'UNESP IB Rio Claro / Europe PMC',
+    defaultDesc: 'Publicações do Instituto de Biociências de Rio Claro (IB-UNESP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Biosciences" AND AFF:"Rio Claro" AND AFF:"UNESP")`)}`,
+  });
+}
+
+export async function searchUnespIgceRcEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_igce_rc_epmc',
+    idPrefix: 'unesp_igce_rc_epmc',
+    sourceRepo: 'UNESP IGCE',
+    defaultJournal: 'UNESP IGCE Rio Claro / Europe PMC',
+    defaultDesc: 'Artigos do Instituto de Geociências e Ciências Exatas (IGCE-UNESP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"IGCE" AND AFF:"Rio Claro")`)}`,
+  });
+}
+
+export async function searchFamerpEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/famerp_epmc',
+    idPrefix: 'famerp_epmc',
+    sourceRepo: 'FAMERP SJRP',
+    defaultJournal: 'FAMERP / Europe PMC',
+    defaultDesc: 'Publicações biomédicas da Faculdade de Medicina de São José do Rio Preto.',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"FAMERP" AND AFF:"Rio Preto")`)}`,
+  });
+}
+
+export async function searchFaceresEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/faceres_epmc',
+    idPrefix: 'faceres_epmc',
+    sourceRepo: 'FACERES SJRP',
+    defaultJournal: 'FACERES / Europe PMC',
+    defaultDesc: 'Artigos médicos da Faculdade de Medicina FACERES (SJRP/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"FACERES" AND AFF:"Rio Preto")`)}`,
+  });
+}
+
+export async function searchUnirpEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unirp_epmc',
+    idPrefix: 'unirp_epmc',
+    sourceRepo: 'UNIRP SJRP',
+    defaultJournal: 'UNIRP / Europe PMC',
+    defaultDesc: 'Produção acadêmica do Centro Universitário de Rio Preto (UNIRP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"UNIRP" AND AFF:"Rio Preto")`)}`,
+  });
+}
+
+export async function searchUnifebEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifeb_epmc',
+    idPrefix: 'unifeb_epmc',
+    sourceRepo: 'UNIFEB Barretos',
+    defaultJournal: 'UNIFEB / Europe PMC',
+    defaultDesc: 'Publicações científicas do UNIFEB (Barretos/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"UNIFEB" AND AFF:"Barretos")`)}`,
+  });
+}
+
+export async function searchUniaraEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/uniara_epmc',
+    idPrefix: 'uniara_epmc',
+    sourceRepo: 'UNIARA',
+    defaultJournal: 'UNIARA / Europe PMC',
+    defaultDesc: 'Artigos biomédicos e odontológicos da Universidade de Araraquara.',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"UNIARA" AND AFF:"Araraquara")`)}`,
+  });
+}
+
+export async function searchUnifafibeBebEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifafibe_beb_epmc',
+    idPrefix: 'unifafibe_beb_epmc',
+    sourceRepo: 'UNIFAFIBE',
+    defaultJournal: 'UNIFAFIBE / Europe PMC',
+    defaultDesc: 'Pesquisas do Centro Universitário UNIFAFIBE (Bebedouro/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"UNIFAFIBE" AND AFF:"Bebedouro")`)}`,
+  });
+}
+
+export async function searchCentroOncoRpEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/centro_onco_rp_epmc',
+    idPrefix: 'centro_onco_rp_epmc',
+    sourceRepo: 'Oncologia RP',
+    defaultJournal: 'InORP / Europe PMC',
+    defaultDesc: 'Estudos oncológicos afiliados a centros de Ribeirão Preto (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"InORP" OR (AFF:"Oncologia" AND AFF:"Ribeirao Preto"))`)}`,
+  });
+}
+
+export async function searchCnpemCampinasEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/cnpem_campinas_epmc',
+    idPrefix: 'cnpem_campinas_epmc',
+    sourceRepo: 'CNPEM Campinas',
+    defaultJournal: 'CNPEM / Europe PMC',
+    defaultDesc: 'Pesquisas do Centro Nacional de Pesquisa em Energia e Materiais (CNPEM).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"CNPEM" AND AFF:"Campinas")`)}`,
+  });
+}
+
+export async function searchIacCampinasEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/iac_campinas_epmc',
+    idPrefix: 'iac_campinas_epmc',
+    sourceRepo: 'IAC Campinas',
+    defaultJournal: 'IAC / Europe PMC',
+    defaultDesc: 'Publicações agrícolas do Instituto Agronômico de Campinas (IAC/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Instituto Agronomico" AND AFF:"Campinas")`)}`,
+  });
+}
+
+export async function searchFmjJundiaiEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fmj_jundiai_epmc',
+    idPrefix: 'fmj_jundiai_epmc',
+    sourceRepo: 'FMJ Jundiaí',
+    defaultJournal: 'FMJ / Europe PMC',
+    defaultDesc: 'Artigos clínicos da Faculdade de Medicina de Jundiaí (FMJ/SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Faculdade de Medicina de Jundiai")`)}`,
+  });
+}
+
+export async function searchIfspCampinasEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ifsp_campinas_epmc',
+    idPrefix: 'ifsp_campinas_epmc',
+    sourceRepo: 'IFSP Campinas',
+    defaultJournal: 'IFSP Campinas / Europe PMC',
+    defaultDesc: 'Produção científica do IFSP Câmpus Campinas (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"IFSP" AND AFF:"Campinas")`)}`,
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -20965,6 +23441,766 @@ export async function searchAllActiveReposStreaming(
     epmc_intro_journal: {
       label: 'Europe PMC — Artigos Introdutórios',
       fn: () => searchEpmcIntroJournal({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fgv_sp_dspace: {
+      label: 'FGV Repositório Digital (SP)',
+      fn: () => searchFgvSpDspace({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    usp_oasisbr: {
+      label: 'USP — Universidade de São Paulo',
+      fn: () => searchUspOasisbr({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unicamp_oasisbr: {
+      label: 'Unicamp — Univ. Estadual de Campinas',
+      fn: () => searchUnicampOasisbr({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_oasisbr: {
+      label: 'UNESP — Produção & Teses (SP)',
+      fn: () => searchUnespOasisbr({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    pucsp_oasisbr: {
+      label: 'PUC-SP — Pontifícia Univ. Católica de SP',
+      fn: () => searchPucspOasisbr({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ufscar_oasisbr: {
+      label: 'UFSCar — Produção Científica (SP)',
+      fn: () => searchUfscarOasisbr({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ipen_sp_oasisbr: {
+      label: 'IPEN/USP — Energia e Tecnologia Nuclear',
+      fn: () => searchIpenSpOasisbr({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ifsp_oasisbr: {
+      label: 'IFSP — Instituto Federal de São Paulo',
+      fn: () => searchIfspOasisbr({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unoeste_sp_oasisbr: {
+      label: 'UNOESTE — Univ. do Oeste Paulista',
+      fn: () => searchUnoesteSpOasisbr({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unitau_sp_oasisbr: {
+      label: 'UNITAU — Universidade de Taubaté',
+      fn: () => searchUnitauSpOasisbr({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    famerp_sp_oasisbr: {
+      label: 'FAMERP — Fac. de Medicina de SJRP',
+      fn: () => searchFamerpSpOasisbr({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uniso_sp_oasisbr: {
+      label: 'UNISO — Universidade de Sorocaba',
+      fn: () => searchUnisoSpOasisbr({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifesp_epmc: {
+      label: 'UNIFESP — Univ. Federal de São Paulo',
+      fn: () => searchUnifespEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ufabc_epmc: {
+      label: 'UFABC — Univ. Federal do ABC',
+      fn: () => searchUfabcEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    butantan_epmc: {
+      label: 'Instituto Butantan (SP)',
+      fn: () => searchButantanEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    einstein_sp_epmc: {
+      label: 'Hospital Israelita Albert Einstein (SP)',
+      fn: () => searchEinsteinSpEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ita_sp_crossref: {
+      label: 'ITA — Inst. Tecnológico de Aeronáutica',
+      fn: () => searchItaSpCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    inpe_sp_crossref: {
+      label: 'INPE — Pesquisas Espaciais (SP)',
+      fn: () => searchInpeSpCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    insper_sp_crossref: {
+      label: 'Insper — Ensino e Pesquisa (SP)',
+      fn: () => searchInsperSpCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unip_sp_crossref: {
+      label: 'UNIP — Universidade Paulista',
+      fn: () => searchUnipSpCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifafibe_nwsp_oasisbr: {
+      label: 'UNIFAFIBE — Bebedouro (Noroeste SP)',
+      fn: () => searchUnifafibeNwspOasisbr({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    faceres_nwsp_oasisbr: {
+      label: 'FACERES — Medicina SJRP',
+      fn: () => searchFaceresNwspOasisbr({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fatec_nwsp_oasisbr: {
+      label: 'FATEC / CPS — Tecnologia SP (Noroeste)',
+      fn: () => searchFatecNwspOasisbr({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hospital_amor_barretos_epmc: {
+      label: 'Hospital de Amor / Barretos',
+      fn: () => searchHospitalAmorBarretosEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_ibilce_epmc: {
+      label: 'UNESP IBILCE — São José do Rio Preto',
+      fn: () => searchUnespIbilceEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_ilha_solteira_epmc: {
+      label: 'UNESP FEIS — Ilha Solteira',
+      fn: () => searchUnespIlhaSolteiraEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    facisb_barretos_epmc: {
+      label: 'FACISB — Ciências da Saúde de Barretos',
+      fn: () => searchFacisbBarretosEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifipa_catanduva_epmc: {
+      label: 'UNIFIPA / FAMECA — Catanduva',
+      fn: () => searchUnifipaCatanduvaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unilago_sjrp_epmc: {
+      label: 'UNILAGO — Grandes Lagos (SJRP)',
+      fn: () => searchUnilagoSjrpEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_aracatuba_crossref: {
+      label: 'UNESP Araçatuba (FOA / FMVA)',
+      fn: () => searchUnespAracatubaCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unirp_sjrp_crossref: {
+      label: 'UNIRP — Rio Preto (Noroeste SP)',
+      fn: () => searchUnirpSjrpCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifeb_barretos_crossref: {
+      label: 'UNIFEB — Barretos (Noroeste SP)',
+      fn: () => searchUnifebBarretosCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unisalesiano_aracatuba_crossref: {
+      label: 'UniSALESIANO — Araçatuba e Região',
+      fn: () => searchUnisalesianoAracatubaCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unitoledo_aracatuba_crossref: {
+      label: 'UniToledo — Araçatuba',
+      fn: () => searchUnitoledoAracatubaCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    univ_brasil_fernandopolis_crossref: {
+      label: 'Universidade Brasil — Fernandópolis',
+      fn: () => searchUnivBrasilFernandopolisCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unijales_nwsp_crossref: {
+      label: 'Polo Acadêmico de Jales (Noroeste SP)',
+      fn: () => searchUnijalesNwspCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    catanduva_nwsp_crossref: {
+      label: 'Polo Acadêmico de Catanduva',
+      fn: () => searchCatanduvaNwspCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    birigui_nwsp_crossref: {
+      label: 'Polo Acadêmico de Birigui',
+      fn: () => searchBiriguiNwspCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uniara_nwsp_oasisbr: {
+      label: 'UNIARA — Universidade de Araraquara',
+      fn: () => searchUniaraNwspOasisbr({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_jaboticabal_epmc: {
+      label: 'UNESP FCAV — Jaboticabal',
+      fn: () => searchUnespJaboticabalEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    funfarme_hb_sjrp_epmc: {
+      label: 'Hospital de Base / FUNFARME (SJRP)',
+      fn: () => searchFunfarmeHbSjrpEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    santa_casa_sjrp_epmc: {
+      label: 'Santa Casa de São José do Rio Preto',
+      fn: () => searchSantaCasaSjrpEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    santa_casa_barretos_epmc: {
+      label: 'Santa Casa de Barretos (Noroeste SP)',
+      fn: () => searchSantaCasaBarretosEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    adolfo_lutz_sjrp_epmc: {
+      label: 'Instituto Adolfo Lutz — SJRP',
+      fn: () => searchAdolfoLutzSjrpEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    apta_nwsp_epmc: {
+      label: 'APTA — Polo Regional Noroeste Paulista',
+      fn: () => searchAptaNwspEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unorp_sjrp_epmc: {
+      label: 'UNORP — Norte Paulista (SJRP)',
+      fn: () => searchUnorpSjrpEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifunec_sfs_crossref: {
+      label: 'UNIFUNEC — Santa Fé do Sul',
+      fn: () => searchUnifunecSfsCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    funepe_penapolis_crossref: {
+      label: 'FUNEPE — Penápolis',
+      fn: () => searchFunepePenapolisCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    andradina_fea_crossref: {
+      label: 'Polo Acadêmico de Andradina',
+      fn: () => searchAndradinaFeaCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    taquaritinga_fatec_crossref: {
+      label: 'FATEC / ITQ — Taquaritinga',
+      fn: () => searchTaquaritingaFatecCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ifsp_barretos_crossref: {
+      label: 'IFSP — Câmpus Barretos',
+      fn: () => searchIfspBarretosCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ifsp_votuporanga_crossref: {
+      label: 'IFSP — Câmpus Votuporanga',
+      fn: () => searchIfspVotuporangaCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fatec_aracatuba_crossref: {
+      label: 'FATEC Araçatuba',
+      fn: () => searchFatecAracatubaCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fatec_jales_crossref: {
+      label: 'FATEC Jales',
+      fn: () => searchFatecJalesCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fatec_rio_preto_epmc: {
+      label: 'FATEC São José do Rio Preto',
+      fn: () => searchFatecRioPretoEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    santa_casa_votuporanga_epmc: {
+      label: 'Santa Casa de Votuporanga',
+      fn: () => searchSantaCasaVotuporangaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    santa_casa_catanduva_epmc: {
+      label: 'Santa Casa de Catanduva',
+      fn: () => searchSantaCasaCatanduvaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    beneficencia_port_sjrp_epmc: {
+      label: 'Beneficência Portuguesa de SJRP',
+      fn: () => searchBeneficenciaPortSjrpEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_araraquara_epmc: {
+      label: 'UNESP Araraquara (FOAr/FCF/IQ/FCLAr)',
+      fn: () => searchUnespAraraquaraEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    imes_catanduva_crossref: {
+      label: 'IMES Catanduva',
+      fn: () => searchImesCatanduvaCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fatec_catanduva_crossref: {
+      label: 'FATEC Catanduva',
+      fn: () => searchFatecCatanduvaCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fatec_bebedouro_crossref: {
+      label: 'FATEC Bebedouro',
+      fn: () => searchFatecBebedouroCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fatec_jaboticabal_crossref: {
+      label: 'FATEC Jaboticabal',
+      fn: () => searchFatecJaboticabalCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fatec_matao_crossref: {
+      label: 'FATEC Matão',
+      fn: () => searchFatecMataoCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ifsp_catanduva_crossref: {
+      label: 'IFSP — Câmpus Catanduva',
+      fn: () => searchIfspCatanduvaCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ifsp_birigui_crossref: {
+      label: 'IFSP — Câmpus Birigui',
+      fn: () => searchIfspBiriguiCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    apta_colina_crossref: {
+      label: 'APTA Colina — Polo Regional',
+      fn: () => searchAptaColinaCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    apta_pindorama_crossref: {
+      label: 'APTA Pindorama — Polo Regional',
+      fn: () => searchAptaPindoramaCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fafram_ituverava_crossref: {
+      label: 'FAFRAM — Ituverava',
+      fn: () => searchFaframItuveravaCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    bebedouro_polo_crossref: {
+      label: 'Polo Acadêmico de Bebedouro',
+      fn: () => searchBebedouroPoloCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_bauru_epmc: {
+      label: 'UNESP Bauru (FEB / FC / FAAC)',
+      fn: () => searchUnespBauruEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_prudente_epmc: {
+      label: 'UNESP Presidente Prudente (FCT)',
+      fn: () => searchUnespPrudenteEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unaerp_rp_epmc: {
+      label: 'UNAERP — Ribeirão Preto',
+      fn: () => searchUnaerpRpEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_assis_epmc: {
+      label: 'UNESP Assis (FCL)',
+      fn: () => searchUnespAssisEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    lauro_souza_lima_epmc: {
+      label: 'Instituto Lauro de Souza Lima (Bauru)',
+      fn: () => searchLauroSouzaLimaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    famema_marilia_epmc: {
+      label: 'FAMEMA — Medicina de Marília',
+      fn: () => searchFamemaMariliaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_dracena_epmc: {
+      label: 'UNESP Dracena (FCAT)',
+      fn: () => searchUnespDracenaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_marilia_epmc: {
+      label: 'UNESP Marília (FFC)',
+      fn: () => searchUnespMariliaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_franca_epmc: {
+      label: 'UNESP Franca (FCHS)',
+      fn: () => searchUnespFrancaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unicep_sao_carlos_epmc: {
+      label: 'UNICEP — São Carlos',
+      fn: () => searchUnicepSaoCarlosEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifai_adamantina_epmc: {
+      label: 'UNIFAI — Adamantina',
+      fn: () => searchUnifaiAdamantinaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fema_assis_epmc: {
+      label: 'FEMA — Assis',
+      fn: () => searchFemaAssisEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fatec_lins_crossref: {
+      label: 'FATEC Lins',
+      fn: () => searchFatecLinsCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fatec_bauru_crossref: {
+      label: 'FATEC Bauru',
+      fn: () => searchFatecBauruCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fatec_marilia_crossref: {
+      label: 'FATEC Marília',
+      fn: () => searchFatecMariliaCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fatec_sertaozinho_crossref: {
+      label: 'FATEC Sertãozinho',
+      fn: () => searchFatecSertaozinhoCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ifsp_araraquara_crossref: {
+      label: 'IFSP — Câmpus Araraquara',
+      fn: () => searchIfspAraraquaraCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ifsp_matao_crossref: {
+      label: 'IFSP — Câmpus Matão',
+      fn: () => searchIfspMataoCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fib_bauru_crossref: {
+      label: 'FIB — Faculdades Integradas de Bauru',
+      fn: () => searchFibBauruCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    moura_lacerda_rp_crossref: {
+      label: 'Moura Lacerda — Ribeirão Preto',
+      fn: () => searchMouraLacerdaRpCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_botucatu_epmc: {
+      label: 'UNESP Botucatu (FMB / FMVZ / FCA / IBB)',
+      fn: () => searchUnespBotucatuEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    usp_fob_bauru_epmc: {
+      label: 'USP FOB — Odontologia de Bauru',
+      fn: () => searchUspFobBauruEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_rio_claro_epmc: {
+      label: 'UNESP Rio Claro (IB / IGCE)',
+      fn: () => searchUnespRioClaroEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    usp_ffclrp_rp_epmc: {
+      label: 'USP FFCLRP — Ribeirão Preto',
+      fn: () => searchUspFfclrpRpEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    usp_fcfrp_rp_epmc: {
+      label: 'USP FCFRP — Farmácia de Ribeirão Preto',
+      fn: () => searchUspFcfrpRpEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    usp_fmrp_rp_epmc: {
+      label: 'USP FMRP — Medicina de Ribeirão Preto',
+      fn: () => searchUspFmrpRpEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    usp_hrac_bauru_epmc: {
+      label: 'USP HRAC — Centrinho de Bauru',
+      fn: () => searchUspHracBauruEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unisagrado_bauru_epmc: {
+      label: 'UNISAGRADO — Bauru (SP)',
+      fn: () => searchUnisagradoBauruEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifio_ourinhos_epmc: {
+      label: 'UNIFIO — Ourinhos (SP)',
+      fn: () => searchUnifioOurinhosEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    usp_ifsc_sao_carlos_epmc: {
+      label: 'USP IFSC — Física de São Carlos',
+      fn: () => searchUspIfscSaoCarlosEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    usp_forp_rp_epmc: {
+      label: 'USP FORP — Odontologia de Ribeirão Preto',
+      fn: () => searchUspForpRpEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    usp_iqsc_sao_carlos_epmc: {
+      label: 'USP IQSC — Química de São Carlos',
+      fn: () => searchUspIqscSaoCarlosEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_rosana_epmc: {
+      label: 'UNESP Rosana (Engenharia e Turismo)',
+      fn: () => searchUnespRosanaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifacef_franca_epmc: {
+      label: 'Uni-FACEF — Franca (SP)',
+      fn: () => searchUnifacefFrancaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fatec_garca_crossref: {
+      label: 'FATEC Garça (SP)',
+      fn: () => searchFatecGarcaCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fatec_adamantina_crossref: {
+      label: 'FATEC Adamantina (SP)',
+      fn: () => searchFatecAdamantinaCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fatec_jahu_crossref: {
+      label: 'FATEC Jahu (SP)',
+      fn: () => searchFatecJahuCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ifsp_sertaozinho_crossref: {
+      label: 'IFSP — Câmpus Sertãozinho',
+      fn: () => searchIfspSertaozinhoCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    faccat_tupa_crossref: {
+      label: 'FACCAT — Faculdades de Tupã (SP)',
+      fn: () => searchFaccatTupaCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    univem_marilia_crossref: {
+      label: 'UNIVEM — Centro Univ. de Marília (SP)',
+      fn: () => searchUnivemMariliaCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifev_votuporanga_epmc: {
+      label: 'UNIFEV — Centro Univ. de Votuporanga (SP)',
+      fn: () => searchUnifevVotuporangaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    santa_casa_jales_epmc: {
+      label: 'Santa Casa de Jales (Noroeste SP)',
+      fn: () => searchSantaCasaJalesEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unimar_marilia_epmc: {
+      label: 'UNIMAR — Universidade de Marília (SP)',
+      fn: () => searchUnimarMariliaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifran_franca_epmc: {
+      label: 'UNIFRAN — Universidade de Franca (SP)',
+      fn: () => searchUnifranFrancaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    barao_maua_rp_epmc: {
+      label: 'Centro Univ. Barão de Mauá (Ribeirão Preto)',
+      fn: () => searchBaraoMauaRpEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hospital_amaral_carvalho_epmc: {
+      label: 'Hospital Amaral Carvalho — Jaú (SP)',
+      fn: () => searchHospitalAmaralCarvalhoEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    santa_casa_araraquara_epmc: {
+      label: 'Santa Casa de Araraquara (SP)',
+      fn: () => searchSantaCasaAraraquaraEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    santa_casa_bauru_epmc: {
+      label: 'Santa Casa de Bauru (SP)',
+      fn: () => searchSantaCasaBauruEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    he_bauru_epmc: {
+      label: 'Hospital Estadual de Bauru (SP)',
+      fn: () => searchHeBauruEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    santa_casa_marilia_epmc: {
+      label: 'Santa Casa de Marília (SP)',
+      fn: () => searchSantaCasaMariliaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    santa_casa_rp_epmc: {
+      label: 'Santa Casa de Ribeirão Preto (SP)',
+      fn: () => searchSantaCasaRpEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hcrp_usp_epmc: {
+      label: 'HC-FMRP-USP — Hospital das Clínicas de Ribeirão Preto',
+      fn: () => searchHcrpUspEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_ourinhos_epmc: {
+      label: 'UNESP — Câmpus de Ourinhos (SP)',
+      fn: () => searchUnespOurinhosEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unip_araraquara_epmc: {
+      label: 'UNIP — Câmpus Araraquara (SP)',
+      fn: () => searchUnipAraraquaraEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fatec_barretos_crossref: {
+      label: 'FATEC Barretos (Noroeste SP)',
+      fn: () => searchFatecBarretosCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fatec_araraquara_crossref: {
+      label: 'FATEC Araraquara (SP)',
+      fn: () => searchFatecAraraquaraCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ifsp_ilha_solteira_crossref: {
+      label: 'IFSP — Câmpus Ilha Solteira (Noroeste SP)',
+      fn: () => searchIfspIlhaSolteiraCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ifsp_epitacio_crossref: {
+      label: 'IFSP — Câmpus Presidente Epitácio (SP)',
+      fn: () => searchIfspEpitacioCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ifsp_botucatu_crossref: {
+      label: 'IFSP — Câmpus Botucatu (SP)',
+      fn: () => searchIfspBotucatuCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_tupa_crossref: {
+      label: 'UNESP — Câmpus de Tupã (FCE / Alta Paulista)',
+      fn: () => searchUnespTupaCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    usp_eerp_rp_epmc: {
+      label: 'USP EERP — Escola de Enfermagem de Ribeirão Preto',
+      fn: () => searchUspEerpRpEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    usp_fearp_rp_epmc: {
+      label: 'USP FEA-RP — Economia e Administração (Ribeirão Preto)',
+      fn: () => searchUspFearpRpEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hemocentro_rp_epmc: {
+      label: 'Hemocentro de Ribeirão Preto (SP)',
+      fn: () => searchHemocentroRpEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    usp_eesc_sao_carlos_epmc: {
+      label: 'USP EESC — Engenharia de São Carlos',
+      fn: () => searchUspEescSaoCarlosEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    embrapa_pec_sudeste_epmc: {
+      label: 'Embrapa Pecuária Sudeste — São Carlos (SP)',
+      fn: () => searchEmbrapaPecSudesteEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    santa_casa_franca_epmc: {
+      label: 'Santa Casa de Franca (SP)',
+      fn: () => searchSantaCasaFrancaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    anhanguera_rp_epmc: {
+      label: 'Anhanguera — Ribeirão Preto (SP)',
+      fn: () => searchAnhangueraRpEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    estacio_rp_epmc: {
+      label: 'Estácio — Ribeirão Preto (SP)',
+      fn: () => searchEstacioRpEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hc_botucatu_epmc: {
+      label: 'HC-FMB-UNESP — Hospital das Clínicas de Botucatu',
+      fn: () => searchHcBotucatuEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hc_marilia_epmc: {
+      label: 'HC-FAMEMA — Hospital das Clínicas de Marília',
+      fn: () => searchHcMariliaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hb_bauru_epmc: {
+      label: 'Hospital de Base de Bauru (SP)',
+      fn: () => searchHbBauruEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    famesp_botucatu_epmc: {
+      label: 'FAMESP — Botucatu (SP)',
+      fn: () => searchFamespBotucatuEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_sorocaba_epmc: {
+      label: 'UNESP — Câmpus de Sorocaba (ICTS)',
+      fn: () => searchUnespSorocabaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_sjc_epmc: {
+      label: 'UNESP — Câmpus de São José dos Campos (ICT)',
+      fn: () => searchUnespSjcEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_registro_epmc: {
+      label: 'UNESP — Câmpus de Registro (SP)',
+      fn: () => searchUnespRegistroEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_itapeva_epmc: {
+      label: 'UNESP — Câmpus de Itapeva (SP)',
+      fn: () => searchUnespItapevaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_guaratingueta_epmc: {
+      label: 'UNESP — Câmpus de Guaratinguetá (FEG)',
+      fn: () => searchUnespGuaratinguetaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifeob_sjbg_epmc: {
+      label: 'UNIFEOB — São João da Boa Vista (SP)',
+      fn: () => searchUnifeobSjbgEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ifsp_piracicaba_crossref: {
+      label: 'IFSP — Câmpus Piracicaba (SP)',
+      fn: () => searchIfspPiracicabaCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ifsp_registro_crossref: {
+      label: 'IFSP — Câmpus Registro (SP)',
+      fn: () => searchIfspRegistroCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ha_barretos_irc_epmc: {
+      label: 'CPOM Barretos — Oncologia Molecular (Noroeste SP)',
+      fn: () => searchHaBarretosIrcEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_feis_epmc: {
+      label: 'UNESP FEIS — Engenharia de Ilha Solteira (Noroeste SP)',
+      fn: () => searchUnespFeisEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_fcav_epmc: {
+      label: 'UNESP FCAV — Agrárias e Veterinária (Jaboticabal)',
+      fn: () => searchUnespFcavEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_fcl_araraquara_epmc: {
+      label: 'UNESP FCLAr — Ciências e Letras (Araraquara)',
+      fn: () => searchUnespFclAraraquaraEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_bauru_fc_epmc: {
+      label: 'UNESP FC — Faculdade de Ciências de Bauru',
+      fn: () => searchUnespBauruFcEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_fmvz_botucatu_epmc: {
+      label: 'UNESP FMVZ — Veterinária e Zootecnia (Botucatu)',
+      fn: () => searchUnespFmvzBotucatuEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_ibb_botucatu_epmc: {
+      label: 'UNESP IBB — Instituto de Biociências (Botucatu)',
+      fn: () => searchUnespIbbBotucatuEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_fca_botucatu_epmc: {
+      label: 'UNESP FCA — Ciências Agronômicas (Botucatu)',
+      fn: () => searchUnespFcaBotucatuEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_fct_epmc: {
+      label: 'UNESP FCT — Ciência e Tecnologia (Presidente Prudente)',
+      fn: () => searchUnespFctEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fatec_botucatu_epmc: {
+      label: 'FATEC Botucatu (SP)',
+      fn: () => searchFatecBotucatuEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    usp_esalq_piracicaba_epmc: {
+      label: 'USP ESALQ — Agricultura Luiz de Queiroz (Piracicaba)',
+      fn: () => searchUspEsalqPiracicabaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    usp_cena_piracicaba_epmc: {
+      label: 'USP CENA — Energia Nuclear na Agricultura (Piracicaba)',
+      fn: () => searchUspCenaPiracicabaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fop_unicamp_epmc: {
+      label: 'UNICAMP FOP — Odontologia de Piracicaba',
+      fn: () => searchFopUnicampEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    puccamp_epmc: {
+      label: 'PUC-Campinas — Pontifícia Univ. Católica de Campinas',
+      fn: () => searchPuccampEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unimep_piracicaba_epmc: {
+      label: 'UNIMEP — Universidade Metodista de Piracicaba',
+      fn: () => searchUnimepPiracicabaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    slmandic_campinas_epmc: {
+      label: 'São Leopoldo Mandic — Campinas (SP)',
+      fn: () => searchSlmandicCampinasEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ital_campinas_epmc: {
+      label: 'ITAL — Instituto de Tecnologia de Alimentos (Campinas)',
+      fn: () => searchItalCampinasEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    embrapa_meio_amb_epmc: {
+      label: 'Embrapa Meio Ambiente — Jaguariúna (SP)',
+      fn: () => searchEmbrapaMeioAmbEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    usf_oasisbr: {
+      label: 'USF — Universidade São Francisco (SP)',
+      fn: () => searchUsfOasisbr({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unisantos_oasisbr: {
+      label: 'UNISANTOS — Univ. Católica de Santos (SP)',
+      fn: () => searchUnisantosOasisbr({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_fcfar_epmc: {
+      label: 'UNESP FCFAr — Farmácia de Araraquara',
+      fn: () => searchUnespFcfarEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_foar_epmc: {
+      label: 'UNESP FOAr — Odontologia de Araraquara',
+      fn: () => searchUnespFoarEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_iq_araraquara_epmc: {
+      label: 'UNESP IQ — Química de Araraquara',
+      fn: () => searchUnespIqAraraquaraEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_araraquara_bio_epmc: {
+      label: 'UNESP Araraquara — Bioquímica e Biotecnologia',
+      fn: () => searchUnespAraraquaraBioEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_fmb_botucatu_epmc: {
+      label: 'UNESP FMB — Faculdade de Medicina de Botucatu',
+      fn: () => searchUnespFmbBotucatuEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_feb_bauru_epmc: {
+      label: 'UNESP FEB — Engenharia de Bauru',
+      fn: () => searchUnespFebBauruEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_fcl_assis_epmc: {
+      label: 'UNESP FCL — Ciências e Letras de Assis',
+      fn: () => searchUnespFclAssisEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_ib_rc_epmc: {
+      label: 'UNESP IB — Instituto de Biociências de Rio Claro',
+      fn: () => searchUnespIbRcEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_igce_rc_epmc: {
+      label: 'UNESP IGCE — Geociências e Exatas (Rio Claro)',
+      fn: () => searchUnespIgceRcEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    famerp_epmc: {
+      label: 'FAMERP — Medicina de SJRP (Europe PMC)',
+      fn: () => searchFamerpEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    faceres_epmc: {
+      label: 'FACERES — Medicina de SJRP (Europe PMC)',
+      fn: () => searchFaceresEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unirp_epmc: {
+      label: 'UNIRP — Centro Univ. de Rio Preto (Europe PMC)',
+      fn: () => searchUnirpEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifeb_epmc: {
+      label: 'UNIFEB — Barretos (Europe PMC)',
+      fn: () => searchUnifebEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    uniara_epmc: {
+      label: 'UNIARA — Araraquara (Europe PMC)',
+      fn: () => searchUniaraEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifafibe_beb_epmc: {
+      label: 'UNIFAFIBE — Bebedouro (Europe PMC)',
+      fn: () => searchUnifafibeBebEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    centro_onco_rp_epmc: {
+      label: 'InORP / Oncologia Ribeirão Preto (SP)',
+      fn: () => searchCentroOncoRpEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    cnpem_campinas_epmc: {
+      label: 'CNPEM — Energia e Materiais (Campinas)',
+      fn: () => searchCnpemCampinasEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    iac_campinas_epmc: {
+      label: 'IAC — Instituto Agronômico de Campinas',
+      fn: () => searchIacCampinasEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fmj_jundiai_epmc: {
+      label: 'FMJ — Faculdade de Medicina de Jundiaí',
+      fn: () => searchFmjJundiaiEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ifsp_campinas_epmc: {
+      label: 'IFSP — Câmpus Campinas (Europe PMC)',
+      fn: () => searchIfspCampinasEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 

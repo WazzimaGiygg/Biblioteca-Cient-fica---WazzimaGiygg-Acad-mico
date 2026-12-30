@@ -23198,7 +23198,7 @@ async function startServer() {
         const q = String(req.body?.queryText || '').trim().slice(0, 120) || defaultQuery;
         const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
         const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
-        const fullQ = `(${q}) AND ${filterExpr}`;
+        const fullQ = `(${q}) AND (${filterExpr})`;
         const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(fullQ)}&format=json&pageSize=${perPage}&page=${page}`;
         const upstream = await fetch(url, {
           signal: AbortSignal.timeout(15000),
@@ -24401,6 +24401,864 @@ async function startServer() {
   app.post('/api/repos/epmc_news', makeEpmcSubsetHandler('PUB_TYPE:"News"', 'epmc_news', 'Europe PMC — Notícias Científicas', 'vaccine', 'Notícia Científica'));
   app.post('/api/repos/epmc_lecture', makeEpmcSubsetHandler('PUB_TYPE:"Lecture"', 'epmc_lect', 'Europe PMC — Aulas & Palestras', 'biology', 'Palestra'));
   app.post('/api/repos/epmc_intro_journal', makeEpmcSubsetHandler('PUB_TYPE:"Introductory Journal Article"', 'epmc_intro', 'Europe PMC — Artigos Introdutórios', 'cancer', 'Artigo Introdutório'));
+
+  // =========================================================================
+  // PESQUISA AVANÇADA EM DICIONÁRIOS (sem fontes da Wikimedia Foundation)
+  // =========================================================================
+  const dictRateMap = new Map<string, { count: number; resetAt: number }>();
+  const VALID_DICT_LANGS = new Set(['pt', 'en', 'es', 'fr', 'de', 'it']);
+  const VALID_DICT_MODES = new Set([
+    'definition',
+    'synonyms',
+    'antonyms',
+    'rhymes',
+    'sounds_like',
+    'spelled_like',
+    'related',
+    'near',
+    'academic',
+  ]);
+  const VALID_DICT_SOURCES = new Set([
+    'dicionario_aberto',
+    'free_dictionary',
+    'datamuse',
+    'mesh_glossary',
+  ]);
+
+  const sanitizeDictText = (raw: unknown, maxLen = 1200): string =>
+    stripEmailsW69(decodeHtmlEntities(String(raw || '').replace(/<[^>]+>/g, ' ')))
+      .replace(/_([^_]{1,80})_/g, '$1')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, maxLen);
+
+  const normalizeDictMatchText = (raw: string): string =>
+    raw
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+
+  function parseDicionarioAbertoXml(xml: string, fallbackWord: string): {
+    word: string;
+    partOfSpeech: string;
+    definitions: string[];
+    etymology?: string;
+  } {
+    const orthMatch = /<orth[^>]*>([\s\S]*?)<\/orth>/i.exec(xml);
+    const word = sanitizeDictText(orthMatch?.[1] || fallbackWord, 80) || fallbackWord;
+    const gramMatch = /<gramGrp[^>]*>([\s\S]*?)<\/gramGrp>/i.exec(xml);
+    const partOfSpeech = sanitizeDictText(gramMatch?.[1] || '', 60);
+    const defMatches = Array.from(xml.matchAll(/<def[^>]*>([\s\S]*?)<\/def>/gi));
+    const definitions = defMatches
+      .map((m) => sanitizeDictText(m[1], 600))
+      .filter(Boolean)
+      .slice(0, 12);
+    const etymMatch = /<etym[^>]*>([\s\S]*?)<\/etym>/i.exec(xml);
+    const etymology = etymMatch ? sanitizeDictText(etymMatch[1], 400) : undefined;
+    return { word, partOfSpeech, definitions, etymology };
+  }
+
+  function matchPosFilter(posList: string[], posFilter: string): boolean {
+    if (!posFilter || posFilter === 'all') return true;
+    const joined = posList.join(' ').toLowerCase();
+    if (!joined) return posFilter === 'other';
+    if (posFilter === 'noun') return /\b(n|noun|substantivo|s\.|f\.|m\.)/.test(joined) || /^(f|m)\.?$/i.test(joined.trim());
+    if (posFilter === 'verb') return /\b(v|verb|verbo)\b/.test(joined);
+    if (posFilter === 'adjective') return /\b(adj|adjective|adjetivo)\b/.test(joined);
+    if (posFilter === 'adverb') return /\b(adv|adverb|advérbio|adverbio)\b/.test(joined);
+    return !/\b(n|v|adj|adv|noun|verb|adjective|adverb)\b/.test(joined);
+  }
+
+  app.post('/api/dictionary/search', async (req: Request, res: Response) => {
+    const startedAt = Date.now();
+    const clientIp = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown')
+      .split(',')[0]
+      .trim();
+    const now = Date.now();
+    const bucket = dictRateMap.get(clientIp);
+    if (!bucket || now >= bucket.resetAt) {
+      dictRateMap.set(clientIp, { count: 1, resetAt: now + 60_000 });
+    } else if (bucket.count >= 60) {
+      res.status(429).json({ error: 'Muitas consultas de dicionário em sequência. Aguarde alguns segundos.' });
+      return;
+    } else {
+      bucket.count += 1;
+    }
+    if (dictRateMap.size > 2000) {
+      for (const [ip, b] of dictRateMap.entries()) {
+        if (now >= b.resetAt) dictRateMap.delete(ip);
+      }
+    }
+
+    const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body)
+      ? (req.body as Record<string, unknown>)
+      : null;
+    const rawQuery = typeof body?.query === 'string' ? body.query.trim().slice(0, 80) : '';
+    if (!rawQuery) {
+      res.status(400).json({ error: 'Informe uma palavra, termo ou padrão para pesquisar nos dicionários.' });
+      return;
+    }
+
+    const lang = typeof body?.lang === 'string' && VALID_DICT_LANGS.has(body.lang)
+      ? body.lang
+      : 'pt';
+    const mode = typeof body?.mode === 'string' && VALID_DICT_MODES.has(body.mode)
+      ? body.mode
+      : 'definition';
+    const rawSources = Array.isArray(body?.sources) ? body.sources : [];
+    const activeSources = new Set<string>(
+      rawSources.length > 0
+        ? rawSources.filter((s): s is string => typeof s === 'string' && VALID_DICT_SOURCES.has(s))
+        : Array.from(VALID_DICT_SOURCES),
+    );
+    if (activeSources.size === 0) {
+      for (const s of VALID_DICT_SOURCES) activeSources.add(s);
+    }
+    const posFilter = typeof body?.posFilter === 'string' ? body.posFilter.trim().toLowerCase() : 'all';
+    const startsWith = typeof body?.startsWith === 'string' ? body.startsWith.trim().slice(0, 24) : '';
+    const endsWith = typeof body?.endsWith === 'string' ? body.endsWith.trim().slice(0, 24) : '';
+    const rawMaxSyl = Number(body?.maxSyllables);
+    const maxSyllables =
+      Number.isInteger(rawMaxSyl) && rawMaxSyl >= 1 && rawMaxSyl <= 20 ? rawMaxSyl : undefined;
+    const rawLimit = Number(body?.limit);
+    const limit = Number.isInteger(rawLimit) && rawLimit >= 5 && rawLimit <= 50 ? rawLimit : 24;
+
+    const entries: Array<Record<string, unknown>> = [];
+    const lexicalMatches: Array<Record<string, unknown>> = [];
+    const academicTerms: Array<Record<string, unknown>> = [];
+    const sourcesQueried: string[] = [];
+    const warnings: string[] = [];
+
+    const tasks: Promise<void>[] = [];
+
+    // 1. Dicionário Aberto (Português) — totalmente independente da Wikimedia
+    if (activeSources.has('dicionario_aberto') && lang === 'pt') {
+      sourcesQueried.push('dicionario_aberto');
+      tasks.push(
+        (async () => {
+          try {
+            const cleanWord = rawQuery.replace(/[*?]/g, '').trim().toLowerCase();
+            if (!cleanWord) return;
+
+            const loadWordXml = async (target: string): Promise<Array<{ word?: string; xml?: string }>> => {
+              const r = await fetch(
+                `https://api.dicionario-aberto.net/word/${encodeURIComponent(target)}`,
+                {
+                  signal: AbortSignal.timeout(8000),
+                  headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/2.0' },
+                },
+              );
+              if (!r.ok) return [];
+              const d = await r.json();
+              return Array.isArray(d) ? d : [];
+            };
+
+            if (mode === 'definition' || mode === 'synonyms' || mode === 'antonyms') {
+              let rows = await loadWordXml(cleanWord);
+              let nearWords: string[] = [];
+
+              // Smart accent resolution (ex: "ciencia" -> "ciência")
+              if (rows.length === 0) {
+                const nearResp = await fetch(
+                  `https://api.dicionario-aberto.net/near/${encodeURIComponent(cleanWord)}`,
+                  {
+                    signal: AbortSignal.timeout(7000),
+                    headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/2.0' },
+                  },
+                );
+                if (nearResp.ok) {
+                  const nearData = await nearResp.json();
+                  if (Array.isArray(nearData)) {
+                    nearWords = nearData
+                      .map((w) => sanitizeDictText(w, 60))
+                      .filter(Boolean)
+                      .slice(0, 14);
+                    if (nearWords.length > 0) {
+                      rows = await loadWordXml(nearWords[0]);
+                    }
+                  }
+                }
+              } else {
+                try {
+                  const nearResp = await fetch(
+                    `https://api.dicionario-aberto.net/near/${encodeURIComponent(cleanWord)}`,
+                    {
+                      signal: AbortSignal.timeout(5000),
+                      headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/2.0' },
+                    },
+                  );
+                  if (nearResp.ok) {
+                    const nearData = await nearResp.json();
+                    if (Array.isArray(nearData)) {
+                      nearWords = nearData
+                        .map((w) => sanitizeDictText(w, 60))
+                        .filter((w) => w && w.toLowerCase() !== cleanWord)
+                        .slice(0, 12);
+                    }
+                  }
+                } catch {
+                  // optional related list
+                }
+              }
+
+              rows.slice(0, 3).forEach((row, idx) => {
+                if (!row?.xml) return;
+                const parsed = parseDicionarioAbertoXml(String(row.xml), String(row.word || cleanWord));
+                if (parsed.definitions.length === 0) return;
+                entries.push({
+                  id: `da-${cleanWord}-${idx}`,
+                  word: parsed.word,
+                  language: 'pt',
+                  sourceId: 'dicionario_aberto',
+                  sourceName: 'Dicionário Aberto (PT)',
+                  etymology: parsed.etymology,
+                  meanings: [
+                    {
+                      partOfSpeech: parsed.partOfSpeech,
+                      definitions: parsed.definitions.map((text) => ({ text })),
+                    },
+                  ],
+                  relatedWords: nearWords,
+                  sourceUrl: `https://dicionario-aberto.net/search/${encodeURIComponent(parsed.word)}`,
+                });
+              });
+            } else {
+              // near / spelled_like / related prefix lookup in Portuguese
+              const prefixTerm = (startsWith || cleanWord).replace(/[*?]+$/g, '').trim().slice(0, 24);
+              const endpoint =
+                mode === 'spelled_like' || startsWith
+                  ? `https://api.dicionario-aberto.net/prefix/${encodeURIComponent(prefixTerm)}`
+                  : `https://api.dicionario-aberto.net/near/${encodeURIComponent(cleanWord)}`;
+              const r = await fetch(endpoint, {
+                signal: AbortSignal.timeout(8000),
+                headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/2.0' },
+              });
+              if (r.ok) {
+                const data = await r.json();
+                if (Array.isArray(data)) {
+                  for (const item of data.slice(0, limit)) {
+                    const w = typeof item === 'string'
+                      ? sanitizeDictText(item, 60)
+                      : sanitizeDictText(item?.word, 60);
+                    if (!w) continue;
+                    const preview = typeof item === 'object' && item?.preview
+                      ? sanitizeDictText(item.preview, 240)
+                      : '';
+                    lexicalMatches.push({
+                      word: w,
+                      definitions: preview ? [preview] : undefined,
+                      sourceId: 'dicionario_aberto',
+                      sourceName: 'Dicionário Aberto (PT)',
+                    });
+                  }
+                }
+              }
+            }
+          } catch {
+            warnings.push('Dicionário Aberto (PT) temporariamente indisponível.');
+          }
+        })(),
+      );
+    }
+
+    // 2. Free Dictionary API (principalmente EN; outros idiomas se disponíveis)
+    if (
+      activeSources.has('free_dictionary') &&
+      (mode === 'definition' || mode === 'synonyms' || mode === 'antonyms') &&
+      !rawQuery.includes('*') &&
+      !rawQuery.includes('?')
+    ) {
+      if (lang === 'en' || lang === 'fr' || lang === 'de' || lang === 'it' || lang === 'es') {
+        sourcesQueried.push('free_dictionary');
+        tasks.push(
+          (async () => {
+            try {
+              const r = await fetch(
+                `https://api.dictionaryapi.dev/api/v2/entries/${encodeURIComponent(lang)}/${encodeURIComponent(rawQuery.toLowerCase())}`,
+                {
+                  signal: AbortSignal.timeout(8000),
+                  headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/2.0' },
+                },
+              );
+              if (!r.ok) return;
+              const data = await r.json();
+              if (!Array.isArray(data)) return;
+              data.slice(0, 3).forEach((item: any, idx: number) => {
+                const phonetics = Array.isArray(item?.phonetics) ? item.phonetics : [];
+                const rawAudio = phonetics.find((p: any) => typeof p?.audio === 'string' && p.audio.startsWith('https://'))?.audio;
+                const safeAudio =
+                  typeof rawAudio === 'string' && rawAudio.startsWith('https://') && !isWikimediaUrl(rawAudio)
+                    ? rawAudio
+                    : undefined;
+                const meanings = (Array.isArray(item?.meanings) ? item.meanings : [])
+                  .filter((m: any) => matchPosFilter([String(m?.partOfSpeech || '')], posFilter))
+                  .map((m: any) => ({
+                    partOfSpeech: sanitizeDictText(m?.partOfSpeech, 40),
+                    definitions: (Array.isArray(m?.definitions) ? m.definitions : [])
+                      .slice(0, 8)
+                      .map((d: any) => ({
+                        text: sanitizeDictText(d?.definition, 600),
+                        example: d?.example ? sanitizeDictText(d.example, 300) : undefined,
+                        synonyms: Array.isArray(d?.synonyms)
+                          ? d.synonyms.map((s: any) => sanitizeDictText(s, 60)).filter(Boolean).slice(0, 8)
+                          : undefined,
+                        antonyms: Array.isArray(d?.antonyms)
+                          ? d.antonyms.map((s: any) => sanitizeDictText(s, 60)).filter(Boolean).slice(0, 8)
+                          : undefined,
+                      }))
+                      .filter((d: any) => Boolean(d.text)),
+                    synonyms: Array.isArray(m?.synonyms)
+                      ? m.synonyms.map((s: any) => sanitizeDictText(s, 60)).filter(Boolean).slice(0, 14)
+                      : undefined,
+                    antonyms: Array.isArray(m?.antonyms)
+                      ? m.antonyms.map((s: any) => sanitizeDictText(s, 60)).filter(Boolean).slice(0, 14)
+                      : undefined,
+                  }))
+                  .filter((m: any) => m.definitions.length > 0 || (m.synonyms?.length || 0) > 0 || (m.antonyms?.length || 0) > 0);
+                if (meanings.length === 0) return;
+                entries.push({
+                  id: `fd-${lang}-${rawQuery}-${idx}`,
+                  word: sanitizeDictText(item?.word || rawQuery, 80),
+                  language: lang,
+                  sourceId: 'free_dictionary',
+                  sourceName: 'Free Dictionary API',
+                  phonetic: sanitizeDictText(
+                    item?.phonetic || phonetics.find((p: any) => p?.text)?.text || '',
+                    60,
+                  ) || undefined,
+                  audioUrl: safeAudio,
+                  meanings,
+                });
+              });
+            } catch {
+              warnings.push('Free Dictionary API temporariamente indisponível.');
+            }
+          })(),
+        );
+      }
+    }
+
+    // 3. Datamuse Lexical Engine (EN / ES) — sinônimos, antônimos, rimas, fonética, curingas
+    if (activeSources.has('datamuse') && (lang === 'en' || lang === 'es')) {
+      sourcesQueried.push('datamuse');
+      tasks.push(
+        (async () => {
+          try {
+            const url = new URL('https://api.datamuse.com/words');
+            if (lang === 'es') url.searchParams.set('v', 'es');
+            const paramMap: Record<string, string> = {
+              definition: 'ml',
+              synonyms: 'rel_syn',
+              antonyms: 'rel_ant',
+              rhymes: 'rel_rhy',
+              sounds_like: 'sl',
+              spelled_like: 'sp',
+              related: 'rel_trg',
+              near: 'sp',
+              academic: 'ml',
+            };
+            const param = paramMap[mode] || 'ml';
+            url.searchParams.set(param, rawQuery);
+            if (mode !== 'spelled_like' && (startsWith || endsWith)) {
+              url.searchParams.set('sp', `${startsWith}*${endsWith}`);
+            }
+            url.searchParams.set('md', 'dps');
+            url.searchParams.set('max', String(Math.min(50, limit + 12)));
+            const r = await fetch(url.toString(), {
+              signal: AbortSignal.timeout(8000),
+              headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/2.0' },
+            });
+            if (!r.ok) return;
+            const rows = await r.json();
+            if (!Array.isArray(rows)) return;
+            for (const row of rows) {
+              const word = sanitizeDictText(row?.word, 80);
+              if (!word) continue;
+              const tags = Array.isArray(row?.tags) ? row.tags.map((t: any) => String(t)) : [];
+              const posTags = tags.filter((t) => ['n', 'v', 'adj', 'adv', 'u'].includes(t));
+              const numSyllables = typeof row?.numSyllables === 'number' ? row.numSyllables : undefined;
+              if (maxSyllables && numSyllables && numSyllables > maxSyllables) continue;
+              if (!matchPosFilter(posTags, posFilter)) continue;
+              const defs = Array.isArray(row?.defs)
+                ? row.defs.slice(0, 3).map((d: any) => sanitizeDictText(String(d).replace(/^[a-z]+\t/i, ''), 280)).filter(Boolean)
+                : undefined;
+              lexicalMatches.push({
+                word,
+                score: typeof row?.score === 'number' ? row.score : undefined,
+                numSyllables,
+                partOfSpeech: posTags.length > 0 ? posTags : undefined,
+                definitions: defs && defs.length > 0 ? defs : undefined,
+                sourceId: 'datamuse',
+                sourceName: lang === 'es' ? 'Datamuse Lexical (ES)' : 'Datamuse Lexical (EN)',
+              });
+            }
+          } catch {
+            warnings.push('Datamuse Lexical temporariamente indisponível.');
+          }
+        })(),
+      );
+    }
+
+    // 4. MeSH / NLM Controlled Biomedical Glossary
+    if (activeSources.has('mesh_glossary') && (mode === 'academic' || mode === 'definition' || mode === 'related')) {
+      sourcesQueried.push('mesh_glossary');
+      tasks.push(
+        (async () => {
+          try {
+            const cleanMesh = rawQuery.replace(/[*?]/g, '').trim();
+            if (!cleanMesh) return;
+            const r = await fetch(
+              `https://id.nlm.nih.gov/mesh/lookup/descriptor?label=${encodeURIComponent(cleanMesh)}&match=contains&limit=${Math.min(12, limit)}`,
+              {
+                signal: AbortSignal.timeout(8000),
+                headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/2.0' },
+              },
+            );
+            if (!r.ok) return;
+            const rows = await r.json();
+            if (!Array.isArray(rows)) return;
+            for (const row of rows) {
+              const label = sanitizeDictText(row?.label, 120);
+              const resourceUrl = typeof row?.resource === 'string' ? row.resource.trim() : '';
+              if (!label || !/^https?:\/\//i.test(resourceUrl) || isWikimediaUrl(resourceUrl)) continue;
+              academicTerms.push({
+                id: resourceUrl,
+                label,
+                sourceId: 'mesh_glossary',
+                sourceName: 'MeSH / NLM',
+                resourceUrl,
+                summary: 'Descritor controlado de terminologia biomédica e ciências da saúde (National Library of Medicine).',
+              });
+            }
+          } catch {
+            warnings.push('Glossário MeSH/NLM temporariamente indisponível.');
+          }
+        })(),
+      );
+    }
+
+    await Promise.all(tasks);
+
+    // Apply unified post-filters on lexicalMatches (prefix / suffix / limit)
+    const normStart = normalizeDictMatchText(startsWith);
+    const normEnd = normalizeDictMatchText(endsWith);
+    const seenLex = new Set<string>();
+    const filteredLexical = lexicalMatches
+      .filter((m) => {
+        const w = String(m.word || '');
+        const normW = normalizeDictMatchText(w);
+        if (normStart && !normW.startsWith(normStart)) return false;
+        if (normEnd && !normW.endsWith(normEnd)) return false;
+        const key = `${m.sourceId}:${normW}`;
+        if (seenLex.has(key)) return false;
+        seenLex.add(key);
+        return true;
+      })
+      .slice(0, limit);
+
+    res.json({
+      query: rawQuery,
+      lang,
+      mode,
+      entries,
+      lexicalMatches: filteredLexical,
+      academicTerms: academicTerms.slice(0, 12),
+      sourcesQueried,
+      warnings,
+      tookMs: Date.now() - startedAt,
+    });
+  });
+
+  // =========================================================================
+  // WAVE 83: +20 Repositórios de Universidades & Institutos de São Paulo (SP)
+  // =========================================================================
+  const makeOasisbrInstitutionHandler = (
+    institutionCode: string,
+    routeId: string,
+    label: string,
+    defaultQuery: string,
+    kw: string,
+  ) => async (req: Request, res: Response) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 120) || defaultQuery;
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+      const url = new URL('https://oasisbr.ibict.br/vufind/api/v1/search');
+      url.searchParams.set('lookfor', q);
+      url.searchParams.append('filter[]', `institution:"${institutionCode}"`);
+      url.searchParams.set('limit', String(perPage));
+      url.searchParams.set('page', String(page));
+      const upstream = await fetch(url.toString(), {
+        signal: AbortSignal.timeout(16000),
+        headers: { Accept: 'application/json', 'User-Agent': 'WazzimaGiyggAcademico/2.0' },
+      });
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `${label} retornou HTTP ${upstream.status}` });
+        return;
+      }
+      const data: any = await upstream.json();
+      const records: any[] = Array.isArray(data?.records) ? data.records : [];
+      const items = records.map((rec, idx) => {
+        const recId = String(rec?.id || `${routeId}_${idx}`);
+        const rawPrimary = rec?.authors?.primary && typeof rec.authors.primary === 'object'
+          ? Object.keys(rec.authors.primary)
+          : [];
+        const rawSecondary = rec?.authors?.secondary && typeof rec.authors.secondary === 'object'
+          ? Object.keys(rec.authors.secondary)
+          : [];
+        const authors = [...rawPrimary, ...rawSecondary]
+          .map((a) => stripEmailsW69(String(a)).trim())
+          .filter(Boolean)
+          .slice(0, 8);
+        const urlsList: any[] = Array.isArray(rec?.urls) ? rec.urls : [];
+        const candidateUrl = urlsList
+          .map((u) => String(u?.url || '').trim())
+          .find((u) => /^https?:\/\//i.test(u) && !isWikimediaUrl(u) && !/archive\.org/i.test(u));
+        const landingUrl = candidateUrl || `https://oasisbr.ibict.br/vufind/Record/${encodeURIComponent(recId)}`;
+        const pubDate = Array.isArray(rec?.publicationDates) && rec.publicationDates[0]
+          ? String(rec.publicationDates[0]).slice(0, 10)
+          : '';
+        const formats = Array.isArray(rec?.formats) ? rec.formats.map((f: any) => String(f)).filter(Boolean) : [];
+        const subjects = Array.isArray(rec?.subjects)
+          ? rec.subjects.flat().map((s: any) => stripEmailsW69(String(s)).trim()).filter(Boolean).slice(0, 5)
+          : [];
+        const rawSummary = Array.isArray(rec?.summary) && rec.summary[0]
+          ? stripEmailsW69(String(rec.summary[0]).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 800)
+          : '';
+        return {
+          id: `${routeId}_${recId.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48)}`,
+          title: stripEmailsW69(String(rec?.title || label)).slice(0, 260),
+          summary: rawSummary || [label, formats.join(', '), subjects.slice(0, 3).join('; ')].filter(Boolean).join(' · '),
+          authors: authors.length ? authors : [label],
+          published: pubDate,
+          landingUrl,
+          keywords: ['São Paulo', kw, ...formats.slice(0, 2), ...subjects.slice(0, 2)].filter(Boolean).slice(0, 6),
+          journal: label,
+        };
+      });
+      res.json({ totalCount: Number(data?.resultCount || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: `Falha ao consultar ${label}.` });
+    }
+  };
+
+  const makeCrossrefAffiliationHandler = (
+    affiliation: string,
+    routeId: string,
+    label: string,
+    defaultQuery: string,
+    kw: string,
+  ) => async (req: Request, res: Response) => {
+    try {
+      const q = String(req.body?.queryText || '').trim().slice(0, 120) || defaultQuery;
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+      const offset = (page - 1) * perPage;
+      const url = new URL('https://api.crossref.org/works');
+      url.searchParams.set('query.affiliation', affiliation);
+      if (q) url.searchParams.set('query.bibliographic', q);
+      url.searchParams.set('rows', String(perPage));
+      url.searchParams.set('offset', String(offset));
+      const upstream = await fetch(url.toString(), {
+        signal: AbortSignal.timeout(15000),
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'WazzimaGiyggAcademico/2.0 (https://cientifico.wazzimagiygg.com)',
+        },
+      });
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `${label} retornou HTTP ${upstream.status}` });
+        return;
+      }
+      const data: any = await upstream.json();
+      const docs: any[] = Array.isArray(data?.message?.items) ? data.message.items : [];
+      const items = docs.map((d, idx) => {
+        const doi = stripEmailsW69(String(d?.DOI || '')).trim();
+        const title = Array.isArray(d?.title) && d.title[0]
+          ? stripEmailsW69(String(d.title[0]).replace(/<[^>]+>/g, ' ').trim())
+          : label;
+        const authors = (Array.isArray(d?.author) ? d.author : [])
+          .map((a: any) => stripEmailsW69([a?.given, a?.family].filter(Boolean).join(' ')).trim())
+          .filter(Boolean)
+          .slice(0, 8);
+        const rawAbs = typeof d?.abstract === 'string'
+          ? stripEmailsW69(d.abstract.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 800)
+          : '';
+        const dateParts = d?.published?.['date-parts']?.[0] || d?.issued?.['date-parts']?.[0] || d?.created?.['date-parts']?.[0];
+        const published = Array.isArray(dateParts) && dateParts[0]
+          ? [dateParts[0], String(dateParts[1] || '01').padStart(2, '0'), String(dateParts[2] || '01').padStart(2, '0')].join('-')
+          : '';
+        const venue = Array.isArray(d?.['container-title']) && d['container-title'][0]
+          ? stripEmailsW69(String(d['container-title'][0]))
+          : label;
+        const rawUrl = typeof d?.URL === 'string' ? d.URL.trim() : '';
+        const landingUrl = doi
+          ? `https://doi.org/${encodeURIComponent(doi)}`
+          : rawUrl && /^https?:\/\//i.test(rawUrl) && !isWikimediaUrl(rawUrl)
+            ? rawUrl
+            : 'https://search.crossref.org/';
+        return {
+          id: `${routeId}_${(doi || String(idx)).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48)}`,
+          title,
+          summary: rawAbs || [label, venue, doi ? `DOI: ${doi}` : ''].filter(Boolean).join(' · '),
+          authors: authors.length ? authors : [label],
+          published,
+          doi: doi || undefined,
+          landingUrl,
+          keywords: ['São Paulo', kw, d?.type ? String(d.type) : ''].filter(Boolean).slice(0, 6),
+          journal: venue,
+        };
+      });
+      res.json({ totalCount: Number(data?.message?.['total-results'] || items.length), items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: `Falha ao consultar ${label}.` });
+    }
+  };
+
+  // 1. FGV São Paulo (EAESP / Direito SP / EESP) — via OASISBR/IBICT (repositorio.fgv.br ativa desafio anti-bot Anubis)
+  app.post('/api/repos/fgv_sp_dspace', makeOasisbrInstitutionHandler('FGV', 'fgv_sp_dspace', 'FGV Repositório Digital (SP)', 'economia', 'FGV'));
+
+  // 2–12. Universidades & Institutos de São Paulo via OASISBR / IBICT
+  app.post('/api/repos/usp_oasisbr', makeOasisbrInstitutionHandler('USP', 'usp_oasisbr', 'USP — Universidade de São Paulo', 'ciência', 'USP'));
+  app.post('/api/repos/unicamp_oasisbr', makeOasisbrInstitutionHandler('UNICAMP', 'unicamp_oasisbr', 'Unicamp — Univ. Estadual de Campinas', 'ciência', 'Unicamp'));
+  app.post('/api/repos/unesp_oasisbr', makeOasisbrInstitutionHandler('UNESP', 'unesp_oasisbr', 'UNESP — Produção & Teses (SP)', 'educação', 'UNESP'));
+  app.post('/api/repos/pucsp_oasisbr', makeOasisbrInstitutionHandler('PUC_SP', 'pucsp_oasisbr', 'PUC-SP — Pontifícia Univ. Católica de SP', 'direito', 'PUC-SP'));
+  app.post('/api/repos/ufscar_oasisbr', makeOasisbrInstitutionHandler('UFSCAR', 'ufscar_oasisbr', 'UFSCar — Produção Científica (SP)', 'educação', 'UFSCar'));
+  app.post('/api/repos/ipen_sp_oasisbr', makeOasisbrInstitutionHandler('IPEN', 'ipen_sp_oasisbr', 'IPEN/USP — Energia e Tecnologia Nuclear', 'energia', 'IPEN-USP'));
+  app.post('/api/repos/ifsp_oasisbr', makeOasisbrInstitutionHandler('IFSP', 'ifsp_oasisbr', 'IFSP — Instituto Federal de São Paulo', 'educação', 'IFSP'));
+  app.post('/api/repos/unoeste_sp_oasisbr', makeOasisbrInstitutionHandler('UNOESTE', 'unoeste_sp_oasisbr', 'UNOESTE — Univ. do Oeste Paulista', 'saúde', 'UNOESTE'));
+  app.post('/api/repos/unitau_sp_oasisbr', makeOasisbrInstitutionHandler('UNITAU', 'unitau_sp_oasisbr', 'UNITAU — Universidade de Taubaté', 'educação', 'UNITAU'));
+  app.post('/api/repos/famerp_sp_oasisbr', makeOasisbrInstitutionHandler('FAMERP', 'famerp_sp_oasisbr', 'FAMERP — Fac. de Medicina de SJRP', 'medicina', 'FAMERP'));
+  app.post('/api/repos/uniso_sp_oasisbr', makeOasisbrInstitutionHandler('UNISO', 'uniso_sp_oasisbr', 'UNISO — Universidade de Sorocaba', 'educação', 'UNISO'));
+
+  // 13–16. Universidades & Institutos de Saúde/Ciência de SP via Europe PMC
+  app.post('/api/repos/unifesp_epmc', makeEpmcSubsetHandler('AFF:"Universidade Federal de Sao Paulo"', 'unifesp_epmc', 'UNIFESP — Univ. Federal de São Paulo', 'health', 'UNIFESP'));
+  app.post('/api/repos/ufabc_epmc', makeEpmcSubsetHandler('AFF:"Universidade Federal do ABC"', 'ufabc_epmc', 'UFABC — Univ. Federal do ABC', 'physics', 'UFABC'));
+  app.post('/api/repos/butantan_epmc', makeEpmcSubsetHandler('AFF:"Instituto Butantan"', 'butantan_epmc', 'Instituto Butantan (SP)', 'vaccine', 'Instituto Butantan'));
+  app.post('/api/repos/einstein_sp_epmc', makeEpmcSubsetHandler('AFF:"Albert Einstein" AND AFF:"Sao Paulo"', 'einstein_sp_epmc', 'Hospital Israelita Albert Einstein (SP)', 'clinical', 'Einstein SP'));
+
+  // 17–20. Instituições Tecnológicas, Aeroespaciais e de Negócios de SP via Crossref
+  app.post('/api/repos/ita_sp_crossref', makeCrossrefAffiliationHandler('Instituto Tecnológico de Aeronáutica', 'ita_sp_crossref', 'ITA — Inst. Tecnológico de Aeronáutica', 'aerospace', 'ITA'));
+  app.post('/api/repos/inpe_sp_crossref', makeCrossrefAffiliationHandler('Instituto Nacional de Pesquisas Espaciais', 'inpe_sp_crossref', 'INPE — Inst. Nac. de Pesquisas Espaciais', 'climate', 'INPE'));
+  app.post('/api/repos/insper_sp_crossref', makeCrossrefAffiliationHandler('Insper Instituto de Ensino e Pesquisa', 'insper_sp_crossref', 'Insper — Ensino e Pesquisa (SP)', 'economics', 'Insper'));
+  app.post('/api/repos/unip_sp_crossref', makeCrossrefAffiliationHandler('Universidade Paulista', 'unip_sp_crossref', 'UNIP — Universidade Paulista', 'health', 'UNIP'));
+
+  // ── WAVE 84: Universidades e Instituições do Noroeste de São Paulo ────────
+  // 1–3. OASISBR/IBICT (coleções institucionais diretas)
+  app.post('/api/repos/unifafibe_nwsp_oasisbr', makeOasisbrInstitutionHandler('UNIFAFIBE', 'unifafibe_nwsp_oasisbr', 'UNIFAFIBE — Centro Univ. de Bebedouro', 'educação', 'UNIFAFIBE'));
+  app.post('/api/repos/faceres_nwsp_oasisbr', makeOasisbrInstitutionHandler('FACERES', 'faceres_nwsp_oasisbr', 'FACERES — Fac. de Medicina de SJRP', 'medicina', 'FACERES'));
+  app.post('/api/repos/fatec_nwsp_oasisbr', makeOasisbrInstitutionHandler('FATEC', 'fatec_nwsp_oasisbr', 'FATEC / CPS — Fac. de Tecnologia de SP (Noroeste)', 'tecnologia', 'FATEC'));
+
+  // 4–9. Europe PMC (polos biomédicos e científicos de alta precisão no Noroeste SP)
+  app.post('/api/repos/hospital_amor_barretos_epmc', makeEpmcSubsetHandler('AFF:"Barretos Cancer Hospital"', 'hospital_amor_barretos_epmc', 'Hospital de Amor / Fund. Pio XII (Barretos)', 'cancer', 'Hospital de Amor'));
+  app.post('/api/repos/unesp_ibilce_epmc', makeEpmcSubsetHandler('AFF:"IBILCE" OR (AFF:"Sao Jose do Rio Preto" AND AFF:"UNESP")', 'unesp_ibilce_epmc', 'UNESP IBILCE — São José do Rio Preto', 'biology', 'UNESP IBILCE'));
+  app.post('/api/repos/unesp_ilha_solteira_epmc', makeEpmcSubsetHandler('AFF:"Ilha Solteira" AND AFF:"UNESP"', 'unesp_ilha_solteira_epmc', 'UNESP FEIS — Ilha Solteira', 'engineering', 'UNESP Ilha Solteira'));
+  app.post('/api/repos/facisb_barretos_epmc', makeEpmcSubsetHandler('AFF:"FACISB" OR (AFF:"Barretos" AND AFF:"Ciencias da Saude")', 'facisb_barretos_epmc', 'FACISB — Ciências da Saúde de Barretos', 'health', 'FACISB'));
+  app.post('/api/repos/unifipa_catanduva_epmc', makeEpmcSubsetHandler('AFF:"UNIFIPA" OR AFF:"Padre Albino" OR AFF:"FAMECA"', 'unifipa_catanduva_epmc', 'UNIFIPA / FAMECA — Padre Albino (Catanduva)', 'medicine', 'UNIFIPA'));
+  app.post('/api/repos/unilago_sjrp_epmc', makeEpmcSubsetHandler('AFF:"UNILAGO" OR AFF:"Uniao das Faculdades dos Grandes Lagos"', 'unilago_sjrp_epmc', 'UNILAGO — Grandes Lagos (SJRP)', 'health', 'UNILAGO'));
+
+  // 10–18. Crossref (afiliações verificadas de universidades e polos do Noroeste SP)
+  app.post('/api/repos/unesp_aracatuba_crossref', makeCrossrefAffiliationHandler('Araçatuba Estadual Paulista', 'unesp_aracatuba_crossref', 'UNESP Araçatuba (FOA / FMVA)', 'odontologia', 'UNESP Araçatuba'));
+  app.post('/api/repos/unirp_sjrp_crossref', makeCrossrefAffiliationHandler('UNIRP', 'unirp_sjrp_crossref', 'UNIRP — Centro Univ. de Rio Preto (SJRP)', '', 'UNIRP'));
+  app.post('/api/repos/unifeb_barretos_crossref', makeCrossrefAffiliationHandler('UNIFEB', 'unifeb_barretos_crossref', 'UNIFEB — Fund. Educacional de Barretos', '', 'UNIFEB'));
+  app.post('/api/repos/unisalesiano_aracatuba_crossref', makeCrossrefAffiliationHandler('UniSALESIANO', 'unisalesiano_aracatuba_crossref', 'UniSALESIANO — Araçatuba e Região', '', 'UniSALESIANO'));
+  app.post('/api/repos/unitoledo_aracatuba_crossref', makeCrossrefAffiliationHandler('Toledo Araçatuba', 'unitoledo_aracatuba_crossref', 'UniToledo — Araçatuba', '', 'UniToledo'));
+  app.post('/api/repos/univ_brasil_fernandopolis_crossref', makeCrossrefAffiliationHandler('Fernandópolis', 'univ_brasil_fernandopolis_crossref', 'Universidade Brasil — Campus Fernandópolis', '', 'Fernandópolis'));
+  app.post('/api/repos/unijales_nwsp_crossref', makeCrossrefAffiliationHandler('Jales', 'unijales_nwsp_crossref', 'Polo Acadêmico de Jales (UNIJALES / Pio XII)', '', 'Jales'));
+  app.post('/api/repos/catanduva_nwsp_crossref', makeCrossrefAffiliationHandler('Catanduva', 'catanduva_nwsp_crossref', 'Polo Acadêmico de Catanduva (FATEC / IMES)', '', 'Catanduva'));
+  app.post('/api/repos/birigui_nwsp_crossref', makeCrossrefAffiliationHandler('Birigui', 'birigui_nwsp_crossref', 'Polo Acadêmico de Birigui (IFSP / FATEB)', '', 'Birigui'));
+
+  // ── WAVE 85: Mais Universidades, Campi & Institutos do Noroeste SP ────────
+  // 1. OASISBR/IBICT
+  app.post('/api/repos/uniara_nwsp_oasisbr', makeOasisbrInstitutionHandler('UNIARA', 'uniara_nwsp_oasisbr', 'UNIARA — Universidade de Araraquara', 'saúde', 'UNIARA'));
+
+  // 2–8. Europe PMC (polos universitários, hospitalares e científicos do Noroeste SP)
+  app.post('/api/repos/unesp_jaboticabal_epmc', makeEpmcSubsetHandler('AFF:"Jaboticabal" AND AFF:"UNESP"', 'unesp_jaboticabal_epmc', 'UNESP FCAV — Jaboticabal (Agrárias e Vet.)', 'animal', 'UNESP Jaboticabal'));
+  app.post('/api/repos/funfarme_hb_sjrp_epmc', makeEpmcSubsetHandler('AFF:"FUNFARME" OR (AFF:"Hospital de Base" AND AFF:"Sao Jose do Rio Preto")', 'funfarme_hb_sjrp_epmc', 'Hospital de Base / FUNFARME (SJRP)', 'clinical', 'FUNFARME'));
+  app.post('/api/repos/santa_casa_sjrp_epmc', makeEpmcSubsetHandler('AFF:"Santa Casa" AND AFF:"Rio Preto"', 'santa_casa_sjrp_epmc', 'Santa Casa de São José do Rio Preto', 'clinical', 'Santa Casa SJRP'));
+  app.post('/api/repos/santa_casa_barretos_epmc', makeEpmcSubsetHandler('AFF:"Santa Casa" AND AFF:"Barretos"', 'santa_casa_barretos_epmc', 'Santa Casa de Barretos (Noroeste SP)', 'health', 'Santa Casa Barretos'));
+  app.post('/api/repos/adolfo_lutz_sjrp_epmc', makeEpmcSubsetHandler('AFF:"Adolfo Lutz" AND AFF:"Rio Preto"', 'adolfo_lutz_sjrp_epmc', 'Instituto Adolfo Lutz — SJRP', 'virus', 'Adolfo Lutz SJRP'));
+  app.post('/api/repos/apta_nwsp_epmc', makeEpmcSubsetHandler('AFF:"APTA" AND (AFF:"Votuporanga" OR AFF:"Aracatuba" OR AFF:"Colina" OR AFF:"Pindorama")', 'apta_nwsp_epmc', 'APTA — Polo Regional Noroeste Paulista', 'soil', 'APTA Noroeste'));
+  app.post('/api/repos/unorp_sjrp_epmc', makeEpmcSubsetHandler('AFF:"UNORP"', 'unorp_sjrp_epmc', 'UNORP — Norte Paulista (SJRP)', 'health', 'UNORP'));
+
+  // 9–16. Crossref (instituições e campi com afiliação verificada no Noroeste SP)
+  app.post('/api/repos/unifunec_sfs_crossref', makeCrossrefAffiliationHandler('Unifunec', 'unifunec_sfs_crossref', 'UNIFUNEC — Santa Fé do Sul', '', 'UNIFUNEC'));
+  app.post('/api/repos/funepe_penapolis_crossref', makeCrossrefAffiliationHandler('Penápolis', 'funepe_penapolis_crossref', 'FUNEPE — Penápolis (Noroeste SP)', '', 'FUNEPE'));
+  app.post('/api/repos/andradina_fea_crossref', makeCrossrefAffiliationHandler('Andradina', 'andradina_fea_crossref', 'Polo Acadêmico de Andradina (FEA / UNESP)', '', 'Andradina'));
+  app.post('/api/repos/taquaritinga_fatec_crossref', makeCrossrefAffiliationHandler('Taquaritinga', 'taquaritinga_fatec_crossref', 'FATEC / ITQ — Taquaritinga', '', 'Taquaritinga'));
+  app.post('/api/repos/ifsp_barretos_crossref', makeCrossrefAffiliationHandler('IFSP Barretos', 'ifsp_barretos_crossref', 'IFSP — Câmpus Barretos', '', 'IFSP Barretos'));
+  app.post('/api/repos/ifsp_votuporanga_crossref', makeCrossrefAffiliationHandler('IFSP Votuporanga', 'ifsp_votuporanga_crossref', 'IFSP — Câmpus Votuporanga', '', 'IFSP Votuporanga'));
+  app.post('/api/repos/fatec_aracatuba_crossref', makeCrossrefAffiliationHandler('Fatec Araçatuba', 'fatec_aracatuba_crossref', 'FATEC Araçatuba (Noroeste SP)', '', 'FATEC Araçatuba'));
+  app.post('/api/repos/fatec_jales_crossref', makeCrossrefAffiliationHandler('Fatec Jales', 'fatec_jales_crossref', 'FATEC Jales (Noroeste SP)', '', 'FATEC Jales'));
+
+  // ── WAVE 86: Mais Faculdades, Campi FATEC/IFSP, Hospitais & Polos APTA (Noroeste SP) ──
+  // 1–5. Europe PMC
+  app.post('/api/repos/fatec_rio_preto_epmc', makeEpmcSubsetHandler('AFF:"FATEC" AND AFF:"Rio Preto"', 'fatec_rio_preto_epmc', 'FATEC São José do Rio Preto', 'technology', 'FATEC SJRP'));
+  app.post('/api/repos/santa_casa_votuporanga_epmc', makeEpmcSubsetHandler('AFF:"Santa Casa" AND AFF:"Votuporanga"', 'santa_casa_votuporanga_epmc', 'Santa Casa de Votuporanga (Noroeste SP)', 'health', 'Santa Casa Votuporanga'));
+  app.post('/api/repos/santa_casa_catanduva_epmc', makeEpmcSubsetHandler('AFF:"Santa Casa" AND AFF:"Catanduva"', 'santa_casa_catanduva_epmc', 'Santa Casa de Catanduva (Noroeste SP)', 'clinical', 'Santa Casa Catanduva'));
+  app.post('/api/repos/beneficencia_port_sjrp_epmc', makeEpmcSubsetHandler('AFF:"Beneficencia Portuguesa" AND AFF:"Rio Preto"', 'beneficencia_port_sjrp_epmc', 'Beneficência Portuguesa de SJRP', 'clinical', 'Beneficência SJRP'));
+  app.post('/api/repos/unesp_araraquara_epmc', makeEpmcSubsetHandler('AFF:"Araraquara" AND AFF:"UNESP"', 'unesp_araraquara_epmc', 'UNESP Araraquara (FOAr / FCF / IQ / FCLAr)', 'health', 'UNESP Araraquara'));
+
+  // 6–16. Crossref
+  app.post('/api/repos/imes_catanduva_crossref', makeCrossrefAffiliationHandler('IMES Catanduva', 'imes_catanduva_crossref', 'IMES Catanduva (Noroeste SP)', '', 'IMES Catanduva'));
+  app.post('/api/repos/fatec_catanduva_crossref', makeCrossrefAffiliationHandler('Fatec Catanduva', 'fatec_catanduva_crossref', 'FATEC Catanduva (Noroeste SP)', '', 'FATEC Catanduva'));
+  app.post('/api/repos/fatec_bebedouro_crossref', makeCrossrefAffiliationHandler('Fatec Bebedouro', 'fatec_bebedouro_crossref', 'FATEC Bebedouro (Noroeste SP)', '', 'FATEC Bebedouro'));
+  app.post('/api/repos/fatec_jaboticabal_crossref', makeCrossrefAffiliationHandler('Fatec Jaboticabal', 'fatec_jaboticabal_crossref', 'FATEC Jaboticabal (SP)', '', 'FATEC Jaboticabal'));
+  app.post('/api/repos/fatec_matao_crossref', makeCrossrefAffiliationHandler('Fatec Matão', 'fatec_matao_crossref', 'FATEC Matão (SP)', '', 'FATEC Matão'));
+  app.post('/api/repos/ifsp_catanduva_crossref', makeCrossrefAffiliationHandler('IFSP Catanduva', 'ifsp_catanduva_crossref', 'IFSP — Câmpus Catanduva', '', 'IFSP Catanduva'));
+  app.post('/api/repos/ifsp_birigui_crossref', makeCrossrefAffiliationHandler('IFSP Birigui', 'ifsp_birigui_crossref', 'IFSP — Câmpus Birigui', '', 'IFSP Birigui'));
+  app.post('/api/repos/apta_colina_crossref', makeCrossrefAffiliationHandler('Colina APTA', 'apta_colina_crossref', 'APTA Colina — Polo Regional (Noroeste SP)', '', 'APTA Colina'));
+  app.post('/api/repos/apta_pindorama_crossref', makeCrossrefAffiliationHandler('Pindorama APTA', 'apta_pindorama_crossref', 'APTA Pindorama — Polo Regional (Noroeste SP)', '', 'APTA Pindorama'));
+  app.post('/api/repos/fafram_ituverava_crossref', makeCrossrefAffiliationHandler('FAFRAM', 'fafram_ituverava_crossref', 'FAFRAM — Fac. Dr. Francisco Maeda (Ituverava)', '', 'FAFRAM'));
+  app.post('/api/repos/bebedouro_polo_crossref', makeCrossrefAffiliationHandler('Bebedouro', 'bebedouro_polo_crossref', 'Polo Acadêmico de Bebedouro (IMESB / FATEC)', '', 'Bebedouro'));
+
+  // ── WAVE 87: Mais Universidades, Campi UNESP/FATEC/IFSP & Polos do Interior/Noroeste SP ──
+  // 1–12. Europe PMC
+  app.post('/api/repos/unesp_bauru_epmc', makeEpmcSubsetHandler('AFF:"Bauru" AND AFF:"UNESP"', 'unesp_bauru_epmc', 'UNESP Bauru (FEB / FC / FAAC)', 'health', 'UNESP Bauru'));
+  app.post('/api/repos/unesp_prudente_epmc', makeEpmcSubsetHandler('AFF:"Presidente Prudente" AND AFF:"UNESP"', 'unesp_prudente_epmc', 'UNESP Presidente Prudente (FCT)', 'health', 'UNESP Prudente'));
+  app.post('/api/repos/unaerp_rp_epmc', makeEpmcSubsetHandler('AFF:"UNAERP"', 'unaerp_rp_epmc', 'UNAERP — Universidade de Ribeirão Preto', 'clinical', 'UNAERP'));
+  app.post('/api/repos/unesp_assis_epmc', makeEpmcSubsetHandler('AFF:"Assis" AND AFF:"UNESP"', 'unesp_assis_epmc', 'UNESP Assis (FCL)', 'biology', 'UNESP Assis'));
+  app.post('/api/repos/lauro_souza_lima_epmc', makeEpmcSubsetHandler('AFF:"Lauro de Souza Lima"', 'lauro_souza_lima_epmc', 'Instituto Lauro de Souza Lima (Bauru)', 'dermatology', 'Lauro de Souza Lima'));
+  app.post('/api/repos/famema_marilia_epmc', makeEpmcSubsetHandler('AFF:"FAMEMA" OR AFF:"Faculdade de Medicina de Marilia"', 'famema_marilia_epmc', 'FAMEMA — Fac. de Medicina de Marília', 'clinical', 'FAMEMA'));
+  app.post('/api/repos/unesp_dracena_epmc', makeEpmcSubsetHandler('AFF:"Dracena" AND AFF:"UNESP"', 'unesp_dracena_epmc', 'UNESP Dracena (FCAT)', 'animal', 'UNESP Dracena'));
+  app.post('/api/repos/unesp_marilia_epmc', makeEpmcSubsetHandler('AFF:"Marilia" AND AFF:"UNESP"', 'unesp_marilia_epmc', 'UNESP Marília (FFC)', 'health', 'UNESP Marília'));
+  app.post('/api/repos/unesp_franca_epmc', makeEpmcSubsetHandler('AFF:"Franca" AND AFF:"UNESP"', 'unesp_franca_epmc', 'UNESP Franca (FCHS)', 'health', 'UNESP Franca'));
+  app.post('/api/repos/unicep_sao_carlos_epmc', makeEpmcSubsetHandler('AFF:"UNICEP"', 'unicep_sao_carlos_epmc', 'UNICEP — Centro Univ. Central Paulista (São Carlos)', 'health', 'UNICEP'));
+  app.post('/api/repos/unifai_adamantina_epmc', makeEpmcSubsetHandler('AFF:"UNIFAI" AND AFF:"Adamantina"', 'unifai_adamantina_epmc', 'UNIFAI — Centro Univ. de Adamantina', 'health', 'UNIFAI'));
+  app.post('/api/repos/fema_assis_epmc', makeEpmcSubsetHandler('AFF:"FEMA" AND AFF:"Assis"', 'fema_assis_epmc', 'FEMA — Fund. Educacional do Município de Assis', 'health', 'FEMA Assis'));
+
+  // 13–20. Crossref
+  app.post('/api/repos/fatec_lins_crossref', makeCrossrefAffiliationHandler('Fatec Lins', 'fatec_lins_crossref', 'FATEC Lins (SP)', '', 'FATEC Lins'));
+  app.post('/api/repos/fatec_bauru_crossref', makeCrossrefAffiliationHandler('Fatec Bauru', 'fatec_bauru_crossref', 'FATEC Bauru (SP)', '', 'FATEC Bauru'));
+  app.post('/api/repos/fatec_marilia_crossref', makeCrossrefAffiliationHandler('Fatec Marília', 'fatec_marilia_crossref', 'FATEC Marília (SP)', '', 'FATEC Marília'));
+  app.post('/api/repos/fatec_sertaozinho_crossref', makeCrossrefAffiliationHandler('Fatec Sertãozinho', 'fatec_sertaozinho_crossref', 'FATEC Sertãozinho (SP)', '', 'FATEC Sertãozinho'));
+  app.post('/api/repos/ifsp_araraquara_crossref', makeCrossrefAffiliationHandler('IFSP Araraquara', 'ifsp_araraquara_crossref', 'IFSP — Câmpus Araraquara', '', 'IFSP Araraquara'));
+  app.post('/api/repos/ifsp_matao_crossref', makeCrossrefAffiliationHandler('IFSP Matão', 'ifsp_matao_crossref', 'IFSP — Câmpus Matão', '', 'IFSP Matão'));
+  app.post('/api/repos/fib_bauru_crossref', makeCrossrefAffiliationHandler('FIB-Bauru', 'fib_bauru_crossref', 'FIB — Faculdades Integradas de Bauru', '', 'FIB Bauru'));
+  app.post('/api/repos/moura_lacerda_rp_crossref', makeCrossrefAffiliationHandler('Moura Lacerda', 'moura_lacerda_rp_crossref', 'Centro Univ. Moura Lacerda (Ribeirão Preto)', '', 'Moura Lacerda'));
+
+  // ── WAVE 88: Campi USP Interior, UNESP, FATECs, IFSP & Universidades do Interior/Noroeste SP ──
+  // 1–14. Europe PMC
+  app.post('/api/repos/unesp_botucatu_epmc', makeEpmcSubsetHandler('AFF:"Botucatu" AND AFF:"UNESP"', 'unesp_botucatu_epmc', 'UNESP Botucatu (FMB / FMVZ / FCA / IBB)', 'health', 'UNESP Botucatu'));
+  app.post('/api/repos/usp_fob_bauru_epmc', makeEpmcSubsetHandler('AFF:"FOB-USP" OR AFF:"Bauru School of Dentistry"', 'usp_fob_bauru_epmc', 'USP FOB — Odontologia de Bauru', 'dental', 'USP FOB Bauru'));
+  app.post('/api/repos/unesp_rio_claro_epmc', makeEpmcSubsetHandler('AFF:"Rio Claro" AND AFF:"UNESP"', 'unesp_rio_claro_epmc', 'UNESP Rio Claro (IB / IGCE)', 'biology', 'UNESP Rio Claro'));
+  app.post('/api/repos/usp_ffclrp_rp_epmc', makeEpmcSubsetHandler('AFF:"FFCLRP"', 'usp_ffclrp_rp_epmc', 'USP FFCLRP — Ribeirão Preto', 'biology', 'USP FFCLRP'));
+  app.post('/api/repos/usp_fcfrp_rp_epmc', makeEpmcSubsetHandler('AFF:"FCFRP"', 'usp_fcfrp_rp_epmc', 'USP FCFRP — Farmácia de Ribeirão Preto', 'drug', 'USP FCFRP'));
+  app.post('/api/repos/usp_fmrp_rp_epmc', makeEpmcSubsetHandler('AFF:"FMRP" AND AFF:"Ribeirao Preto"', 'usp_fmrp_rp_epmc', 'USP FMRP — Medicina de Ribeirão Preto', 'clinical', 'USP FMRP'));
+  app.post('/api/repos/usp_hrac_bauru_epmc', makeEpmcSubsetHandler('AFF:"HRAC" AND AFF:"Bauru"', 'usp_hrac_bauru_epmc', 'USP HRAC — Centrinho de Bauru', 'cleft', 'USP HRAC Bauru'));
+  app.post('/api/repos/unisagrado_bauru_epmc', makeEpmcSubsetHandler('AFF:"UNISAGRADO" OR (AFF:"Sagrado Coracao" AND AFF:"Bauru")', 'unisagrado_bauru_epmc', 'UNISAGRADO — Bauru (SP)', 'health', 'UNISAGRADO'));
+  app.post('/api/repos/unifio_ourinhos_epmc', makeEpmcSubsetHandler('AFF:"UNIFIO" OR (AFF:"Ourinhos" AND AFF:"Faculdades Integradas")', 'unifio_ourinhos_epmc', 'UNIFIO — Ourinhos (SP)', 'health', 'UNIFIO'));
+  app.post('/api/repos/usp_ifsc_sao_carlos_epmc', makeEpmcSubsetHandler('AFF:"IFSC" AND AFF:"Sao Carlos"', 'usp_ifsc_sao_carlos_epmc', 'USP IFSC — Física de São Carlos', 'laser', 'USP IFSC'));
+  app.post('/api/repos/usp_forp_rp_epmc', makeEpmcSubsetHandler('AFF:"FORP" AND AFF:"Ribeirao Preto"', 'usp_forp_rp_epmc', 'USP FORP — Odontologia de Ribeirão Preto', 'dental', 'USP FORP'));
+  app.post('/api/repos/usp_iqsc_sao_carlos_epmc', makeEpmcSubsetHandler('AFF:"IQSC" AND AFF:"Sao Carlos"', 'usp_iqsc_sao_carlos_epmc', 'USP IQSC — Química de São Carlos', 'chemistry', 'USP IQSC'));
+  app.post('/api/repos/unesp_rosana_epmc', makeEpmcSubsetHandler('AFF:"Rosana" AND AFF:"UNESP"', 'unesp_rosana_epmc', 'UNESP Rosana (Engenharia e Turismo)', 'energy', 'UNESP Rosana'));
+  app.post('/api/repos/unifacef_franca_epmc', makeEpmcSubsetHandler('AFF:"Uni-FACEF"', 'unifacef_franca_epmc', 'Uni-FACEF — Franca (SP)', 'health', 'Uni-FACEF'));
+
+  // 15–20. Crossref
+  app.post('/api/repos/fatec_garca_crossref', makeCrossrefAffiliationHandler('Fatec Garça', 'fatec_garca_crossref', 'FATEC Garça (SP)', '', 'FATEC Garça'));
+  app.post('/api/repos/fatec_adamantina_crossref', makeCrossrefAffiliationHandler('Fatec Adamantina', 'fatec_adamantina_crossref', 'FATEC Adamantina (SP)', '', 'FATEC Adamantina'));
+  app.post('/api/repos/fatec_jahu_crossref', makeCrossrefAffiliationHandler('Fatec Jahu', 'fatec_jahu_crossref', 'FATEC Jahu (SP)', '', 'FATEC Jahu'));
+  app.post('/api/repos/ifsp_sertaozinho_crossref', makeCrossrefAffiliationHandler('IFSP Sertãozinho', 'ifsp_sertaozinho_crossref', 'IFSP — Câmpus Sertãozinho', '', 'IFSP Sertãozinho'));
+  app.post('/api/repos/faccat_tupa_crossref', makeCrossrefAffiliationHandler('FACCAT Tupã', 'faccat_tupa_crossref', 'FACCAT — Faculdades de Tupã (SP)', '', 'FACCAT Tupã'));
+  app.post('/api/repos/univem_marilia_crossref', makeCrossrefAffiliationHandler('UNIVEM', 'univem_marilia_crossref', 'UNIVEM — Centro Univ. de Marília (SP)', '', 'UNIVEM'));
+
+  // ── WAVE 89: UNIFEV, UNIMAR, UNIFRAN, Santas Casas, Hospitais, FATECs, IFSP & UNESP (Noroeste/Interior SP) ──
+  // 1–14. Europe PMC
+  app.post('/api/repos/unifev_votuporanga_epmc', makeEpmcSubsetHandler('AFF:"UNIFEV" OR (AFF:"Votuporanga" AND AFF:"Centro Universitario")', 'unifev_votuporanga_epmc', 'UNIFEV — Centro Univ. de Votuporanga (SP)', 'brazil', 'UNIFEV Votuporanga'));
+  app.post('/api/repos/santa_casa_jales_epmc', makeEpmcSubsetHandler('AFF:"Santa Casa" AND AFF:"Jales"', 'santa_casa_jales_epmc', 'Santa Casa de Jales (Noroeste SP)', 'patient', 'Santa Casa Jales'));
+  app.post('/api/repos/unimar_marilia_epmc', makeEpmcSubsetHandler('AFF:"UNIMAR" AND AFF:"Marilia"', 'unimar_marilia_epmc', 'UNIMAR — Universidade de Marília (SP)', 'health', 'UNIMAR Marília'));
+  app.post('/api/repos/unifran_franca_epmc', makeEpmcSubsetHandler('AFF:"UNIFRAN" OR (AFF:"Franca" AND AFF:"Universidade de Franca")', 'unifran_franca_epmc', 'UNIFRAN — Universidade de Franca (SP)', 'health', 'UNIFRAN Franca'));
+  app.post('/api/repos/barao_maua_rp_epmc', makeEpmcSubsetHandler('AFF:"Barao de Maua" AND AFF:"Ribeirao Preto"', 'barao_maua_rp_epmc', 'Centro Univ. Barão de Mauá (Ribeirão Preto)', 'brazil', 'Barão de Mauá'));
+  app.post('/api/repos/hospital_amaral_carvalho_epmc', makeEpmcSubsetHandler('AFF:"Amaral Carvalho" AND AFF:"Jau"', 'hospital_amaral_carvalho_epmc', 'Hospital Amaral Carvalho — Jaú (SP)', 'cancer', 'Amaral Carvalho'));
+  app.post('/api/repos/santa_casa_araraquara_epmc', makeEpmcSubsetHandler('AFF:"Santa Casa" AND AFF:"Araraquara"', 'santa_casa_araraquara_epmc', 'Santa Casa de Araraquara (SP)', 'patient', 'Santa Casa Araraquara'));
+  app.post('/api/repos/santa_casa_bauru_epmc', makeEpmcSubsetHandler('AFF:"Santa Casa" AND AFF:"Bauru"', 'santa_casa_bauru_epmc', 'Santa Casa de Bauru (SP)', 'patient', 'Santa Casa Bauru'));
+  app.post('/api/repos/he_bauru_epmc', makeEpmcSubsetHandler('AFF:"Hospital Estadual" AND AFF:"Bauru"', 'he_bauru_epmc', 'Hospital Estadual de Bauru (SP)', 'patient', 'Hospital Estadual Bauru'));
+  app.post('/api/repos/santa_casa_marilia_epmc', makeEpmcSubsetHandler('AFF:"Santa Casa" AND AFF:"Marilia"', 'santa_casa_marilia_epmc', 'Santa Casa de Marília (SP)', 'patient', 'Santa Casa Marília'));
+  app.post('/api/repos/santa_casa_rp_epmc', makeEpmcSubsetHandler('AFF:"Santa Casa" AND AFF:"Ribeirao Preto"', 'santa_casa_rp_epmc', 'Santa Casa de Ribeirão Preto (SP)', 'patient', 'Santa Casa RP'));
+  app.post('/api/repos/hcrp_usp_epmc', makeEpmcSubsetHandler('AFF:"HCFMRP" OR (AFF:"Hospital das Clinicas" AND AFF:"Ribeirao Preto")', 'hcrp_usp_epmc', 'HC-FMRP-USP — Hospital das Clínicas de Ribeirão Preto', 'clinical', 'HCFMRP USP'));
+  app.post('/api/repos/unesp_ourinhos_epmc', makeEpmcSubsetHandler('AFF:"Ourinhos" AND AFF:"UNESP"', 'unesp_ourinhos_epmc', 'UNESP — Câmpus de Ourinhos (SP)', 'health', 'UNESP Ourinhos'));
+  app.post('/api/repos/unip_araraquara_epmc', makeEpmcSubsetHandler('AFF:"UNIP" AND AFF:"Araraquara"', 'unip_araraquara_epmc', 'UNIP — Câmpus Araraquara (SP)', 'dental', 'UNIP Araraquara'));
+
+  // 15–20. Crossref
+  app.post('/api/repos/fatec_barretos_crossref', makeCrossrefAffiliationHandler('Fatec Barretos', 'fatec_barretos_crossref', 'FATEC Barretos (Noroeste SP)', '', 'FATEC Barretos'));
+  app.post('/api/repos/fatec_araraquara_crossref', makeCrossrefAffiliationHandler('Fatec Araraquara', 'fatec_araraquara_crossref', 'FATEC Araraquara (SP)', '', 'FATEC Araraquara'));
+  app.post('/api/repos/ifsp_ilha_solteira_crossref', makeCrossrefAffiliationHandler('IFSP Ilha Solteira', 'ifsp_ilha_solteira_crossref', 'IFSP — Câmpus Ilha Solteira (Noroeste SP)', '', 'IFSP Ilha Solteira'));
+  app.post('/api/repos/ifsp_epitacio_crossref', makeCrossrefAffiliationHandler('IFSP Presidente Epitácio', 'ifsp_epitacio_crossref', 'IFSP — Câmpus Presidente Epitácio (SP)', '', 'IFSP Epitácio'));
+  app.post('/api/repos/ifsp_botucatu_crossref', makeCrossrefAffiliationHandler('IFSP Botucatu', 'ifsp_botucatu_crossref', 'IFSP — Câmpus Botucatu (SP)', '', 'IFSP Botucatu'));
+  app.post('/api/repos/unesp_tupa_crossref', makeCrossrefAffiliationHandler('UNESP Tupã', 'unesp_tupa_crossref', 'UNESP — Câmpus de Tupã (FCE / Alta Paulista)', '', 'UNESP Tupã'));
+
+  // ── WAVE 90: USP Interior, UNESP, Hospitais, Embrapa, Santas Casas, IFSP & Faculdades (Interior/Entorno Noroeste SP) ──
+  // 1–18. Europe PMC
+  app.post('/api/repos/usp_eerp_rp_epmc', makeEpmcSubsetHandler('AFF:"EERP" AND AFF:"Ribeirao Preto"', 'usp_eerp_rp_epmc', 'USP EERP — Escola de Enfermagem de Ribeirão Preto', 'health', 'USP EERP'));
+  app.post('/api/repos/usp_fearp_rp_epmc', makeEpmcSubsetHandler('AFF:"FEA-RP" OR (AFF:"FEARP" AND AFF:"Ribeirao Preto")', 'usp_fearp_rp_epmc', 'USP FEA-RP — Economia e Administração (Ribeirão Preto)', 'brazil', 'USP FEA-RP'));
+  app.post('/api/repos/hemocentro_rp_epmc', makeEpmcSubsetHandler('AFF:"Hemocentro" AND AFF:"Ribeirao Preto"', 'hemocentro_rp_epmc', 'Hemocentro de Ribeirão Preto (SP)', 'cell', 'Hemocentro RP'));
+  app.post('/api/repos/usp_eesc_sao_carlos_epmc', makeEpmcSubsetHandler('AFF:"EESC" AND AFF:"Sao Carlos"', 'usp_eesc_sao_carlos_epmc', 'USP EESC — Engenharia de São Carlos', 'brazil', 'USP EESC'));
+  app.post('/api/repos/embrapa_pec_sudeste_epmc', makeEpmcSubsetHandler('AFF:"Embrapa Pecuaria Sudeste"', 'embrapa_pec_sudeste_epmc', 'Embrapa Pecuária Sudeste — São Carlos (SP)', 'cattle', 'Embrapa Pecuária Sudeste'));
+  app.post('/api/repos/santa_casa_franca_epmc', makeEpmcSubsetHandler('AFF:"Santa Casa" AND AFF:"Franca"', 'santa_casa_franca_epmc', 'Santa Casa de Franca (SP)', 'patient', 'Santa Casa Franca'));
+  app.post('/api/repos/anhanguera_rp_epmc', makeEpmcSubsetHandler('AFF:"Anhanguera" AND AFF:"Ribeirao Preto"', 'anhanguera_rp_epmc', 'Anhanguera — Ribeirão Preto (SP)', 'brazil', 'Anhanguera RP'));
+  app.post('/api/repos/estacio_rp_epmc', makeEpmcSubsetHandler('AFF:"Estacio" AND AFF:"Ribeirao Preto"', 'estacio_rp_epmc', 'Estácio — Ribeirão Preto (SP)', 'patient', 'Estácio RP'));
+  app.post('/api/repos/hc_botucatu_epmc', makeEpmcSubsetHandler('AFF:"Hospital das Clinicas" AND AFF:"Botucatu"', 'hc_botucatu_epmc', 'HC-FMB-UNESP — Hospital das Clínicas de Botucatu', 'clinical', 'HC Botucatu'));
+  app.post('/api/repos/hc_marilia_epmc', makeEpmcSubsetHandler('AFF:"Hospital das Clinicas" AND AFF:"Marilia"', 'hc_marilia_epmc', 'HC-FAMEMA — Hospital das Clínicas de Marília', 'clinical', 'HC Marília'));
+  app.post('/api/repos/hb_bauru_epmc', makeEpmcSubsetHandler('AFF:"Hospital de Base" AND AFF:"Bauru"', 'hb_bauru_epmc', 'Hospital de Base de Bauru (SP)', 'brazil', 'Hospital de Base Bauru'));
+  app.post('/api/repos/famesp_botucatu_epmc', makeEpmcSubsetHandler('AFF:"FAMESP" AND AFF:"Botucatu"', 'famesp_botucatu_epmc', 'FAMESP — Botucatu (SP)', 'brazil', 'FAMESP Botucatu'));
+  app.post('/api/repos/unesp_sorocaba_epmc', makeEpmcSubsetHandler('AFF:"Sorocaba" AND AFF:"UNESP"', 'unesp_sorocaba_epmc', 'UNESP — Câmpus de Sorocaba (ICTS)', 'health', 'UNESP Sorocaba'));
+  app.post('/api/repos/unesp_sjc_epmc', makeEpmcSubsetHandler('AFF:"Sao Jose dos Campos" AND AFF:"UNESP"', 'unesp_sjc_epmc', 'UNESP — Câmpus de São José dos Campos (ICT)', 'dental', 'UNESP SJC'));
+  app.post('/api/repos/unesp_registro_epmc', makeEpmcSubsetHandler('AFF:"Registro" AND AFF:"UNESP"', 'unesp_registro_epmc', 'UNESP — Câmpus de Registro (SP)', 'health', 'UNESP Registro'));
+  app.post('/api/repos/unesp_itapeva_epmc', makeEpmcSubsetHandler('AFF:"Itapeva" AND AFF:"UNESP"', 'unesp_itapeva_epmc', 'UNESP — Câmpus de Itapeva (SP)', 'health', 'UNESP Itapeva'));
+  app.post('/api/repos/unesp_guaratingueta_epmc', makeEpmcSubsetHandler('AFF:"Guaratingueta" AND AFF:"UNESP"', 'unesp_guaratingueta_epmc', 'UNESP — Câmpus de Guaratinguetá (FEG)', 'energy', 'UNESP Guaratinguetá'));
+  app.post('/api/repos/unifeob_sjbg_epmc', makeEpmcSubsetHandler('AFF:"UNIFEOB"', 'unifeob_sjbg_epmc', 'UNIFEOB — São João da Boa Vista (SP)', 'brazil', 'UNIFEOB'));
+
+  // 19–20. Crossref
+  app.post('/api/repos/ifsp_piracicaba_crossref', makeCrossrefAffiliationHandler('IFSP Piracicaba', 'ifsp_piracicaba_crossref', 'IFSP — Câmpus Piracicaba (SP)', '', 'IFSP Piracicaba'));
+  app.post('/api/repos/ifsp_registro_crossref', makeCrossrefAffiliationHandler('IFSP Registro', 'ifsp_registro_crossref', 'IFSP — Câmpus Registro (SP)', '', 'IFSP Registro'));
+
+  // ── WAVE 91: Faculdades UNESP/USP/UNICAMP do Noroeste & Interior SP, Barretos CPOM, Embrapa, ITAL & OASISBR ──
+  // 1–18. Europe PMC
+  app.post('/api/repos/ha_barretos_irc_epmc', makeEpmcSubsetHandler('AFF:"Molecular Oncology Research Center" AND AFF:"Barretos"', 'ha_barretos_irc_epmc', 'CPOM Barretos — Oncologia Molecular (Noroeste SP)', 'cancer', 'CPOM Barretos'));
+  app.post('/api/repos/unesp_feis_epmc', makeEpmcSubsetHandler('AFF:"FEIS" AND AFF:"Ilha Solteira"', 'unesp_feis_epmc', 'UNESP FEIS — Engenharia de Ilha Solteira (Noroeste SP)', 'brazil', 'UNESP FEIS'));
+  app.post('/api/repos/unesp_fcav_epmc', makeEpmcSubsetHandler('AFF:"FCAV" AND AFF:"Jaboticabal"', 'unesp_fcav_epmc', 'UNESP FCAV — Agrárias e Veterinária (Jaboticabal)', 'cattle', 'UNESP FCAV'));
+  app.post('/api/repos/unesp_fcl_araraquara_epmc', makeEpmcSubsetHandler('AFF:"Araraquara" AND AFF:"UNESP" AND (AFF:"Letters" OR AFF:"Humanities")', 'unesp_fcl_araraquara_epmc', 'UNESP FCLAr — Ciências e Letras (Araraquara)', 'brazil', 'UNESP FCLAr'));
+  app.post('/api/repos/unesp_bauru_fc_epmc', makeEpmcSubsetHandler('AFF:"Faculty of Sciences" AND AFF:"Bauru" AND AFF:"UNESP"', 'unesp_bauru_fc_epmc', 'UNESP FC — Faculdade de Ciências de Bauru', 'health', 'UNESP FC Bauru'));
+  app.post('/api/repos/unesp_fmvz_botucatu_epmc', makeEpmcSubsetHandler('AFF:"FMVZ" AND AFF:"Botucatu"', 'unesp_fmvz_botucatu_epmc', 'UNESP FMVZ — Veterinária e Zootecnia (Botucatu)', 'veterinary', 'UNESP FMVZ'));
+  app.post('/api/repos/unesp_ibb_botucatu_epmc', makeEpmcSubsetHandler('AFF:"Biosciences" AND AFF:"Botucatu" AND AFF:"UNESP"', 'unesp_ibb_botucatu_epmc', 'UNESP IBB — Instituto de Biociências (Botucatu)', 'cell', 'UNESP IBB'));
+  app.post('/api/repos/unesp_fca_botucatu_epmc', makeEpmcSubsetHandler('AFF:"Agronomic Sciences" AND AFF:"Botucatu"', 'unesp_fca_botucatu_epmc', 'UNESP FCA — Ciências Agronômicas (Botucatu)', 'plant', 'UNESP FCA'));
+  app.post('/api/repos/unesp_fct_epmc', makeEpmcSubsetHandler('AFF:"FCT" AND AFF:"Presidente Prudente"', 'unesp_fct_epmc', 'UNESP FCT — Ciência e Tecnologia (Presidente Prudente)', 'health', 'UNESP FCT'));
+  app.post('/api/repos/fatec_botucatu_epmc', makeEpmcSubsetHandler('AFF:"FATEC" AND AFF:"Botucatu"', 'fatec_botucatu_epmc', 'FATEC Botucatu (SP)', 'brazil', 'FATEC Botucatu'));
+  app.post('/api/repos/usp_esalq_piracicaba_epmc', makeEpmcSubsetHandler('AFF:"ESALQ" AND AFF:"Piracicaba"', 'usp_esalq_piracicaba_epmc', 'USP ESALQ — Agricultura Luiz de Queiroz (Piracicaba)', 'plant', 'USP ESALQ'));
+  app.post('/api/repos/usp_cena_piracicaba_epmc', makeEpmcSubsetHandler('AFF:"CENA" AND AFF:"Piracicaba"', 'usp_cena_piracicaba_epmc', 'USP CENA — Energia Nuclear na Agricultura (Piracicaba)', 'soil', 'USP CENA'));
+  app.post('/api/repos/fop_unicamp_epmc', makeEpmcSubsetHandler('AFF:"Piracicaba Dental School" OR AFF:"FOP-UNICAMP"', 'fop_unicamp_epmc', 'UNICAMP FOP — Odontologia de Piracicaba', 'dental', 'FOP UNICAMP'));
+  app.post('/api/repos/puccamp_epmc', makeEpmcSubsetHandler('AFF:"PUC-Campinas" OR AFF:"Pontificia Universidade Catolica de Campinas"', 'puccamp_epmc', 'PUC-Campinas — Pontifícia Univ. Católica de Campinas', 'health', 'PUC-Campinas'));
+  app.post('/api/repos/unimep_piracicaba_epmc', makeEpmcSubsetHandler('AFF:"UNIMEP" OR AFF:"Metodista de Piracicaba"', 'unimep_piracicaba_epmc', 'UNIMEP — Universidade Metodista de Piracicaba', 'health', 'UNIMEP'));
+  app.post('/api/repos/slmandic_campinas_epmc', makeEpmcSubsetHandler('AFF:"Sao Leopoldo Mandic" AND AFF:"Campinas"', 'slmandic_campinas_epmc', 'São Leopoldo Mandic — Campinas (SP)', 'dental', 'SLMandic'));
+  app.post('/api/repos/ital_campinas_epmc', makeEpmcSubsetHandler('AFF:"Instituto de Tecnologia de Alimentos" AND AFF:"Campinas"', 'ital_campinas_epmc', 'ITAL — Instituto de Tecnologia de Alimentos (Campinas)', 'food', 'ITAL Campinas'));
+  app.post('/api/repos/embrapa_meio_amb_epmc', makeEpmcSubsetHandler('AFF:"Embrapa Meio Ambiente"', 'embrapa_meio_amb_epmc', 'Embrapa Meio Ambiente — Jaguariúna (SP)', 'soil', 'Embrapa Meio Ambiente'));
+
+  // 19–20. OASISBR
+  app.post('/api/repos/usf_oasisbr', makeOasisbrInstitutionHandler('USF', 'usf_oasisbr', 'USF — Universidade São Francisco (SP)', 'saúde', 'USF'));
+  app.post('/api/repos/unisantos_oasisbr', makeOasisbrInstitutionHandler('UNISANTOS', 'unisantos_oasisbr', 'UNISANTOS — Univ. Católica de Santos (SP)', 'direito', 'UNISANTOS'));
+
+  // ── WAVE 92: Faculdades UNESP (Araraquara/Botucatu/Bauru/Assis/Rio Claro), Noroeste SP via Europe PMC, CNPEM, IAC, FMJ & IFSP Campinas ──
+  app.post('/api/repos/unesp_fcfar_epmc', makeEpmcSubsetHandler('AFF:"FCFAR" OR (AFF:"Pharmaceutical Sciences" AND AFF:"Araraquara")', 'unesp_fcfar_epmc', 'UNESP FCFAr — Farmácia de Araraquara', 'drug', 'UNESP FCFAr'));
+  app.post('/api/repos/unesp_foar_epmc', makeEpmcSubsetHandler('AFF:"FOAr" OR (AFF:"Araraquara School of Dentistry")', 'unesp_foar_epmc', 'UNESP FOAr — Odontologia de Araraquara', 'dental', 'UNESP FOAr'));
+  app.post('/api/repos/unesp_iq_araraquara_epmc', makeEpmcSubsetHandler('AFF:"Institute of Chemistry" AND AFF:"Araraquara"', 'unesp_iq_araraquara_epmc', 'UNESP IQ — Química de Araraquara', 'chemistry', 'UNESP IQ Araraquara'));
+  app.post('/api/repos/unesp_araraquara_bio_epmc', makeEpmcSubsetHandler('AFF:"Biochemistry" AND AFF:"Araraquara" AND AFF:"UNESP"', 'unesp_araraquara_bio_epmc', 'UNESP Araraquara — Bioquímica e Biotecnologia', 'cell', 'UNESP Bioquímica'));
+  app.post('/api/repos/unesp_fmb_botucatu_epmc', makeEpmcSubsetHandler('AFF:"FMB" AND AFF:"Botucatu"', 'unesp_fmb_botucatu_epmc', 'UNESP FMB — Faculdade de Medicina de Botucatu', 'patient', 'UNESP FMB'));
+  app.post('/api/repos/unesp_feb_bauru_epmc', makeEpmcSubsetHandler('AFF:"FEB" AND AFF:"Bauru" AND AFF:"UNESP"', 'unesp_feb_bauru_epmc', 'UNESP FEB — Engenharia de Bauru', 'brazil', 'UNESP FEB'));
+  app.post('/api/repos/unesp_fcl_assis_epmc', makeEpmcSubsetHandler('AFF:"FCL" AND AFF:"Assis" AND AFF:"UNESP"', 'unesp_fcl_assis_epmc', 'UNESP FCL — Ciências e Letras de Assis', 'brazil', 'UNESP FCL Assis'));
+  app.post('/api/repos/unesp_ib_rc_epmc', makeEpmcSubsetHandler('AFF:"Biosciences" AND AFF:"Rio Claro" AND AFF:"UNESP"', 'unesp_ib_rc_epmc', 'UNESP IB — Instituto de Biociências de Rio Claro', 'brazil', 'UNESP IB Rio Claro'));
+  app.post('/api/repos/unesp_igce_rc_epmc', makeEpmcSubsetHandler('AFF:"IGCE" AND AFF:"Rio Claro"', 'unesp_igce_rc_epmc', 'UNESP IGCE — Geociências e Exatas (Rio Claro)', 'brazil', 'UNESP IGCE'));
+  app.post('/api/repos/famerp_epmc', makeEpmcSubsetHandler('AFF:"FAMERP" AND AFF:"Rio Preto"', 'famerp_epmc', 'FAMERP — Medicina de SJRP (Europe PMC)', 'patient', 'FAMERP SJRP'));
+  app.post('/api/repos/faceres_epmc', makeEpmcSubsetHandler('AFF:"FACERES" AND AFF:"Rio Preto"', 'faceres_epmc', 'FACERES — Medicina de SJRP (Europe PMC)', 'patient', 'FACERES SJRP'));
+  app.post('/api/repos/unirp_epmc', makeEpmcSubsetHandler('AFF:"UNIRP" AND AFF:"Rio Preto"', 'unirp_epmc', 'UNIRP — Centro Univ. de Rio Preto (Europe PMC)', 'brazil', 'UNIRP SJRP'));
+  app.post('/api/repos/unifeb_epmc', makeEpmcSubsetHandler('AFF:"UNIFEB" AND AFF:"Barretos"', 'unifeb_epmc', 'UNIFEB — Barretos (Europe PMC)', 'brazil', 'UNIFEB Barretos'));
+  app.post('/api/repos/uniara_epmc', makeEpmcSubsetHandler('AFF:"UNIARA" AND AFF:"Araraquara"', 'uniara_epmc', 'UNIARA — Araraquara (Europe PMC)', 'dental', 'UNIARA'));
+  app.post('/api/repos/unifafibe_beb_epmc', makeEpmcSubsetHandler('AFF:"UNIFAFIBE" AND AFF:"Bebedouro"', 'unifafibe_beb_epmc', 'UNIFAFIBE — Bebedouro (Europe PMC)', 'brazil', 'UNIFAFIBE'));
+  app.post('/api/repos/centro_onco_rp_epmc', makeEpmcSubsetHandler('AFF:"InORP" OR (AFF:"Oncologia" AND AFF:"Ribeirao Preto")', 'centro_onco_rp_epmc', 'InORP / Oncologia Ribeirão Preto (SP)', 'cancer', 'Oncologia RP'));
+  app.post('/api/repos/cnpem_campinas_epmc', makeEpmcSubsetHandler('AFF:"CNPEM" AND AFF:"Campinas"', 'cnpem_campinas_epmc', 'CNPEM — Energia e Materiais (Campinas)', 'protein', 'CNPEM Campinas'));
+  app.post('/api/repos/iac_campinas_epmc', makeEpmcSubsetHandler('AFF:"Instituto Agronomico" AND AFF:"Campinas"', 'iac_campinas_epmc', 'IAC — Instituto Agronômico de Campinas', 'plant', 'IAC Campinas'));
+  app.post('/api/repos/fmj_jundiai_epmc', makeEpmcSubsetHandler('AFF:"Faculdade de Medicina de Jundiai"', 'fmj_jundiai_epmc', 'FMJ — Faculdade de Medicina de Jundiaí', 'health', 'FMJ Jundiaí'));
+  app.post('/api/repos/ifsp_campinas_epmc', makeEpmcSubsetHandler('AFF:"IFSP" AND AFF:"Campinas"', 'ifsp_campinas_epmc', 'IFSP — Câmpus Campinas (Europe PMC)', 'brazil', 'IFSP Campinas'));
 
   interface RobotsGroup {
     userAgents: string[];

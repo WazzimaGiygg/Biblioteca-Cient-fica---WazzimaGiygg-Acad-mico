@@ -87,6 +87,7 @@ import {
   Hexagon,
   Building,
   Bug,
+  BookA,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useExtensions } from '../context/ExtensionContext';
@@ -878,6 +879,196 @@ import {
   searchEpmcNews,
   searchEpmcLecture,
   searchEpmcIntroJournal,
+  searchFgvSpDspace,
+  searchUspOasisbr,
+  searchUnicampOasisbr,
+  searchUnespOasisbr,
+  searchPucspOasisbr,
+  searchUfscarOasisbr,
+  searchIpenSpOasisbr,
+  searchIfspOasisbr,
+  searchUnoesteSpOasisbr,
+  searchUnitauSpOasisbr,
+  searchFamerpSpOasisbr,
+  searchUnisoSpOasisbr,
+  searchUnifespEpmc,
+  searchUfabcEpmc,
+  searchButantanEpmc,
+  searchEinsteinSpEpmc,
+  searchItaSpCrossref,
+  searchInpeSpCrossref,
+  searchInsperSpCrossref,
+  searchUnipSpCrossref,
+  searchUnifafibeNwspOasisbr,
+  searchFaceresNwspOasisbr,
+  searchFatecNwspOasisbr,
+  searchHospitalAmorBarretosEpmc,
+  searchUnespIbilceEpmc,
+  searchUnespIlhaSolteiraEpmc,
+  searchFacisbBarretosEpmc,
+  searchUnifipaCatanduvaEpmc,
+  searchUnilagoSjrpEpmc,
+  searchUnespAracatubaCrossref,
+  searchUnirpSjrpCrossref,
+  searchUnifebBarretosCrossref,
+  searchUnisalesianoAracatubaCrossref,
+  searchUnitoledoAracatubaCrossref,
+  searchUnivBrasilFernandopolisCrossref,
+  searchUnijalesNwspCrossref,
+  searchCatanduvaNwspCrossref,
+  searchBiriguiNwspCrossref,
+  searchUniaraNwspOasisbr,
+  searchUnespJaboticabalEpmc,
+  searchFunfarmeHbSjrpEpmc,
+  searchSantaCasaSjrpEpmc,
+  searchSantaCasaBarretosEpmc,
+  searchAdolfoLutzSjrpEpmc,
+  searchAptaNwspEpmc,
+  searchUnorpSjrpEpmc,
+  searchUnifunecSfsCrossref,
+  searchFunepePenapolisCrossref,
+  searchAndradinaFeaCrossref,
+  searchTaquaritingaFatecCrossref,
+  searchIfspBarretosCrossref,
+  searchIfspVotuporangaCrossref,
+  searchFatecAracatubaCrossref,
+  searchFatecJalesCrossref,
+  searchFatecRioPretoEpmc,
+  searchSantaCasaVotuporangaEpmc,
+  searchSantaCasaCatanduvaEpmc,
+  searchBeneficenciaPortSjrpEpmc,
+  searchUnespAraraquaraEpmc,
+  searchImesCatanduvaCrossref,
+  searchFatecCatanduvaCrossref,
+  searchFatecBebedouroCrossref,
+  searchFatecJaboticabalCrossref,
+  searchFatecMataoCrossref,
+  searchIfspCatanduvaCrossref,
+  searchIfspBiriguiCrossref,
+  searchAptaColinaCrossref,
+  searchAptaPindoramaCrossref,
+  searchFaframItuveravaCrossref,
+  searchBebedouroPoloCrossref,
+  searchUnespBauruEpmc,
+  searchUnespPrudenteEpmc,
+  searchUnaerpRpEpmc,
+  searchUnespAssisEpmc,
+  searchLauroSouzaLimaEpmc,
+  searchFamemaMariliaEpmc,
+  searchUnespDracenaEpmc,
+  searchUnespMariliaEpmc,
+  searchUnespFrancaEpmc,
+  searchUnicepSaoCarlosEpmc,
+  searchUnifaiAdamantinaEpmc,
+  searchFemaAssisEpmc,
+  searchFatecLinsCrossref,
+  searchFatecBauruCrossref,
+  searchFatecMariliaCrossref,
+  searchFatecSertaozinhoCrossref,
+  searchIfspAraraquaraCrossref,
+  searchIfspMataoCrossref,
+  searchFibBauruCrossref,
+  searchMouraLacerdaRpCrossref,
+  searchUnespBotucatuEpmc,
+  searchUspFobBauruEpmc,
+  searchUnespRioClaroEpmc,
+  searchUspFfclrpRpEpmc,
+  searchUspFcfrpRpEpmc,
+  searchUspFmrpRpEpmc,
+  searchUspHracBauruEpmc,
+  searchUnisagradoBauruEpmc,
+  searchUnifioOurinhosEpmc,
+  searchUspIfscSaoCarlosEpmc,
+  searchUspForpRpEpmc,
+  searchUspIqscSaoCarlosEpmc,
+  searchUnespRosanaEpmc,
+  searchUnifacefFrancaEpmc,
+  searchFatecGarcaCrossref,
+  searchFatecAdamantinaCrossref,
+  searchFatecJahuCrossref,
+  searchIfspSertaozinhoCrossref,
+  searchFaccatTupaCrossref,
+  searchUnivemMariliaCrossref,
+  searchUnifevVotuporangaEpmc,
+  searchSantaCasaJalesEpmc,
+  searchUnimarMariliaEpmc,
+  searchUnifranFrancaEpmc,
+  searchBaraoMauaRpEpmc,
+  searchHospitalAmaralCarvalhoEpmc,
+  searchSantaCasaAraraquaraEpmc,
+  searchSantaCasaBauruEpmc,
+  searchHeBauruEpmc,
+  searchSantaCasaMariliaEpmc,
+  searchSantaCasaRpEpmc,
+  searchHcrpUspEpmc,
+  searchUnespOurinhosEpmc,
+  searchUnipAraraquaraEpmc,
+  searchFatecBarretosCrossref,
+  searchFatecAraraquaraCrossref,
+  searchIfspIlhaSolteiraCrossref,
+  searchIfspEpitacioCrossref,
+  searchIfspBotucatuCrossref,
+  searchUnespTupaCrossref,
+  searchUspEerpRpEpmc,
+  searchUspFearpRpEpmc,
+  searchHemocentroRpEpmc,
+  searchUspEescSaoCarlosEpmc,
+  searchEmbrapaPecSudesteEpmc,
+  searchSantaCasaFrancaEpmc,
+  searchAnhangueraRpEpmc,
+  searchEstacioRpEpmc,
+  searchHcBotucatuEpmc,
+  searchHcMariliaEpmc,
+  searchHbBauruEpmc,
+  searchFamespBotucatuEpmc,
+  searchUnespSorocabaEpmc,
+  searchUnespSjcEpmc,
+  searchUnespRegistroEpmc,
+  searchUnespItapevaEpmc,
+  searchUnespGuaratinguetaEpmc,
+  searchUnifeobSjbgEpmc,
+  searchIfspPiracicabaCrossref,
+  searchIfspRegistroCrossref,
+  searchHaBarretosIrcEpmc,
+  searchUnespFeisEpmc,
+  searchUnespFcavEpmc,
+  searchUnespFclAraraquaraEpmc,
+  searchUnespBauruFcEpmc,
+  searchUnespFmvzBotucatuEpmc,
+  searchUnespIbbBotucatuEpmc,
+  searchUnespFcaBotucatuEpmc,
+  searchUnespFctEpmc,
+  searchFatecBotucatuEpmc,
+  searchUspEsalqPiracicabaEpmc,
+  searchUspCenaPiracicabaEpmc,
+  searchFopUnicampEpmc,
+  searchPuccampEpmc,
+  searchUnimepPiracicabaEpmc,
+  searchSlmandicCampinasEpmc,
+  searchItalCampinasEpmc,
+  searchEmbrapaMeioAmbEpmc,
+  searchUsfOasisbr,
+  searchUnisantosOasisbr,
+  searchUnespFcfarEpmc,
+  searchUnespFoarEpmc,
+  searchUnespIqAraraquaraEpmc,
+  searchUnespAraraquaraBioEpmc,
+  searchUnespFmbBotucatuEpmc,
+  searchUnespFebBauruEpmc,
+  searchUnespFclAssisEpmc,
+  searchUnespIbRcEpmc,
+  searchUnespIgceRcEpmc,
+  searchFamerpEpmc,
+  searchFaceresEpmc,
+  searchUnirpEpmc,
+  searchUnifebEpmc,
+  searchUniaraEpmc,
+  searchUnifafibeBebEpmc,
+  searchCentroOncoRpEpmc,
+  searchCnpemCampinasEpmc,
+  searchIacCampinasEpmc,
+  searchFmjJundiaiEpmc,
+  searchIfspCampinasEpmc,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -2425,7 +2616,197 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'epmc_nih_funded' ||
     dataSource === 'epmc_news' ||
     dataSource === 'epmc_lecture' ||
-    dataSource === 'epmc_intro_journal';
+    dataSource === 'epmc_intro_journal' ||
+    dataSource === 'fgv_sp_dspace' ||
+    dataSource === 'usp_oasisbr' ||
+    dataSource === 'unicamp_oasisbr' ||
+    dataSource === 'unesp_oasisbr' ||
+    dataSource === 'pucsp_oasisbr' ||
+    dataSource === 'ufscar_oasisbr' ||
+    dataSource === 'ipen_sp_oasisbr' ||
+    dataSource === 'ifsp_oasisbr' ||
+    dataSource === 'unoeste_sp_oasisbr' ||
+    dataSource === 'unitau_sp_oasisbr' ||
+    dataSource === 'famerp_sp_oasisbr' ||
+    dataSource === 'uniso_sp_oasisbr' ||
+    dataSource === 'unifesp_epmc' ||
+    dataSource === 'ufabc_epmc' ||
+    dataSource === 'butantan_epmc' ||
+    dataSource === 'einstein_sp_epmc' ||
+    dataSource === 'ita_sp_crossref' ||
+    dataSource === 'inpe_sp_crossref' ||
+    dataSource === 'insper_sp_crossref' ||
+    dataSource === 'unip_sp_crossref' ||
+    dataSource === 'unifafibe_nwsp_oasisbr' ||
+    dataSource === 'faceres_nwsp_oasisbr' ||
+    dataSource === 'fatec_nwsp_oasisbr' ||
+    dataSource === 'hospital_amor_barretos_epmc' ||
+    dataSource === 'unesp_ibilce_epmc' ||
+    dataSource === 'unesp_ilha_solteira_epmc' ||
+    dataSource === 'facisb_barretos_epmc' ||
+    dataSource === 'unifipa_catanduva_epmc' ||
+    dataSource === 'unilago_sjrp_epmc' ||
+    dataSource === 'unesp_aracatuba_crossref' ||
+    dataSource === 'unirp_sjrp_crossref' ||
+    dataSource === 'unifeb_barretos_crossref' ||
+    dataSource === 'unisalesiano_aracatuba_crossref' ||
+    dataSource === 'unitoledo_aracatuba_crossref' ||
+    dataSource === 'univ_brasil_fernandopolis_crossref' ||
+    dataSource === 'unijales_nwsp_crossref' ||
+    dataSource === 'catanduva_nwsp_crossref' ||
+    dataSource === 'birigui_nwsp_crossref' ||
+    dataSource === 'uniara_nwsp_oasisbr' ||
+    dataSource === 'unesp_jaboticabal_epmc' ||
+    dataSource === 'funfarme_hb_sjrp_epmc' ||
+    dataSource === 'santa_casa_sjrp_epmc' ||
+    dataSource === 'santa_casa_barretos_epmc' ||
+    dataSource === 'adolfo_lutz_sjrp_epmc' ||
+    dataSource === 'apta_nwsp_epmc' ||
+    dataSource === 'unorp_sjrp_epmc' ||
+    dataSource === 'unifunec_sfs_crossref' ||
+    dataSource === 'funepe_penapolis_crossref' ||
+    dataSource === 'andradina_fea_crossref' ||
+    dataSource === 'taquaritinga_fatec_crossref' ||
+    dataSource === 'ifsp_barretos_crossref' ||
+    dataSource === 'ifsp_votuporanga_crossref' ||
+    dataSource === 'fatec_aracatuba_crossref' ||
+    dataSource === 'fatec_jales_crossref' ||
+    dataSource === 'fatec_rio_preto_epmc' ||
+    dataSource === 'santa_casa_votuporanga_epmc' ||
+    dataSource === 'santa_casa_catanduva_epmc' ||
+    dataSource === 'beneficencia_port_sjrp_epmc' ||
+    dataSource === 'unesp_araraquara_epmc' ||
+    dataSource === 'imes_catanduva_crossref' ||
+    dataSource === 'fatec_catanduva_crossref' ||
+    dataSource === 'fatec_bebedouro_crossref' ||
+    dataSource === 'fatec_jaboticabal_crossref' ||
+    dataSource === 'fatec_matao_crossref' ||
+    dataSource === 'ifsp_catanduva_crossref' ||
+    dataSource === 'ifsp_birigui_crossref' ||
+    dataSource === 'apta_colina_crossref' ||
+    dataSource === 'apta_pindorama_crossref' ||
+    dataSource === 'fafram_ituverava_crossref' ||
+    dataSource === 'bebedouro_polo_crossref' ||
+    dataSource === 'unesp_bauru_epmc' ||
+    dataSource === 'unesp_prudente_epmc' ||
+    dataSource === 'unaerp_rp_epmc' ||
+    dataSource === 'unesp_assis_epmc' ||
+    dataSource === 'lauro_souza_lima_epmc' ||
+    dataSource === 'famema_marilia_epmc' ||
+    dataSource === 'unesp_dracena_epmc' ||
+    dataSource === 'unesp_marilia_epmc' ||
+    dataSource === 'unesp_franca_epmc' ||
+    dataSource === 'unicep_sao_carlos_epmc' ||
+    dataSource === 'unifai_adamantina_epmc' ||
+    dataSource === 'fema_assis_epmc' ||
+    dataSource === 'fatec_lins_crossref' ||
+    dataSource === 'fatec_bauru_crossref' ||
+    dataSource === 'fatec_marilia_crossref' ||
+    dataSource === 'fatec_sertaozinho_crossref' ||
+    dataSource === 'ifsp_araraquara_crossref' ||
+    dataSource === 'ifsp_matao_crossref' ||
+    dataSource === 'fib_bauru_crossref' ||
+    dataSource === 'moura_lacerda_rp_crossref' ||
+    dataSource === 'unesp_botucatu_epmc' ||
+    dataSource === 'usp_fob_bauru_epmc' ||
+    dataSource === 'unesp_rio_claro_epmc' ||
+    dataSource === 'usp_ffclrp_rp_epmc' ||
+    dataSource === 'usp_fcfrp_rp_epmc' ||
+    dataSource === 'usp_fmrp_rp_epmc' ||
+    dataSource === 'usp_hrac_bauru_epmc' ||
+    dataSource === 'unisagrado_bauru_epmc' ||
+    dataSource === 'unifio_ourinhos_epmc' ||
+    dataSource === 'usp_ifsc_sao_carlos_epmc' ||
+    dataSource === 'usp_forp_rp_epmc' ||
+    dataSource === 'usp_iqsc_sao_carlos_epmc' ||
+    dataSource === 'unesp_rosana_epmc' ||
+    dataSource === 'unifacef_franca_epmc' ||
+    dataSource === 'fatec_garca_crossref' ||
+    dataSource === 'fatec_adamantina_crossref' ||
+    dataSource === 'fatec_jahu_crossref' ||
+    dataSource === 'ifsp_sertaozinho_crossref' ||
+    dataSource === 'faccat_tupa_crossref' ||
+    dataSource === 'univem_marilia_crossref' ||
+    dataSource === 'unifev_votuporanga_epmc' ||
+    dataSource === 'santa_casa_jales_epmc' ||
+    dataSource === 'unimar_marilia_epmc' ||
+    dataSource === 'unifran_franca_epmc' ||
+    dataSource === 'barao_maua_rp_epmc' ||
+    dataSource === 'hospital_amaral_carvalho_epmc' ||
+    dataSource === 'santa_casa_araraquara_epmc' ||
+    dataSource === 'santa_casa_bauru_epmc' ||
+    dataSource === 'he_bauru_epmc' ||
+    dataSource === 'santa_casa_marilia_epmc' ||
+    dataSource === 'santa_casa_rp_epmc' ||
+    dataSource === 'hcrp_usp_epmc' ||
+    dataSource === 'unesp_ourinhos_epmc' ||
+    dataSource === 'unip_araraquara_epmc' ||
+    dataSource === 'fatec_barretos_crossref' ||
+    dataSource === 'fatec_araraquara_crossref' ||
+    dataSource === 'ifsp_ilha_solteira_crossref' ||
+    dataSource === 'ifsp_epitacio_crossref' ||
+    dataSource === 'ifsp_botucatu_crossref' ||
+    dataSource === 'unesp_tupa_crossref' ||
+    dataSource === 'usp_eerp_rp_epmc' ||
+    dataSource === 'usp_fearp_rp_epmc' ||
+    dataSource === 'hemocentro_rp_epmc' ||
+    dataSource === 'usp_eesc_sao_carlos_epmc' ||
+    dataSource === 'embrapa_pec_sudeste_epmc' ||
+    dataSource === 'santa_casa_franca_epmc' ||
+    dataSource === 'anhanguera_rp_epmc' ||
+    dataSource === 'estacio_rp_epmc' ||
+    dataSource === 'hc_botucatu_epmc' ||
+    dataSource === 'hc_marilia_epmc' ||
+    dataSource === 'hb_bauru_epmc' ||
+    dataSource === 'famesp_botucatu_epmc' ||
+    dataSource === 'unesp_sorocaba_epmc' ||
+    dataSource === 'unesp_sjc_epmc' ||
+    dataSource === 'unesp_registro_epmc' ||
+    dataSource === 'unesp_itapeva_epmc' ||
+    dataSource === 'unesp_guaratingueta_epmc' ||
+    dataSource === 'unifeob_sjbg_epmc' ||
+    dataSource === 'ifsp_piracicaba_crossref' ||
+    dataSource === 'ifsp_registro_crossref' ||
+    dataSource === 'ha_barretos_irc_epmc' ||
+    dataSource === 'unesp_feis_epmc' ||
+    dataSource === 'unesp_fcav_epmc' ||
+    dataSource === 'unesp_fcl_araraquara_epmc' ||
+    dataSource === 'unesp_bauru_fc_epmc' ||
+    dataSource === 'unesp_fmvz_botucatu_epmc' ||
+    dataSource === 'unesp_ibb_botucatu_epmc' ||
+    dataSource === 'unesp_fca_botucatu_epmc' ||
+    dataSource === 'unesp_fct_epmc' ||
+    dataSource === 'fatec_botucatu_epmc' ||
+    dataSource === 'usp_esalq_piracicaba_epmc' ||
+    dataSource === 'usp_cena_piracicaba_epmc' ||
+    dataSource === 'fop_unicamp_epmc' ||
+    dataSource === 'puccamp_epmc' ||
+    dataSource === 'unimep_piracicaba_epmc' ||
+    dataSource === 'slmandic_campinas_epmc' ||
+    dataSource === 'ital_campinas_epmc' ||
+    dataSource === 'embrapa_meio_amb_epmc' ||
+    dataSource === 'usf_oasisbr' ||
+    dataSource === 'unisantos_oasisbr' ||
+    dataSource === 'unesp_fcfar_epmc' ||
+    dataSource === 'unesp_foar_epmc' ||
+    dataSource === 'unesp_iq_araraquara_epmc' ||
+    dataSource === 'unesp_araraquara_bio_epmc' ||
+    dataSource === 'unesp_fmb_botucatu_epmc' ||
+    dataSource === 'unesp_feb_bauru_epmc' ||
+    dataSource === 'unesp_fcl_assis_epmc' ||
+    dataSource === 'unesp_ib_rc_epmc' ||
+    dataSource === 'unesp_igce_rc_epmc' ||
+    dataSource === 'famerp_epmc' ||
+    dataSource === 'faceres_epmc' ||
+    dataSource === 'unirp_epmc' ||
+    dataSource === 'unifeb_epmc' ||
+    dataSource === 'uniara_epmc' ||
+    dataSource === 'unifafibe_beb_epmc' ||
+    dataSource === 'centro_onco_rp_epmc' ||
+    dataSource === 'cnpem_campinas_epmc' ||
+    dataSource === 'iac_campinas_epmc' ||
+    dataSource === 'fmj_jundiai_epmc' ||
+    dataSource === 'ifsp_campinas_epmc';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -10852,6 +11233,576 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       if (dataSource === 'epmc_intro_journal') {
         return searchEpmcIntroJournal({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
       }
+      if (dataSource === 'fgv_sp_dspace') {
+        return searchFgvSpDspace({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'usp_oasisbr') {
+        return searchUspOasisbr({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unicamp_oasisbr') {
+        return searchUnicampOasisbr({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_oasisbr') {
+        return searchUnespOasisbr({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'pucsp_oasisbr') {
+        return searchPucspOasisbr({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'ufscar_oasisbr') {
+        return searchUfscarOasisbr({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'ipen_sp_oasisbr') {
+        return searchIpenSpOasisbr({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'ifsp_oasisbr') {
+        return searchIfspOasisbr({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unoeste_sp_oasisbr') {
+        return searchUnoesteSpOasisbr({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unitau_sp_oasisbr') {
+        return searchUnitauSpOasisbr({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'famerp_sp_oasisbr') {
+        return searchFamerpSpOasisbr({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'uniso_sp_oasisbr') {
+        return searchUnisoSpOasisbr({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifesp_epmc') {
+        return searchUnifespEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'ufabc_epmc') {
+        return searchUfabcEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'butantan_epmc') {
+        return searchButantanEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'einstein_sp_epmc') {
+        return searchEinsteinSpEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'ita_sp_crossref') {
+        return searchItaSpCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'inpe_sp_crossref') {
+        return searchInpeSpCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'insper_sp_crossref') {
+        return searchInsperSpCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unip_sp_crossref') {
+        return searchUnipSpCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifafibe_nwsp_oasisbr') {
+        return searchUnifafibeNwspOasisbr({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'faceres_nwsp_oasisbr') {
+        return searchFaceresNwspOasisbr({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'fatec_nwsp_oasisbr') {
+        return searchFatecNwspOasisbr({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hospital_amor_barretos_epmc') {
+        return searchHospitalAmorBarretosEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_ibilce_epmc') {
+        return searchUnespIbilceEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_ilha_solteira_epmc') {
+        return searchUnespIlhaSolteiraEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'facisb_barretos_epmc') {
+        return searchFacisbBarretosEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifipa_catanduva_epmc') {
+        return searchUnifipaCatanduvaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unilago_sjrp_epmc') {
+        return searchUnilagoSjrpEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_aracatuba_crossref') {
+        return searchUnespAracatubaCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unirp_sjrp_crossref') {
+        return searchUnirpSjrpCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifeb_barretos_crossref') {
+        return searchUnifebBarretosCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unisalesiano_aracatuba_crossref') {
+        return searchUnisalesianoAracatubaCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unitoledo_aracatuba_crossref') {
+        return searchUnitoledoAracatubaCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'univ_brasil_fernandopolis_crossref') {
+        return searchUnivBrasilFernandopolisCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unijales_nwsp_crossref') {
+        return searchUnijalesNwspCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'catanduva_nwsp_crossref') {
+        return searchCatanduvaNwspCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'birigui_nwsp_crossref') {
+        return searchBiriguiNwspCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'uniara_nwsp_oasisbr') {
+        return searchUniaraNwspOasisbr({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_jaboticabal_epmc') {
+        return searchUnespJaboticabalEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'funfarme_hb_sjrp_epmc') {
+        return searchFunfarmeHbSjrpEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'santa_casa_sjrp_epmc') {
+        return searchSantaCasaSjrpEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'santa_casa_barretos_epmc') {
+        return searchSantaCasaBarretosEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'adolfo_lutz_sjrp_epmc') {
+        return searchAdolfoLutzSjrpEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'apta_nwsp_epmc') {
+        return searchAptaNwspEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unorp_sjrp_epmc') {
+        return searchUnorpSjrpEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifunec_sfs_crossref') {
+        return searchUnifunecSfsCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'funepe_penapolis_crossref') {
+        return searchFunepePenapolisCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'andradina_fea_crossref') {
+        return searchAndradinaFeaCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'taquaritinga_fatec_crossref') {
+        return searchTaquaritingaFatecCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'ifsp_barretos_crossref') {
+        return searchIfspBarretosCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'ifsp_votuporanga_crossref') {
+        return searchIfspVotuporangaCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'fatec_aracatuba_crossref') {
+        return searchFatecAracatubaCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'fatec_jales_crossref') {
+        return searchFatecJalesCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'fatec_rio_preto_epmc') {
+        return searchFatecRioPretoEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'santa_casa_votuporanga_epmc') {
+        return searchSantaCasaVotuporangaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'santa_casa_catanduva_epmc') {
+        return searchSantaCasaCatanduvaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'beneficencia_port_sjrp_epmc') {
+        return searchBeneficenciaPortSjrpEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_araraquara_epmc') {
+        return searchUnespAraraquaraEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'imes_catanduva_crossref') {
+        return searchImesCatanduvaCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'fatec_catanduva_crossref') {
+        return searchFatecCatanduvaCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'fatec_bebedouro_crossref') {
+        return searchFatecBebedouroCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'fatec_jaboticabal_crossref') {
+        return searchFatecJaboticabalCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'fatec_matao_crossref') {
+        return searchFatecMataoCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'ifsp_catanduva_crossref') {
+        return searchIfspCatanduvaCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'ifsp_birigui_crossref') {
+        return searchIfspBiriguiCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'apta_colina_crossref') {
+        return searchAptaColinaCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'apta_pindorama_crossref') {
+        return searchAptaPindoramaCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'fafram_ituverava_crossref') {
+        return searchFaframItuveravaCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'bebedouro_polo_crossref') {
+        return searchBebedouroPoloCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_bauru_epmc') {
+        return searchUnespBauruEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_prudente_epmc') {
+        return searchUnespPrudenteEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unaerp_rp_epmc') {
+        return searchUnaerpRpEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_assis_epmc') {
+        return searchUnespAssisEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'lauro_souza_lima_epmc') {
+        return searchLauroSouzaLimaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'famema_marilia_epmc') {
+        return searchFamemaMariliaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_dracena_epmc') {
+        return searchUnespDracenaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_marilia_epmc') {
+        return searchUnespMariliaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_franca_epmc') {
+        return searchUnespFrancaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unicep_sao_carlos_epmc') {
+        return searchUnicepSaoCarlosEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifai_adamantina_epmc') {
+        return searchUnifaiAdamantinaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'fema_assis_epmc') {
+        return searchFemaAssisEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'fatec_lins_crossref') {
+        return searchFatecLinsCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'fatec_bauru_crossref') {
+        return searchFatecBauruCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'fatec_marilia_crossref') {
+        return searchFatecMariliaCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'fatec_sertaozinho_crossref') {
+        return searchFatecSertaozinhoCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'ifsp_araraquara_crossref') {
+        return searchIfspAraraquaraCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'ifsp_matao_crossref') {
+        return searchIfspMataoCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'fib_bauru_crossref') {
+        return searchFibBauruCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'moura_lacerda_rp_crossref') {
+        return searchMouraLacerdaRpCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_botucatu_epmc') {
+        return searchUnespBotucatuEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'usp_fob_bauru_epmc') {
+        return searchUspFobBauruEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_rio_claro_epmc') {
+        return searchUnespRioClaroEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'usp_ffclrp_rp_epmc') {
+        return searchUspFfclrpRpEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'usp_fcfrp_rp_epmc') {
+        return searchUspFcfrpRpEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'usp_fmrp_rp_epmc') {
+        return searchUspFmrpRpEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'usp_hrac_bauru_epmc') {
+        return searchUspHracBauruEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unisagrado_bauru_epmc') {
+        return searchUnisagradoBauruEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifio_ourinhos_epmc') {
+        return searchUnifioOurinhosEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'usp_ifsc_sao_carlos_epmc') {
+        return searchUspIfscSaoCarlosEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'usp_forp_rp_epmc') {
+        return searchUspForpRpEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'usp_iqsc_sao_carlos_epmc') {
+        return searchUspIqscSaoCarlosEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_rosana_epmc') {
+        return searchUnespRosanaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifacef_franca_epmc') {
+        return searchUnifacefFrancaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'fatec_garca_crossref') {
+        return searchFatecGarcaCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'fatec_adamantina_crossref') {
+        return searchFatecAdamantinaCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'fatec_jahu_crossref') {
+        return searchFatecJahuCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'ifsp_sertaozinho_crossref') {
+        return searchIfspSertaozinhoCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'faccat_tupa_crossref') {
+        return searchFaccatTupaCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'univem_marilia_crossref') {
+        return searchUnivemMariliaCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifev_votuporanga_epmc') {
+        return searchUnifevVotuporangaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'santa_casa_jales_epmc') {
+        return searchSantaCasaJalesEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unimar_marilia_epmc') {
+        return searchUnimarMariliaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifran_franca_epmc') {
+        return searchUnifranFrancaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'barao_maua_rp_epmc') {
+        return searchBaraoMauaRpEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hospital_amaral_carvalho_epmc') {
+        return searchHospitalAmaralCarvalhoEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'santa_casa_araraquara_epmc') {
+        return searchSantaCasaAraraquaraEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'santa_casa_bauru_epmc') {
+        return searchSantaCasaBauruEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'he_bauru_epmc') {
+        return searchHeBauruEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'santa_casa_marilia_epmc') {
+        return searchSantaCasaMariliaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'santa_casa_rp_epmc') {
+        return searchSantaCasaRpEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hcrp_usp_epmc') {
+        return searchHcrpUspEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_ourinhos_epmc') {
+        return searchUnespOurinhosEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unip_araraquara_epmc') {
+        return searchUnipAraraquaraEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'fatec_barretos_crossref') {
+        return searchFatecBarretosCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'fatec_araraquara_crossref') {
+        return searchFatecAraraquaraCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'ifsp_ilha_solteira_crossref') {
+        return searchIfspIlhaSolteiraCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'ifsp_epitacio_crossref') {
+        return searchIfspEpitacioCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'ifsp_botucatu_crossref') {
+        return searchIfspBotucatuCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_tupa_crossref') {
+        return searchUnespTupaCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'usp_eerp_rp_epmc') {
+        return searchUspEerpRpEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'usp_fearp_rp_epmc') {
+        return searchUspFearpRpEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hemocentro_rp_epmc') {
+        return searchHemocentroRpEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'usp_eesc_sao_carlos_epmc') {
+        return searchUspEescSaoCarlosEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'embrapa_pec_sudeste_epmc') {
+        return searchEmbrapaPecSudesteEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'santa_casa_franca_epmc') {
+        return searchSantaCasaFrancaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'anhanguera_rp_epmc') {
+        return searchAnhangueraRpEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'estacio_rp_epmc') {
+        return searchEstacioRpEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hc_botucatu_epmc') {
+        return searchHcBotucatuEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hc_marilia_epmc') {
+        return searchHcMariliaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hb_bauru_epmc') {
+        return searchHbBauruEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'famesp_botucatu_epmc') {
+        return searchFamespBotucatuEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_sorocaba_epmc') {
+        return searchUnespSorocabaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_sjc_epmc') {
+        return searchUnespSjcEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_registro_epmc') {
+        return searchUnespRegistroEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_itapeva_epmc') {
+        return searchUnespItapevaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_guaratingueta_epmc') {
+        return searchUnespGuaratinguetaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifeob_sjbg_epmc') {
+        return searchUnifeobSjbgEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'ifsp_piracicaba_crossref') {
+        return searchIfspPiracicabaCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'ifsp_registro_crossref') {
+        return searchIfspRegistroCrossref({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'ha_barretos_irc_epmc') {
+        return searchHaBarretosIrcEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_feis_epmc') {
+        return searchUnespFeisEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_fcav_epmc') {
+        return searchUnespFcavEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_fcl_araraquara_epmc') {
+        return searchUnespFclAraraquaraEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_bauru_fc_epmc') {
+        return searchUnespBauruFcEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_fmvz_botucatu_epmc') {
+        return searchUnespFmvzBotucatuEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_ibb_botucatu_epmc') {
+        return searchUnespIbbBotucatuEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_fca_botucatu_epmc') {
+        return searchUnespFcaBotucatuEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_fct_epmc') {
+        return searchUnespFctEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'fatec_botucatu_epmc') {
+        return searchFatecBotucatuEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'usp_esalq_piracicaba_epmc') {
+        return searchUspEsalqPiracicabaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'usp_cena_piracicaba_epmc') {
+        return searchUspCenaPiracicabaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'fop_unicamp_epmc') {
+        return searchFopUnicampEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'puccamp_epmc') {
+        return searchPuccampEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unimep_piracicaba_epmc') {
+        return searchUnimepPiracicabaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'slmandic_campinas_epmc') {
+        return searchSlmandicCampinasEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'ital_campinas_epmc') {
+        return searchItalCampinasEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'embrapa_meio_amb_epmc') {
+        return searchEmbrapaMeioAmbEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'usf_oasisbr') {
+        return searchUsfOasisbr({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unisantos_oasisbr') {
+        return searchUnisantosOasisbr({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_fcfar_epmc') {
+        return searchUnespFcfarEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_foar_epmc') {
+        return searchUnespFoarEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_iq_araraquara_epmc') {
+        return searchUnespIqAraraquaraEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_araraquara_bio_epmc') {
+        return searchUnespAraraquaraBioEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_fmb_botucatu_epmc') {
+        return searchUnespFmbBotucatuEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_feb_bauru_epmc') {
+        return searchUnespFebBauruEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_fcl_assis_epmc') {
+        return searchUnespFclAssisEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_ib_rc_epmc') {
+        return searchUnespIbRcEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_igce_rc_epmc') {
+        return searchUnespIgceRcEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'famerp_epmc') {
+        return searchFamerpEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'faceres_epmc') {
+        return searchFaceresEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unirp_epmc') {
+        return searchUnirpEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifeb_epmc') {
+        return searchUnifebEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'uniara_epmc') {
+        return searchUniaraEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifafibe_beb_epmc') {
+        return searchUnifafibeBebEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'centro_onco_rp_epmc') {
+        return searchCentroOncoRpEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'cnpem_campinas_epmc') {
+        return searchCnpemCampinasEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'iac_campinas_epmc') {
+        return searchIacCampinasEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'fmj_jundiai_epmc') {
+        return searchFmjJundiaiEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'ifsp_campinas_epmc') {
+        return searchIfspCampinasEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
 
       return { items: [], totalCount: 0 };
     };
@@ -12127,6 +13078,196 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'epmc_news' ||
       dataSource === 'epmc_lecture' ||
       dataSource === 'epmc_intro_journal' ||
+      dataSource === 'fgv_sp_dspace' ||
+      dataSource === 'usp_oasisbr' ||
+      dataSource === 'unicamp_oasisbr' ||
+      dataSource === 'unesp_oasisbr' ||
+      dataSource === 'pucsp_oasisbr' ||
+      dataSource === 'ufscar_oasisbr' ||
+      dataSource === 'ipen_sp_oasisbr' ||
+      dataSource === 'ifsp_oasisbr' ||
+      dataSource === 'unoeste_sp_oasisbr' ||
+      dataSource === 'unitau_sp_oasisbr' ||
+      dataSource === 'famerp_sp_oasisbr' ||
+      dataSource === 'uniso_sp_oasisbr' ||
+      dataSource === 'unifesp_epmc' ||
+      dataSource === 'ufabc_epmc' ||
+      dataSource === 'butantan_epmc' ||
+      dataSource === 'einstein_sp_epmc' ||
+      dataSource === 'ita_sp_crossref' ||
+      dataSource === 'inpe_sp_crossref' ||
+      dataSource === 'insper_sp_crossref' ||
+      dataSource === 'unip_sp_crossref' ||
+      dataSource === 'unifafibe_nwsp_oasisbr' ||
+      dataSource === 'faceres_nwsp_oasisbr' ||
+      dataSource === 'fatec_nwsp_oasisbr' ||
+      dataSource === 'hospital_amor_barretos_epmc' ||
+      dataSource === 'unesp_ibilce_epmc' ||
+      dataSource === 'unesp_ilha_solteira_epmc' ||
+      dataSource === 'facisb_barretos_epmc' ||
+      dataSource === 'unifipa_catanduva_epmc' ||
+      dataSource === 'unilago_sjrp_epmc' ||
+      dataSource === 'unesp_aracatuba_crossref' ||
+      dataSource === 'unirp_sjrp_crossref' ||
+      dataSource === 'unifeb_barretos_crossref' ||
+      dataSource === 'unisalesiano_aracatuba_crossref' ||
+      dataSource === 'unitoledo_aracatuba_crossref' ||
+      dataSource === 'univ_brasil_fernandopolis_crossref' ||
+      dataSource === 'unijales_nwsp_crossref' ||
+      dataSource === 'catanduva_nwsp_crossref' ||
+      dataSource === 'birigui_nwsp_crossref' ||
+      dataSource === 'uniara_nwsp_oasisbr' ||
+      dataSource === 'unesp_jaboticabal_epmc' ||
+      dataSource === 'funfarme_hb_sjrp_epmc' ||
+      dataSource === 'santa_casa_sjrp_epmc' ||
+      dataSource === 'santa_casa_barretos_epmc' ||
+      dataSource === 'adolfo_lutz_sjrp_epmc' ||
+      dataSource === 'apta_nwsp_epmc' ||
+      dataSource === 'unorp_sjrp_epmc' ||
+      dataSource === 'unifunec_sfs_crossref' ||
+      dataSource === 'funepe_penapolis_crossref' ||
+      dataSource === 'andradina_fea_crossref' ||
+      dataSource === 'taquaritinga_fatec_crossref' ||
+      dataSource === 'ifsp_barretos_crossref' ||
+      dataSource === 'ifsp_votuporanga_crossref' ||
+      dataSource === 'fatec_aracatuba_crossref' ||
+      dataSource === 'fatec_jales_crossref' ||
+      dataSource === 'fatec_rio_preto_epmc' ||
+      dataSource === 'santa_casa_votuporanga_epmc' ||
+      dataSource === 'santa_casa_catanduva_epmc' ||
+      dataSource === 'beneficencia_port_sjrp_epmc' ||
+      dataSource === 'unesp_araraquara_epmc' ||
+      dataSource === 'imes_catanduva_crossref' ||
+      dataSource === 'fatec_catanduva_crossref' ||
+      dataSource === 'fatec_bebedouro_crossref' ||
+      dataSource === 'fatec_jaboticabal_crossref' ||
+      dataSource === 'fatec_matao_crossref' ||
+      dataSource === 'ifsp_catanduva_crossref' ||
+      dataSource === 'ifsp_birigui_crossref' ||
+      dataSource === 'apta_colina_crossref' ||
+      dataSource === 'apta_pindorama_crossref' ||
+      dataSource === 'fafram_ituverava_crossref' ||
+      dataSource === 'bebedouro_polo_crossref' ||
+      dataSource === 'unesp_bauru_epmc' ||
+      dataSource === 'unesp_prudente_epmc' ||
+      dataSource === 'unaerp_rp_epmc' ||
+      dataSource === 'unesp_assis_epmc' ||
+      dataSource === 'lauro_souza_lima_epmc' ||
+      dataSource === 'famema_marilia_epmc' ||
+      dataSource === 'unesp_dracena_epmc' ||
+      dataSource === 'unesp_marilia_epmc' ||
+      dataSource === 'unesp_franca_epmc' ||
+      dataSource === 'unicep_sao_carlos_epmc' ||
+      dataSource === 'unifai_adamantina_epmc' ||
+      dataSource === 'fema_assis_epmc' ||
+      dataSource === 'fatec_lins_crossref' ||
+      dataSource === 'fatec_bauru_crossref' ||
+      dataSource === 'fatec_marilia_crossref' ||
+      dataSource === 'fatec_sertaozinho_crossref' ||
+      dataSource === 'ifsp_araraquara_crossref' ||
+      dataSource === 'ifsp_matao_crossref' ||
+      dataSource === 'fib_bauru_crossref' ||
+      dataSource === 'moura_lacerda_rp_crossref' ||
+      dataSource === 'unesp_botucatu_epmc' ||
+      dataSource === 'usp_fob_bauru_epmc' ||
+      dataSource === 'unesp_rio_claro_epmc' ||
+      dataSource === 'usp_ffclrp_rp_epmc' ||
+      dataSource === 'usp_fcfrp_rp_epmc' ||
+      dataSource === 'usp_fmrp_rp_epmc' ||
+      dataSource === 'usp_hrac_bauru_epmc' ||
+      dataSource === 'unisagrado_bauru_epmc' ||
+      dataSource === 'unifio_ourinhos_epmc' ||
+      dataSource === 'usp_ifsc_sao_carlos_epmc' ||
+      dataSource === 'usp_forp_rp_epmc' ||
+      dataSource === 'usp_iqsc_sao_carlos_epmc' ||
+      dataSource === 'unesp_rosana_epmc' ||
+      dataSource === 'unifacef_franca_epmc' ||
+      dataSource === 'fatec_garca_crossref' ||
+      dataSource === 'fatec_adamantina_crossref' ||
+      dataSource === 'fatec_jahu_crossref' ||
+      dataSource === 'ifsp_sertaozinho_crossref' ||
+      dataSource === 'faccat_tupa_crossref' ||
+      dataSource === 'univem_marilia_crossref' ||
+      dataSource === 'unifev_votuporanga_epmc' ||
+      dataSource === 'santa_casa_jales_epmc' ||
+      dataSource === 'unimar_marilia_epmc' ||
+      dataSource === 'unifran_franca_epmc' ||
+      dataSource === 'barao_maua_rp_epmc' ||
+      dataSource === 'hospital_amaral_carvalho_epmc' ||
+      dataSource === 'santa_casa_araraquara_epmc' ||
+      dataSource === 'santa_casa_bauru_epmc' ||
+      dataSource === 'he_bauru_epmc' ||
+      dataSource === 'santa_casa_marilia_epmc' ||
+      dataSource === 'santa_casa_rp_epmc' ||
+      dataSource === 'hcrp_usp_epmc' ||
+      dataSource === 'unesp_ourinhos_epmc' ||
+      dataSource === 'unip_araraquara_epmc' ||
+      dataSource === 'fatec_barretos_crossref' ||
+      dataSource === 'fatec_araraquara_crossref' ||
+      dataSource === 'ifsp_ilha_solteira_crossref' ||
+      dataSource === 'ifsp_epitacio_crossref' ||
+      dataSource === 'ifsp_botucatu_crossref' ||
+      dataSource === 'unesp_tupa_crossref' ||
+      dataSource === 'usp_eerp_rp_epmc' ||
+      dataSource === 'usp_fearp_rp_epmc' ||
+      dataSource === 'hemocentro_rp_epmc' ||
+      dataSource === 'usp_eesc_sao_carlos_epmc' ||
+      dataSource === 'embrapa_pec_sudeste_epmc' ||
+      dataSource === 'santa_casa_franca_epmc' ||
+      dataSource === 'anhanguera_rp_epmc' ||
+      dataSource === 'estacio_rp_epmc' ||
+      dataSource === 'hc_botucatu_epmc' ||
+      dataSource === 'hc_marilia_epmc' ||
+      dataSource === 'hb_bauru_epmc' ||
+      dataSource === 'famesp_botucatu_epmc' ||
+      dataSource === 'unesp_sorocaba_epmc' ||
+      dataSource === 'unesp_sjc_epmc' ||
+      dataSource === 'unesp_registro_epmc' ||
+      dataSource === 'unesp_itapeva_epmc' ||
+      dataSource === 'unesp_guaratingueta_epmc' ||
+      dataSource === 'unifeob_sjbg_epmc' ||
+      dataSource === 'ifsp_piracicaba_crossref' ||
+      dataSource === 'ifsp_registro_crossref' ||
+      dataSource === 'ha_barretos_irc_epmc' ||
+      dataSource === 'unesp_feis_epmc' ||
+      dataSource === 'unesp_fcav_epmc' ||
+      dataSource === 'unesp_fcl_araraquara_epmc' ||
+      dataSource === 'unesp_bauru_fc_epmc' ||
+      dataSource === 'unesp_fmvz_botucatu_epmc' ||
+      dataSource === 'unesp_ibb_botucatu_epmc' ||
+      dataSource === 'unesp_fca_botucatu_epmc' ||
+      dataSource === 'unesp_fct_epmc' ||
+      dataSource === 'fatec_botucatu_epmc' ||
+      dataSource === 'usp_esalq_piracicaba_epmc' ||
+      dataSource === 'usp_cena_piracicaba_epmc' ||
+      dataSource === 'fop_unicamp_epmc' ||
+      dataSource === 'puccamp_epmc' ||
+      dataSource === 'unimep_piracicaba_epmc' ||
+      dataSource === 'slmandic_campinas_epmc' ||
+      dataSource === 'ital_campinas_epmc' ||
+      dataSource === 'embrapa_meio_amb_epmc' ||
+      dataSource === 'usf_oasisbr' ||
+      dataSource === 'unisantos_oasisbr' ||
+      dataSource === 'unesp_fcfar_epmc' ||
+      dataSource === 'unesp_foar_epmc' ||
+      dataSource === 'unesp_iq_araraquara_epmc' ||
+      dataSource === 'unesp_araraquara_bio_epmc' ||
+      dataSource === 'unesp_fmb_botucatu_epmc' ||
+      dataSource === 'unesp_feb_bauru_epmc' ||
+      dataSource === 'unesp_fcl_assis_epmc' ||
+      dataSource === 'unesp_ib_rc_epmc' ||
+      dataSource === 'unesp_igce_rc_epmc' ||
+      dataSource === 'famerp_epmc' ||
+      dataSource === 'faceres_epmc' ||
+      dataSource === 'unirp_epmc' ||
+      dataSource === 'unifeb_epmc' ||
+      dataSource === 'uniara_epmc' ||
+      dataSource === 'unifafibe_beb_epmc' ||
+      dataSource === 'centro_onco_rp_epmc' ||
+      dataSource === 'cnpem_campinas_epmc' ||
+      dataSource === 'iac_campinas_epmc' ||
+      dataSource === 'fmj_jundiai_epmc' ||
+      dataSource === 'ifsp_campinas_epmc' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -12388,14 +13529,29 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 Índice Global
               </span>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate({ page: 'metrics' })}
-              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline cursor-pointer"
-            >
-              <BarChart3 className="w-4 h-4" />
-              <span>Métricas</span>
-            </button>
+            <div className="hidden sm:flex items-center gap-4">
+              <button
+                type="button"
+                onClick={() =>
+                  onNavigate({
+                    page: 'dictionaries',
+                    initialWord: searchInput.trim() || undefined,
+                  })
+                }
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline cursor-pointer"
+              >
+                <BookA className="w-4 h-4" />
+                <span>Dicionários</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate({ page: 'metrics' })}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline cursor-pointer"
+              >
+                <BarChart3 className="w-4 h-4" />
+                <span>Métricas</span>
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -13450,6 +14606,196 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'epmc_news', label: 'Europe PMC — Notícias Científicas', icon: Globe },
                 { id: 'epmc_lecture', label: 'Europe PMC — Aulas & Palestras', icon: Globe },
                 { id: 'epmc_intro_journal', label: 'Europe PMC — Artigos Introdutórios', icon: Globe },
+                { id: 'fgv_sp_dspace', label: 'Repositório Digital FGV (SP)', icon: Globe },
+                { id: 'usp_oasisbr', label: 'USP — Universidade de São Paulo (OASISBR)', icon: Globe },
+                { id: 'unicamp_oasisbr', label: 'UNICAMP — Campinas (OASISBR)', icon: Globe },
+                { id: 'unesp_oasisbr', label: 'UNESP — Estadual Paulista (OASISBR)', icon: Globe },
+                { id: 'pucsp_oasisbr', label: 'PUC-SP — Pontifícia Universidade Católica (OASISBR)', icon: Globe },
+                { id: 'ufscar_oasisbr', label: 'UFSCar — São Carlos (OASISBR)', icon: Globe },
+                { id: 'ipen_sp_oasisbr', label: 'IPEN/CNEN-SP — Energia Nuclear (OASISBR)', icon: Globe },
+                { id: 'ifsp_oasisbr', label: 'IFSP — Instituto Federal de SP (OASISBR)', icon: Globe },
+                { id: 'unoeste_sp_oasisbr', label: 'UNOESTE — Oeste Paulista (OASISBR)', icon: Globe },
+                { id: 'unitau_sp_oasisbr', label: 'UNITAU — Taubaté (OASISBR)', icon: Globe },
+                { id: 'famerp_sp_oasisbr', label: 'FAMERP — Medicina de Rio Preto (OASISBR)', icon: Globe },
+                { id: 'uniso_sp_oasisbr', label: 'UNISO — Sorocaba (OASISBR)', icon: Globe },
+                { id: 'unifesp_epmc', label: 'UNIFESP — Federal de SP (Europe PMC)', icon: Globe },
+                { id: 'ufabc_epmc', label: 'UFABC — Federal do ABC (Europe PMC)', icon: Globe },
+                { id: 'butantan_epmc', label: 'Instituto Butantan — SP (Europe PMC)', icon: Globe },
+                { id: 'einstein_sp_epmc', label: 'Hospital Albert Einstein — SP (Europe PMC)', icon: Globe },
+                { id: 'ita_sp_crossref', label: 'ITA — Aeronáutica SP (Crossref)', icon: Globe },
+                { id: 'inpe_sp_crossref', label: 'INPE — Pesquisas Espaciais SP (Crossref)', icon: Globe },
+                { id: 'insper_sp_crossref', label: 'Insper — São Paulo (Crossref)', icon: Globe },
+                { id: 'unip_sp_crossref', label: 'UNIP — Universidade Paulista (Crossref)', icon: Globe },
+                { id: 'unifafibe_nwsp_oasisbr', label: 'UNIFAFIBE — Bebedouro / Noroeste SP (OASISBR)', icon: Globe },
+                { id: 'faceres_nwsp_oasisbr', label: 'FACERES — Medicina SJRP / Noroeste SP (OASISBR)', icon: Globe },
+                { id: 'fatec_nwsp_oasisbr', label: 'FATEC / CPS — Tecnologia SP / Noroeste (OASISBR)', icon: Globe },
+                { id: 'hospital_amor_barretos_epmc', label: 'Hospital de Amor / Barretos — Noroeste SP (Europe PMC)', icon: Globe },
+                { id: 'unesp_ibilce_epmc', label: 'UNESP IBILCE — São José do Rio Preto (Europe PMC)', icon: Globe },
+                { id: 'unesp_ilha_solteira_epmc', label: 'UNESP FEIS — Ilha Solteira / Noroeste SP (Europe PMC)', icon: Globe },
+                { id: 'facisb_barretos_epmc', label: 'FACISB — Ciências da Saúde de Barretos (Europe PMC)', icon: Globe },
+                { id: 'unifipa_catanduva_epmc', label: 'UNIFIPA / FAMECA — Catanduva / Noroeste SP (Europe PMC)', icon: Globe },
+                { id: 'unilago_sjrp_epmc', label: 'UNILAGO — Grandes Lagos SJRP (Europe PMC)', icon: Globe },
+                { id: 'unesp_aracatuba_crossref', label: 'UNESP Araçatuba — FOA/FMVA (Crossref)', icon: Globe },
+                { id: 'unirp_sjrp_crossref', label: 'UNIRP — Rio Preto / Noroeste SP (Crossref)', icon: Globe },
+                { id: 'unifeb_barretos_crossref', label: 'UNIFEB — Barretos / Noroeste SP (Crossref)', icon: Globe },
+                { id: 'unisalesiano_aracatuba_crossref', label: 'UniSALESIANO — Araçatuba e Região (Crossref)', icon: Globe },
+                { id: 'unitoledo_aracatuba_crossref', label: 'UniToledo — Araçatuba / Noroeste SP (Crossref)', icon: Globe },
+                { id: 'univ_brasil_fernandopolis_crossref', label: 'Universidade Brasil — Fernandópolis (Crossref)', icon: Globe },
+                { id: 'unijales_nwsp_crossref', label: 'Polo Acadêmico de Jales — Noroeste SP (Crossref)', icon: Globe },
+                { id: 'catanduva_nwsp_crossref', label: 'Polo Acadêmico de Catanduva — Noroeste SP (Crossref)', icon: Globe },
+                { id: 'birigui_nwsp_crossref', label: 'Polo Acadêmico de Birigui — Noroeste SP (Crossref)', icon: Globe },
+                { id: 'uniara_nwsp_oasisbr', label: 'UNIARA — Universidade de Araraquara (OASISBR)', icon: Globe },
+                { id: 'unesp_jaboticabal_epmc', label: 'UNESP FCAV — Jaboticabal / Agrárias e Vet. (Europe PMC)', icon: Globe },
+                { id: 'funfarme_hb_sjrp_epmc', label: 'Hospital de Base / FUNFARME — SJRP (Europe PMC)', icon: Globe },
+                { id: 'santa_casa_sjrp_epmc', label: 'Santa Casa de São José do Rio Preto (Europe PMC)', icon: Globe },
+                { id: 'santa_casa_barretos_epmc', label: 'Santa Casa de Barretos — Noroeste SP (Europe PMC)', icon: Globe },
+                { id: 'adolfo_lutz_sjrp_epmc', label: 'Instituto Adolfo Lutz — SJRP (Europe PMC)', icon: Globe },
+                { id: 'apta_nwsp_epmc', label: 'APTA — Polo Regional Noroeste Paulista (Europe PMC)', icon: Globe },
+                { id: 'unorp_sjrp_epmc', label: 'UNORP — Norte Paulista SJRP (Europe PMC)', icon: Globe },
+                { id: 'unifunec_sfs_crossref', label: 'UNIFUNEC — Santa Fé do Sul / Noroeste SP (Crossref)', icon: Globe },
+                { id: 'funepe_penapolis_crossref', label: 'FUNEPE — Penápolis / Noroeste SP (Crossref)', icon: Globe },
+                { id: 'andradina_fea_crossref', label: 'Polo Acadêmico de Andradina — FEA/UNESP (Crossref)', icon: Globe },
+                { id: 'taquaritinga_fatec_crossref', label: 'FATEC / ITQ — Taquaritinga (Crossref)', icon: Globe },
+                { id: 'ifsp_barretos_crossref', label: 'IFSP — Câmpus Barretos / Noroeste SP (Crossref)', icon: Globe },
+                { id: 'ifsp_votuporanga_crossref', label: 'IFSP — Câmpus Votuporanga / Noroeste SP (Crossref)', icon: Globe },
+                { id: 'fatec_aracatuba_crossref', label: 'FATEC Araçatuba — Noroeste SP (Crossref)', icon: Globe },
+                { id: 'fatec_jales_crossref', label: 'FATEC Jales — Noroeste SP (Crossref)', icon: Globe },
+                { id: 'fatec_rio_preto_epmc', label: 'FATEC São José do Rio Preto (Europe PMC)', icon: Globe },
+                { id: 'santa_casa_votuporanga_epmc', label: 'Santa Casa de Votuporanga — Noroeste SP (Europe PMC)', icon: Globe },
+                { id: 'santa_casa_catanduva_epmc', label: 'Santa Casa de Catanduva — Noroeste SP (Europe PMC)', icon: Globe },
+                { id: 'beneficencia_port_sjrp_epmc', label: 'Beneficência Portuguesa de SJRP (Europe PMC)', icon: Globe },
+                { id: 'unesp_araraquara_epmc', label: 'UNESP Araraquara — FOAr/FCF/IQ/FCLAr (Europe PMC)', icon: Globe },
+                { id: 'imes_catanduva_crossref', label: 'IMES Catanduva — Noroeste SP (Crossref)', icon: Globe },
+                { id: 'fatec_catanduva_crossref', label: 'FATEC Catanduva — Noroeste SP (Crossref)', icon: Globe },
+                { id: 'fatec_bebedouro_crossref', label: 'FATEC Bebedouro — Noroeste SP (Crossref)', icon: Globe },
+                { id: 'fatec_jaboticabal_crossref', label: 'FATEC Jaboticabal — SP (Crossref)', icon: Globe },
+                { id: 'fatec_matao_crossref', label: 'FATEC Matão — SP (Crossref)', icon: Globe },
+                { id: 'ifsp_catanduva_crossref', label: 'IFSP — Câmpus Catanduva / Noroeste SP (Crossref)', icon: Globe },
+                { id: 'ifsp_birigui_crossref', label: 'IFSP — Câmpus Birigui / Noroeste SP (Crossref)', icon: Globe },
+                { id: 'apta_colina_crossref', label: 'APTA Colina — Polo Regional / Noroeste SP (Crossref)', icon: Globe },
+                { id: 'apta_pindorama_crossref', label: 'APTA Pindorama — Polo Regional / Noroeste SP (Crossref)', icon: Globe },
+                { id: 'fafram_ituverava_crossref', label: 'FAFRAM — Ituverava / SP (Crossref)', icon: Globe },
+                { id: 'bebedouro_polo_crossref', label: 'Polo Acadêmico de Bebedouro — Noroeste SP (Crossref)', icon: Globe },
+                { id: 'unesp_bauru_epmc', label: 'UNESP Bauru — FEB/FC/FAAC (Europe PMC)', icon: Globe },
+                { id: 'unesp_prudente_epmc', label: 'UNESP Presidente Prudente — FCT (Europe PMC)', icon: Globe },
+                { id: 'unaerp_rp_epmc', label: 'UNAERP — Ribeirão Preto (Europe PMC)', icon: Globe },
+                { id: 'unesp_assis_epmc', label: 'UNESP Assis — FCL (Europe PMC)', icon: Globe },
+                { id: 'lauro_souza_lima_epmc', label: 'Instituto Lauro de Souza Lima — Bauru (Europe PMC)', icon: Globe },
+                { id: 'famema_marilia_epmc', label: 'FAMEMA — Medicina de Marília (Europe PMC)', icon: Globe },
+                { id: 'unesp_dracena_epmc', label: 'UNESP Dracena — FCAT (Europe PMC)', icon: Globe },
+                { id: 'unesp_marilia_epmc', label: 'UNESP Marília — FFC (Europe PMC)', icon: Globe },
+                { id: 'unesp_franca_epmc', label: 'UNESP Franca — FCHS (Europe PMC)', icon: Globe },
+                { id: 'unicep_sao_carlos_epmc', label: 'UNICEP — São Carlos (Europe PMC)', icon: Globe },
+                { id: 'unifai_adamantina_epmc', label: 'UNIFAI — Adamantina (Europe PMC)', icon: Globe },
+                { id: 'fema_assis_epmc', label: 'FEMA — Assis (Europe PMC)', icon: Globe },
+                { id: 'fatec_lins_crossref', label: 'FATEC Lins — SP (Crossref)', icon: Globe },
+                { id: 'fatec_bauru_crossref', label: 'FATEC Bauru — SP (Crossref)', icon: Globe },
+                { id: 'fatec_marilia_crossref', label: 'FATEC Marília — SP (Crossref)', icon: Globe },
+                { id: 'fatec_sertaozinho_crossref', label: 'FATEC Sertãozinho — SP (Crossref)', icon: Globe },
+                { id: 'ifsp_araraquara_crossref', label: 'IFSP — Câmpus Araraquara (Crossref)', icon: Globe },
+                { id: 'ifsp_matao_crossref', label: 'IFSP — Câmpus Matão (Crossref)', icon: Globe },
+                { id: 'fib_bauru_crossref', label: 'FIB — Faculdades Integradas de Bauru (Crossref)', icon: Globe },
+                { id: 'moura_lacerda_rp_crossref', label: 'Moura Lacerda — Ribeirão Preto (Crossref)', icon: Globe },
+                { id: 'unesp_botucatu_epmc', label: 'UNESP Botucatu — FMB / FMVZ / FCA / IBB (Europe PMC)', icon: Globe },
+                { id: 'usp_fob_bauru_epmc', label: 'USP FOB — Odontologia de Bauru (Europe PMC)', icon: Globe },
+                { id: 'unesp_rio_claro_epmc', label: 'UNESP Rio Claro — IB / IGCE (Europe PMC)', icon: Globe },
+                { id: 'usp_ffclrp_rp_epmc', label: 'USP FFCLRP — Ribeirão Preto (Europe PMC)', icon: Globe },
+                { id: 'usp_fcfrp_rp_epmc', label: 'USP FCFRP — Farmácia de Ribeirão Preto (Europe PMC)', icon: Globe },
+                { id: 'usp_fmrp_rp_epmc', label: 'USP FMRP — Medicina de Ribeirão Preto (Europe PMC)', icon: Globe },
+                { id: 'usp_hrac_bauru_epmc', label: 'USP HRAC — Centrinho de Bauru (Europe PMC)', icon: Globe },
+                { id: 'unisagrado_bauru_epmc', label: 'UNISAGRADO — Bauru (Europe PMC)', icon: Globe },
+                { id: 'unifio_ourinhos_epmc', label: 'UNIFIO — Ourinhos (Europe PMC)', icon: Globe },
+                { id: 'usp_ifsc_sao_carlos_epmc', label: 'USP IFSC — Física de São Carlos (Europe PMC)', icon: Globe },
+                { id: 'usp_forp_rp_epmc', label: 'USP FORP — Odontologia de Ribeirão Preto (Europe PMC)', icon: Globe },
+                { id: 'usp_iqsc_sao_carlos_epmc', label: 'USP IQSC — Química de São Carlos (Europe PMC)', icon: Globe },
+                { id: 'unesp_rosana_epmc', label: 'UNESP Rosana — Engenharia e Turismo (Europe PMC)', icon: Globe },
+                { id: 'unifacef_franca_epmc', label: 'Uni-FACEF — Franca (Europe PMC)', icon: Globe },
+                { id: 'fatec_garca_crossref', label: 'FATEC Garça — SP (Crossref)', icon: Globe },
+                { id: 'fatec_adamantina_crossref', label: 'FATEC Adamantina — SP (Crossref)', icon: Globe },
+                { id: 'fatec_jahu_crossref', label: 'FATEC Jahu — SP (Crossref)', icon: Globe },
+                { id: 'ifsp_sertaozinho_crossref', label: 'IFSP — Câmpus Sertãozinho (Crossref)', icon: Globe },
+                { id: 'faccat_tupa_crossref', label: 'FACCAT — Faculdades de Tupã (Crossref)', icon: Globe },
+                { id: 'univem_marilia_crossref', label: 'UNIVEM — Centro Univ. de Marília (Crossref)', icon: Globe },
+                { id: 'unifev_votuporanga_epmc', label: 'UNIFEV — Votuporanga (Europe PMC)', icon: Globe },
+                { id: 'santa_casa_jales_epmc', label: 'Santa Casa de Jales — Noroeste SP (Europe PMC)', icon: Globe },
+                { id: 'unimar_marilia_epmc', label: 'UNIMAR — Marília (Europe PMC)', icon: Globe },
+                { id: 'unifran_franca_epmc', label: 'UNIFRAN — Franca (Europe PMC)', icon: Globe },
+                { id: 'barao_maua_rp_epmc', label: 'Barão de Mauá — Ribeirão Preto (Europe PMC)', icon: Globe },
+                { id: 'hospital_amaral_carvalho_epmc', label: 'Hospital Amaral Carvalho — Jaú (Europe PMC)', icon: Globe },
+                { id: 'santa_casa_araraquara_epmc', label: 'Santa Casa de Araraquara (Europe PMC)', icon: Globe },
+                { id: 'santa_casa_bauru_epmc', label: 'Santa Casa de Bauru (Europe PMC)', icon: Globe },
+                { id: 'he_bauru_epmc', label: 'Hospital Estadual de Bauru (Europe PMC)', icon: Globe },
+                { id: 'santa_casa_marilia_epmc', label: 'Santa Casa de Marília (Europe PMC)', icon: Globe },
+                { id: 'santa_casa_rp_epmc', label: 'Santa Casa de Ribeirão Preto (Europe PMC)', icon: Globe },
+                { id: 'hcrp_usp_epmc', label: 'HC-FMRP-USP — Ribeirão Preto (Europe PMC)', icon: Globe },
+                { id: 'unesp_ourinhos_epmc', label: 'UNESP — Câmpus de Ourinhos (Europe PMC)', icon: Globe },
+                { id: 'unip_araraquara_epmc', label: 'UNIP — Câmpus Araraquara (Europe PMC)', icon: Globe },
+                { id: 'fatec_barretos_crossref', label: 'FATEC Barretos — Noroeste SP (Crossref)', icon: Globe },
+                { id: 'fatec_araraquara_crossref', label: 'FATEC Araraquara — SP (Crossref)', icon: Globe },
+                { id: 'ifsp_ilha_solteira_crossref', label: 'IFSP — Ilha Solteira (Crossref)', icon: Globe },
+                { id: 'ifsp_epitacio_crossref', label: 'IFSP — Presidente Epitácio (Crossref)', icon: Globe },
+                { id: 'ifsp_botucatu_crossref', label: 'IFSP — Botucatu (Crossref)', icon: Globe },
+                { id: 'unesp_tupa_crossref', label: 'UNESP — Câmpus de Tupã (Crossref)', icon: Globe },
+                { id: 'usp_eerp_rp_epmc', label: 'USP EERP — Enfermagem de Ribeirão Preto (Europe PMC)', icon: Globe },
+                { id: 'usp_fearp_rp_epmc', label: 'USP FEA-RP — Economia e Adm. (Europe PMC)', icon: Globe },
+                { id: 'hemocentro_rp_epmc', label: 'Hemocentro de Ribeirão Preto (Europe PMC)', icon: Globe },
+                { id: 'usp_eesc_sao_carlos_epmc', label: 'USP EESC — Engenharia de São Carlos (Europe PMC)', icon: Globe },
+                { id: 'embrapa_pec_sudeste_epmc', label: 'Embrapa Pecuária Sudeste — São Carlos (Europe PMC)', icon: Globe },
+                { id: 'santa_casa_franca_epmc', label: 'Santa Casa de Franca (Europe PMC)', icon: Globe },
+                { id: 'anhanguera_rp_epmc', label: 'Anhanguera — Ribeirão Preto (Europe PMC)', icon: Globe },
+                { id: 'estacio_rp_epmc', label: 'Estácio — Ribeirão Preto (Europe PMC)', icon: Globe },
+                { id: 'hc_botucatu_epmc', label: 'HC-FMB-UNESP — Botucatu (Europe PMC)', icon: Globe },
+                { id: 'hc_marilia_epmc', label: 'HC-FAMEMA — Marília (Europe PMC)', icon: Globe },
+                { id: 'hb_bauru_epmc', label: 'Hospital de Base de Bauru (Europe PMC)', icon: Globe },
+                { id: 'famesp_botucatu_epmc', label: 'FAMESP — Botucatu (Europe PMC)', icon: Globe },
+                { id: 'unesp_sorocaba_epmc', label: 'UNESP — Sorocaba (Europe PMC)', icon: Globe },
+                { id: 'unesp_sjc_epmc', label: 'UNESP — São José dos Campos (Europe PMC)', icon: Globe },
+                { id: 'unesp_registro_epmc', label: 'UNESP — Registro (Europe PMC)', icon: Globe },
+                { id: 'unesp_itapeva_epmc', label: 'UNESP — Itapeva (Europe PMC)', icon: Globe },
+                { id: 'unesp_guaratingueta_epmc', label: 'UNESP — Guaratinguetá (Europe PMC)', icon: Globe },
+                { id: 'unifeob_sjbg_epmc', label: 'UNIFEOB — São João da Boa Vista (Europe PMC)', icon: Globe },
+                { id: 'ifsp_piracicaba_crossref', label: 'IFSP — Piracicaba (Crossref)', icon: Globe },
+                { id: 'ifsp_registro_crossref', label: 'IFSP — Registro (Crossref)', icon: Globe },
+                { id: 'ha_barretos_irc_epmc', label: 'CPOM Barretos — Oncologia Molecular (Europe PMC)', icon: Globe },
+                { id: 'unesp_feis_epmc', label: 'UNESP FEIS — Engenharia de Ilha Solteira (Europe PMC)', icon: Globe },
+                { id: 'unesp_fcav_epmc', label: 'UNESP FCAV — Jaboticabal (Europe PMC)', icon: Globe },
+                { id: 'unesp_fcl_araraquara_epmc', label: 'UNESP FCLAr — Araraquara (Europe PMC)', icon: Globe },
+                { id: 'unesp_bauru_fc_epmc', label: 'UNESP FC — Ciências de Bauru (Europe PMC)', icon: Globe },
+                { id: 'unesp_fmvz_botucatu_epmc', label: 'UNESP FMVZ — Botucatu (Europe PMC)', icon: Globe },
+                { id: 'unesp_ibb_botucatu_epmc', label: 'UNESP IBB — Botucatu (Europe PMC)', icon: Globe },
+                { id: 'unesp_fca_botucatu_epmc', label: 'UNESP FCA — Botucatu (Europe PMC)', icon: Globe },
+                { id: 'unesp_fct_epmc', label: 'UNESP FCT — Presidente Prudente (Europe PMC)', icon: Globe },
+                { id: 'fatec_botucatu_epmc', label: 'FATEC Botucatu (Europe PMC)', icon: Globe },
+                { id: 'usp_esalq_piracicaba_epmc', label: 'USP ESALQ — Piracicaba (Europe PMC)', icon: Globe },
+                { id: 'usp_cena_piracicaba_epmc', label: 'USP CENA — Piracicaba (Europe PMC)', icon: Globe },
+                { id: 'fop_unicamp_epmc', label: 'UNICAMP FOP — Odontologia de Piracicaba (Europe PMC)', icon: Globe },
+                { id: 'puccamp_epmc', label: 'PUC-Campinas (Europe PMC)', icon: Globe },
+                { id: 'unimep_piracicaba_epmc', label: 'UNIMEP — Piracicaba (Europe PMC)', icon: Globe },
+                { id: 'slmandic_campinas_epmc', label: 'São Leopoldo Mandic — Campinas (Europe PMC)', icon: Globe },
+                { id: 'ital_campinas_epmc', label: 'ITAL — Campinas (Europe PMC)', icon: Globe },
+                { id: 'embrapa_meio_amb_epmc', label: 'Embrapa Meio Ambiente — Jaguariúna (Europe PMC)', icon: Globe },
+                { id: 'usf_oasisbr', label: 'USF — Universidade São Francisco (OASISBR)', icon: Globe },
+                { id: 'unisantos_oasisbr', label: 'UNISANTOS — Santos (OASISBR)', icon: Globe },
+                { id: 'unesp_fcfar_epmc', label: 'UNESP FCFAr — Farmácia de Araraquara (Europe PMC)', icon: Globe },
+                { id: 'unesp_foar_epmc', label: 'UNESP FOAr — Odontologia de Araraquara (Europe PMC)', icon: Globe },
+                { id: 'unesp_iq_araraquara_epmc', label: 'UNESP IQ — Química de Araraquara (Europe PMC)', icon: Globe },
+                { id: 'unesp_araraquara_bio_epmc', label: 'UNESP Araraquara — Bioquímica (Europe PMC)', icon: Globe },
+                { id: 'unesp_fmb_botucatu_epmc', label: 'UNESP FMB — Medicina de Botucatu (Europe PMC)', icon: Globe },
+                { id: 'unesp_feb_bauru_epmc', label: 'UNESP FEB — Engenharia de Bauru (Europe PMC)', icon: Globe },
+                { id: 'unesp_fcl_assis_epmc', label: 'UNESP FCL — Ciências e Letras de Assis (Europe PMC)', icon: Globe },
+                { id: 'unesp_ib_rc_epmc', label: 'UNESP IB — Biociências Rio Claro (Europe PMC)', icon: Globe },
+                { id: 'unesp_igce_rc_epmc', label: 'UNESP IGCE — Rio Claro (Europe PMC)', icon: Globe },
+                { id: 'famerp_epmc', label: 'FAMERP — SJRP (Europe PMC)', icon: Globe },
+                { id: 'faceres_epmc', label: 'FACERES — SJRP (Europe PMC)', icon: Globe },
+                { id: 'unirp_epmc', label: 'UNIRP — Rio Preto (Europe PMC)', icon: Globe },
+                { id: 'unifeb_epmc', label: 'UNIFEB — Barretos (Europe PMC)', icon: Globe },
+                { id: 'uniara_epmc', label: 'UNIARA — Araraquara (Europe PMC)', icon: Globe },
+                { id: 'unifafibe_beb_epmc', label: 'UNIFAFIBE — Bebedouro (Europe PMC)', icon: Globe },
+                { id: 'centro_onco_rp_epmc', label: 'InORP / Oncologia Ribeirão Preto (Europe PMC)', icon: Globe },
+                { id: 'cnpem_campinas_epmc', label: 'CNPEM — Campinas (Europe PMC)', icon: Globe },
+                { id: 'iac_campinas_epmc', label: 'IAC — Instituto Agronômico de Campinas (Europe PMC)', icon: Globe },
+                { id: 'fmj_jundiai_epmc', label: 'FMJ — Medicina de Jundiaí (Europe PMC)', icon: Globe },
+                { id: 'ifsp_campinas_epmc', label: 'IFSP — Câmpus Campinas (Europe PMC)', icon: Globe },
             );
             const availableSources = sourceList.filter(
               (src) =>

@@ -800,6 +800,196 @@ import {
   searchEpmcNews,
   searchEpmcLecture,
   searchEpmcIntroJournal,
+  searchFgvSpDspace,
+  searchUspOasisbr,
+  searchUnicampOasisbr,
+  searchUnespOasisbr,
+  searchPucspOasisbr,
+  searchUfscarOasisbr,
+  searchIpenSpOasisbr,
+  searchIfspOasisbr,
+  searchUnoesteSpOasisbr,
+  searchUnitauSpOasisbr,
+  searchFamerpSpOasisbr,
+  searchUnisoSpOasisbr,
+  searchUnifespEpmc,
+  searchUfabcEpmc,
+  searchButantanEpmc,
+  searchEinsteinSpEpmc,
+  searchItaSpCrossref,
+  searchInpeSpCrossref,
+  searchInsperSpCrossref,
+  searchUnipSpCrossref,
+  searchUnifafibeNwspOasisbr,
+  searchFaceresNwspOasisbr,
+  searchFatecNwspOasisbr,
+  searchHospitalAmorBarretosEpmc,
+  searchUnespIbilceEpmc,
+  searchUnespIlhaSolteiraEpmc,
+  searchFacisbBarretosEpmc,
+  searchUnifipaCatanduvaEpmc,
+  searchUnilagoSjrpEpmc,
+  searchUnespAracatubaCrossref,
+  searchUnirpSjrpCrossref,
+  searchUnifebBarretosCrossref,
+  searchUnisalesianoAracatubaCrossref,
+  searchUnitoledoAracatubaCrossref,
+  searchUnivBrasilFernandopolisCrossref,
+  searchUnijalesNwspCrossref,
+  searchCatanduvaNwspCrossref,
+  searchBiriguiNwspCrossref,
+  searchUniaraNwspOasisbr,
+  searchUnespJaboticabalEpmc,
+  searchFunfarmeHbSjrpEpmc,
+  searchSantaCasaSjrpEpmc,
+  searchSantaCasaBarretosEpmc,
+  searchAdolfoLutzSjrpEpmc,
+  searchAptaNwspEpmc,
+  searchUnorpSjrpEpmc,
+  searchUnifunecSfsCrossref,
+  searchFunepePenapolisCrossref,
+  searchAndradinaFeaCrossref,
+  searchTaquaritingaFatecCrossref,
+  searchIfspBarretosCrossref,
+  searchIfspVotuporangaCrossref,
+  searchFatecAracatubaCrossref,
+  searchFatecJalesCrossref,
+  searchFatecRioPretoEpmc,
+  searchSantaCasaVotuporangaEpmc,
+  searchSantaCasaCatanduvaEpmc,
+  searchBeneficenciaPortSjrpEpmc,
+  searchUnespAraraquaraEpmc,
+  searchImesCatanduvaCrossref,
+  searchFatecCatanduvaCrossref,
+  searchFatecBebedouroCrossref,
+  searchFatecJaboticabalCrossref,
+  searchFatecMataoCrossref,
+  searchIfspCatanduvaCrossref,
+  searchIfspBiriguiCrossref,
+  searchAptaColinaCrossref,
+  searchAptaPindoramaCrossref,
+  searchFaframItuveravaCrossref,
+  searchBebedouroPoloCrossref,
+  searchUnespBauruEpmc,
+  searchUnespPrudenteEpmc,
+  searchUnaerpRpEpmc,
+  searchUnespAssisEpmc,
+  searchLauroSouzaLimaEpmc,
+  searchFamemaMariliaEpmc,
+  searchUnespDracenaEpmc,
+  searchUnespMariliaEpmc,
+  searchUnespFrancaEpmc,
+  searchUnicepSaoCarlosEpmc,
+  searchUnifaiAdamantinaEpmc,
+  searchFemaAssisEpmc,
+  searchFatecLinsCrossref,
+  searchFatecBauruCrossref,
+  searchFatecMariliaCrossref,
+  searchFatecSertaozinhoCrossref,
+  searchIfspAraraquaraCrossref,
+  searchIfspMataoCrossref,
+  searchFibBauruCrossref,
+  searchMouraLacerdaRpCrossref,
+  searchUnespBotucatuEpmc,
+  searchUspFobBauruEpmc,
+  searchUnespRioClaroEpmc,
+  searchUspFfclrpRpEpmc,
+  searchUspFcfrpRpEpmc,
+  searchUspFmrpRpEpmc,
+  searchUspHracBauruEpmc,
+  searchUnisagradoBauruEpmc,
+  searchUnifioOurinhosEpmc,
+  searchUspIfscSaoCarlosEpmc,
+  searchUspForpRpEpmc,
+  searchUspIqscSaoCarlosEpmc,
+  searchUnespRosanaEpmc,
+  searchUnifacefFrancaEpmc,
+  searchFatecGarcaCrossref,
+  searchFatecAdamantinaCrossref,
+  searchFatecJahuCrossref,
+  searchIfspSertaozinhoCrossref,
+  searchFaccatTupaCrossref,
+  searchUnivemMariliaCrossref,
+  searchUnifevVotuporangaEpmc,
+  searchSantaCasaJalesEpmc,
+  searchUnimarMariliaEpmc,
+  searchUnifranFrancaEpmc,
+  searchBaraoMauaRpEpmc,
+  searchHospitalAmaralCarvalhoEpmc,
+  searchSantaCasaAraraquaraEpmc,
+  searchSantaCasaBauruEpmc,
+  searchHeBauruEpmc,
+  searchSantaCasaMariliaEpmc,
+  searchSantaCasaRpEpmc,
+  searchHcrpUspEpmc,
+  searchUnespOurinhosEpmc,
+  searchUnipAraraquaraEpmc,
+  searchFatecBarretosCrossref,
+  searchFatecAraraquaraCrossref,
+  searchIfspIlhaSolteiraCrossref,
+  searchIfspEpitacioCrossref,
+  searchIfspBotucatuCrossref,
+  searchUnespTupaCrossref,
+  searchUspEerpRpEpmc,
+  searchUspFearpRpEpmc,
+  searchHemocentroRpEpmc,
+  searchUspEescSaoCarlosEpmc,
+  searchEmbrapaPecSudesteEpmc,
+  searchSantaCasaFrancaEpmc,
+  searchAnhangueraRpEpmc,
+  searchEstacioRpEpmc,
+  searchHcBotucatuEpmc,
+  searchHcMariliaEpmc,
+  searchHbBauruEpmc,
+  searchFamespBotucatuEpmc,
+  searchUnespSorocabaEpmc,
+  searchUnespSjcEpmc,
+  searchUnespRegistroEpmc,
+  searchUnespItapevaEpmc,
+  searchUnespGuaratinguetaEpmc,
+  searchUnifeobSjbgEpmc,
+  searchIfspPiracicabaCrossref,
+  searchIfspRegistroCrossref,
+  searchHaBarretosIrcEpmc,
+  searchUnespFeisEpmc,
+  searchUnespFcavEpmc,
+  searchUnespFclAraraquaraEpmc,
+  searchUnespBauruFcEpmc,
+  searchUnespFmvzBotucatuEpmc,
+  searchUnespIbbBotucatuEpmc,
+  searchUnespFcaBotucatuEpmc,
+  searchUnespFctEpmc,
+  searchFatecBotucatuEpmc,
+  searchUspEsalqPiracicabaEpmc,
+  searchUspCenaPiracicabaEpmc,
+  searchFopUnicampEpmc,
+  searchPuccampEpmc,
+  searchUnimepPiracicabaEpmc,
+  searchSlmandicCampinasEpmc,
+  searchItalCampinasEpmc,
+  searchEmbrapaMeioAmbEpmc,
+  searchUsfOasisbr,
+  searchUnisantosOasisbr,
+  searchUnespFcfarEpmc,
+  searchUnespFoarEpmc,
+  searchUnespIqAraraquaraEpmc,
+  searchUnespAraraquaraBioEpmc,
+  searchUnespFmbBotucatuEpmc,
+  searchUnespFebBauruEpmc,
+  searchUnespFclAssisEpmc,
+  searchUnespIbRcEpmc,
+  searchUnespIgceRcEpmc,
+  searchFamerpEpmc,
+  searchFaceresEpmc,
+  searchUnirpEpmc,
+  searchUnifebEpmc,
+  searchUniaraEpmc,
+  searchUnifafibeBebEpmc,
+  searchCentroOncoRpEpmc,
+  searchCnpemCampinasEpmc,
+  searchIacCampinasEpmc,
+  searchFmjJundiaiEpmc,
+  searchIfspCampinasEpmc,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -6110,6 +6300,956 @@ function verifySingleExtensionRuntime(
       return typeof searchEpmcIntroJournal === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo Europe PMC Artigos Introdutórios indisponível' };
+
+    case 'ext_search_fgv_sp_dspace':
+      return typeof searchFgvSpDspace === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Repositório Digital FGV (SP) indisponível' };
+
+    case 'ext_search_usp_oasisbr':
+      return typeof searchUspOasisbr === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo USP (via OASISBR) indisponível' };
+
+    case 'ext_search_unicamp_oasisbr':
+      return typeof searchUnicampOasisbr === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNICAMP (via OASISBR) indisponível' };
+
+    case 'ext_search_unesp_oasisbr':
+      return typeof searchUnespOasisbr === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP (via OASISBR) indisponível' };
+
+    case 'ext_search_pucsp_oasisbr':
+      return typeof searchPucspOasisbr === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo PUC-SP (via OASISBR) indisponível' };
+
+    case 'ext_search_ufscar_oasisbr':
+      return typeof searchUfscarOasisbr === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UFSCar (via OASISBR) indisponível' };
+
+    case 'ext_search_ipen_sp_oasisbr':
+      return typeof searchIpenSpOasisbr === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IPEN/CNEN-SP (via OASISBR) indisponível' };
+
+    case 'ext_search_ifsp_oasisbr':
+      return typeof searchIfspOasisbr === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IFSP (via OASISBR) indisponível' };
+
+    case 'ext_search_unoeste_sp_oasisbr':
+      return typeof searchUnoesteSpOasisbr === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNOESTE-SP (via OASISBR) indisponível' };
+
+    case 'ext_search_unitau_sp_oasisbr':
+      return typeof searchUnitauSpOasisbr === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNITAU-SP (via OASISBR) indisponível' };
+
+    case 'ext_search_famerp_sp_oasisbr':
+      return typeof searchFamerpSpOasisbr === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FAMERP-SP (via OASISBR) indisponível' };
+
+    case 'ext_search_uniso_sp_oasisbr':
+      return typeof searchUnisoSpOasisbr === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNISO-SP (via OASISBR) indisponível' };
+
+    case 'ext_search_unifesp_epmc':
+      return typeof searchUnifespEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFESP (Europe PMC) indisponível' };
+
+    case 'ext_search_ufabc_epmc':
+      return typeof searchUfabcEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UFABC (Europe PMC) indisponível' };
+
+    case 'ext_search_butantan_epmc':
+      return typeof searchButantanEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Instituto Butantan (Europe PMC) indisponível' };
+
+    case 'ext_search_einstein_sp_epmc':
+      return typeof searchEinsteinSpEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Hospital Albert Einstein (Europe PMC) indisponível' };
+
+    case 'ext_search_ita_sp_crossref':
+      return typeof searchItaSpCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ITA (Crossref) indisponível' };
+
+    case 'ext_search_inpe_sp_crossref':
+      return typeof searchInpeSpCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo INPE (Crossref) indisponível' };
+
+    case 'ext_search_insper_sp_crossref':
+      return typeof searchInsperSpCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Insper (Crossref) indisponível' };
+
+    case 'ext_search_unip_sp_crossref':
+      return typeof searchUnipSpCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIP (Crossref) indisponível' };
+
+    case 'ext_search_unifafibe_nwsp_oasisbr':
+      return typeof searchUnifafibeNwspOasisbr === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFAFIBE Bebedouro (OASISBR) indisponível' };
+
+    case 'ext_search_faceres_nwsp_oasisbr':
+      return typeof searchFaceresNwspOasisbr === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FACERES Medicina SJRP (OASISBR) indisponível' };
+
+    case 'ext_search_fatec_nwsp_oasisbr':
+      return typeof searchFatecNwspOasisbr === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FATEC / CPS (OASISBR) indisponível' };
+
+    case 'ext_search_hospital_amor_barretos_epmc':
+      return typeof searchHospitalAmorBarretosEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Hospital de Amor Barretos (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_ibilce_epmc':
+      return typeof searchUnespIbilceEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP IBILCE SJRP (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_ilha_solteira_epmc':
+      return typeof searchUnespIlhaSolteiraEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Ilha Solteira (Europe PMC) indisponível' };
+
+    case 'ext_search_facisb_barretos_epmc':
+      return typeof searchFacisbBarretosEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FACISB Barretos (Europe PMC) indisponível' };
+
+    case 'ext_search_unifipa_catanduva_epmc':
+      return typeof searchUnifipaCatanduvaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFIPA / FAMECA Catanduva (Europe PMC) indisponível' };
+
+    case 'ext_search_unilago_sjrp_epmc':
+      return typeof searchUnilagoSjrpEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNILAGO SJRP (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_aracatuba_crossref':
+      return typeof searchUnespAracatubaCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Araçatuba (Crossref) indisponível' };
+
+    case 'ext_search_unirp_sjrp_crossref':
+      return typeof searchUnirpSjrpCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIRP Rio Preto (Crossref) indisponível' };
+
+    case 'ext_search_unifeb_barretos_crossref':
+      return typeof searchUnifebBarretosCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFEB Barretos (Crossref) indisponível' };
+
+    case 'ext_search_unisalesiano_aracatuba_crossref':
+      return typeof searchUnisalesianoAracatubaCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UniSALESIANO Araçatuba (Crossref) indisponível' };
+
+    case 'ext_search_unitoledo_aracatuba_crossref':
+      return typeof searchUnitoledoAracatubaCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UniToledo Araçatuba (Crossref) indisponível' };
+
+    case 'ext_search_univ_brasil_fernandopolis_crossref':
+      return typeof searchUnivBrasilFernandopolisCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Universidade Brasil Fernandópolis (Crossref) indisponível' };
+
+    case 'ext_search_unijales_nwsp_crossref':
+      return typeof searchUnijalesNwspCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Polo Acadêmico de Jales (Crossref) indisponível' };
+
+    case 'ext_search_catanduva_nwsp_crossref':
+      return typeof searchCatanduvaNwspCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Polo Acadêmico de Catanduva (Crossref) indisponível' };
+
+    case 'ext_search_birigui_nwsp_crossref':
+      return typeof searchBiriguiNwspCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Polo Acadêmico de Birigui (Crossref) indisponível' };
+
+    case 'ext_search_uniara_nwsp_oasisbr':
+      return typeof searchUniaraNwspOasisbr === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIARA Araraquara (OASISBR) indisponível' };
+
+    case 'ext_search_unesp_jaboticabal_epmc':
+      return typeof searchUnespJaboticabalEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP FCAV Jaboticabal (Europe PMC) indisponível' };
+
+    case 'ext_search_funfarme_hb_sjrp_epmc':
+      return typeof searchFunfarmeHbSjrpEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Hospital de Base / FUNFARME SJRP (Europe PMC) indisponível' };
+
+    case 'ext_search_santa_casa_sjrp_epmc':
+      return typeof searchSantaCasaSjrpEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Santa Casa SJRP (Europe PMC) indisponível' };
+
+    case 'ext_search_santa_casa_barretos_epmc':
+      return typeof searchSantaCasaBarretosEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Santa Casa Barretos (Europe PMC) indisponível' };
+
+    case 'ext_search_adolfo_lutz_sjrp_epmc':
+      return typeof searchAdolfoLutzSjrpEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Instituto Adolfo Lutz SJRP (Europe PMC) indisponível' };
+
+    case 'ext_search_apta_nwsp_epmc':
+      return typeof searchAptaNwspEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo APTA Noroeste Paulista (Europe PMC) indisponível' };
+
+    case 'ext_search_unorp_sjrp_epmc':
+      return typeof searchUnorpSjrpEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNORP SJRP (Europe PMC) indisponível' };
+
+    case 'ext_search_unifunec_sfs_crossref':
+      return typeof searchUnifunecSfsCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFUNEC Santa Fé do Sul (Crossref) indisponível' };
+
+    case 'ext_search_funepe_penapolis_crossref':
+      return typeof searchFunepePenapolisCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FUNEPE Penápolis (Crossref) indisponível' };
+
+    case 'ext_search_andradina_fea_crossref':
+      return typeof searchAndradinaFeaCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Polo Acadêmico de Andradina (Crossref) indisponível' };
+
+    case 'ext_search_taquaritinga_fatec_crossref':
+      return typeof searchTaquaritingaFatecCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FATEC / ITQ Taquaritinga (Crossref) indisponível' };
+
+    case 'ext_search_ifsp_barretos_crossref':
+      return typeof searchIfspBarretosCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IFSP Câmpus Barretos (Crossref) indisponível' };
+
+    case 'ext_search_ifsp_votuporanga_crossref':
+      return typeof searchIfspVotuporangaCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IFSP Câmpus Votuporanga (Crossref) indisponível' };
+
+    case 'ext_search_fatec_aracatuba_crossref':
+      return typeof searchFatecAracatubaCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FATEC Araçatuba (Crossref) indisponível' };
+
+    case 'ext_search_fatec_jales_crossref':
+      return typeof searchFatecJalesCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FATEC Jales (Crossref) indisponível' };
+
+    case 'ext_search_fatec_rio_preto_epmc':
+      return typeof searchFatecRioPretoEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FATEC SJRP (Europe PMC) indisponível' };
+
+    case 'ext_search_santa_casa_votuporanga_epmc':
+      return typeof searchSantaCasaVotuporangaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Santa Casa Votuporanga (Europe PMC) indisponível' };
+
+    case 'ext_search_santa_casa_catanduva_epmc':
+      return typeof searchSantaCasaCatanduvaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Santa Casa Catanduva (Europe PMC) indisponível' };
+
+    case 'ext_search_beneficencia_port_sjrp_epmc':
+      return typeof searchBeneficenciaPortSjrpEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Beneficência Portuguesa SJRP (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_araraquara_epmc':
+      return typeof searchUnespAraraquaraEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Araraquara (Europe PMC) indisponível' };
+
+    case 'ext_search_imes_catanduva_crossref':
+      return typeof searchImesCatanduvaCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IMES Catanduva (Crossref) indisponível' };
+
+    case 'ext_search_fatec_catanduva_crossref':
+      return typeof searchFatecCatanduvaCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FATEC Catanduva (Crossref) indisponível' };
+
+    case 'ext_search_fatec_bebedouro_crossref':
+      return typeof searchFatecBebedouroCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FATEC Bebedouro (Crossref) indisponível' };
+
+    case 'ext_search_fatec_jaboticabal_crossref':
+      return typeof searchFatecJaboticabalCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FATEC Jaboticabal (Crossref) indisponível' };
+
+    case 'ext_search_fatec_matao_crossref':
+      return typeof searchFatecMataoCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FATEC Matão (Crossref) indisponível' };
+
+    case 'ext_search_ifsp_catanduva_crossref':
+      return typeof searchIfspCatanduvaCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IFSP Câmpus Catanduva (Crossref) indisponível' };
+
+    case 'ext_search_ifsp_birigui_crossref':
+      return typeof searchIfspBiriguiCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IFSP Câmpus Birigui (Crossref) indisponível' };
+
+    case 'ext_search_apta_colina_crossref':
+      return typeof searchAptaColinaCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo APTA Colina (Crossref) indisponível' };
+
+    case 'ext_search_apta_pindorama_crossref':
+      return typeof searchAptaPindoramaCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo APTA Pindorama (Crossref) indisponível' };
+
+    case 'ext_search_fafram_ituverava_crossref':
+      return typeof searchFaframItuveravaCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FAFRAM Ituverava (Crossref) indisponível' };
+
+    case 'ext_search_bebedouro_polo_crossref':
+      return typeof searchBebedouroPoloCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Polo Acadêmico de Bebedouro (Crossref) indisponível' };
+
+    case 'ext_search_unesp_bauru_epmc':
+      return typeof searchUnespBauruEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Bauru (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_prudente_epmc':
+      return typeof searchUnespPrudenteEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Presidente Prudente (Europe PMC) indisponível' };
+
+    case 'ext_search_unaerp_rp_epmc':
+      return typeof searchUnaerpRpEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNAERP Ribeirão Preto (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_assis_epmc':
+      return typeof searchUnespAssisEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Assis (Europe PMC) indisponível' };
+
+    case 'ext_search_lauro_souza_lima_epmc':
+      return typeof searchLauroSouzaLimaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Instituto Lauro de Souza Lima (Europe PMC) indisponível' };
+
+    case 'ext_search_famema_marilia_epmc':
+      return typeof searchFamemaMariliaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FAMEMA Marília (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_dracena_epmc':
+      return typeof searchUnespDracenaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Dracena (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_marilia_epmc':
+      return typeof searchUnespMariliaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Marília (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_franca_epmc':
+      return typeof searchUnespFrancaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Franca (Europe PMC) indisponível' };
+
+    case 'ext_search_unicep_sao_carlos_epmc':
+      return typeof searchUnicepSaoCarlosEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNICEP São Carlos (Europe PMC) indisponível' };
+
+    case 'ext_search_unifai_adamantina_epmc':
+      return typeof searchUnifaiAdamantinaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFAI Adamantina (Europe PMC) indisponível' };
+
+    case 'ext_search_fema_assis_epmc':
+      return typeof searchFemaAssisEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FEMA Assis (Europe PMC) indisponível' };
+
+    case 'ext_search_fatec_lins_crossref':
+      return typeof searchFatecLinsCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FATEC Lins (Crossref) indisponível' };
+
+    case 'ext_search_fatec_bauru_crossref':
+      return typeof searchFatecBauruCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FATEC Bauru (Crossref) indisponível' };
+
+    case 'ext_search_fatec_marilia_crossref':
+      return typeof searchFatecMariliaCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FATEC Marília (Crossref) indisponível' };
+
+    case 'ext_search_fatec_sertaozinho_crossref':
+      return typeof searchFatecSertaozinhoCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FATEC Sertãozinho (Crossref) indisponível' };
+
+    case 'ext_search_ifsp_araraquara_crossref':
+      return typeof searchIfspAraraquaraCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IFSP Câmpus Araraquara (Crossref) indisponível' };
+
+    case 'ext_search_ifsp_matao_crossref':
+      return typeof searchIfspMataoCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IFSP Câmpus Matão (Crossref) indisponível' };
+
+    case 'ext_search_fib_bauru_crossref':
+      return typeof searchFibBauruCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FIB Bauru (Crossref) indisponível' };
+
+    case 'ext_search_moura_lacerda_rp_crossref':
+      return typeof searchMouraLacerdaRpCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Moura Lacerda Ribeirão Preto (Crossref) indisponível' };
+
+    case 'ext_search_unesp_botucatu_epmc':
+      return typeof searchUnespBotucatuEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Botucatu (Europe PMC) indisponível' };
+
+    case 'ext_search_usp_fob_bauru_epmc':
+      return typeof searchUspFobBauruEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo USP FOB Bauru (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_rio_claro_epmc':
+      return typeof searchUnespRioClaroEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Rio Claro (Europe PMC) indisponível' };
+
+    case 'ext_search_usp_ffclrp_rp_epmc':
+      return typeof searchUspFfclrpRpEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo USP FFCLRP Ribeirão Preto (Europe PMC) indisponível' };
+
+    case 'ext_search_usp_fcfrp_rp_epmc':
+      return typeof searchUspFcfrpRpEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo USP FCFRP Ribeirão Preto (Europe PMC) indisponível' };
+
+    case 'ext_search_usp_fmrp_rp_epmc':
+      return typeof searchUspFmrpRpEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo USP FMRP Ribeirão Preto (Europe PMC) indisponível' };
+
+    case 'ext_search_usp_hrac_bauru_epmc':
+      return typeof searchUspHracBauruEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo USP HRAC Bauru (Europe PMC) indisponível' };
+
+    case 'ext_search_unisagrado_bauru_epmc':
+      return typeof searchUnisagradoBauruEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNISAGRADO Bauru (Europe PMC) indisponível' };
+
+    case 'ext_search_unifio_ourinhos_epmc':
+      return typeof searchUnifioOurinhosEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFIO Ourinhos (Europe PMC) indisponível' };
+
+    case 'ext_search_usp_ifsc_sao_carlos_epmc':
+      return typeof searchUspIfscSaoCarlosEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo USP IFSC São Carlos (Europe PMC) indisponível' };
+
+    case 'ext_search_usp_forp_rp_epmc':
+      return typeof searchUspForpRpEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo USP FORP Ribeirão Preto (Europe PMC) indisponível' };
+
+    case 'ext_search_usp_iqsc_sao_carlos_epmc':
+      return typeof searchUspIqscSaoCarlosEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo USP IQSC São Carlos (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_rosana_epmc':
+      return typeof searchUnespRosanaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Rosana (Europe PMC) indisponível' };
+
+    case 'ext_search_unifacef_franca_epmc':
+      return typeof searchUnifacefFrancaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Uni-FACEF Franca (Europe PMC) indisponível' };
+
+    case 'ext_search_fatec_garca_crossref':
+      return typeof searchFatecGarcaCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FATEC Garça (Crossref) indisponível' };
+
+    case 'ext_search_fatec_adamantina_crossref':
+      return typeof searchFatecAdamantinaCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FATEC Adamantina (Crossref) indisponível' };
+
+    case 'ext_search_fatec_jahu_crossref':
+      return typeof searchFatecJahuCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FATEC Jahu (Crossref) indisponível' };
+
+    case 'ext_search_ifsp_sertaozinho_crossref':
+      return typeof searchIfspSertaozinhoCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IFSP Câmpus Sertãozinho (Crossref) indisponível' };
+
+    case 'ext_search_faccat_tupa_crossref':
+      return typeof searchFaccatTupaCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FACCAT Tupã (Crossref) indisponível' };
+
+    case 'ext_search_univem_marilia_crossref':
+      return typeof searchUnivemMariliaCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIVEM Marília (Crossref) indisponível' };
+
+    case 'ext_search_unifev_votuporanga_epmc':
+      return typeof searchUnifevVotuporangaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFEV Votuporanga (Europe PMC) indisponível' };
+
+    case 'ext_search_santa_casa_jales_epmc':
+      return typeof searchSantaCasaJalesEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Santa Casa de Jales (Europe PMC) indisponível' };
+
+    case 'ext_search_unimar_marilia_epmc':
+      return typeof searchUnimarMariliaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIMAR Marília (Europe PMC) indisponível' };
+
+    case 'ext_search_unifran_franca_epmc':
+      return typeof searchUnifranFrancaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFRAN Franca (Europe PMC) indisponível' };
+
+    case 'ext_search_barao_maua_rp_epmc':
+      return typeof searchBaraoMauaRpEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Barão de Mauá Ribeirão Preto (Europe PMC) indisponível' };
+
+    case 'ext_search_hospital_amaral_carvalho_epmc':
+      return typeof searchHospitalAmaralCarvalhoEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Hospital Amaral Carvalho Jaú (Europe PMC) indisponível' };
+
+    case 'ext_search_santa_casa_araraquara_epmc':
+      return typeof searchSantaCasaAraraquaraEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Santa Casa de Araraquara (Europe PMC) indisponível' };
+
+    case 'ext_search_santa_casa_bauru_epmc':
+      return typeof searchSantaCasaBauruEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Santa Casa de Bauru (Europe PMC) indisponível' };
+
+    case 'ext_search_he_bauru_epmc':
+      return typeof searchHeBauruEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Hospital Estadual de Bauru (Europe PMC) indisponível' };
+
+    case 'ext_search_santa_casa_marilia_epmc':
+      return typeof searchSantaCasaMariliaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Santa Casa de Marília (Europe PMC) indisponível' };
+
+    case 'ext_search_santa_casa_rp_epmc':
+      return typeof searchSantaCasaRpEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Santa Casa de Ribeirão Preto (Europe PMC) indisponível' };
+
+    case 'ext_search_hcrp_usp_epmc':
+      return typeof searchHcrpUspEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HC-FMRP-USP Ribeirão Preto (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_ourinhos_epmc':
+      return typeof searchUnespOurinhosEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Ourinhos (Europe PMC) indisponível' };
+
+    case 'ext_search_unip_araraquara_epmc':
+      return typeof searchUnipAraraquaraEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIP Araraquara (Europe PMC) indisponível' };
+
+    case 'ext_search_fatec_barretos_crossref':
+      return typeof searchFatecBarretosCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FATEC Barretos (Crossref) indisponível' };
+
+    case 'ext_search_fatec_araraquara_crossref':
+      return typeof searchFatecAraraquaraCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FATEC Araraquara (Crossref) indisponível' };
+
+    case 'ext_search_ifsp_ilha_solteira_crossref':
+      return typeof searchIfspIlhaSolteiraCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IFSP Ilha Solteira (Crossref) indisponível' };
+
+    case 'ext_search_ifsp_epitacio_crossref':
+      return typeof searchIfspEpitacioCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IFSP Presidente Epitácio (Crossref) indisponível' };
+
+    case 'ext_search_ifsp_botucatu_crossref':
+      return typeof searchIfspBotucatuCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IFSP Botucatu (Crossref) indisponível' };
+
+    case 'ext_search_unesp_tupa_crossref':
+      return typeof searchUnespTupaCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Tupã (Crossref) indisponível' };
+
+    case 'ext_search_usp_eerp_rp_epmc':
+      return typeof searchUspEerpRpEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo USP EERP Ribeirão Preto (Europe PMC) indisponível' };
+
+    case 'ext_search_usp_fearp_rp_epmc':
+      return typeof searchUspFearpRpEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo USP FEA-RP Ribeirão Preto (Europe PMC) indisponível' };
+
+    case 'ext_search_hemocentro_rp_epmc':
+      return typeof searchHemocentroRpEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Hemocentro de Ribeirão Preto (Europe PMC) indisponível' };
+
+    case 'ext_search_usp_eesc_sao_carlos_epmc':
+      return typeof searchUspEescSaoCarlosEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo USP EESC São Carlos (Europe PMC) indisponível' };
+
+    case 'ext_search_embrapa_pec_sudeste_epmc':
+      return typeof searchEmbrapaPecSudesteEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Embrapa Pecuária Sudeste (Europe PMC) indisponível' };
+
+    case 'ext_search_santa_casa_franca_epmc':
+      return typeof searchSantaCasaFrancaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Santa Casa de Franca (Europe PMC) indisponível' };
+
+    case 'ext_search_anhanguera_rp_epmc':
+      return typeof searchAnhangueraRpEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Anhanguera Ribeirão Preto (Europe PMC) indisponível' };
+
+    case 'ext_search_estacio_rp_epmc':
+      return typeof searchEstacioRpEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Estácio Ribeirão Preto (Europe PMC) indisponível' };
+
+    case 'ext_search_hc_botucatu_epmc':
+      return typeof searchHcBotucatuEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HC Botucatu (Europe PMC) indisponível' };
+
+    case 'ext_search_hc_marilia_epmc':
+      return typeof searchHcMariliaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HC Marília (Europe PMC) indisponível' };
+
+    case 'ext_search_hb_bauru_epmc':
+      return typeof searchHbBauruEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Hospital de Base de Bauru (Europe PMC) indisponível' };
+
+    case 'ext_search_famesp_botucatu_epmc':
+      return typeof searchFamespBotucatuEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FAMESP Botucatu (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_sorocaba_epmc':
+      return typeof searchUnespSorocabaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Sorocaba (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_sjc_epmc':
+      return typeof searchUnespSjcEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP São José dos Campos (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_registro_epmc':
+      return typeof searchUnespRegistroEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Registro (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_itapeva_epmc':
+      return typeof searchUnespItapevaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Itapeva (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_guaratingueta_epmc':
+      return typeof searchUnespGuaratinguetaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Guaratinguetá (Europe PMC) indisponível' };
+
+    case 'ext_search_unifeob_sjbg_epmc':
+      return typeof searchUnifeobSjbgEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFEOB São João da Boa Vista (Europe PMC) indisponível' };
+
+    case 'ext_search_ifsp_piracicaba_crossref':
+      return typeof searchIfspPiracicabaCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IFSP Piracicaba (Crossref) indisponível' };
+
+    case 'ext_search_ifsp_registro_crossref':
+      return typeof searchIfspRegistroCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IFSP Registro (Crossref) indisponível' };
+
+    case 'ext_search_ha_barretos_irc_epmc':
+      return typeof searchHaBarretosIrcEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo CPOM Barretos (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_feis_epmc':
+      return typeof searchUnespFeisEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP FEIS Ilha Solteira (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_fcav_epmc':
+      return typeof searchUnespFcavEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP FCAV Jaboticabal (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_fcl_araraquara_epmc':
+      return typeof searchUnespFclAraraquaraEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP FCLAr Araraquara (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_bauru_fc_epmc':
+      return typeof searchUnespBauruFcEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP FC Bauru (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_fmvz_botucatu_epmc':
+      return typeof searchUnespFmvzBotucatuEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP FMVZ Botucatu (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_ibb_botucatu_epmc':
+      return typeof searchUnespIbbBotucatuEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP IBB Botucatu (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_fca_botucatu_epmc':
+      return typeof searchUnespFcaBotucatuEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP FCA Botucatu (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_fct_epmc':
+      return typeof searchUnespFctEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP FCT Presidente Prudente (Europe PMC) indisponível' };
+
+    case 'ext_search_fatec_botucatu_epmc':
+      return typeof searchFatecBotucatuEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FATEC Botucatu (Europe PMC) indisponível' };
+
+    case 'ext_search_usp_esalq_piracicaba_epmc':
+      return typeof searchUspEsalqPiracicabaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo USP ESALQ Piracicaba (Europe PMC) indisponível' };
+
+    case 'ext_search_usp_cena_piracicaba_epmc':
+      return typeof searchUspCenaPiracicabaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo USP CENA Piracicaba (Europe PMC) indisponível' };
+
+    case 'ext_search_fop_unicamp_epmc':
+      return typeof searchFopUnicampEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNICAMP FOP Piracicaba (Europe PMC) indisponível' };
+
+    case 'ext_search_puccamp_epmc':
+      return typeof searchPuccampEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo PUC-Campinas (Europe PMC) indisponível' };
+
+    case 'ext_search_unimep_piracicaba_epmc':
+      return typeof searchUnimepPiracicabaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIMEP Piracicaba (Europe PMC) indisponível' };
+
+    case 'ext_search_slmandic_campinas_epmc':
+      return typeof searchSlmandicCampinasEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo São Leopoldo Mandic (Europe PMC) indisponível' };
+
+    case 'ext_search_ital_campinas_epmc':
+      return typeof searchItalCampinasEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo ITAL Campinas (Europe PMC) indisponível' };
+
+    case 'ext_search_embrapa_meio_amb_epmc':
+      return typeof searchEmbrapaMeioAmbEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Embrapa Meio Ambiente (Europe PMC) indisponível' };
+
+    case 'ext_search_usf_oasisbr':
+      return typeof searchUsfOasisbr === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo USF São Francisco (OASISBR) indisponível' };
+
+    case 'ext_search_unisantos_oasisbr':
+      return typeof searchUnisantosOasisbr === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNISANTOS (OASISBR) indisponível' };
+
+    case 'ext_search_unesp_fcfar_epmc':
+      return typeof searchUnespFcfarEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP FCFAr Araraquara (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_foar_epmc':
+      return typeof searchUnespFoarEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP FOAr Araraquara (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_iq_araraquara_epmc':
+      return typeof searchUnespIqAraraquaraEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP IQ Araraquara (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_araraquara_bio_epmc':
+      return typeof searchUnespAraraquaraBioEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Araraquara Bioquímica (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_fmb_botucatu_epmc':
+      return typeof searchUnespFmbBotucatuEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP FMB Botucatu (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_feb_bauru_epmc':
+      return typeof searchUnespFebBauruEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP FEB Bauru (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_fcl_assis_epmc':
+      return typeof searchUnespFclAssisEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP FCL Assis (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_ib_rc_epmc':
+      return typeof searchUnespIbRcEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP IB Rio Claro (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_igce_rc_epmc':
+      return typeof searchUnespIgceRcEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP IGCE Rio Claro (Europe PMC) indisponível' };
+
+    case 'ext_search_famerp_epmc':
+      return typeof searchFamerpEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FAMERP SJRP (Europe PMC) indisponível' };
+
+    case 'ext_search_faceres_epmc':
+      return typeof searchFaceresEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FACERES SJRP (Europe PMC) indisponível' };
+
+    case 'ext_search_unirp_epmc':
+      return typeof searchUnirpEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIRP SJRP (Europe PMC) indisponível' };
+
+    case 'ext_search_unifeb_epmc':
+      return typeof searchUnifebEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFEB Barretos (Europe PMC) indisponível' };
+
+    case 'ext_search_uniara_epmc':
+      return typeof searchUniaraEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIARA Araraquara (Europe PMC) indisponível' };
+
+    case 'ext_search_unifafibe_beb_epmc':
+      return typeof searchUnifafibeBebEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFAFIBE Bebedouro (Europe PMC) indisponível' };
+
+    case 'ext_search_centro_onco_rp_epmc':
+      return typeof searchCentroOncoRpEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Oncologia Ribeirão Preto (Europe PMC) indisponível' };
+
+    case 'ext_search_cnpem_campinas_epmc':
+      return typeof searchCnpemCampinasEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo CNPEM Campinas (Europe PMC) indisponível' };
+
+    case 'ext_search_iac_campinas_epmc':
+      return typeof searchIacCampinasEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IAC Campinas (Europe PMC) indisponível' };
+
+    case 'ext_search_fmj_jundiai_epmc':
+      return typeof searchFmjJundiaiEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FMJ Jundiaí (Europe PMC) indisponível' };
+
+    case 'ext_search_ifsp_campinas_epmc':
+      return typeof searchIfspCampinasEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IFSP Campinas (Europe PMC) indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {
