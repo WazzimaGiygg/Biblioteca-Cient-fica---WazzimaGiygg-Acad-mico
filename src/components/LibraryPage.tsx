@@ -88,6 +88,7 @@ import {
   Building,
   Bug,
   BookA,
+  User,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useExtensions } from '../context/ExtensionContext';
@@ -1494,6 +1495,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
   const [searchInput, setSearchInput] = useState(initialQuery);
   const [debouncedSearch, setDebouncedSearch] = useState(initialQuery.trim());
   const [searchField, setSearchField] = useState<SearchField>('all');
+  const [authorFilterInput, setAuthorFilterInput] = useState('');
   const [typeFilter, setTypeFilter] = useState('all');
   const [languageFilter, setLanguageFilter] = useState('all');
   const [sortBy, setSortBy] = useState<SortOrder>('relevance');
@@ -13479,6 +13481,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     setSearchInput('');
     setDebouncedSearch('');
     setSearchField('all');
+    setAuthorFilterInput('');
     setTypeFilter('all');
     setLanguageFilter('all');
     setSortBy('relevance');
@@ -15185,6 +15188,9 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
               const trimmed = searchInput.trim();
               const normalized = normalizeSearchQueryForRepos(trimmed);
               setDebouncedSearch(normalized);
+              if (searchField === 'author') {
+                setAuthorFilterInput(trimmed.replace(/^author:\s*/i, '').replace(/^"|"$/g, '').trim());
+              }
               if (normalized.length >= 2) {
                 setSearchHistory(pushSearchHistory(trimmed));
               }
@@ -15220,7 +15226,11 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                   setSearchInput(e.target.value);
                   setSuggestionsOpen(true);
                 }}
-                placeholder='Pesquisar artigos, autores ou usar ISBN:, ISSN:, DOI:, CID: (ex.: ISBN: 978-85-457-0287-0)'
+                placeholder={
+                  searchField === 'author'
+                    ? 'Digite o nome ou sobrenome do autor (ex.: Paulo Freire, Silva)...'
+                    : 'Pesquisar artigos, autores ou usar ISBN:, ISSN:, DOI:, CID: (ex.: ISBN: 978-85-457-0287-0)'
+                }
                 className="w-full pl-10 sm:pl-11 pr-10 py-2.5 min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#1a5f7a] focus:ring-2 focus:ring-[#1a5f7a]/15 transition-all"
               />
               {searchInput && (
@@ -15229,6 +15239,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                   onClick={() => {
                     setSearchInput('');
                     setDebouncedSearch('');
+                    if (searchField === 'author') setAuthorFilterInput('');
                   }}
                   aria-label="Limpar busca"
                   className="absolute right-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
@@ -15245,8 +15256,16 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                       key={`${sug.kind}-${sug.text}`}
                       type="button"
                       onClick={() => {
-                        setSearchInput(sug.text);
-                        setDebouncedSearch(sug.text);
+                        if (sug.kind === 'author') {
+                          setSearchField('author');
+                          const cleanAuthor = sug.text.replace(/^author:\s*/i, '').replace(/^"|"$/g, '').trim();
+                          setAuthorFilterInput(cleanAuthor);
+                          setSearchInput(cleanAuthor);
+                          setDebouncedSearch(cleanAuthor);
+                        } else {
+                          setSearchInput(sug.text);
+                          setDebouncedSearch(sug.text);
+                        }
                         setSuggestionsOpen(false);
                         setCurrentPage(1);
                       }}
@@ -15284,6 +15303,33 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
 
           {/* Standardized ID Quick-Format Toolbar (ISBN, ISSN, DOI, CID) */}
           <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs">
+            <button
+              type="button"
+              onClick={() => {
+                setCitedByTarget(null);
+                setRelatedTarget(null);
+                if (searchField === 'author') {
+                  setSearchField('all');
+                } else {
+                  setSearchField('author');
+                  setAuthorFilterInput(searchInput.replace(/^author:\s*/i, '').replace(/^"|"$/g, '').trim());
+                }
+                setSuggestionsOpen(false);
+                setCurrentPage(1);
+                searchInputRef.current?.focus();
+              }}
+              aria-pressed={searchField === 'author'}
+              title="Ativar busca dedicada por nome ou sobrenome do autor"
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] font-semibold transition-colors cursor-pointer ${
+                searchField === 'author'
+                  ? 'bg-[#1a5f7a] text-white border-[#1a5f7a]'
+                  : 'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#1a5f7a] hover:text-[#1a5f7a] dark:hover:text-[#61a5c2]'
+              }`}
+            >
+              <User className="w-3.5 h-3.5 shrink-0" />
+              <span>Procurar por autor</span>
+            </button>
+            <span className="text-slate-300 dark:text-slate-700 mx-0.5 select-none">|</span>
             <span className="text-slate-500 dark:text-slate-400 font-medium mr-0.5">
               Padrão por ID:
             </span>
@@ -15329,6 +15375,31 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
               </button>
             )}
           </div>
+
+          {/* Active Author Search Banner */}
+          {searchField === 'author' && (
+            <div className="mb-3 px-4 py-2 rounded-xl bg-teal-50 dark:bg-teal-950/35 border border-teal-200 dark:border-teal-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 text-teal-950 dark:text-teal-100">
+                <User className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2] shrink-0" />
+                <span>
+                  {debouncedSearch
+                    ? <>Procurando publicações pelo autor: <strong>{debouncedSearch.replace(/^author:\s*/i, '').replace(/^"|"$/g, '')}</strong></>
+                    : <>Modo <strong>Procurar por autor</strong> ativo — digite o nome ou sobrenome do pesquisador acima.</>}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchField('all');
+                  setAuthorFilterInput('');
+                  setCurrentPage(1);
+                }}
+                className="text-[11px] font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline underline-offset-2 cursor-pointer"
+              >
+                Voltar para todos os campos
+              </button>
+            </div>
+          )}
 
           {/* Detected Identifier Helper & Direct Repository Jump */}
           {detectedIdentifier && (
@@ -15548,6 +15619,71 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
           </div>
 
           <div className={`${mobileFiltersOpen ? 'block mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 lg:border-t-0 lg:pt-0 lg:mt-0' : 'hidden lg:block'} space-y-6`}>
+            {/* Dedicated Search by Author Filter */}
+            <div>
+              <label
+                htmlFor="sidebar-author-search"
+                className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2"
+              >
+                <User className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2]" />
+                <span>Procurar por autor</span>
+              </label>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const clean = authorFilterInput.trim();
+                  setCitedByTarget(null);
+                  setRelatedTarget(null);
+                  if (!clean) {
+                    if (searchField === 'author') {
+                      setSearchField('all');
+                      setSearchInput('');
+                      setDebouncedSearch('');
+                    }
+                    setCurrentPage(1);
+                    return;
+                  }
+                  setSearchField('author');
+                  setSearchInput(clean);
+                  setDebouncedSearch(clean);
+                  setSearchHistory(pushSearchHistory(`author:"${clean}"`));
+                  setCurrentPage(1);
+                }}
+                className="flex gap-1.5"
+              >
+                <input
+                  id="sidebar-author-search"
+                  type="text"
+                  value={authorFilterInput}
+                  onChange={(e) => setAuthorFilterInput(e.target.value)}
+                  placeholder="Nome ou sobrenome..."
+                  className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#1a5f7a]"
+                />
+                <button
+                  type="submit"
+                  aria-label="Buscar por autor"
+                  className="px-3 py-2 rounded-lg bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 inline-flex items-center justify-center"
+                >
+                  <Search className="w-3.5 h-3.5" />
+                </button>
+              </form>
+              {searchField === 'author' && debouncedSearch && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthorFilterInput('');
+                    setSearchField('all');
+                    setSearchInput('');
+                    setDebouncedSearch('');
+                    setCurrentPage(1);
+                  }}
+                  className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400 hover:text-[#1a5f7a] dark:hover:text-[#61a5c2] underline underline-offset-2 cursor-pointer"
+                >
+                  Limpar busca por autor
+                </button>
+              )}
+            </div>
+
             {/* Period Presets + Custom Year Range */}
             <div>
               <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">
@@ -16659,12 +16795,12 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         onClose={() => setProfileAuthor(null)}
         onSelectAuthor={(name) => setProfileAuthor(name)}
         onFilterLibraryByAuthor={(name) => {
-          const q = `author:"${name}"`;
           setCitedByTarget(null);
           setRelatedTarget(null);
           setSearchField('author');
-          setSearchInput(q);
-          setDebouncedSearch(q);
+          setAuthorFilterInput(name);
+          setSearchInput(name);
+          setDebouncedSearch(name);
           setCurrentPage(1);
         }}
         onOpenLocalArticle={(targetUid) => onNavigate({ page: 'view-article', uid: targetUid })}

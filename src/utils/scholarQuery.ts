@@ -165,9 +165,18 @@ export function buildQueryFromAdvanced(fields: AdvancedQueryFields): {
     parts.push(val.includes(' ') ? `source:"${val}"` : `source:${val}`);
   }
 
+  const hasOnlyAuthor =
+    Boolean(fields.author.trim()) &&
+    !fields.allWords.trim() &&
+    !fields.exactPhrase.trim() &&
+    !fields.anyWords.trim() &&
+    !fields.withoutWords.trim() &&
+    !fields.publication.trim() &&
+    fields.occurrence !== 'title';
+
   return {
     queryString: parts.join(' '),
-    searchField: fields.occurrence === 'title' ? 'title' : 'all',
+    searchField: fields.occurrence === 'title' ? 'title' : hasOnlyAuthor ? 'author' : 'all',
   };
 }
 

@@ -4270,7 +4270,19 @@ async function searchGenericProxyRepo(
   },
 ): Promise<RepoSearchResult> {
   const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
-  const q = buildEffectiveQuery(queryText, scope);
+  const parsed = parseScholarQuery(queryText);
+  const effectiveScope: SearchField =
+    scope !== 'all'
+      ? scope
+      : parsed.authorTerms.length > 0 && !parsed.cleanFreeText && parsed.titleTerms.length === 0
+        ? 'author'
+        : scope;
+  const q =
+    effectiveScope === 'author' && parsed.authorTerms.length > 0
+      ? parsed.authorTerms.join(' ').trim()
+      : queryText.trim()
+        ? buildEffectiveQuery(queryText, effectiveScope)
+        : '';
   const backendAvailable = await hasBackendProxy();
   if (!backendAvailable) {
     if (hasStaticDirectFallback(config.endpoint)) {
@@ -4294,7 +4306,7 @@ async function searchGenericProxyRepo(
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ queryText: q, page, perPage }),
+      body: JSON.stringify({ queryText: q, scope: effectiveScope, page, perPage }),
     },
     25_000,
   );

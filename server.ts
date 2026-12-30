@@ -23195,10 +23195,26 @@ async function startServer() {
   const makeEpmcSubsetHandler = (filterExpr: string, routeId: string, label: string, defaultQuery: string, kw: string) =>
     async (req: express.Request, res: express.Response) => {
       try {
-        const q = String(req.body?.queryText || '').trim().slice(0, 120) || defaultQuery;
+        const rawQ = String(req.body?.queryText || '').trim().slice(0, 120);
+        const scope = req.body?.scope === 'author' || req.body?.scope === 'title' || req.body?.scope === 'abstract'
+          ? (req.body.scope as 'author' | 'title' | 'abstract')
+          : 'all';
+        const authorPrefixMatch = rawQ.match(/^author:\s*(.+)$/i);
+        const cleanQ = (authorPrefixMatch ? authorPrefixMatch[1] : rawQ).replace(/"/g, '').trim();
+        const isAuthorMode = scope === 'author' || Boolean(authorPrefixMatch);
+        const q = cleanQ || defaultQuery;
         const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
         const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
-        const fullQ = `(${q}) AND (${filterExpr})`;
+        const scopedQ = !cleanQ
+          ? defaultQuery
+          : isAuthorMode
+            ? `AUTH:"${q}"`
+            : scope === 'title'
+              ? `TITLE:"${q}"`
+              : scope === 'abstract'
+                ? `ABSTRACT:"${q}"`
+                : q;
+        const fullQ = `(${scopedQ}) AND (${filterExpr})`;
         const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(fullQ)}&format=json&pageSize=${perPage}&page=${page}`;
         const upstream = await fetch(url, {
           signal: AbortSignal.timeout(15000),
@@ -24881,11 +24897,23 @@ async function startServer() {
     kw: string,
   ) => async (req: Request, res: Response) => {
     try {
-      const q = String(req.body?.queryText || '').trim().slice(0, 120) || defaultQuery;
+      const rawQ = String(req.body?.queryText || '').trim().slice(0, 120);
+      const scope = req.body?.scope === 'author' || req.body?.scope === 'title' || req.body?.scope === 'abstract'
+        ? (req.body.scope as 'author' | 'title' | 'abstract')
+        : 'all';
+      const authorPrefixMatch = rawQ.match(/^author:\s*(.+)$/i);
+      const cleanQ = (authorPrefixMatch ? authorPrefixMatch[1] : rawQ).replace(/"/g, '').trim();
+      const isAuthorMode = (scope === 'author' || Boolean(authorPrefixMatch)) && Boolean(cleanQ);
+      const q = cleanQ || defaultQuery;
       const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
       const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
       const url = new URL('https://oasisbr.ibict.br/vufind/api/v1/search');
       url.searchParams.set('lookfor', q);
+      if (isAuthorMode) {
+        url.searchParams.set('type', 'Author');
+      } else if (scope === 'title' && cleanQ) {
+        url.searchParams.set('type', 'Title');
+      }
       url.searchParams.append('filter[]', `institution:"${institutionCode}"`);
       url.searchParams.set('limit', String(perPage));
       url.searchParams.set('page', String(page));
@@ -24951,13 +24979,26 @@ async function startServer() {
     kw: string,
   ) => async (req: Request, res: Response) => {
     try {
-      const q = String(req.body?.queryText || '').trim().slice(0, 120) || defaultQuery;
+      const rawQ = String(req.body?.queryText || '').trim().slice(0, 120);
+      const scope = req.body?.scope === 'author' || req.body?.scope === 'title' || req.body?.scope === 'abstract'
+        ? (req.body.scope as 'author' | 'title' | 'abstract')
+        : 'all';
+      const authorPrefixMatch = rawQ.match(/^author:\s*(.+)$/i);
+      const cleanQ = (authorPrefixMatch ? authorPrefixMatch[1] : rawQ).replace(/"/g, '').trim();
+      const isAuthorMode = (scope === 'author' || Boolean(authorPrefixMatch)) && Boolean(cleanQ);
+      const q = cleanQ || defaultQuery;
       const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
       const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
       const offset = (page - 1) * perPage;
       const url = new URL('https://api.crossref.org/works');
       url.searchParams.set('query.affiliation', affiliation);
-      if (q) url.searchParams.set('query.bibliographic', q);
+      if (isAuthorMode) {
+        url.searchParams.set('query.author', q);
+      } else if (scope === 'title' && cleanQ) {
+        url.searchParams.set('query.title', q);
+      } else if (q) {
+        url.searchParams.set('query.bibliographic', q);
+      }
       url.searchParams.set('rows', String(perPage));
       url.searchParams.set('offset', String(offset));
       const upstream = await fetch(url.toString(), {
