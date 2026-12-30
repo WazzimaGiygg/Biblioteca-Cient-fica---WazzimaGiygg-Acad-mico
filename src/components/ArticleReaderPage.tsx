@@ -23,7 +23,9 @@ import {
   Plus,
   List,
   ShieldAlert,
+  Bug,
 } from 'lucide-react';
+import { dispatchOpenErrorReport } from '../context/ErrorReportContext';
 import { useAuth } from '../context/AuthContext';
 import { useExtensions } from '../context/ExtensionContext';
 import { useI18n } from '../i18n/I18nContext';
@@ -257,14 +259,31 @@ export function ArticleReaderPage({ uid, onNavigate }: ArticleReaderPageProps) {
           <p className="text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto mb-6">
             {errorMsg || t.reader.notFoundDesc}
           </p>
-          <button
-            type="button"
-            onClick={() => onNavigate({ page: 'home' })}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-sm font-semibold transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>{t.actions.backToLibrary}</span>
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => onNavigate({ page: 'home' })}
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#1a5f7a] hover:bg-[#0d3b4f] text-white text-sm font-semibold transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>{t.actions.backToLibrary}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                dispatchOpenErrorReport({
+                  category: 'reader',
+                  errorContext: 'Leitor de artigos',
+                  errorMessage: errorMsg || 'Artigo não encontrado ou erro ao carregar',
+                  pageUrl: typeof window !== 'undefined' ? window.location.href : undefined,
+                })
+              }
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-sm font-semibold transition-colors cursor-pointer"
+            >
+              <Bug className="w-4 h-4" />
+              <span>Reportar erro</span>
+            </button>
+          </div>
         </div>
       </main>
     );

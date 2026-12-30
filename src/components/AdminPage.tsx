@@ -24,6 +24,7 @@ import {
   HardDrive,
   Users,
   MessageSquareHeart,
+  Bug,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useExtensions } from '../context/ExtensionContext';
@@ -64,6 +65,8 @@ import { RepoErrorLogsPanel } from './RepoErrorLogsPanel';
 import { fetchAdminRepoErrorLogs } from '../services/repoErrorLogService';
 import { SatisfactionSurveysPanel } from './SatisfactionSurveysPanel';
 import { fetchModerationSatisfactionSurveys } from '../services/satisfactionSurveyService';
+import { UserErrorReportsPanel } from './UserErrorReportsPanel';
+import { fetchAdminErrorReports } from '../services/userErrorReportService';
 
 interface AdminPageProps {
   onNavigate: (route: AppRoute) => void;
@@ -75,6 +78,7 @@ type AdminTab =
   | 'users'
   | 'bots'
   | 'error-logs'
+  | 'error-reports'
   | 'surveys'
   | 'untrusted'
   | 'settings'
@@ -107,6 +111,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
   const [cleaningId, setCleaningId] = useState<string | null>(null);
   const [botReport, setBotReport] = useState<DuplicateBotReport | null>(null);
   const [errorLogsCount, setErrorLogsCount] = useState<number>(0);
+  const [userReportsCount, setUserReportsCount] = useState<number>(0);
   const [surveysCount, setSurveysCount] = useState<number>(0);
 
   // Centralized Importer & Tools modals (WAD.08.H0.01)
@@ -167,6 +172,13 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
           // Non-blocking badge fetch
         });
     }
+    if (isAdmin || isBureaucrat) {
+      void fetchAdminErrorReports({ limit: 1 })
+        .then((res) => setUserReportsCount(res.summary.total))
+        .catch(() => {
+          // Non-blocking badge fetch
+        });
+    }
     if (isAdmin) {
       void loadArticles();
       void fetchAdminRepoErrorLogs({ limit: 1 })
@@ -177,11 +189,14 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
       if (settings.autoRunDuplicateBotsOnLoad && isExtensionEnabled('ext_duplicate_bots')) {
         void handleRunDuplicateBots();
       }
+    } else if (isBureaucrat) {
+      setActiveTab('error-reports');
     } else if (canViewModerationPanel) {
       setActiveTab('surveys');
     }
   }, [
     isAdmin,
+    isBureaucrat,
     canViewModerationPanel,
     loadArticles,
     settings.autoRunDuplicateBotsOnLoad,
@@ -447,6 +462,15 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                       id: 'error-logs',
                       label: `Logs de Erros (${errorLogsCount})`,
                       icon: AlertTriangle,
+                    },
+                  ]
+                : []),
+              ...(isAdmin || isBureaucrat
+                ? [
+                    {
+                      id: 'error-reports',
+                      label: `Reportes de Erros (${userReportsCount})`,
+                      icon: Bug,
                     },
                   ]
                 : []),
@@ -2006,6 +2030,11 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
       {/* TAB: REPO ERROR LOGS (ADMIN ONLY) */}
       {isAdmin && activeTab === 'error-logs' && (
         <RepoErrorLogsPanel onTotalChange={setErrorLogsCount} />
+      )}
+
+      {/* TAB: USER ERROR REPORTS (ADMINS & BUREAUCRATS ONLY) */}
+      {(isAdmin || isBureaucrat) && activeTab === 'error-reports' && (
+        <UserErrorReportsPanel onTotalChange={setUserReportsCount} />
       )}
 
       {/* TAB: SATISFACTION SURVEYS (MODERATION, BUREAUCRATS & ADMINS) */}

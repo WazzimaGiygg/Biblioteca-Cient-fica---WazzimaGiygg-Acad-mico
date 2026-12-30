@@ -19,10 +19,15 @@ import { LoginModal } from './components/LoginModal';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { BannedOverlay } from './components/BannedOverlay';
 import { AppearanceModal } from './components/AppearanceModal';
+import { AppErrorBoundary } from './components/AppErrorBoundary';
+import { ErrorReportProvider } from './context/ErrorReportContext';
 import type { AppRoute } from './types/academico';
 import {
+  WIKIMEDIA_RESTRICTED_HREF,
+  WIKIMEDIA_RESTRICTED_MESSAGE,
   isArchiveProxyEnvironment,
   isWikimediaEnvironment,
+  isWikimediaUrl,
 } from './utils/contentProtection';
 
 function parseRouteFromLocation(): AppRoute {
@@ -120,6 +125,28 @@ function AppShell() {
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
+
+  // Global guard blocking outbound navigation to Wikimedia Foundation sites when enabled
+  useEffect(() => {
+    const handleRestrictedLinkClick = (event: MouseEvent) => {
+      if (!isExtensionEnabled('ext_wikimedia_anti_copy')) return;
+      const target = event.target as Element | null;
+      const anchor = target?.closest?.('a') as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const rawHref = anchor.getAttribute('href') || '';
+      if (
+        rawHref === WIKIMEDIA_RESTRICTED_HREF ||
+        anchor.hasAttribute('data-wikimedia-restricted') ||
+        (rawHref && isWikimediaUrl(rawHref))
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        showToast(WIKIMEDIA_RESTRICTED_MESSAGE, 'warning');
+      }
+    };
+    document.addEventListener('click', handleRestrictedLinkClick, true);
+    return () => document.removeEventListener('click', handleRestrictedLinkClick, true);
+  }, [isExtensionEnabled, showToast]);
 
   const shellWidthClass =
     deviceMode === 'mobile'
@@ -299,9 +326,13 @@ export default function App() {
     <I18nProvider>
       <ToastProvider>
         <AuthProvider>
-          <ExtensionProvider>
-            <AppShell />
-          </ExtensionProvider>
+          <ErrorReportProvider>
+            <ExtensionProvider>
+              <AppErrorBoundary>
+                <AppShell />
+              </AppErrorBoundary>
+            </ExtensionProvider>
+          </ErrorReportProvider>
         </AuthProvider>
       </ToastProvider>
     </I18nProvider>

@@ -1,3 +1,9 @@
+import {
+  WIKIMEDIA_RESTRICTED_HREF,
+  isWikimediaRestrictionActive,
+  isWikimediaUrl,
+} from './contentProtection';
+
 export const DEFAULT_EXTERNAL_REDIRECT_PREFIX = 'https://wazzimagiygg.com/rv/?uid=';
 export const DEFAULT_SUPPORT_TICKETS_URL = 'https://support.wazzimagiygg.com/';
 const SETTINGS_STORAGE_KEY = 'wazzimagiygg_wad08_settings_v1';
@@ -104,6 +110,10 @@ export function formatExternalUrl(url: string | null | undefined): string {
     : /^(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?:\/.*)?$/i.test(trimmed)
       ? `https://${trimmed}`
       : trimmed;
+
+  if (isWikimediaRestrictionActive() && isWikimediaUrl(normalizedUrl)) {
+    return WIKIMEDIA_RESTRICTED_HREF;
+  }
 
   if (!runtimeLinkGuardEnabled || !runtimeRedirectPrefix) {
     return normalizedUrl;

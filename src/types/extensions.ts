@@ -11401,10 +11401,10 @@ EXTENSION_REGISTRY.push(
   },
   {
     id: 'ext_wikimedia_anti_copy',
-    name: 'Proteção Anti-Cópia Wikipédia & Wikimedia Foundation',
+    name: 'Restrição & Proteção Anti-Cópia Wikimedia Foundation',
     description:
-      'Bloqueia rastreadores Wikimedia/Pywikibot/Citoid/MediaWiki e previne cópia não autorizada do texto integral dos artigos pela Wikipédia e Wikimedia Foundation.',
-    version: '1.0.0',
+      'Restringe sites relacionados à Wikimedia Foundation (Wikipédia, Wikidata, Wikimedia Commons, Wikisource, Wikcionário, Wikiquote, Wikibooks, Wikiversity, Wikivoyage, Wikinews, MediaWiki, Toolforge e afiliados), bloqueando rastreadores, links de saída, buscas, importações e cópia não autorizada.',
+    version: '1.1.0',
     category: 'security',
     required: false,
     defaultEnabled: true,

@@ -8,6 +8,11 @@ import {
   searchDoajArticles,
   searchEuropePmc,
 } from './multiRepoService';
+import {
+  WIKIMEDIA_RESTRICTED_MESSAGE,
+  isWikimediaRestrictionActive,
+  isWikimediaUrl,
+} from '../utils/contentProtection';
 
 export type DetectedInputKind =
   | 'scholar-url'
@@ -542,6 +547,16 @@ export async function enrichDetectedArticle(article: Article): Promise<Article> 
   };
 }
 
+function scrubRestrictedUrls(article: Article): Article {
+  if (!isWikimediaRestrictionActive()) return article;
+  const originalUrl =
+    article.originalUrl && isWikimediaUrl(article.originalUrl) ? '' : article.originalUrl;
+  const oaPdfUrl =
+    article.oaPdfUrl && isWikimediaUrl(article.oaPdfUrl) ? undefined : article.oaPdfUrl;
+  if (originalUrl === article.originalUrl && oaPdfUrl === article.oaPdfUrl) return article;
+  return { ...article, originalUrl, oaPdfUrl };
+}
+
 /**
  * Main smart entry point: detects articles from Google Scholar URLs, publisher pages (citation_* tags),
  * BibTeX, RIS, CSV, DOIs, arXiv IDs, or pasted citation snippets, returning ready-to-import Articles.
@@ -550,8 +565,16 @@ export async function detectGoogleScholarInput(rawInput: string): Promise<Schola
   const trimmed = rawInput.trim();
   const kind = classifyScholarInput(trimmed);
 
+  if (
+    isWikimediaRestrictionActive() &&
+    (kind === 'article-url' || kind === 'scholar-url') &&
+    isWikimediaUrl(trimmed)
+  ) {
+    throw new Error(WIKIMEDIA_RESTRICTED_MESSAGE);
+  }
+
   if (kind === 'bibtex') {
-    const rawItems = parseBibtexEntries(trimmed);
+    const rawItems = parseBibtexEntries(trimmed).map(scrubRestrictedUrls);
     const { uniqueItems, internalDuplicatesRemoved } = deduplicateArticleBatch(rawItems);
     return {
       kind,
@@ -564,7 +587,7 @@ export async function detectGoogleScholarInput(rawInput: string): Promise<Schola
   }
 
   if (kind === 'ris') {
-    const rawItems = parseRisEntries(trimmed);
+    const rawItems = parseRisEntries(trimmed).map(scrubRestrictedUrls);
     const { uniqueItems, internalDuplicatesRemoved } = deduplicateArticleBatch(rawItems);
     return {
       kind,
@@ -577,7 +600,7 @@ export async function detectGoogleScholarInput(rawInput: string): Promise<Schola
   }
 
   if (kind === 'csv') {
-    const rawItems = parseScholarCsvEntries(trimmed);
+    const rawItems = parseScholarCsvEntries(trimmed).map(scrubRestrictedUrls);
     const { uniqueItems, internalDuplicatesRemoved } = deduplicateArticleBatch(rawItems);
     return {
       kind,
@@ -675,50 +698,61 @@ export async function detectGoogleScholarInput(rawInput: string): Promise<Schola
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ url: trimmed }),
         });
+        if (resp.status === 403) {
+          const errBody = (await resp.json().catch(() => null)) as { error?: string } | null;
+          if (errBody?.error) {
+            throw new Error(errBody.error);
+          }
+        }
         if (!isMissingBackendResponse(resp) && resp.ok) {
           serverRes = await resp.json();
         }
-      } catch {
+      } catch (err) {
+        if (err instanceof Error && /wikimedia/i.test(err.message)) {
+          throw err;
+        }
         serverRes = null;
       }
     }
 
     if (serverRes?.items && serverRes.items.length > 0) {
-      const converted: Article[] = serverRes.items.map((item) => {
-        const uid = generateUID(item.title);
-        const pubDate = makeDateFromYear(item.year);
-        return {
-          id: `gs-url-${uid}`,
-          uid,
-          title: item.title,
-          description: item.description,
-          content: item.description ? `<p>${item.description}</p>` : '',
-          formattedContent: item.description ? `<p>${item.description}</p>` : '',
-          originalUrl: item.originalUrl,
-          oaPdfUrl: item.pdfUrl,
-          authors: item.authors,
-          students: [],
-          type: 'cientifico',
-          language: normalizeDetectedLang(item.language),
-          status: 'published',
-          views: 0,
-          shares: 0,
-          citation: '',
-          createdAt: pubDate,
-          lastModified: pubDate,
-          timestamp: pubDate,
-          sources: [],
-          keywords: item.keywords,
-          doi: item.doi,
-          journal: item.journal || 'Google Acadêmico',
-          volume: item.volume,
-          issue: item.issue,
-          pages: item.pages,
-          citedByCount: item.citedByCount,
-          isExternal: false,
-          sourceRepo: item.sourceKind || 'Google Acadêmico',
-        };
-      });
+      const converted: Article[] = serverRes.items
+        .map((item) => {
+          const uid = generateUID(item.title);
+          const pubDate = makeDateFromYear(item.year);
+          return {
+            id: `gs-url-${uid}`,
+            uid,
+            title: item.title,
+            description: item.description,
+            content: item.description ? `<p>${item.description}</p>` : '',
+            formattedContent: item.description ? `<p>${item.description}</p>` : '',
+            originalUrl: item.originalUrl,
+            oaPdfUrl: item.pdfUrl,
+            authors: item.authors,
+            students: [],
+            type: 'cientifico' as const,
+            language: normalizeDetectedLang(item.language),
+            status: 'published' as const,
+            views: 0,
+            shares: 0,
+            citation: '',
+            createdAt: pubDate,
+            lastModified: pubDate,
+            timestamp: pubDate,
+            sources: [],
+            keywords: item.keywords,
+            doi: item.doi,
+            journal: item.journal || 'Google Acadêmico',
+            volume: item.volume,
+            issue: item.issue,
+            pages: item.pages,
+            citedByCount: item.citedByCount,
+            isExternal: false,
+            sourceRepo: item.sourceKind || 'Google Acadêmico',
+          };
+        })
+        .map(scrubRestrictedUrls);
 
       return {
         kind,

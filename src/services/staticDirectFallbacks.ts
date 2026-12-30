@@ -1,6 +1,7 @@
 import type { Article } from '../types/academico';
 import { stripHtml } from '../utils/formatters';
 import { fetchWithTimeout } from './backendAvailability';
+import { isWikimediaUrl } from '../utils/contentProtection';
 
 export interface StaticFallbackItem {
   id: string;
@@ -83,7 +84,7 @@ function sanitizeText(val: string): string {
 }
 
 function isSafeHttpUrl(url: string): boolean {
-  return /^https?:\/\//i.test(url) && !/(?:wikimedia\.org|archive\.org)/i.test(url);
+  return /^https?:\/\//i.test(url) && !isWikimediaUrl(url) && !/archive\.org/i.test(url);
 }
 
 const PT_DISEASE_TO_CID10: Array<[string, string]> = [

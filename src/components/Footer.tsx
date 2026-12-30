@@ -1,4 +1,4 @@
-import { Smartphone, Monitor, Tv, Palette, Globe, GraduationCap, BookOpen, LifeBuoy, FileWarning, HeartHandshake } from 'lucide-react';
+import { Smartphone, Monitor, Tv, Palette, Globe, GraduationCap, BookOpen, LifeBuoy, FileWarning, HeartHandshake, Bug } from 'lucide-react';
 import type { AppRoute } from '../types/academico';
 import { FooterBadges } from './FooterBadges';
 import { GoogleReaderRevenueDonation } from './GoogleReaderRevenueDonation';
@@ -8,6 +8,7 @@ import {
   getSupportTicketsUrl,
 } from '../utils/linkUtils';
 import { useExtensions } from '../context/ExtensionContext';
+import { useErrorReport } from '../context/ErrorReportContext';
 import { ALL_THEME_OPTIONS } from '../types/theme';
 
 export type DeviceMode = 'auto' | 'mobile' | 'desktop' | 'tv';
@@ -77,6 +78,7 @@ export function Footer({
   onOpenAppearance,
 }: FooterProps) {
   const { isExtensionEnabled, effectiveTheme } = useExtensions();
+  const { openErrorReport } = useErrorReport();
   const themeExtensionActive = isExtensionEnabled('ext_theme_switcher');
   const activeThemeLabel =
     ALL_THEME_OPTIONS.find((t) => t.id === effectiveTheme)?.label || 'Aparência & Temas';
@@ -172,6 +174,23 @@ export function Footer({
                 <span>Aparência: {activeThemeLabel}</span>
               </button>
             )}
+
+            <button
+              id="btn-footer-report-error"
+              type="button"
+              onClick={() =>
+                openErrorReport({
+                  category: 'other',
+                  errorContext: 'Rodapé do portal',
+                  pageUrl: window.location.href,
+                })
+              }
+              className="px-3 min-h-[38px] rounded-lg text-xs font-semibold flex items-center gap-1.5 transition bg-white dark:bg-slate-800 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-300/80 dark:border-rose-800/80 shadow-2xs cursor-pointer whitespace-nowrap"
+              title="Reportar um erro aos administradores e burocratas"
+            >
+              <Bug size={13} />
+              <span>Reportar erro</span>
+            </button>
           </div>
         </div>
 

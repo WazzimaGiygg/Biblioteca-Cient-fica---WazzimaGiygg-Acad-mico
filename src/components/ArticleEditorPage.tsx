@@ -24,6 +24,11 @@ import {
 import { lookupScholarWorkByDoiOrTitle } from '../services/scholarApiService';
 import type { AppRoute } from '../types/academico';
 import { generateUID, sanitizeHtml, stripHtml } from '../utils/formatters';
+import {
+  WIKIMEDIA_RESTRICTED_MESSAGE,
+  isWikimediaRestrictionActive,
+  isWikimediaUrl,
+} from '../utils/contentProtection';
 import { useToast } from './ToastContainer';
 
 interface ArticleEditorPageProps {
@@ -262,6 +267,14 @@ export function ArticleEditorPage({ articleId, onNavigate }: ArticleEditorPagePr
     }
     if (!html || html === '<p><br></p>') {
       showToast('O conteúdo do artigo é obrigatório.', 'error');
+      return;
+    }
+    if (
+      isWikimediaRestrictionActive() &&
+      ((originalUrl.trim() && isWikimediaUrl(originalUrl.trim())) ||
+        (oaPdfUrl && isWikimediaUrl(oaPdfUrl)))
+    ) {
+      showToast(WIKIMEDIA_RESTRICTED_MESSAGE, 'error');
       return;
     }
 

@@ -1,6 +1,11 @@
 import DOMPurify from 'dompurify';
 import type { Article, Locale } from '../types/academico';
 import { formatExternalUrl } from './linkUtils';
+import {
+  WIKIMEDIA_RESTRICTED_MESSAGE,
+  isWikimediaRestrictionActive,
+  isWikimediaUrl,
+} from './contentProtection';
 
 export function safeToDate(dateValue: unknown): Date | null {
   if (!dateValue) return null;
@@ -89,6 +94,15 @@ export function sanitizeHtml(html: string): string {
     anchors.forEach((a) => {
       const href = a.getAttribute('href');
       if (href && /^https?:\/\//i.test(href.trim())) {
+        if (isWikimediaRestrictionActive() && isWikimediaUrl(href)) {
+          a.removeAttribute('href');
+          a.removeAttribute('target');
+          a.setAttribute('aria-disabled', 'true');
+          a.setAttribute('data-wikimedia-restricted', 'true');
+          a.setAttribute('title', WIKIMEDIA_RESTRICTED_MESSAGE);
+          a.classList.add('line-through', 'opacity-60', 'cursor-not-allowed');
+          return;
+        }
         a.setAttribute('href', formatExternalUrl(href));
         a.setAttribute('target', '_blank');
         a.setAttribute('rel', 'noopener noreferrer');

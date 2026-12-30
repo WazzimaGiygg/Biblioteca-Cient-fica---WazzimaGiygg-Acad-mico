@@ -19,9 +19,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     (message: string, type: ToastMessage['type'] = 'info') => {
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       setToasts((prev) => [...prev, { id, message, type }]);
-      setTimeout(() => {
-        dismiss(id);
-      }, 3600);
+      setTimeout(
+        () => {
+          dismiss(id);
+        },
+        type === 'error' ? 7000 : 3600,
+      );
     },
     [dismiss],
   );
@@ -55,14 +58,35 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           return (
             <div
               key={toast.id}
-              className={`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transition-all ${palette}`}
+              className={`pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transition-all ${palette}`}
             >
               <Icon className="w-4 h-4 shrink-0" />
-              <span className="flex-1">{toast.message}</span>
+              <span className="flex-1 text-xs sm:text-sm leading-snug">{toast.message}</span>
+              {toast.type === 'error' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    window.dispatchEvent(
+                      new CustomEvent('wazzima:report-error', {
+                        detail: {
+                          category: 'other',
+                          errorContext: 'Aviso de erro na interface',
+                          errorMessage: toast.message,
+                          pageUrl: window.location.href,
+                        },
+                      }),
+                    );
+                    dismiss(toast.id);
+                  }}
+                  className="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  Reportar
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => dismiss(toast.id)}
-                className="p-0.5 rounded hover:bg-white/15 transition-colors cursor-pointer"
+                className="p-0.5 rounded hover:bg-white/15 transition-colors cursor-pointer shrink-0"
                 aria-label="Fechar aviso"
               >
                 <X className="w-4 h-4" />

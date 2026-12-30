@@ -65,6 +65,122 @@ function isPublicIp(address: string): boolean {
   return false;
 }
 
+const WIKIMEDIA_DOMAIN_PATTERNS = [
+  'wikimediafoundation.org',
+  'wikipedia.org',
+  'wikimedia.org',
+  'wikidata.org',
+  'wikisource.org',
+  'wiktionary.org',
+  'wikiquote.org',
+  'wikiversity.org',
+  'wikibooks.org',
+  'wikinews.org',
+  'wikivoyage.org',
+  'wikispecies.org',
+  'wikifunctions.org',
+  'mediawiki.org',
+  'wmflabs.org',
+  'wmcloud.org',
+  'toolforge.org',
+  'toolserver.org',
+  'w.wiki',
+  'wikiwand.com',
+  'kiwix.org',
+  'wikipediazero.org',
+] as const;
+
+const WIKIMEDIA_REGIONAL_HOST_REGEX =
+  /^(?:[^.]+\.)*(?:wikimedia|wikipedia|wiktionary|wikiquote|wikibooks|wikisource|wikinews|wikiversity|wikivoyage|wikidata|wikispecies|wikifunctions|mediawiki)\.(?:org|com|net|foundation|info|[a-z]{2}|(?:org|co|com|net)\.[a-z]{2})$/i;
+
+const WIKIMEDIA_RESTRICTED_MESSAGE =
+  'Acesso restrito: sites relacionados à Wikimedia Foundation não são permitidos neste portal.';
+
+const WIKIMEDIA_URL_FIELD_KEYS = new Set([
+  'landingUrl',
+  'pdfUrl',
+  'originalUrl',
+  'oaPdfUrl',
+  'url',
+  'finalUrl',
+  'href',
+  'link',
+  'sourceUrl',
+]);
+
+let serverWikimediaRestrictionEnabled = true;
+
+function isWikimediaHostname(hostname: string | null | undefined): boolean {
+  if (!hostname || typeof hostname !== 'string') return false;
+  const host = hostname.trim().toLowerCase().replace(/\.+$/, '');
+  if (!host) return false;
+  if (
+    WIKIMEDIA_DOMAIN_PATTERNS.some(
+      (domain) => host === domain || host.endsWith(`.${domain}`),
+    )
+  ) {
+    return true;
+  }
+  return WIKIMEDIA_REGIONAL_HOST_REGEX.test(host);
+}
+
+function isWikimediaUrl(rawUrl: string | null | undefined): boolean {
+  if (!rawUrl || typeof rawUrl !== 'string') return false;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return false;
+  try {
+    const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(trimmed)
+      ? trimmed
+      : /^(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?:\/.*)?$/i.test(trimmed)
+        ? `https://${trimmed}`
+        : '';
+    if (!withScheme) return false;
+    const parsed = new URL(withScheme);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+    if (isWikimediaHostname(parsed.hostname)) return true;
+    for (const key of ['url', 'u', 'redirect', 'target', 'dest', 'next', 'uid']) {
+      const nested = parsed.searchParams.get(key);
+      if (nested && nested !== trimmed && /^https?:\/\//i.test(nested)) {
+        try {
+          if (isWikimediaHostname(new URL(nested).hostname)) return true;
+        } catch {
+          // ignore invalid nested query value
+        }
+      }
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+function scrubWikimediaUrlsDeep(value: unknown, depth = 0, seen = new WeakSet<object>()): unknown {
+  if (!value || depth > 12 || typeof value !== 'object') return value;
+  if (seen.has(value as object)) return value;
+  seen.add(value as object);
+
+  if (Array.isArray(value)) {
+    return value.map((item) => scrubWikimediaUrlsDeep(item, depth + 1, seen));
+  }
+
+  const obj = value as Record<string, unknown>;
+  let changed = false;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (WIKIMEDIA_URL_FIELD_KEYS.has(k) && typeof v === 'string' && isWikimediaUrl(v)) {
+      out[k] = '';
+      changed = true;
+    } else if (v && typeof v === 'object') {
+      const next = scrubWikimediaUrlsDeep(v, depth + 1, seen);
+      out[k] = next;
+      if (next !== v) changed = true;
+    } else {
+      out[k] = v;
+    }
+  }
+  return changed ? out : value;
+}
+
 async function validateExternalUrl(rawUrl: string): Promise<URL> {
   const parsed = new URL(rawUrl);
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
@@ -82,6 +198,9 @@ async function validateExternalUrl(rawUrl: string): Promise<URL> {
     hostname.endsWith('.internal')
   ) {
     throw new Error('Destino de rede local não permitido.');
+  }
+  if (serverWikimediaRestrictionEnabled && (isWikimediaHostname(hostname) || isWikimediaUrl(rawUrl))) {
+    throw new Error(WIKIMEDIA_RESTRICTED_MESSAGE);
   }
 
   if (net.isIP(hostname)) {
@@ -409,23 +528,41 @@ async function startServer() {
   const SETTINGS_FILE_PATH = path.resolve(SETTINGS_DIR, 'system-settings.json');
   let cachedSystemSettings: Record<string, unknown> | null = null;
 
+  function syncWikimediaFlagFromSettings(settingsObj: Record<string, unknown> | null): void {
+    const extStates = settingsObj?.extensionStates;
+    if (extStates && typeof extStates === 'object' && !Array.isArray(extStates)) {
+      const val = (extStates as Record<string, unknown>).ext_wikimedia_anti_copy;
+      if (typeof val === 'boolean') {
+        serverWikimediaRestrictionEnabled = val;
+        return;
+      }
+    }
+    serverWikimediaRestrictionEnabled = true;
+  }
+
   async function loadServerSystemSettings(): Promise<Record<string, unknown> | null> {
-    if (cachedSystemSettings) return cachedSystemSettings;
+    if (cachedSystemSettings) {
+      syncWikimediaFlagFromSettings(cachedSystemSettings);
+      return cachedSystemSettings;
+    }
     try {
       const raw = await fs.readFile(SETTINGS_FILE_PATH, 'utf8');
       const parsed = JSON.parse(raw) as unknown;
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
         cachedSystemSettings = parsed as Record<string, unknown>;
+        syncWikimediaFlagFromSettings(cachedSystemSettings);
         return cachedSystemSettings;
       }
     } catch {
       // Settings file not yet created
     }
+    syncWikimediaFlagFromSettings(null);
     return null;
   }
 
   async function saveServerSystemSettings(data: Record<string, unknown>): Promise<void> {
     cachedSystemSettings = data;
+    syncWikimediaFlagFromSettings(data);
     try {
       await fs.mkdir(SETTINGS_DIR, { recursive: true });
       await fs.writeFile(SETTINGS_FILE_PATH, JSON.stringify(data, null, 2), 'utf8');
@@ -598,6 +735,177 @@ async function startServer() {
     return record;
   }
 
+  // Reportes manuais/contextuais de erros enviados por usuários (acesso restrito a administradores e burocratas)
+  type UserErrorReportCategory =
+    | 'search'
+    | 'reader'
+    | 'editor'
+    | 'import'
+    | 'interface'
+    | 'crash'
+    | 'other';
+  type UserErrorReportStatus = 'open' | 'investigating' | 'resolved' | 'dismissed';
+
+  interface UserErrorReportRecord {
+    id: string;
+    timestamp: string;
+    category: UserErrorReportCategory;
+    status: UserErrorReportStatus;
+    description: string;
+    errorMessage?: string;
+    errorContext?: string;
+    pageUrl?: string;
+    searchQuery?: string;
+    searchSource?: string;
+    identified: boolean;
+    reporterName?: string;
+    reporterEmail?: string;
+    reporterUid?: string;
+    resolutionNote?: string;
+    resolvedBy?: string;
+    resolvedAt?: string;
+  }
+
+  const USER_ERROR_REPORTS_FILE_PATH = path.resolve(SETTINGS_DIR, 'user-error-reports.json');
+  const MAX_USER_ERROR_REPORTS = 1000;
+  let cachedUserErrorReports: UserErrorReportRecord[] | null = null;
+  let userErrorReportsWriteQueue: Promise<void> = Promise.resolve();
+  const userErrorReportRateMap = new Map<string, { count: number; resetAt: number }>();
+
+  const VALID_ERROR_CATEGORIES = new Set<UserErrorReportCategory>([
+    'search',
+    'reader',
+    'editor',
+    'import',
+    'interface',
+    'crash',
+    'other',
+  ]);
+  const VALID_ERROR_STATUSES = new Set<UserErrorReportStatus>([
+    'open',
+    'investigating',
+    'resolved',
+    'dismissed',
+  ]);
+
+  function sanitizeReportPageUrl(raw: unknown): string {
+    const str = sanitizeLogText(raw, 300);
+    if (!str) return '';
+    if (str.startsWith('/')) return str;
+    try {
+      const parsed = new URL(str);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+        return `${parsed.origin}${parsed.pathname}${parsed.search}`.slice(0, 300);
+      }
+    } catch {
+      // Reject non-HTTP(S) schemes such as javascript: or data:
+    }
+    return '';
+  }
+
+  function sanitizeMultilineReportText(raw: unknown, maxLen: number): string {
+    if (typeof raw !== 'string') return '';
+    return raw
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]+/g, ' ')
+      .trim()
+      .slice(0, maxLen);
+  }
+
+  async function loadUserErrorReports(): Promise<UserErrorReportRecord[]> {
+    if (cachedUserErrorReports) return cachedUserErrorReports;
+    try {
+      const raw = await fs.readFile(USER_ERROR_REPORTS_FILE_PATH, 'utf8');
+      const parsed = JSON.parse(raw) as unknown;
+      if (Array.isArray(parsed)) {
+        cachedUserErrorReports = parsed
+          .filter(
+            (item): item is UserErrorReportRecord =>
+              Boolean(
+                item &&
+                  typeof item === 'object' &&
+                  typeof (item as UserErrorReportRecord).id === 'string' &&
+                  typeof (item as UserErrorReportRecord).timestamp === 'string',
+              ),
+          )
+          .slice(0, MAX_USER_ERROR_REPORTS);
+        return cachedUserErrorReports;
+      }
+    } catch {
+      // File not yet created
+    }
+    cachedUserErrorReports = [];
+    return cachedUserErrorReports;
+  }
+
+  function flushUserErrorReportsToDisk(): void {
+    const performWrite = async () => {
+      const snapshot = cachedUserErrorReports ? [...cachedUserErrorReports] : [];
+      try {
+        await fs.mkdir(SETTINGS_DIR, { recursive: true });
+        const tmpPath = `${USER_ERROR_REPORTS_FILE_PATH}.tmp`;
+        await fs.writeFile(tmpPath, JSON.stringify(snapshot, null, 2), 'utf8');
+        await fs.rename(tmpPath, USER_ERROR_REPORTS_FILE_PATH);
+      } catch {
+        // Keep in memory if filesystem is read-only
+      }
+    };
+    userErrorReportsWriteQueue = userErrorReportsWriteQueue.then(performWrite, performWrite);
+  }
+
+  async function recordUserErrorReport(
+    entry: Omit<UserErrorReportRecord, 'id' | 'timestamp' | 'status'>,
+  ): Promise<UserErrorReportRecord> {
+    const list = await loadUserErrorReports();
+    const record: UserErrorReportRecord = {
+      id: `err-${Date.now().toString(36)}-${crypto.randomBytes(4).toString('hex')}`,
+      timestamp: new Date().toISOString(),
+      status: 'open',
+      ...entry,
+    };
+    cachedUserErrorReports = [record, ...list].slice(0, MAX_USER_ERROR_REPORTS);
+    flushUserErrorReportsToDisk();
+    return record;
+  }
+
+  function computeServerErrorReportSummary(entries: UserErrorReportRecord[]) {
+    const byCategory: Record<UserErrorReportCategory, number> = {
+      search: 0,
+      reader: 0,
+      editor: 0,
+      import: 0,
+      interface: 0,
+      crash: 0,
+      other: 0,
+    };
+    let openCount = 0;
+    let investigatingCount = 0;
+    let resolvedCount = 0;
+    let dismissedCount = 0;
+    let last24hCount = 0;
+    const dayAgoMs = Date.now() - 86_400_000;
+
+    for (const entry of entries) {
+      const cat = VALID_ERROR_CATEGORIES.has(entry.category) ? entry.category : 'other';
+      byCategory[cat] += 1;
+      if (entry.status === 'open') openCount += 1;
+      else if (entry.status === 'investigating') investigatingCount += 1;
+      else if (entry.status === 'resolved') resolvedCount += 1;
+      else dismissedCount += 1;
+      const ts = Date.parse(entry.timestamp);
+      if (Number.isFinite(ts) && ts >= dayAgoMs) last24hCount += 1;
+    }
+
+    return {
+      total: entries.length,
+      openCount,
+      investigatingCount,
+      resolvedCount,
+      dismissedCount,
+      last24hCount,
+      byCategory,
+    };
+  }
+
   function computeServerSurveySummary(entries: SatisfactionSurveyRecord[]) {
     const ratingDistribution: Record<'1' | '2' | '3' | '4' | '5', number> = {
       '1': 0,
@@ -748,9 +1056,7 @@ async function startServer() {
   const BLOCKED_CHATBOT_REGEX =
     /gptbot|chatgpt-user|oai-searchbot|claudebot|claude-web|anthropic-ai|perplexitybot|perplexity-user|ccbot|bytespider|meta-externalagent|facebookbot|amazonbot|applebot-extended|cohere-ai|diffbot|youbot|omgilibot|timpibot|grokbot|xai-bot|mistralai|ai2bot/i;
   const WIKIMEDIA_BOT_REGEX =
-    /wikimedia|wikipedia|pywikibot|mediawiki|citoid|restbase|wikibot|wmflabs|toolforge/i;
-  const WIKIMEDIA_REFERRER_REGEX =
-    /https?:\/\/([^/]+\.)?(wikipedia\.org|wikimedia\.org|wikidata\.org|wikisource\.org|wiktionary\.org|mediawiki\.org|wmflabs\.org|toolforge\.org)/i;
+    /wikimedia|wikipedia|wikidata|wiktionary|wikiquote|wikibooks|wikisource|wikinews|wikiversity|wikivoyage|wikispecies|wikifunctions|pywikibot|mediawiki|citoid|restbase|parsoid|wikibot|wmflabs|wmcloud|toolforge|toolserver|wikiwand|kiwix/i;
   const ARCHIVE_REFERRER_REGEX =
     /https?:\/\/([^/]+\.)?(web\.archive\.org|archive\.org|archive\.today|archive\.ph|archive\.is|webcache\.googleusercontent\.com)/i;
 
@@ -830,15 +1136,33 @@ async function startServer() {
 
     if (wikimediaAntiCopy) {
       lines.push(
-        '# Proteção Anti-Cópia Wikipédia & Wikimedia Foundation (WAD.08.T2.02 / WAD.08.NM.02)',
+        '# Restrição e Proteção Anti-Cópia Wikimedia Foundation (WAD.08.T2.02 / WAD.08.NM.02)',
         ...[
           'Wikimedia',
+          'WikimediaFoundation',
           'Wikipedia',
+          'Wikidata',
+          'Wiktionary',
+          'Wikiquote',
+          'Wikibooks',
+          'Wikisource',
+          'Wikinews',
+          'Wikiversity',
+          'Wikivoyage',
+          'Wikispecies',
+          'Wikifunctions',
           'Wikibot',
           'Pywikibot',
           'MediaWiki',
           'Citoid',
           'Restbase',
+          'Parsoid',
+          'WMFLabs',
+          'WMCloud',
+          'Toolforge',
+          'Toolserver',
+          'WikiWand',
+          'Kiwix',
         ].flatMap((bot) => [`User-agent: ${bot}`, 'Disallow: /', '']),
       );
     }
@@ -879,7 +1203,9 @@ async function startServer() {
       reqPath === '/api/repo-errors/report' ||
       reqPath.startsWith('/api/admin/repo-errors') ||
       reqPath === '/api/satisfaction-survey' ||
-      reqPath.startsWith('/api/admin/satisfaction-surveys')
+      reqPath.startsWith('/api/admin/satisfaction-surveys') ||
+      reqPath === '/api/error-reports' ||
+      reqPath.startsWith('/api/admin/error-reports')
     ) {
       next();
       return;
@@ -887,16 +1213,20 @@ async function startServer() {
 
     const ua = String(req.headers['user-agent'] || '');
     const referer = String(req.headers.referer || '');
+    const origin = String(req.headers.origin || '');
     const via = String(req.headers.via || '');
 
     if (
       wikimediaAntiCopy &&
-      (WIKIMEDIA_BOT_REGEX.test(ua) || WIKIMEDIA_REFERRER_REGEX.test(referer))
+      (WIKIMEDIA_BOT_REGEX.test(ua) ||
+        WIKIMEDIA_BOT_REGEX.test(via) ||
+        isWikimediaUrl(referer) ||
+        isWikimediaUrl(origin))
     ) {
       res.setHeader('X-Robots-Tag', 'noarchive, noindex');
       res.status(403).json({
         error:
-          'Acesso bloqueado pela extensão WAD.08.NM.02: raspagem e cópia pela Wikipédia / Wikimedia Foundation não permitidas.',
+          'Acesso bloqueado pela restrição WAD.08.NM.02: acesso e raspagem por sites ou robôs relacionados à Wikimedia Foundation não são permitidos.',
       });
       return;
     }
@@ -928,6 +1258,18 @@ async function startServer() {
     next();
   });
 
+  // Response sanitizer removing any Wikimedia Foundation URLs returned by upstream repository APIs
+  app.use(['/api/repos', '/api/scholar/search', '/api/scholar/detect-url'], (_req: Request, res: Response, next) => {
+    const originalJson = res.json.bind(res);
+    res.json = ((body: unknown) => {
+      if (serverWikimediaRestrictionEnabled && body && typeof body === 'object') {
+        return originalJson(scrubWikimediaUrlsDeep(body));
+      }
+      return originalJson(body);
+    }) as Response['json'];
+    next();
+  });
+
   app.post('/api/scholar/detect-url', async (req: Request, res: Response) => {
     const rawUrl = typeof req.body?.url === 'string' ? req.body.url.trim() : '';
     if (!rawUrl || rawUrl.length > 2048) {
@@ -940,6 +1282,18 @@ async function startServer() {
       parsedInput = new URL(rawUrl);
     } catch {
       res.status(400).json({ error: 'Formato de URL inválido.' });
+      return;
+    }
+
+    if (
+      serverWikimediaRestrictionEnabled &&
+      (isWikimediaHostname(parsedInput.hostname) || isWikimediaUrl(rawUrl))
+    ) {
+      res.status(403).json({
+        error: WIKIMEDIA_RESTRICTED_MESSAGE,
+        isScholarHost: false,
+        items: [],
+      });
       return;
     }
 
@@ -9010,9 +9364,7 @@ async function startServer() {
           return {
             id,
             title: `${String(t.name || '').trim()}${common}`,
-            summary: t.wikipedia_summary
-              ? String(t.wikipedia_summary).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 800)
-              : `Registro taxonômico (${t.rank || 'taxon'})${obs} no iNaturalist.`,
+            summary: `Registro taxonômico (${t.rank || 'taxon'})${obs} no iNaturalist.`,
             authors: ['iNaturalist Biodiversity Network'],
             published: '',
             landingUrl: `https://www.inaturalist.org/taxa/${encodeURIComponent(id)}`,
@@ -10003,7 +10355,7 @@ async function startServer() {
             motivation ? `Motivação: ${motivation}` : '',
             country ? `País de origem: ${country}.` : '',
           ].filter(Boolean);
-          const landingUrl = l.wikipedia?.english || `https://www.nobelprize.org/laureate/${encodeURIComponent(id)}`;
+          const landingUrl = `https://www.nobelprize.org/laureate/${encodeURIComponent(id)}`;
           return {
             id: id || name,
             title: `${name}${year ? ` — Nobel ${category} (${year})` : ''}`,
@@ -21895,7 +22247,7 @@ async function startServer() {
   });
 
   // Wave 76: Busca por ID de ISBN (livros) e ISSN (periódicos/séries)
-  const BLOCKED_HOST_RE_W76 = /(^|\.)(wikimedia\.org|wikipedia\.org|wiktionary\.org|archive\.org)$/i;
+  const BLOCKED_HOST_RE_W76 = /(^|\.)archive\.org$/i;
 
   const normalizeIsbnW76 = (raw: unknown): string | null => {
     const cleaned = String(raw || '')
@@ -21925,6 +22277,7 @@ async function startServer() {
       const u = new URL(String(raw || '').trim());
       if (u.protocol !== 'https:' && u.protocol !== 'http:') return fallback;
       if (BLOCKED_HOST_RE_W76.test(u.hostname)) return fallback;
+      if (serverWikimediaRestrictionEnabled && isWikimediaHostname(u.hostname)) return fallback;
       return u.toString();
     } catch {
       return fallback;
@@ -22624,7 +22977,10 @@ async function startServer() {
   // WAVE 77: +14 free, keyless scholarly/preprint/thesis/citation open APIs
   // =========================================================================
   const isBlockedLinkW77 = (url: string): boolean =>
-    !url || !/^https?:\/\//i.test(url) || /(?:wikimedia\.org|archive\.org)/i.test(url);
+    !url ||
+    !/^https?:\/\//i.test(url) ||
+    /archive\.org/i.test(url) ||
+    (serverWikimediaRestrictionEnabled && isWikimediaUrl(url));
 
   const resolveDoiQueryW77 = (rawInput: unknown, fallbackDoi: string): { doi: string; skipped: boolean } => {
     const raw = String(rawInput || '').trim().slice(0, 200);
@@ -24257,6 +24613,13 @@ async function startServer() {
     try {
       const withScheme = /^https?:\/\//i.test(rawTarget) ? rawTarget : `https://${rawTarget}`;
       const parsedUrl = new URL(withScheme);
+      if (
+        serverWikimediaRestrictionEnabled &&
+        (isWikimediaHostname(parsedUrl.hostname) || isWikimediaUrl(withScheme))
+      ) {
+        res.status(403).json({ error: WIKIMEDIA_RESTRICTED_MESSAGE });
+        return;
+      }
       targetRobotsUrl = `${parsedUrl.origin}/robots.txt`;
     } catch {
       res.status(400).json({ error: 'Domínio ou URL inválida para consulta de robots.txt.' });
@@ -24502,6 +24865,47 @@ async function startServer() {
     }
 
     throw new Error('Acesso restrito à moderação e burocratas.');
+  }
+
+  async function verifyFirebaseAdminOrBureaucratBearer(
+    authHeader: string | undefined,
+  ): Promise<{ uid: string; email?: string; role: 'bureaucrat' | 'admin' }> {
+    const verified = await verifyFirebaseIdToken(authHeader);
+    if (FIREBASE_ADMIN_UIDS.has(verified.uid)) {
+      return { uid: verified.uid, email: verified.email, role: 'bureaucrat' };
+    }
+
+    try {
+      const fsUrl = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/users/${encodeURIComponent(verified.uid)}`;
+      const resp = await fetch(fsUrl, {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${verified.token}`,
+          Accept: 'application/json',
+        },
+        signal: AbortSignal.timeout(6000),
+      });
+      if (resp.ok) {
+        const docData = (await resp.json()) as {
+          fields?: Record<string, { booleanValue?: boolean; stringValue?: string }>;
+        };
+        const fields = docData.fields || {};
+        const roleStr = String(fields.role?.stringValue || '').toLowerCase();
+        const isBanned = fields.isBanned?.booleanValue === true || fields.isBan?.booleanValue === true;
+        if (!isBanned) {
+          if (fields.isBureaucrat?.booleanValue === true || roleStr === 'bureaucrat' || roleStr === 'burocrata') {
+            return { uid: verified.uid, email: verified.email, role: 'bureaucrat' };
+          }
+          if (fields.isAdmin?.booleanValue === true || roleStr === 'admin') {
+            return { uid: verified.uid, email: verified.email, role: 'admin' };
+          }
+        }
+      }
+    } catch {
+      // Fall through to forbidden error
+    }
+
+    throw new Error('Acesso restrito aos administradores e burocratas.');
   }
 
   function sanitizeIncomingSystemSettings(raw: unknown): Record<string, unknown> {
@@ -25147,6 +25551,251 @@ async function startServer() {
     const removedCount = list.length;
     cachedSatisfactionSurveys = [];
     flushSatisfactionSurveysToDisk();
+    res.json({ ok: true, removedCount });
+  });
+
+  // Envio de reportes de erro pelos usuários (público, rate-limited, identificação opcional)
+  app.post('/api/error-reports', async (req: Request, res: Response) => {
+    const clientIp = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown')
+      .split(',')[0]
+      .trim();
+    const now = Date.now();
+    const bucket = userErrorReportRateMap.get(clientIp);
+    if (!bucket || now >= bucket.resetAt) {
+      userErrorReportRateMap.set(clientIp, { count: 1, resetAt: now + 600_000 });
+    } else if (bucket.count >= 15) {
+      res.status(429).json({
+        ok: false,
+        error: 'Muitos reportes enviados recentemente. Tente novamente em alguns minutos.',
+      });
+      return;
+    } else {
+      bucket.count += 1;
+    }
+    if (userErrorReportRateMap.size > 2000) {
+      for (const [ip, b] of userErrorReportRateMap.entries()) {
+        if (now >= b.resetAt) userErrorReportRateMap.delete(ip);
+      }
+    }
+
+    const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body)
+      ? (req.body as Record<string, unknown>)
+      : null;
+    if (!body) {
+      res.status(400).json({ ok: false, error: 'Payload inválido.' });
+      return;
+    }
+
+    const rawCategory = typeof body.category === 'string' ? body.category : 'other';
+    const category: UserErrorReportCategory = VALID_ERROR_CATEGORIES.has(
+      rawCategory as UserErrorReportCategory,
+    )
+      ? (rawCategory as UserErrorReportCategory)
+      : 'other';
+
+    const description = sanitizeMultilineReportText(body.description, 1500);
+    const errorMessage = sanitizeMultilineReportText(body.errorMessage, 600);
+    if (!description && !errorMessage) {
+      res.status(400).json({ ok: false, error: 'Descreva o erro antes de enviar o reporte.' });
+      return;
+    }
+
+    const errorContext = sanitizeLogText(body.errorContext, 160);
+    const pageUrl = sanitizeReportPageUrl(body.pageUrl);
+    const searchQuery = sanitizeLogText(body.searchQuery, 200);
+    const searchSource = sanitizeLogText(body.searchSource, 80);
+
+    const identify = body.identify === true;
+    let reporterName: string | undefined;
+    let reporterEmail: string | undefined;
+    let reporterUid: string | undefined;
+
+    if (identify) {
+      const cleanName = sanitizeLogText(body.reporterName, 100);
+      if (cleanName) reporterName = cleanName;
+      const cleanEmail = sanitizeLogText(body.reporterEmail, 120);
+      if (cleanEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        reporterEmail = cleanEmail;
+      }
+      if (req.headers.authorization?.startsWith('Bearer ')) {
+        try {
+          const verified = await verifyFirebaseIdToken(req.headers.authorization);
+          reporterUid = verified.uid;
+        } catch {
+          // Non-blocking: ignore invalid optional token
+        }
+      }
+    }
+
+    const record = await recordUserErrorReport({
+      category,
+      description: description || errorMessage,
+      ...(errorMessage ? { errorMessage } : {}),
+      ...(errorContext ? { errorContext } : {}),
+      ...(pageUrl ? { pageUrl } : {}),
+      ...(searchQuery ? { searchQuery } : {}),
+      ...(searchSource ? { searchSource } : {}),
+      identified: identify,
+      ...(identify && reporterName ? { reporterName } : {}),
+      ...(identify && reporterEmail ? { reporterEmail } : {}),
+      ...(identify && reporterUid ? { reporterUid } : {}),
+    });
+
+    res.status(201).json({ ok: true, id: record.id });
+  });
+
+  // Leitura dos reportes de erro — ESTRITAMENTE restrito a administradores e burocratas
+  app.get('/api/admin/error-reports', async (req: Request, res: Response) => {
+    try {
+      await verifyFirebaseAdminOrBureaucratBearer(req.headers.authorization);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Não autorizado.';
+      const status = msg.includes('restrito') ? 403 : 401;
+      res.status(status).json({ error: msg });
+      return;
+    }
+
+    const all = await loadUserErrorReports();
+    const statusFilter =
+      typeof req.query.status === 'string' &&
+      VALID_ERROR_STATUSES.has(req.query.status as UserErrorReportStatus)
+        ? (req.query.status as UserErrorReportStatus)
+        : '';
+    const categoryFilter =
+      typeof req.query.category === 'string' &&
+      VALID_ERROR_CATEGORIES.has(req.query.category as UserErrorReportCategory)
+        ? (req.query.category as UserErrorReportCategory)
+        : '';
+    const textFilter = sanitizeLogText(req.query.q, 120).toLowerCase();
+    const rawLimit = Number(req.query.limit);
+    const limit =
+      Number.isInteger(rawLimit) && rawLimit >= 1 && rawLimit <= MAX_USER_ERROR_REPORTS
+        ? rawLimit
+        : 250;
+
+    const filtered = all.filter((entry) => {
+      if (statusFilter && entry.status !== statusFilter) return false;
+      if (categoryFilter && entry.category !== categoryFilter) return false;
+      if (textFilter) {
+        const hay = [
+          entry.id,
+          entry.description,
+          entry.errorMessage || '',
+          entry.errorContext || '',
+          entry.searchQuery || '',
+          entry.searchSource || '',
+          entry.pageUrl || '',
+          entry.identified ? entry.reporterName || '' : '',
+          entry.identified ? entry.reporterEmail || '' : '',
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (!hay.includes(textFilter)) return false;
+      }
+      return true;
+    });
+
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      reports: filtered.slice(0, limit).map((r) => ({ ...r, storageSource: 'server' })),
+      totalCount: filtered.length,
+      totalStored: all.length,
+      summary: computeServerErrorReportSummary(all),
+      storageSource: 'server',
+    });
+  });
+
+  app.patch('/api/admin/error-reports/:id', async (req: Request, res: Response) => {
+    let actor: { uid: string; email?: string; role: 'bureaucrat' | 'admin' };
+    try {
+      actor = await verifyFirebaseAdminOrBureaucratBearer(req.headers.authorization);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Não autorizado.';
+      const status = msg.includes('restrito') ? 403 : 401;
+      res.status(status).json({ error: msg });
+      return;
+    }
+
+    const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body)
+      ? (req.body as Record<string, unknown>)
+      : null;
+    const rawStatus = typeof body?.status === 'string' ? body.status : '';
+    if (!VALID_ERROR_STATUSES.has(rawStatus as UserErrorReportStatus)) {
+      res.status(400).json({ ok: false, error: 'Status de reporte inválido.' });
+      return;
+    }
+
+    const targetId = sanitizeLogText(req.params.id, 80);
+    const list = await loadUserErrorReports();
+    const idx = list.findIndex((item) => item.id === targetId);
+    if (idx === -1) {
+      res.status(404).json({ ok: false, error: 'Reporte não encontrado.' });
+      return;
+    }
+
+    const nextStatus = rawStatus as UserErrorReportStatus;
+    const resolutionNote =
+      body && typeof body.resolutionNote === 'string'
+        ? sanitizeMultilineReportText(body.resolutionNote, 400)
+        : list[idx].resolutionNote;
+
+    const updated: UserErrorReportRecord = {
+      ...list[idx],
+      status: nextStatus,
+      ...(resolutionNote ? { resolutionNote } : {}),
+      ...(nextStatus === 'resolved' || nextStatus === 'dismissed'
+        ? {
+            resolvedAt: new Date().toISOString(),
+            resolvedBy: actor.email || actor.uid,
+          }
+        : {
+            resolvedAt: undefined,
+            resolvedBy: undefined,
+          }),
+    };
+    const nextList = [...list];
+    nextList[idx] = updated;
+    cachedUserErrorReports = nextList;
+    flushUserErrorReportsToDisk();
+    res.json({ ok: true, report: { ...updated, storageSource: 'server' } });
+  });
+
+  app.delete('/api/admin/error-reports/:id', async (req: Request, res: Response) => {
+    try {
+      await verifyFirebaseAdminOrBureaucratBearer(req.headers.authorization);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Não autorizado.';
+      const status = msg.includes('restrito') ? 403 : 401;
+      res.status(status).json({ error: msg });
+      return;
+    }
+
+    const targetId = sanitizeLogText(req.params.id, 80);
+    const list = await loadUserErrorReports();
+    const next = list.filter((item) => item.id !== targetId);
+    if (next.length === list.length) {
+      res.status(404).json({ ok: false, error: 'Reporte não encontrado.' });
+      return;
+    }
+    cachedUserErrorReports = next;
+    flushUserErrorReportsToDisk();
+    res.json({ ok: true });
+  });
+
+  app.delete('/api/admin/error-reports', async (req: Request, res: Response) => {
+    try {
+      await verifyFirebaseAdminOrBureaucratBearer(req.headers.authorization);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Não autorizado.';
+      const status = msg.includes('restrito') ? 403 : 401;
+      res.status(status).json({ error: msg });
+      return;
+    }
+
+    const list = await loadUserErrorReports();
+    const removedCount = list.length;
+    cachedUserErrorReports = [];
+    flushUserErrorReportsToDisk();
     res.json({ ok: true, removedCount });
   });
 

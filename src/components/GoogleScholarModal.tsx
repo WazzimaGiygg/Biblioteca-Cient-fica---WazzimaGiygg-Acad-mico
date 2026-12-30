@@ -9,7 +9,9 @@ import {
   Search,
   Sparkles,
   X,
+  Bug,
 } from 'lucide-react';
+import { dispatchOpenErrorReport } from '../context/ErrorReportContext';
 import { useAuth } from '../context/AuthContext';
 import {
   fetchFirestoreDuplicateIndex,
@@ -346,8 +348,22 @@ export function GoogleScholarModal({
           </form>
 
           {errorMsg && (
-            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300">
-              {errorMsg}
+            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 flex flex-wrap items-center justify-between gap-2">
+              <span className="min-w-0 flex-1">{errorMsg}</span>
+              <button
+                type="button"
+                onClick={() =>
+                  dispatchOpenErrorReport({
+                    category: 'import',
+                    errorContext: 'Importador Google Acadêmico',
+                    errorMessage: errorMsg,
+                  })
+                }
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold shrink-0 cursor-pointer transition-colors"
+              >
+                <Bug className="w-3.5 h-3.5" />
+                <span>Reportar este erro</span>
+              </button>
             </div>
           )}
 

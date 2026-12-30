@@ -86,6 +86,7 @@ import {
   LibraryBig,
   Hexagon,
   Building,
+  Bug,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useExtensions } from '../context/ExtensionContext';
@@ -1183,6 +1184,7 @@ import { UntrustedArticleModal, UntrustedWarningBanner } from './UntrustedArticl
 import { findUntrustedArticle } from '../utils/untrustedArticles';
 import { reportClientRepoError } from '../services/repoErrorLogService';
 import { SearchSatisfactionSurvey } from './SearchSatisfactionSurvey';
+import { dispatchOpenErrorReport } from '../context/ErrorReportContext';
 import { useToast } from './ToastContainer';
 
 interface LibraryPageProps {
@@ -14530,8 +14532,26 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
           )}
 
           {globalError && !isLoadingList && (
-            <div className="my-3 px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-300">
-              Índice global temporariamente indisponível ({globalError}). Exibindo resultados do acervo local.
+            <div className="my-3 px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-300 flex flex-wrap items-center justify-between gap-2">
+              <span className="min-w-0 flex-1">
+                Índice global temporariamente indisponível ({globalError}). Exibindo resultados do acervo local.
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  dispatchOpenErrorReport({
+                    category: 'search',
+                    errorContext: 'Busca em repositórios externos',
+                    errorMessage: globalError,
+                    searchQuery: debouncedSearch,
+                    searchSource: dataSource,
+                  })
+                }
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold shrink-0 transition-colors cursor-pointer"
+              >
+                <Bug className="w-3.5 h-3.5" />
+                <span>Reportar erro</span>
+              </button>
             </div>
           )}
 
@@ -14545,13 +14565,31 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
               <AlertTriangle className="w-12 h-12 text-rose-500 mx-auto mb-3 opacity-80" />
               <h3 className="text-lg font-bold text-slate-800 dark:text-white mb-1">{t.articles.error}</h3>
               <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-4">{localError}</p>
-              <button
-                type="button"
-                onClick={() => void loadLocalArticles()}
-                className="px-5 py-2 rounded-xl bg-[#1a5f7a] text-white text-sm font-semibold hover:bg-[#0d3b4f] transition-colors cursor-pointer"
-              >
-                Tentar novamente
-              </button>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => void loadLocalArticles()}
+                  className="px-5 py-2 rounded-xl bg-[#1a5f7a] text-white text-sm font-semibold hover:bg-[#0d3b4f] transition-colors cursor-pointer"
+                >
+                  Tentar novamente
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    dispatchOpenErrorReport({
+                      category: 'search',
+                      errorContext: 'Busca no acervo local',
+                      errorMessage: localError,
+                      searchQuery: debouncedSearch,
+                      searchSource: 'local',
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-sm font-semibold transition-colors cursor-pointer"
+                >
+                  <Bug className="w-4 h-4" />
+                  <span>Reportar erro aos admins e burocratas</span>
+                </button>
+              </div>
             </div>
           ) : visibleArticles.length === 0 ? (
             <div className="py-16 text-center text-slate-500 dark:text-slate-400">
