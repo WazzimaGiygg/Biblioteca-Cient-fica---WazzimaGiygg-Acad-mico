@@ -2094,6 +2094,26 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="iac_campinas_epmc">IAC — Campinas</option>
                 <option value="fmj_jundiai_epmc">FMJ — Jundiaí</option>
                 <option value="ifsp_campinas_epmc">IFSP — Câmpus Campinas</option>
+                <option value="hr_prudente_epmc">HRPP — Presidente Prudente</option>
+                <option value="unip_bauru_epmc">UNIP — Câmpus Bauru</option>
+                <option value="unip_campinas_epmc">UNIP — Câmpus Campinas</option>
+                <option value="unip_sorocaba_epmc">UNIP — Câmpus Sorocaba</option>
+                <option value="imes_catanduva_epmc">IMES — Catanduva</option>
+                <option value="beneficencia_rp_epmc">Beneficência Portuguesa — Ribeirão Preto</option>
+                <option value="unesp_foa_aracatuba_epmc">UNESP FOA — Odontologia Araçatuba</option>
+                <option value="unesp_fmva_aracatuba_epmc">UNESP FMVA — Veterinária Araçatuba</option>
+                <option value="unesp_fc_bauru_ef_epmc">UNESP FC — Educação Física Bauru</option>
+                <option value="unesp_marilia_ffc_epmc">UNESP FFC — Marília</option>
+                <option value="unesp_ict_sjc_epmc">UNESP ICT — Odontologia SJC</option>
+                <option value="unesp_icts_sorocaba_epmc">UNESP ICTS — Sorocaba</option>
+                <option value="unimed_piracicaba_epmc">Hospital Unimed Piracicaba</option>
+                <option value="fatec_jaboticabal_epmc">FATEC Jaboticabal</option>
+                <option value="ufscar_sorocaba_epmc">UFSCar — Câmpus Sorocaba</option>
+                <option value="ufscar_araras_epmc">UFSCar — Câmpus Araras</option>
+                <option value="hemocentro_unicamp_epmc">Hemocentro UNICAMP</option>
+                <option value="hc_unicamp_epmc">HC UNICAMP</option>
+                <option value="huc_puc_campinas_epmc">Hospital PUC-Campinas</option>
+                <option value="unasp_sp_epmc">UNASP — São Paulo</option>
               </select>
             </div>
 

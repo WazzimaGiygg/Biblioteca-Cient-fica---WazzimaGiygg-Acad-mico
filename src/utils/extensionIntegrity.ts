@@ -990,6 +990,26 @@ import {
   searchIacCampinasEpmc,
   searchFmjJundiaiEpmc,
   searchIfspCampinasEpmc,
+  searchHrPrudenteEpmc,
+  searchUnipBauruEpmc,
+  searchUnipCampinasEpmc,
+  searchUnipSorocabaEpmc,
+  searchImesCatanduvaEpmc,
+  searchBeneficenciaRpEpmc,
+  searchUnespFoaAracatubaEpmc,
+  searchUnespFmvaAracatubaEpmc,
+  searchUnespFcBauruEfEpmc,
+  searchUnespMariliaFfcEpmc,
+  searchUnespIctSjcEpmc,
+  searchUnespIctsSorocabaEpmc,
+  searchUnimedPiracicabaEpmc,
+  searchFatecJaboticabalEpmc,
+  searchUfscarSorocabaEpmc,
+  searchUfscarArarasEpmc,
+  searchHemocentroUnicampEpmc,
+  searchHcUnicampEpmc,
+  searchHucPucCampinasEpmc,
+  searchUnaspSpEpmc,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -7250,6 +7270,106 @@ function verifySingleExtensionRuntime(
       return typeof searchIfspCampinasEpmc === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo IFSP Campinas (Europe PMC) indisponível' };
+
+    case 'ext_search_hr_prudente_epmc':
+      return typeof searchHrPrudenteEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HRPP Presidente Prudente (Europe PMC) indisponível' };
+
+    case 'ext_search_unip_bauru_epmc':
+      return typeof searchUnipBauruEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIP Bauru (Europe PMC) indisponível' };
+
+    case 'ext_search_unip_campinas_epmc':
+      return typeof searchUnipCampinasEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIP Campinas (Europe PMC) indisponível' };
+
+    case 'ext_search_unip_sorocaba_epmc':
+      return typeof searchUnipSorocabaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIP Sorocaba (Europe PMC) indisponível' };
+
+    case 'ext_search_imes_catanduva_epmc':
+      return typeof searchImesCatanduvaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo IMES Catanduva (Europe PMC) indisponível' };
+
+    case 'ext_search_beneficencia_rp_epmc':
+      return typeof searchBeneficenciaRpEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Beneficência Portuguesa RP (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_foa_aracatuba_epmc':
+      return typeof searchUnespFoaAracatubaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP FOA Araçatuba (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_fmva_aracatuba_epmc':
+      return typeof searchUnespFmvaAracatubaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP FMVA Araçatuba (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_fc_bauru_ef_epmc':
+      return typeof searchUnespFcBauruEfEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP FC Educação Física Bauru (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_marilia_ffc_epmc':
+      return typeof searchUnespMariliaFfcEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP FFC Marília (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_ict_sjc_epmc':
+      return typeof searchUnespIctSjcEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP ICT SJC (Europe PMC) indisponível' };
+
+    case 'ext_search_unesp_icts_sorocaba_epmc':
+      return typeof searchUnespIctsSorocabaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP ICTS Sorocaba (Europe PMC) indisponível' };
+
+    case 'ext_search_unimed_piracicaba_epmc':
+      return typeof searchUnimedPiracicabaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Unimed Piracicaba (Europe PMC) indisponível' };
+
+    case 'ext_search_fatec_jaboticabal_epmc':
+      return typeof searchFatecJaboticabalEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FATEC Jaboticabal (Europe PMC) indisponível' };
+
+    case 'ext_search_ufscar_sorocaba_epmc':
+      return typeof searchUfscarSorocabaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UFSCar Sorocaba (Europe PMC) indisponível' };
+
+    case 'ext_search_ufscar_araras_epmc':
+      return typeof searchUfscarArarasEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UFSCar Araras (Europe PMC) indisponível' };
+
+    case 'ext_search_hemocentro_unicamp_epmc':
+      return typeof searchHemocentroUnicampEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Hemocentro UNICAMP (Europe PMC) indisponível' };
+
+    case 'ext_search_hc_unicamp_epmc':
+      return typeof searchHcUnicampEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo HC UNICAMP (Europe PMC) indisponível' };
+
+    case 'ext_search_huc_puc_campinas_epmc':
+      return typeof searchHucPucCampinasEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo Hospital PUC-Campinas (Europe PMC) indisponível' };
+
+    case 'ext_search_unasp_sp_epmc':
+      return typeof searchUnaspSpEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNASP SP (Europe PMC) indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

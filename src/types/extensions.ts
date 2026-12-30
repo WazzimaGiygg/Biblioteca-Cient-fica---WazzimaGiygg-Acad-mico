@@ -1211,6 +1211,26 @@ export type ExtensionId =
   | 'ext_search_iac_campinas_epmc'
   | 'ext_search_fmj_jundiai_epmc'
   | 'ext_search_ifsp_campinas_epmc'
+  | 'ext_search_hr_prudente_epmc'
+  | 'ext_search_unip_bauru_epmc'
+  | 'ext_search_unip_campinas_epmc'
+  | 'ext_search_unip_sorocaba_epmc'
+  | 'ext_search_imes_catanduva_epmc'
+  | 'ext_search_beneficencia_rp_epmc'
+  | 'ext_search_unesp_foa_aracatuba_epmc'
+  | 'ext_search_unesp_fmva_aracatuba_epmc'
+  | 'ext_search_unesp_fc_bauru_ef_epmc'
+  | 'ext_search_unesp_marilia_ffc_epmc'
+  | 'ext_search_unesp_ict_sjc_epmc'
+  | 'ext_search_unesp_icts_sorocaba_epmc'
+  | 'ext_search_unimed_piracicaba_epmc'
+  | 'ext_search_fatec_jaboticabal_epmc'
+  | 'ext_search_ufscar_sorocaba_epmc'
+  | 'ext_search_ufscar_araras_epmc'
+  | 'ext_search_hemocentro_unicamp_epmc'
+  | 'ext_search_hc_unicamp_epmc'
+  | 'ext_search_huc_puc_campinas_epmc'
+  | 'ext_search_unasp_sp_epmc'
   | 'ext_realtime_unified'
   | 'ext_duplicate_bots'
   | 'ext_scholar_importer'
@@ -13413,6 +13433,206 @@ EXTENSION_REGISTRY.push(
     required: false,
     defaultEnabled: true,
     repoMode: 'ifsp_campinas_epmc',
+  },
+  {
+    id: 'ext_search_hr_prudente_epmc',
+    name: 'Buscador HRPP — Presidente Prudente (Europe PMC)',
+    description: 'Produção clínica e científica do Hospital Regional de Presidente Prudente (SP) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'hr_prudente_epmc',
+  },
+  {
+    id: 'ext_search_unip_bauru_epmc',
+    name: 'Buscador UNIP — Bauru (Europe PMC)',
+    description: 'Produção científica da Universidade Paulista (UNIP), Câmpus Bauru (SP), via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unip_bauru_epmc',
+  },
+  {
+    id: 'ext_search_unip_campinas_epmc',
+    name: 'Buscador UNIP — Campinas (Europe PMC)',
+    description: 'Produção científica da Universidade Paulista (UNIP), Câmpus Campinas (SP), via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unip_campinas_epmc',
+  },
+  {
+    id: 'ext_search_unip_sorocaba_epmc',
+    name: 'Buscador UNIP — Sorocaba (Europe PMC)',
+    description: 'Produção científica da Universidade Paulista (UNIP), Câmpus Sorocaba (SP), via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unip_sorocaba_epmc',
+  },
+  {
+    id: 'ext_search_imes_catanduva_epmc',
+    name: 'Buscador IMES — Catanduva (Europe PMC)',
+    description: 'Produção científica do Instituto Municipal de Ensino Superior de Catanduva (SP) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'imes_catanduva_epmc',
+  },
+  {
+    id: 'ext_search_beneficencia_rp_epmc',
+    name: 'Buscador Beneficência Portuguesa — Ribeirão Preto (Europe PMC)',
+    description: 'Produção clínica da Beneficência Portuguesa de Ribeirão Preto (SP) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'beneficencia_rp_epmc',
+  },
+  {
+    id: 'ext_search_unesp_foa_aracatuba_epmc',
+    name: 'Buscador UNESP FOA — Odontologia Araçatuba (Europe PMC)',
+    description: 'Produção odontológica da Faculdade de Odontologia de Araçatuba (UNESP) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unesp_foa_aracatuba_epmc',
+  },
+  {
+    id: 'ext_search_unesp_fmva_aracatuba_epmc',
+    name: 'Buscador UNESP FMVA — Veterinária Araçatuba (Europe PMC)',
+    description: 'Produção em medicina veterinária da UNESP Araçatuba (FMVA) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unesp_fmva_aracatuba_epmc',
+  },
+  {
+    id: 'ext_search_unesp_fc_bauru_ef_epmc',
+    name: 'Buscador UNESP FC — Educação Física Bauru (Europe PMC)',
+    description: 'Produção científica em educação física da Faculdade de Ciências da UNESP Bauru via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unesp_fc_bauru_ef_epmc',
+  },
+  {
+    id: 'ext_search_unesp_marilia_ffc_epmc',
+    name: 'Buscador UNESP FFC — Marília (Europe PMC)',
+    description: 'Produção científica da Faculdade de Filosofia e Ciências da UNESP Marília via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unesp_marilia_ffc_epmc',
+  },
+  {
+    id: 'ext_search_unesp_ict_sjc_epmc',
+    name: 'Buscador UNESP ICT — Odontologia SJC (Europe PMC)',
+    description: 'Produção odontológica do Instituto de Ciência e Tecnologia da UNESP São José dos Campos via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unesp_ict_sjc_epmc',
+  },
+  {
+    id: 'ext_search_unesp_icts_sorocaba_epmc',
+    name: 'Buscador UNESP ICTS — Sorocaba (Europe PMC)',
+    description: 'Produção científica do Instituto de Ciência e Tecnologia de Sorocaba (UNESP) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unesp_icts_sorocaba_epmc',
+  },
+  {
+    id: 'ext_search_unimed_piracicaba_epmc',
+    name: 'Buscador Hospital Unimed Piracicaba (Europe PMC)',
+    description: 'Produção clínica do Hospital Unimed Piracicaba (SP) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unimed_piracicaba_epmc',
+  },
+  {
+    id: 'ext_search_fatec_jaboticabal_epmc',
+    name: 'Buscador FATEC Jaboticabal (Europe PMC)',
+    description: 'Produção científica da FATEC Nilo de Stéfani (Jaboticabal, SP) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'fatec_jaboticabal_epmc',
+  },
+  {
+    id: 'ext_search_ufscar_sorocaba_epmc',
+    name: 'Buscador UFSCar — Sorocaba (Europe PMC)',
+    description: 'Produção científica da UFSCar Câmpus Sorocaba (SP) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ufscar_sorocaba_epmc',
+  },
+  {
+    id: 'ext_search_ufscar_araras_epmc',
+    name: 'Buscador UFSCar — Araras (Europe PMC)',
+    description: 'Produção científica da UFSCar Câmpus Araras (SP) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'ufscar_araras_epmc',
+  },
+  {
+    id: 'ext_search_hemocentro_unicamp_epmc',
+    name: 'Buscador Hemocentro UNICAMP (Europe PMC)',
+    description: 'Produção em hematologia e hemoterapia do Hemocentro da UNICAMP (Campinas, SP) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'hemocentro_unicamp_epmc',
+  },
+  {
+    id: 'ext_search_hc_unicamp_epmc',
+    name: 'Buscador HC UNICAMP (Europe PMC)',
+    description: 'Produção clínica do Hospital de Clínicas da UNICAMP (Campinas, SP) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'hc_unicamp_epmc',
+  },
+  {
+    id: 'ext_search_huc_puc_campinas_epmc',
+    name: 'Buscador Hospital PUC-Campinas (Europe PMC)',
+    description: 'Produção clínica do Hospital Universitário da PUC-Campinas (SP) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'huc_puc_campinas_epmc',
+  },
+  {
+    id: 'ext_search_unasp_sp_epmc',
+    name: 'Buscador UNASP — São Paulo (Europe PMC)',
+    description: 'Produção científica do Centro Universitário Adventista de São Paulo (UNASP) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unasp_sp_epmc',
   },
   {
     id: 'ext_realtime_unified',

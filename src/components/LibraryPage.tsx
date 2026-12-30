@@ -1069,6 +1069,26 @@ import {
   searchIacCampinasEpmc,
   searchFmjJundiaiEpmc,
   searchIfspCampinasEpmc,
+  searchHrPrudenteEpmc,
+  searchUnipBauruEpmc,
+  searchUnipCampinasEpmc,
+  searchUnipSorocabaEpmc,
+  searchImesCatanduvaEpmc,
+  searchBeneficenciaRpEpmc,
+  searchUnespFoaAracatubaEpmc,
+  searchUnespFmvaAracatubaEpmc,
+  searchUnespFcBauruEfEpmc,
+  searchUnespMariliaFfcEpmc,
+  searchUnespIctSjcEpmc,
+  searchUnespIctsSorocabaEpmc,
+  searchUnimedPiracicabaEpmc,
+  searchFatecJaboticabalEpmc,
+  searchUfscarSorocabaEpmc,
+  searchUfscarArarasEpmc,
+  searchHemocentroUnicampEpmc,
+  searchHcUnicampEpmc,
+  searchHucPucCampinasEpmc,
+  searchUnaspSpEpmc,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -2806,7 +2826,27 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'cnpem_campinas_epmc' ||
     dataSource === 'iac_campinas_epmc' ||
     dataSource === 'fmj_jundiai_epmc' ||
-    dataSource === 'ifsp_campinas_epmc';
+    dataSource === 'ifsp_campinas_epmc' ||
+    dataSource === 'hr_prudente_epmc' ||
+    dataSource === 'unip_bauru_epmc' ||
+    dataSource === 'unip_campinas_epmc' ||
+    dataSource === 'unip_sorocaba_epmc' ||
+    dataSource === 'imes_catanduva_epmc' ||
+    dataSource === 'beneficencia_rp_epmc' ||
+    dataSource === 'unesp_foa_aracatuba_epmc' ||
+    dataSource === 'unesp_fmva_aracatuba_epmc' ||
+    dataSource === 'unesp_fc_bauru_ef_epmc' ||
+    dataSource === 'unesp_marilia_ffc_epmc' ||
+    dataSource === 'unesp_ict_sjc_epmc' ||
+    dataSource === 'unesp_icts_sorocaba_epmc' ||
+    dataSource === 'unimed_piracicaba_epmc' ||
+    dataSource === 'fatec_jaboticabal_epmc' ||
+    dataSource === 'ufscar_sorocaba_epmc' ||
+    dataSource === 'ufscar_araras_epmc' ||
+    dataSource === 'hemocentro_unicamp_epmc' ||
+    dataSource === 'hc_unicamp_epmc' ||
+    dataSource === 'huc_puc_campinas_epmc' ||
+    dataSource === 'unasp_sp_epmc';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -11803,6 +11843,66 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       if (dataSource === 'ifsp_campinas_epmc') {
         return searchIfspCampinasEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
       }
+      if (dataSource === 'hr_prudente_epmc') {
+        return searchHrPrudenteEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unip_bauru_epmc') {
+        return searchUnipBauruEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unip_campinas_epmc') {
+        return searchUnipCampinasEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unip_sorocaba_epmc') {
+        return searchUnipSorocabaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'imes_catanduva_epmc') {
+        return searchImesCatanduvaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'beneficencia_rp_epmc') {
+        return searchBeneficenciaRpEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_foa_aracatuba_epmc') {
+        return searchUnespFoaAracatubaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_fmva_aracatuba_epmc') {
+        return searchUnespFmvaAracatubaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_fc_bauru_ef_epmc') {
+        return searchUnespFcBauruEfEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_marilia_ffc_epmc') {
+        return searchUnespMariliaFfcEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_ict_sjc_epmc') {
+        return searchUnespIctSjcEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unesp_icts_sorocaba_epmc') {
+        return searchUnespIctsSorocabaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unimed_piracicaba_epmc') {
+        return searchUnimedPiracicabaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'fatec_jaboticabal_epmc') {
+        return searchFatecJaboticabalEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'ufscar_sorocaba_epmc') {
+        return searchUfscarSorocabaEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'ufscar_araras_epmc') {
+        return searchUfscarArarasEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hemocentro_unicamp_epmc') {
+        return searchHemocentroUnicampEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'hc_unicamp_epmc') {
+        return searchHcUnicampEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'huc_puc_campinas_epmc') {
+        return searchHucPucCampinasEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unasp_sp_epmc') {
+        return searchUnaspSpEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
 
       return { items: [], totalCount: 0 };
     };
@@ -13268,6 +13368,26 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'iac_campinas_epmc' ||
       dataSource === 'fmj_jundiai_epmc' ||
       dataSource === 'ifsp_campinas_epmc' ||
+      dataSource === 'hr_prudente_epmc' ||
+      dataSource === 'unip_bauru_epmc' ||
+      dataSource === 'unip_campinas_epmc' ||
+      dataSource === 'unip_sorocaba_epmc' ||
+      dataSource === 'imes_catanduva_epmc' ||
+      dataSource === 'beneficencia_rp_epmc' ||
+      dataSource === 'unesp_foa_aracatuba_epmc' ||
+      dataSource === 'unesp_fmva_aracatuba_epmc' ||
+      dataSource === 'unesp_fc_bauru_ef_epmc' ||
+      dataSource === 'unesp_marilia_ffc_epmc' ||
+      dataSource === 'unesp_ict_sjc_epmc' ||
+      dataSource === 'unesp_icts_sorocaba_epmc' ||
+      dataSource === 'unimed_piracicaba_epmc' ||
+      dataSource === 'fatec_jaboticabal_epmc' ||
+      dataSource === 'ufscar_sorocaba_epmc' ||
+      dataSource === 'ufscar_araras_epmc' ||
+      dataSource === 'hemocentro_unicamp_epmc' ||
+      dataSource === 'hc_unicamp_epmc' ||
+      dataSource === 'huc_puc_campinas_epmc' ||
+      dataSource === 'unasp_sp_epmc' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -14796,6 +14916,26 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'iac_campinas_epmc', label: 'IAC — Instituto Agronômico de Campinas (Europe PMC)', icon: Globe },
                 { id: 'fmj_jundiai_epmc', label: 'FMJ — Medicina de Jundiaí (Europe PMC)', icon: Globe },
                 { id: 'ifsp_campinas_epmc', label: 'IFSP — Câmpus Campinas (Europe PMC)', icon: Globe },
+                { id: 'hr_prudente_epmc', label: 'HRPP — Presidente Prudente (Europe PMC)', icon: Globe },
+                { id: 'unip_bauru_epmc', label: 'UNIP — Câmpus Bauru (Europe PMC)', icon: Globe },
+                { id: 'unip_campinas_epmc', label: 'UNIP — Câmpus Campinas (Europe PMC)', icon: Globe },
+                { id: 'unip_sorocaba_epmc', label: 'UNIP — Câmpus Sorocaba (Europe PMC)', icon: Globe },
+                { id: 'imes_catanduva_epmc', label: 'IMES — Catanduva (Europe PMC)', icon: Globe },
+                { id: 'beneficencia_rp_epmc', label: 'Beneficência Portuguesa — Ribeirão Preto (Europe PMC)', icon: Globe },
+                { id: 'unesp_foa_aracatuba_epmc', label: 'UNESP FOA — Odontologia Araçatuba (Europe PMC)', icon: Globe },
+                { id: 'unesp_fmva_aracatuba_epmc', label: 'UNESP FMVA — Veterinária Araçatuba (Europe PMC)', icon: Globe },
+                { id: 'unesp_fc_bauru_ef_epmc', label: 'UNESP FC — Educação Física Bauru (Europe PMC)', icon: Globe },
+                { id: 'unesp_marilia_ffc_epmc', label: 'UNESP FFC — Marília (Europe PMC)', icon: Globe },
+                { id: 'unesp_ict_sjc_epmc', label: 'UNESP ICT — Odontologia SJC (Europe PMC)', icon: Globe },
+                { id: 'unesp_icts_sorocaba_epmc', label: 'UNESP ICTS — Sorocaba (Europe PMC)', icon: Globe },
+                { id: 'unimed_piracicaba_epmc', label: 'Hospital Unimed Piracicaba (Europe PMC)', icon: Globe },
+                { id: 'fatec_jaboticabal_epmc', label: 'FATEC Jaboticabal — Nilo de Stéfani (Europe PMC)', icon: Globe },
+                { id: 'ufscar_sorocaba_epmc', label: 'UFSCar — Câmpus Sorocaba (Europe PMC)', icon: Globe },
+                { id: 'ufscar_araras_epmc', label: 'UFSCar — Câmpus Araras (Europe PMC)', icon: Globe },
+                { id: 'hemocentro_unicamp_epmc', label: 'Hemocentro UNICAMP (Europe PMC)', icon: Globe },
+                { id: 'hc_unicamp_epmc', label: 'HC UNICAMP — Hospital de Clínicas (Europe PMC)', icon: Globe },
+                { id: 'huc_puc_campinas_epmc', label: 'Hospital Universitário PUC-Campinas (Europe PMC)', icon: Globe },
+                { id: 'unasp_sp_epmc', label: 'UNASP — São Paulo (Europe PMC)', icon: Globe },
             );
             const availableSources = sourceList.filter(
               (src) =>

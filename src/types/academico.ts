@@ -1220,7 +1220,27 @@ export type DataSourceMode =
   | 'cnpem_campinas_epmc'
   | 'iac_campinas_epmc'
   | 'fmj_jundiai_epmc'
-  | 'ifsp_campinas_epmc';
+  | 'ifsp_campinas_epmc'
+  | 'hr_prudente_epmc'
+  | 'unip_bauru_epmc'
+  | 'unip_campinas_epmc'
+  | 'unip_sorocaba_epmc'
+  | 'imes_catanduva_epmc'
+  | 'beneficencia_rp_epmc'
+  | 'unesp_foa_aracatuba_epmc'
+  | 'unesp_fmva_aracatuba_epmc'
+  | 'unesp_fc_bauru_ef_epmc'
+  | 'unesp_marilia_ffc_epmc'
+  | 'unesp_ict_sjc_epmc'
+  | 'unesp_icts_sorocaba_epmc'
+  | 'unimed_piracicaba_epmc'
+  | 'fatec_jaboticabal_epmc'
+  | 'ufscar_sorocaba_epmc'
+  | 'ufscar_araras_epmc'
+  | 'hemocentro_unicamp_epmc'
+  | 'hc_unicamp_epmc'
+  | 'huc_puc_campinas_epmc'
+  | 'unasp_sp_epmc';
 
 export type AppRoute =
   | { page: 'home'; initialQuery?: string }

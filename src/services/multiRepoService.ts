@@ -19388,6 +19388,266 @@ export async function searchIfspCampinasEpmc(params: RepoSearchParams): Promise<
   });
 }
 
+export async function searchHrPrudenteEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hr_prudente_epmc',
+    idPrefix: 'hr_prudente_epmc',
+    sourceRepo: 'HRPP Presidente Prudente',
+    defaultJournal: 'HRPP Presidente Prudente / Europe PMC',
+    defaultDesc: 'Produção clínica e científica do Hospital Regional de Presidente Prudente (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Hospital Regional de Presidente Prudente")`)}`,
+  });
+}
+
+export async function searchUnipBauruEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unip_bauru_epmc',
+    idPrefix: 'unip_bauru_epmc',
+    sourceRepo: 'UNIP Bauru',
+    defaultJournal: 'UNIP Bauru / Europe PMC',
+    defaultDesc: 'Produção científica da Universidade Paulista (UNIP), Câmpus Bauru (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Universidade Paulista" AND AFF:"Bauru")`)}`,
+  });
+}
+
+export async function searchUnipCampinasEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unip_campinas_epmc',
+    idPrefix: 'unip_campinas_epmc',
+    sourceRepo: 'UNIP Campinas',
+    defaultJournal: 'UNIP Campinas / Europe PMC',
+    defaultDesc: 'Produção científica da Universidade Paulista (UNIP), Câmpus Campinas (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"UNIP" AND AFF:"Campinas")`)}`,
+  });
+}
+
+export async function searchUnipSorocabaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unip_sorocaba_epmc',
+    idPrefix: 'unip_sorocaba_epmc',
+    sourceRepo: 'UNIP Sorocaba',
+    defaultJournal: 'UNIP Sorocaba / Europe PMC',
+    defaultDesc: 'Produção científica da Universidade Paulista (UNIP), Câmpus Sorocaba (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"UNIP" AND AFF:"Sorocaba")`)}`,
+  });
+}
+
+export async function searchImesCatanduvaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/imes_catanduva_epmc',
+    idPrefix: 'imes_catanduva_epmc',
+    sourceRepo: 'IMES Catanduva',
+    defaultJournal: 'IMES Catanduva / Europe PMC',
+    defaultDesc: 'Produção científica do Instituto Municipal de Ensino Superior de Catanduva (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"IMES" AND AFF:"Catanduva")`)}`,
+  });
+}
+
+export async function searchBeneficenciaRpEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/beneficencia_rp_epmc',
+    idPrefix: 'beneficencia_rp_epmc',
+    sourceRepo: 'Beneficência Portuguesa RP',
+    defaultJournal: 'Beneficência Portuguesa RP / Europe PMC',
+    defaultDesc: 'Produção clínica da Beneficência Portuguesa de Ribeirão Preto (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Beneficencia Portuguesa" AND AFF:"Ribeirao Preto")`)}`,
+  });
+}
+
+export async function searchUnespFoaAracatubaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_foa_aracatuba_epmc',
+    idPrefix: 'unesp_foa_aracatuba_epmc',
+    sourceRepo: 'UNESP FOA Araçatuba',
+    defaultJournal: 'UNESP FOA Araçatuba / Europe PMC',
+    defaultDesc: 'Produção odontológica da Faculdade de Odontologia de Araçatuba (UNESP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"UNESP" AND AFF:"Aracatuba" AND AFF:"Dental")`)}`,
+  });
+}
+
+export async function searchUnespFmvaAracatubaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_fmva_aracatuba_epmc',
+    idPrefix: 'unesp_fmva_aracatuba_epmc',
+    sourceRepo: 'UNESP FMVA Araçatuba',
+    defaultJournal: 'UNESP FMVA Araçatuba / Europe PMC',
+    defaultDesc: 'Produção em medicina veterinária da UNESP Araçatuba (FMVA).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"UNESP" AND AFF:"Aracatuba" AND AFF:"Veterinary")`)}`,
+  });
+}
+
+export async function searchUnespFcBauruEfEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_fc_bauru_ef_epmc',
+    idPrefix: 'unesp_fc_bauru_ef_epmc',
+    sourceRepo: 'UNESP FC Educação Física Bauru',
+    defaultJournal: 'UNESP FC Bauru / Europe PMC',
+    defaultDesc: 'Produção científica em educação física da Faculdade de Ciências da UNESP Bauru.',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"UNESP" AND AFF:"Bauru" AND AFF:"Physical Education")`)}`,
+  });
+}
+
+export async function searchUnespMariliaFfcEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_marilia_ffc_epmc',
+    idPrefix: 'unesp_marilia_ffc_epmc',
+    sourceRepo: 'UNESP FFC Marília',
+    defaultJournal: 'UNESP FFC Marília / Europe PMC',
+    defaultDesc: 'Produção científica da Faculdade de Filosofia e Ciências da UNESP Marília.',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"UNESP" AND AFF:"Marilia" AND AFF:"Philosophy")`)}`,
+  });
+}
+
+export async function searchUnespIctSjcEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_ict_sjc_epmc',
+    idPrefix: 'unesp_ict_sjc_epmc',
+    sourceRepo: 'UNESP ICT SJC',
+    defaultJournal: 'UNESP ICT SJC / Europe PMC',
+    defaultDesc: 'Produção odontológica do Instituto de Ciência e Tecnologia da UNESP São José dos Campos.',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"UNESP" AND AFF:"Sao Jose dos Campos" AND AFF:"Dental")`)}`,
+  });
+}
+
+export async function searchUnespIctsSorocabaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unesp_icts_sorocaba_epmc',
+    idPrefix: 'unesp_icts_sorocaba_epmc',
+    sourceRepo: 'UNESP ICTS Sorocaba',
+    defaultJournal: 'UNESP ICTS Sorocaba / Europe PMC',
+    defaultDesc: 'Produção científica do Instituto de Ciência e Tecnologia de Sorocaba (UNESP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"UNESP" AND AFF:"Sorocaba" AND AFF:"ICTS")`)}`,
+  });
+}
+
+export async function searchUnimedPiracicabaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unimed_piracicaba_epmc',
+    idPrefix: 'unimed_piracicaba_epmc',
+    sourceRepo: 'Unimed Piracicaba',
+    defaultJournal: 'Unimed Piracicaba / Europe PMC',
+    defaultDesc: 'Produção clínica do Hospital Unimed Piracicaba (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Unimed" AND AFF:"Piracicaba")`)}`,
+  });
+}
+
+export async function searchFatecJaboticabalEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/fatec_jaboticabal_epmc',
+    idPrefix: 'fatec_jaboticabal_epmc',
+    sourceRepo: 'FATEC Jaboticabal',
+    defaultJournal: 'FATEC Jaboticabal / Europe PMC',
+    defaultDesc: 'Produção científica da FATEC Nilo de Stéfani (Jaboticabal, SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"FATEC" AND AFF:"Jaboticabal")`)}`,
+  });
+}
+
+export async function searchUfscarSorocabaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ufscar_sorocaba_epmc',
+    idPrefix: 'ufscar_sorocaba_epmc',
+    sourceRepo: 'UFSCar Sorocaba',
+    defaultJournal: 'UFSCar Sorocaba / Europe PMC',
+    defaultDesc: 'Produção científica da UFSCar Câmpus Sorocaba (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"UFSCar" AND AFF:"Sorocaba")`)}`,
+  });
+}
+
+export async function searchUfscarArarasEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/ufscar_araras_epmc',
+    idPrefix: 'ufscar_araras_epmc',
+    sourceRepo: 'UFSCar Araras',
+    defaultJournal: 'UFSCar Araras / Europe PMC',
+    defaultDesc: 'Produção científica da UFSCar Câmpus Araras (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"UFSCar" AND AFF:"Araras")`)}`,
+  });
+}
+
+export async function searchHemocentroUnicampEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hemocentro_unicamp_epmc',
+    idPrefix: 'hemocentro_unicamp_epmc',
+    sourceRepo: 'Hemocentro UNICAMP',
+    defaultJournal: 'Hemocentro UNICAMP / Europe PMC',
+    defaultDesc: 'Produção em hematologia e hemoterapia do Hemocentro da UNICAMP (Campinas, SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Hemocentro" AND AFF:"UNICAMP")`)}`,
+  });
+}
+
+export async function searchHcUnicampEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/hc_unicamp_epmc',
+    idPrefix: 'hc_unicamp_epmc',
+    sourceRepo: 'HC UNICAMP',
+    defaultJournal: 'HC UNICAMP / Europe PMC',
+    defaultDesc: 'Produção clínica do Hospital de Clínicas da UNICAMP (Campinas, SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Hospital de Clinicas" AND AFF:"UNICAMP")`)}`,
+  });
+}
+
+export async function searchHucPucCampinasEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/huc_puc_campinas_epmc',
+    idPrefix: 'huc_puc_campinas_epmc',
+    sourceRepo: 'Hospital PUC-Campinas',
+    defaultJournal: 'Hospital PUC-Campinas / Europe PMC',
+    defaultDesc: 'Produção clínica do Hospital Universitário da PUC-Campinas (SP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Hospital" AND AFF:"PUC-Campinas")`)}`,
+  });
+}
+
+export async function searchUnaspSpEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unasp_sp_epmc',
+    idPrefix: 'unasp_sp_epmc',
+    sourceRepo: 'UNASP',
+    defaultJournal: 'UNASP / Europe PMC',
+    defaultDesc: 'Produção científica do Centro Universitário Adventista de São Paulo (UNASP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"UNASP")`)}`,
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -24201,6 +24461,86 @@ export async function searchAllActiveReposStreaming(
     ifsp_campinas_epmc: {
       label: 'IFSP — Câmpus Campinas (Europe PMC)',
       fn: () => searchIfspCampinasEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hr_prudente_epmc: {
+      label: 'HRPP — Hospital Regional de Presidente Prudente',
+      fn: () => searchHrPrudenteEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unip_bauru_epmc: {
+      label: 'UNIP — Câmpus Bauru (Europe PMC)',
+      fn: () => searchUnipBauruEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unip_campinas_epmc: {
+      label: 'UNIP — Câmpus Campinas (Europe PMC)',
+      fn: () => searchUnipCampinasEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unip_sorocaba_epmc: {
+      label: 'UNIP — Câmpus Sorocaba (Europe PMC)',
+      fn: () => searchUnipSorocabaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    imes_catanduva_epmc: {
+      label: 'IMES — Catanduva (Europe PMC)',
+      fn: () => searchImesCatanduvaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    beneficencia_rp_epmc: {
+      label: 'Beneficência Portuguesa — Ribeirão Preto',
+      fn: () => searchBeneficenciaRpEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_foa_aracatuba_epmc: {
+      label: 'UNESP FOA — Odontologia (Araçatuba)',
+      fn: () => searchUnespFoaAracatubaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_fmva_aracatuba_epmc: {
+      label: 'UNESP FMVA — Medicina Veterinária (Araçatuba)',
+      fn: () => searchUnespFmvaAracatubaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_fc_bauru_ef_epmc: {
+      label: 'UNESP FC — Educação Física (Bauru)',
+      fn: () => searchUnespFcBauruEfEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_marilia_ffc_epmc: {
+      label: 'UNESP FFC — Filosofia e Ciências (Marília)',
+      fn: () => searchUnespMariliaFfcEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_ict_sjc_epmc: {
+      label: 'UNESP ICT — Odontologia (São José dos Campos)',
+      fn: () => searchUnespIctSjcEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unesp_icts_sorocaba_epmc: {
+      label: 'UNESP ICTS — Ciência e Tecnologia (Sorocaba)',
+      fn: () => searchUnespIctsSorocabaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unimed_piracicaba_epmc: {
+      label: 'Hospital Unimed Piracicaba (Europe PMC)',
+      fn: () => searchUnimedPiracicabaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    fatec_jaboticabal_epmc: {
+      label: 'FATEC Jaboticabal — Nilo de Stéfani',
+      fn: () => searchFatecJaboticabalEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ufscar_sorocaba_epmc: {
+      label: 'UFSCar — Câmpus Sorocaba (Europe PMC)',
+      fn: () => searchUfscarSorocabaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    ufscar_araras_epmc: {
+      label: 'UFSCar — Câmpus Araras (Europe PMC)',
+      fn: () => searchUfscarArarasEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hemocentro_unicamp_epmc: {
+      label: 'Hemocentro UNICAMP (Campinas)',
+      fn: () => searchHemocentroUnicampEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    hc_unicamp_epmc: {
+      label: 'HC UNICAMP — Hospital de Clínicas (Campinas)',
+      fn: () => searchHcUnicampEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    huc_puc_campinas_epmc: {
+      label: 'Hospital Universitário PUC-Campinas',
+      fn: () => searchHucPucCampinasEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unasp_sp_epmc: {
+      label: 'UNASP — Centro Universitário Adventista de SP',
+      fn: () => searchUnaspSpEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 

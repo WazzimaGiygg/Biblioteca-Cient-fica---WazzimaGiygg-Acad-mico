@@ -25259,6 +25259,26 @@ async function startServer() {
   app.post('/api/repos/iac_campinas_epmc', makeEpmcSubsetHandler('AFF:"Instituto Agronomico" AND AFF:"Campinas"', 'iac_campinas_epmc', 'IAC — Instituto Agronômico de Campinas', 'plant', 'IAC Campinas'));
   app.post('/api/repos/fmj_jundiai_epmc', makeEpmcSubsetHandler('AFF:"Faculdade de Medicina de Jundiai"', 'fmj_jundiai_epmc', 'FMJ — Faculdade de Medicina de Jundiaí', 'health', 'FMJ Jundiaí'));
   app.post('/api/repos/ifsp_campinas_epmc', makeEpmcSubsetHandler('AFF:"IFSP" AND AFF:"Campinas"', 'ifsp_campinas_epmc', 'IFSP — Câmpus Campinas (Europe PMC)', 'brazil', 'IFSP Campinas'));
+  app.post('/api/repos/hr_prudente_epmc', makeEpmcSubsetHandler('AFF:"Hospital Regional de Presidente Prudente"', 'hr_prudente_epmc', 'HRPP — Hospital Regional de Presidente Prudente', 'patient', 'HRPP Presidente Prudente'));
+  app.post('/api/repos/unip_bauru_epmc', makeEpmcSubsetHandler('AFF:"Universidade Paulista" AND AFF:"Bauru"', 'unip_bauru_epmc', 'UNIP — Câmpus Bauru (Europe PMC)', 'brazil', 'UNIP Bauru'));
+  app.post('/api/repos/unip_campinas_epmc', makeEpmcSubsetHandler('AFF:"UNIP" AND AFF:"Campinas"', 'unip_campinas_epmc', 'UNIP — Câmpus Campinas (Europe PMC)', 'brazil', 'UNIP Campinas'));
+  app.post('/api/repos/unip_sorocaba_epmc', makeEpmcSubsetHandler('AFF:"UNIP" AND AFF:"Sorocaba"', 'unip_sorocaba_epmc', 'UNIP — Câmpus Sorocaba (Europe PMC)', 'brazil', 'UNIP Sorocaba'));
+  app.post('/api/repos/imes_catanduva_epmc', makeEpmcSubsetHandler('AFF:"IMES" AND AFF:"Catanduva"', 'imes_catanduva_epmc', 'IMES — Instituto Municipal de Ensino Superior de Catanduva', 'brazil', 'IMES Catanduva'));
+  app.post('/api/repos/beneficencia_rp_epmc', makeEpmcSubsetHandler('AFF:"Beneficencia Portuguesa" AND AFF:"Ribeirao Preto"', 'beneficencia_rp_epmc', 'Beneficência Portuguesa — Ribeirão Preto', 'patient', 'Beneficência Portuguesa RP'));
+  app.post('/api/repos/unesp_foa_aracatuba_epmc', makeEpmcSubsetHandler('AFF:"UNESP" AND AFF:"Aracatuba" AND AFF:"Dental"', 'unesp_foa_aracatuba_epmc', 'UNESP FOA — Odontologia (Araçatuba)', 'dental', 'UNESP FOA Araçatuba'));
+  app.post('/api/repos/unesp_fmva_aracatuba_epmc', makeEpmcSubsetHandler('AFF:"UNESP" AND AFF:"Aracatuba" AND AFF:"Veterinary"', 'unesp_fmva_aracatuba_epmc', 'UNESP FMVA — Medicina Veterinária (Araçatuba)', 'animal', 'UNESP FMVA Araçatuba'));
+  app.post('/api/repos/unesp_fc_bauru_ef_epmc', makeEpmcSubsetHandler('AFF:"UNESP" AND AFF:"Bauru" AND AFF:"Physical Education"', 'unesp_fc_bauru_ef_epmc', 'UNESP FC — Educação Física (Bauru)', 'exercise', 'UNESP FC Educação Física Bauru'));
+  app.post('/api/repos/unesp_marilia_ffc_epmc', makeEpmcSubsetHandler('AFF:"UNESP" AND AFF:"Marilia" AND AFF:"Philosophy"', 'unesp_marilia_ffc_epmc', 'UNESP FFC — Filosofia e Ciências (Marília)', 'brazil', 'UNESP FFC Marília'));
+  app.post('/api/repos/unesp_ict_sjc_epmc', makeEpmcSubsetHandler('AFF:"UNESP" AND AFF:"Sao Jose dos Campos" AND AFF:"Dental"', 'unesp_ict_sjc_epmc', 'UNESP ICT — Odontologia (São José dos Campos)', 'dental', 'UNESP ICT SJC'));
+  app.post('/api/repos/unesp_icts_sorocaba_epmc', makeEpmcSubsetHandler('AFF:"UNESP" AND AFF:"Sorocaba" AND AFF:"ICTS"', 'unesp_icts_sorocaba_epmc', 'UNESP ICTS — Ciência e Tecnologia (Sorocaba)', 'brazil', 'UNESP ICTS Sorocaba'));
+  app.post('/api/repos/unimed_piracicaba_epmc', makeEpmcSubsetHandler('AFF:"Unimed" AND AFF:"Piracicaba"', 'unimed_piracicaba_epmc', 'Hospital Unimed Piracicaba (Europe PMC)', 'patient', 'Unimed Piracicaba'));
+  app.post('/api/repos/fatec_jaboticabal_epmc', makeEpmcSubsetHandler('AFF:"FATEC" AND AFF:"Jaboticabal"', 'fatec_jaboticabal_epmc', 'FATEC Jaboticabal — Nilo de Stéfani', 'brazil', 'FATEC Jaboticabal'));
+  app.post('/api/repos/ufscar_sorocaba_epmc', makeEpmcSubsetHandler('AFF:"UFSCar" AND AFF:"Sorocaba"', 'ufscar_sorocaba_epmc', 'UFSCar — Câmpus Sorocaba (Europe PMC)', 'brazil', 'UFSCar Sorocaba'));
+  app.post('/api/repos/ufscar_araras_epmc', makeEpmcSubsetHandler('AFF:"UFSCar" AND AFF:"Araras"', 'ufscar_araras_epmc', 'UFSCar — Câmpus Araras (Europe PMC)', 'brazil', 'UFSCar Araras'));
+  app.post('/api/repos/hemocentro_unicamp_epmc', makeEpmcSubsetHandler('AFF:"Hemocentro" AND AFF:"UNICAMP"', 'hemocentro_unicamp_epmc', 'Hemocentro UNICAMP (Campinas)', 'blood', 'Hemocentro UNICAMP'));
+  app.post('/api/repos/hc_unicamp_epmc', makeEpmcSubsetHandler('AFF:"Hospital de Clinicas" AND AFF:"UNICAMP"', 'hc_unicamp_epmc', 'HC UNICAMP — Hospital de Clínicas (Campinas)', 'patient', 'HC UNICAMP'));
+  app.post('/api/repos/huc_puc_campinas_epmc', makeEpmcSubsetHandler('AFF:"Hospital" AND AFF:"PUC-Campinas"', 'huc_puc_campinas_epmc', 'Hospital Universitário PUC-Campinas', 'patient', 'Hospital PUC-Campinas'));
+  app.post('/api/repos/unasp_sp_epmc', makeEpmcSubsetHandler('AFF:"UNASP"', 'unasp_sp_epmc', 'UNASP — Centro Universitário Adventista de SP', 'brazil', 'UNASP'));
 
   interface RobotsGroup {
     userAgents: string[];
