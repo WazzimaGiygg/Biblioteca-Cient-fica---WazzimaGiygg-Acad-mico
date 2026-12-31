@@ -1199,6 +1199,13 @@ async function startServer() {
     if (
       reqPath === '/robots.txt' ||
       reqPath === '/sitemap.xml' ||
+      reqPath === '/manifest.webmanifest' ||
+      reqPath === '/sw.js' ||
+      reqPath === '/dev-sw.js' ||
+      reqPath === '/registerSW.js' ||
+      reqPath === '/apple-touch-icon.png' ||
+      reqPath.startsWith('/pwa-') ||
+      reqPath.startsWith('/workbox-') ||
       reqPath === '/api/system/settings' ||
       reqPath === '/api/repo-errors/report' ||
       reqPath.startsWith('/api/admin/repo-errors') ||

@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
 import { getInitials, getTimeAgo } from '../utils/formatters';
 import type { AppRoute, Locale } from '../types/academico';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface HeaderProps {
   currentPage: AppRoute['page'];
@@ -171,6 +172,9 @@ export function Header({ currentPage, onNavigate, forceMobile = false }: HeaderP
               </option>
             </select>
           </div>
+
+          {/* PWA Install Button */}
+          <PWAInstallButton variant="header" compact={forceMobile} />
 
           {/* Notification Bell */}
           <div className="relative" ref={notifRef}>

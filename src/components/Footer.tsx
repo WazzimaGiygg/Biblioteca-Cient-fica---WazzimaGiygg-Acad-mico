@@ -10,6 +10,7 @@ import {
 import { useExtensions } from '../context/ExtensionContext';
 import { useErrorReport } from '../context/ErrorReportContext';
 import { ALL_THEME_OPTIONS } from '../types/theme';
+import { PWAInstallButton } from './PWAInstallButton';
 
 export type DeviceMode = 'auto' | 'mobile' | 'desktop' | 'tv';
 
@@ -175,6 +176,8 @@ export function Footer({
               </button>
             )}
 
+            <PWAInstallButton variant="footer" />
+
             <button
               id="btn-footer-report-error"
               type="button"
@@ -281,6 +284,11 @@ export function Footer({
             title="Apoie o Conhecimento Livre (Google Reader Revenue Manager)"
             description="Mantenha a biblioteca científica no ar, rápida e sem anúncios. Clique para abrir o botão de doação oficial do Google."
           />
+        </div>
+
+        {/* App Install Banner (Smartphone & Desktop) */}
+        <div className="pt-1">
+          <PWAInstallButton variant="banner" />
         </div>
 
         {/* Bottom Legal & MediaWiki-Style Badges Row */}

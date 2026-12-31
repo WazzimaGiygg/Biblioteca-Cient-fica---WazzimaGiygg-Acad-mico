@@ -20,6 +20,7 @@ import { LoginModal } from './components/LoginModal';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { BannedOverlay } from './components/BannedOverlay';
 import { AppearanceModal } from './components/AppearanceModal';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { AppErrorBoundary } from './components/AppErrorBoundary';
 import { ErrorReportProvider } from './context/ErrorReportContext';
 import type { AppRoute } from './types/academico';
@@ -328,6 +329,7 @@ function AppShell() {
         forceMobile={deviceMode === 'mobile'}
       />
       <BannedOverlay />
+      <OfflineIndicator />
     </div>
   );
 }
