@@ -22,7 +22,8 @@ import { UntrustedArticleModal } from './UntrustedArticleModal';
 import { useToast } from './ToastContainer';
 
 export function UntrustedArticlesPanel() {
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, isBureaucrat } = useAuth();
+  const canView = isAdmin || isBureaucrat;
   const { untrustedArticles, upsertUntrustedArticle, removeUntrustedArticle } = useExtensions();
   const { showToast } = useToast();
 
@@ -59,7 +60,7 @@ export function UntrustedArticlesPanel() {
     });
   }, [filterText, untrustedArticles]);
 
-  if (!isAdmin) return null;
+  if (!canView) return null;
 
   const resetManualForm = () => {
     setTitle('');
@@ -144,23 +145,26 @@ export function UntrustedArticlesPanel() {
               <span>Artigos Sinalizados como Não Confiáveis</span>
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
-              Resultados e artigos marcados pela administração exibem um alerta visível para todos
-              os leitores nas buscas, na visualização rápida e na página de leitura. Você também
-              pode sinalizar resultados diretamente na busca ao lado de &ldquo;Importar para o BD&rdquo;.
+              Resultados e artigos marcados exibem um alerta visível para todos os leitores nas
+              buscas, na visualização rápida e na página de leitura, mas <strong>continuam
+              aparecendo normalmente nos resultados de pesquisa</strong>.{' '}
+              {isAdmin && 'Você também pode sinalizar resultados diretamente na busca ao lado de “Importar para o BD”.'}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowManualForm((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-4 min-h-[40px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
-          >
-            {showManualForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-            <span>{showManualForm ? 'Fechar formulário' : 'Sinalizar manualmente'}</span>
-          </button>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => setShowManualForm((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 px-4 min-h-[40px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              {showManualForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+              <span>{showManualForm ? 'Fechar formulário' : 'Sinalizar manualmente'}</span>
+            </button>
+          )}
         </div>
 
         {/* Manual Form */}
-        {showManualForm && (
+        {isAdmin && showManualForm && (
           <form
             onSubmit={(e) => void handleAddManual(e)}
             className="mt-4 p-4 rounded-xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/60 space-y-3"
@@ -401,24 +405,26 @@ export function UntrustedArticlesPanel() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setEditingRecord(rec)}
-                      className="inline-flex items-center gap-1 px-3 min-h-[34px] rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-                    >
-                      <Edit3 className="w-3.5 h-3.5" />
-                      <span>Editar motivo</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleRemove(rec)}
-                      className="inline-flex items-center gap-1 px-3 min-h-[34px] rounded-lg border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-xs font-semibold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      <span>Remover</span>
-                    </button>
-                  </div>
+                  {isAdmin && (
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setEditingRecord(rec)}
+                        className="inline-flex items-center gap-1 px-3 min-h-[34px] rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        <span>Editar motivo</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleRemove(rec)}
+                        className="inline-flex items-center gap-1 px-3 min-h-[34px] rounded-lg border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-xs font-semibold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Remover</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
               );
             })}

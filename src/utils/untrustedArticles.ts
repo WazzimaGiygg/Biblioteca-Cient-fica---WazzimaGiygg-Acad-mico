@@ -7,7 +7,7 @@ import {
   normalizeScholarUrl,
 } from './duplicateChecker';
 
-export const MAX_UNTRUSTED_ARTICLES = 500;
+export const MAX_UNTRUSTED_ARTICLES = 2000;
 
 export const UNTRUSTED_PRESET_REASONS: readonly string[] = [
   'Fonte predatória ou sem revisão por pares confiável',

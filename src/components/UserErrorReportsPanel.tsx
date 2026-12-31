@@ -65,7 +65,7 @@ export function UserErrorReportsPanel({ onTotalChange }: UserErrorReportsPanelPr
   const [summary, setSummary] = useState<UserErrorReportSummary>(() =>
     computeErrorReportSummary([]),
   );
-  const [storageSource, setStorageSource] = useState<'server' | 'firestore'>('server');
+  const [storageSource, setStorageSource] = useState<'server' | 'firestore' | 'merged'>('server');
   const [permissionNotice, setPermissionNotice] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(false);
@@ -88,7 +88,7 @@ export function UserErrorReportsPanel({ onTotalChange }: UserErrorReportsPanelPr
         status: statusFilter || undefined,
         category: categoryFilter || undefined,
         q: searchInput.trim() || undefined,
-        limit: 250,
+        limit: 5000,
       });
       setReports(data.reports);
       setTotalFiltered(data.totalCount);
@@ -117,7 +117,7 @@ export function UserErrorReportsPanel({ onTotalChange }: UserErrorReportsPanelPr
   const handleStatusChange = async (entry: UserErrorReportEntry, nextStatus: ErrorReportStatus) => {
     setBusyId(entry.id);
     try {
-      await updateErrorReportStatus(entry.id, nextStatus, entry.storageSource || storageSource);
+      await updateErrorReportStatus(entry.id, nextStatus, entry.storageSource || 'server');
       showToast(`Status atualizado para "${ERROR_REPORT_STATUS_LABELS[nextStatus]}".`, 'success');
       await loadReports();
     } catch (err) {
@@ -130,7 +130,7 @@ export function UserErrorReportsPanel({ onTotalChange }: UserErrorReportsPanelPr
   const handleDeleteOne = async (entry: UserErrorReportEntry) => {
     setBusyId(entry.id);
     try {
-      await deleteUserErrorReport(entry.id, entry.storageSource || storageSource);
+      await deleteUserErrorReport(entry.id, entry.storageSource || 'server');
       showToast('Reporte removido.', 'success');
       await loadReports();
     } catch (err) {
@@ -277,7 +277,12 @@ export function UserErrorReportsPanel({ onTotalChange }: UserErrorReportsPanelPr
               {summary.total}
             </span>
             <span className="text-[11px] text-slate-500 dark:text-slate-400">
-              Últimas 24h: {summary.last24hCount}
+              Últimas 24h: {summary.last24hCount} ·{' '}
+              {storageSource === 'merged'
+                ? 'Servidor + Firestore'
+                : storageSource === 'firestore'
+                  ? 'Firestore'
+                  : 'Servidor'}
             </span>
           </div>
           <div className="p-3.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/30">
@@ -417,6 +422,9 @@ export function UserErrorReportsPanel({ onTotalChange }: UserErrorReportsPanelPr
                             <span>Anônimo</span>
                           </span>
                         )}
+                        <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                          {entry.storageSource === 'firestore' ? 'Firestore' : 'Servidor'}
+                        </span>
                       </div>
 
                       <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">

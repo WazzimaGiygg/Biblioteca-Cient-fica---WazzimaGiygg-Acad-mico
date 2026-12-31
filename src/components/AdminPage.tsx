@@ -25,6 +25,7 @@ import {
   Users,
   MessageSquareHeart,
   Bug,
+  Eye,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useExtensions } from '../context/ExtensionContext';
@@ -67,6 +68,7 @@ import { SatisfactionSurveysPanel } from './SatisfactionSurveysPanel';
 import { fetchModerationSatisfactionSurveys } from '../services/satisfactionSurveyService';
 import { UserErrorReportsPanel } from './UserErrorReportsPanel';
 import { fetchAdminErrorReports } from '../services/userErrorReportService';
+import { ReportedResultsPanel } from './ReportedResultsPanel';
 
 interface AdminPageProps {
   onNavigate: (route: AppRoute) => void;
@@ -78,6 +80,7 @@ type AdminTab =
   | 'users'
   | 'bots'
   | 'error-logs'
+  | 'reported-results'
   | 'error-reports'
   | 'surveys'
   | 'untrusted'
@@ -173,7 +176,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
         });
     }
     if (isAdmin || isBureaucrat) {
-      void fetchAdminErrorReports({ limit: 1 })
+      void fetchAdminErrorReports({ limit: 5000 })
         .then((res) => setUserReportsCount(res.summary.total))
         .catch(() => {
           // Non-blocking badge fetch
@@ -190,7 +193,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
         void handleRunDuplicateBots();
       }
     } else if (isBureaucrat) {
-      setActiveTab('error-reports');
+      setActiveTab('reported-results');
     } else if (canViewModerationPanel) {
       setActiveTab('surveys');
     }
@@ -468,6 +471,11 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
               ...(isAdmin || isBureaucrat
                 ? [
                     {
+                      id: 'reported-results',
+                      label: `Resultados Reportados (${untrustedArticles.length + userReportsCount})`,
+                      icon: Eye,
+                    },
+                    {
                       id: 'error-reports',
                       label: `Reportes de Erros (${userReportsCount})`,
                       icon: Bug,
@@ -479,13 +487,17 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 label: `Pesquisas de Satisfação (${surveysCount})`,
                 icon: MessageSquareHeart,
               },
-              ...(isAdmin
+              ...(isAdmin || isBureaucrat
                 ? [
                     {
                       id: 'untrusted',
                       label: `Não Confiáveis (${untrustedArticles.length})`,
                       icon: ShieldAlert,
                     },
+                  ]
+                : []),
+              ...(isAdmin
+                ? [
                     { id: 'settings', label: 'Configurações Gerais & Tempo Real', icon: Sliders },
                     { id: 'changelog', label: `Ciclo de Updates ${APP_UPDATE_CYCLE}`, icon: History },
                   ]
@@ -2279,6 +2291,15 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
         <RepoErrorLogsPanel onTotalChange={setErrorLogsCount} />
       )}
 
+      {/* TAB: ALL REPORTED RESULTS UNIFIED (ADMINS & BUREAUCRATS) */}
+      {(isAdmin || isBureaucrat) && activeTab === 'reported-results' && (
+        <ReportedResultsPanel
+          onReportsTotalChange={setUserReportsCount}
+          onOpenUntrustedTab={() => setActiveTab('untrusted')}
+          onOpenErrorReportsTab={() => setActiveTab('error-reports')}
+        />
+      )}
+
       {/* TAB: USER ERROR REPORTS (ADMINS & BUREAUCRATS ONLY) */}
       {(isAdmin || isBureaucrat) && activeTab === 'error-reports' && (
         <UserErrorReportsPanel onTotalChange={setUserReportsCount} />
@@ -2289,8 +2310,8 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
         <SatisfactionSurveysPanel onTotalChange={setSurveysCount} />
       )}
 
-      {/* TAB: UNTRUSTED ARTICLES */}
-      {isAdmin && activeTab === 'untrusted' && <UntrustedArticlesPanel />}
+      {/* TAB: UNTRUSTED ARTICLES (ADMINS EDIT, BUREAUCRATS VIEW) */}
+      {(isAdmin || isBureaucrat) && activeTab === 'untrusted' && <UntrustedArticlesPanel />}
 
       {/* TAB 4: WAD.08 UPDATE CYCLE CHANGELOG (WAD.08.6S.01) */}
       {isAdmin && activeTab === 'changelog' && (

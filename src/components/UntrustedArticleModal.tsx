@@ -54,6 +54,9 @@ export function UntrustedWarningBanner({
             Motivo: {record.reason}
           </p>
         )}
+        <p className="mt-0.5 text-[11px] text-rose-700/80 dark:text-rose-300/80">
+          Este resultado permanece visível na pesquisa para consulta.
+        </p>
         {isAdmin && onManage && (
           <button
             type="button"
@@ -165,7 +168,7 @@ export function UntrustedArticleModal({
                   : 'Sinalizar artigo como não confiável'}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Ação exclusiva da administração · visível para todos os leitores
+                Ação exclusiva da administração · permanece visível nas buscas com alerta
               </p>
             </div>
           </div>

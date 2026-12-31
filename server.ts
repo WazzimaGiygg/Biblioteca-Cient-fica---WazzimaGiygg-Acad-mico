@@ -767,7 +767,7 @@ async function startServer() {
   }
 
   const USER_ERROR_REPORTS_FILE_PATH = path.resolve(SETTINGS_DIR, 'user-error-reports.json');
-  const MAX_USER_ERROR_REPORTS = 1000;
+  const MAX_USER_ERROR_REPORTS = 5000;
   let cachedUserErrorReports: UserErrorReportRecord[] | null = null;
   let userErrorReportsWriteQueue: Promise<void> = Promise.resolve();
   const userErrorReportRateMap = new Map<string, { count: number; resetAt: number }>();
@@ -26297,7 +26297,7 @@ async function startServer() {
                 item.flaggedByEmail = obj.flaggedByEmail.trim().slice(0, 120);
               }
               clean.push(item);
-              if (clean.length >= 500) break;
+              if (clean.length >= 2000) break;
             }
             return clean;
           })()
@@ -26942,7 +26942,7 @@ async function startServer() {
     const limit =
       Number.isInteger(rawLimit) && rawLimit >= 1 && rawLimit <= MAX_USER_ERROR_REPORTS
         ? rawLimit
-        : 250;
+        : 1000;
 
     const filtered = all.filter((entry) => {
       if (statusFilter && entry.status !== statusFilter) return false;

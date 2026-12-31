@@ -75,7 +75,7 @@ export interface UserErrorReportsResponse {
   totalCount: number;
   totalStored: number;
   summary: UserErrorReportSummary;
-  storageSource: 'server' | 'firestore';
+  storageSource: 'server' | 'firestore' | 'merged';
   permissionNotice?: string;
 }
 

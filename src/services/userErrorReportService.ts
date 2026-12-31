@@ -361,20 +361,70 @@ function applyLocalFilters(
   });
 }
 
+function normalizeFingerprintPart(val?: string): string {
+  return (val || '').trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+function areMirrorDuplicates(a: UserErrorReportEntry, b: UserErrorReportEntry): boolean {
+  if (a.id === b.id) return true;
+  if (a.storageSource === b.storageSource) return false;
+  const descA = normalizeFingerprintPart(a.description);
+  const descB = normalizeFingerprintPart(b.description);
+  if (!descA || descA !== descB) return false;
+  if (normalizeFingerprintPart(a.errorMessage) !== normalizeFingerprintPart(b.errorMessage)) {
+    return false;
+  }
+  if (normalizeFingerprintPart(a.searchQuery) !== normalizeFingerprintPart(b.searchQuery)) {
+    return false;
+  }
+  if (normalizeFingerprintPart(a.searchSource) !== normalizeFingerprintPart(b.searchSource)) {
+    return false;
+  }
+  if (normalizeFingerprintPart(a.pageUrl) !== normalizeFingerprintPart(b.pageUrl)) {
+    return false;
+  }
+  const tsA = Date.parse(a.timestamp);
+  const tsB = Date.parse(b.timestamp);
+  if (Number.isFinite(tsA) && Number.isFinite(tsB)) {
+    return Math.abs(tsA - tsB) <= 120_000;
+  }
+  return true;
+}
+
+function mergeErrorReportLists(
+  serverReports: UserErrorReportEntry[],
+  firestoreReports: UserErrorReportEntry[],
+): UserErrorReportEntry[] {
+  const merged: UserErrorReportEntry[] = [...serverReports];
+  for (const fsEntry of firestoreReports) {
+    const isDup = merged.some((existing) => areMirrorDuplicates(existing, fsEntry));
+    if (!isDup) {
+      merged.push(fsEntry);
+    }
+  }
+  merged.sort((a, b) => {
+    const ta = Date.parse(a.timestamp);
+    const tb = Date.parse(b.timestamp);
+    return (Number.isFinite(tb) ? tb : 0) - (Number.isFinite(ta) ? ta : 0);
+  });
+  return merged;
+}
+
 export async function fetchAdminErrorReports(
   filters: UserErrorReportFilters = {},
 ): Promise<UserErrorReportsResponse> {
-  const maxLimit = Math.max(1, Math.min(1000, filters.limit || 250));
+  const maxLimit = Math.max(1, Math.min(5000, filters.limit || 2000));
   const backendAvailable = await hasBackendProxy();
+
+  let serverReports: UserErrorReportEntry[] | null = null;
+  let serverError: Error | null = null;
 
   if (backendAvailable) {
     try {
       const headers = await getBearerHeaders();
       const url = new URL(apiUrl('/api/admin/error-reports'), window.location.origin);
-      if (filters.status) url.searchParams.set('status', filters.status);
-      if (filters.category) url.searchParams.set('category', filters.category);
-      if (filters.q?.trim()) url.searchParams.set('q', filters.q.trim());
-      url.searchParams.set('limit', String(maxLimit));
+      // Fetch full set from server so merging + summary counts cover ALL stored reports
+      url.searchParams.set('limit', '5000');
 
       const res = await fetch(url.toString(), {
         method: 'GET',
@@ -388,67 +438,84 @@ export async function fetchAdminErrorReports(
         if (!res.ok) {
           throw new Error(body.error || `Falha ao carregar reportes de erro (HTTP ${res.status}).`);
         }
-        const reports = Array.isArray(body.reports) ? body.reports : [];
-        return {
-          reports,
-          totalCount: typeof body.totalCount === 'number' ? body.totalCount : reports.length,
-          totalStored: typeof body.totalStored === 'number' ? body.totalStored : reports.length,
-          summary: body.summary || computeErrorReportSummary(reports),
-          storageSource: 'server',
-        };
+        serverReports = (Array.isArray(body.reports) ? body.reports : []).map((r) => ({
+          ...r,
+          storageSource: 'server' as const,
+        }));
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : '';
       if (/401|403|restrito|autorizad|login/i.test(msg)) {
         throw err;
       }
+      serverError = err instanceof Error ? err : new Error('Erro ao carregar reportes do servidor.');
     }
   }
 
-  if (!auth.currentUser) {
+  let firestoreReports: UserErrorReportEntry[] | null = null;
+  let permissionNotice: string | undefined;
+
+  if (auth.currentUser) {
+    try {
+      const q = query(
+        collection(db, FIRESTORE_COLLECTION),
+        orderBy('createdAt', 'desc'),
+        limit(2000),
+      );
+      const snap = await getDocs(q);
+      firestoreReports = snap.docs.map((d) =>
+        mapFirestoreDoc(d.id, d.data() as Record<string, unknown>),
+      );
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (/permission|insufficient/i.test(msg)) {
+        permissionNotice =
+          'Permissão do Firestore pendente para a coleção "error_reports". Configure as regras de segurança no Firebase Console para permitir criação pública e leitura/gestão apenas por administradores e burocratas.';
+      }
+    }
+  } else if (serverReports === null) {
     throw new Error(
       'Faça login com uma conta de administrador ou burocrata para acessar os reportes de erro.',
     );
   }
-  try {
-    const q = query(
-      collection(db, FIRESTORE_COLLECTION),
-      orderBy('createdAt', 'desc'),
-      limit(Math.min(500, maxLimit)),
-    );
-    const snap = await getDocs(q);
-    const all = snap.docs.map((d) =>
-      mapFirestoreDoc(d.id, d.data() as Record<string, unknown>),
-    );
-    const filtered = applyLocalFilters(all, filters);
-    return {
-      reports: filtered.slice(0, maxLimit),
-      totalCount: filtered.length,
-      totalStored: all.length,
-      summary: computeErrorReportSummary(all),
-      storageSource: 'firestore',
-    };
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    if (/permission|insufficient/i.test(msg)) {
+
+  if (serverReports === null && firestoreReports === null) {
+    if (permissionNotice) {
       return {
         reports: [],
         totalCount: 0,
         totalStored: 0,
         summary: computeErrorReportSummary([]),
         storageSource: 'firestore',
-        permissionNotice:
-          'Permissão do Firestore pendente para a coleção "error_reports". Configure as regras de segurança no Firebase Console para permitir criação pública e leitura/gestão apenas por administradores e burocratas.',
+        permissionNotice,
       };
     }
-    throw new Error('Erro ao carregar reportes de erro no Firestore.');
+    throw serverError || new Error('Erro ao carregar reportes de erro no Firestore.');
   }
+
+  const all = mergeErrorReportLists(serverReports || [], firestoreReports || []);
+  const filtered = applyLocalFilters(all, filters);
+  const storageSource: 'server' | 'firestore' | 'merged' =
+    serverReports && firestoreReports && firestoreReports.length > 0 && serverReports.length > 0
+      ? 'merged'
+      : serverReports !== null
+        ? 'server'
+        : 'firestore';
+
+  return {
+    reports: filtered.slice(0, maxLimit),
+    totalCount: filtered.length,
+    totalStored: all.length,
+    summary: computeErrorReportSummary(all),
+    storageSource,
+    ...(permissionNotice && serverReports === null ? { permissionNotice } : {}),
+  };
 }
 
 export async function updateErrorReportStatus(
   id: string,
   status: ErrorReportStatus,
-  storageSource: 'server' | 'firestore' = 'server',
+  storageSource: 'server' | 'firestore' | 'merged' = 'server',
   resolutionNote?: string,
 ): Promise<void> {
   if (!id.trim()) return;
@@ -479,7 +546,7 @@ export async function updateErrorReportStatus(
 
 export async function deleteUserErrorReport(
   id: string,
-  storageSource: 'server' | 'firestore' = 'server',
+  storageSource: 'server' | 'firestore' | 'merged' = 'server',
 ): Promise<void> {
   if (!id.trim()) return;
   if (storageSource === 'server' && (await hasBackendProxy())) {
@@ -499,6 +566,9 @@ export async function deleteUserErrorReport(
 }
 
 export async function clearAllUserErrorReports(): Promise<number> {
+  let removed = 0;
+  let serverCleared = false;
+
   if (await hasBackendProxy()) {
     const headers = await getBearerHeaders();
     const res = await fetch(apiUrl('/api/admin/error-reports'), {
@@ -509,14 +579,20 @@ export async function clearAllUserErrorReports(): Promise<number> {
     if (!res.ok) {
       throw new Error(body.error || `Falha ao limpar reportes (HTTP ${res.status}).`);
     }
-    return typeof body.removedCount === 'number' ? body.removedCount : 0;
+    removed += typeof body.removedCount === 'number' ? body.removedCount : 0;
+    serverCleared = true;
   }
 
-  const snap = await getDocs(query(collection(db, FIRESTORE_COLLECTION), limit(500)));
-  let removed = 0;
-  for (const d of snap.docs) {
-    await deleteDoc(d.ref);
-    removed += 1;
+  if (auth.currentUser) {
+    try {
+      const snap = await getDocs(query(collection(db, FIRESTORE_COLLECTION), limit(2000)));
+      for (const d of snap.docs) {
+        await deleteDoc(d.ref);
+        removed += 1;
+      }
+    } catch (err) {
+      if (!serverCleared) throw err;
+    }
   }
   return removed;
 }
