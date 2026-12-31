@@ -294,3 +294,46 @@ export function createUntrustedRecordFromArticle(
 
   return record;
 }
+
+/**
+ * Converte um registro sinalizado em um objeto Article seguro para listagem pública na busca.
+ * Nunca expõe e-mails internos ou dados privados de quem sinalizou o registro.
+ */
+export function untrustedRecordToPublicArticle(record: UntrustedArticleRecord): Article {
+  const flaggedDate = Number.isFinite(Date.parse(record.flaggedAt))
+    ? new Date(record.flaggedAt)
+    : null;
+  const yearDate =
+    record.year && /^\d{4}$/.test(record.year.trim())
+      ? new Date(`${record.year.trim()}-01-01T00:00:00.000Z`)
+      : flaggedDate;
+  const safeUrl = sanitizeSafeHttpUrl(record.originalUrl);
+  const safeId = `reported-${record.id}`;
+
+  return {
+    id: safeId,
+    uid: record.uid || safeId,
+    title: record.title,
+    description: record.reason,
+    content: record.reason,
+    ...(safeUrl ? { originalUrl: safeUrl } : {}),
+    authors: record.authors && record.authors.length > 0 ? [...record.authors] : [],
+    students: [],
+    type: 'Artigo',
+    language: 'pt',
+    status: 'published',
+    views: 0,
+    shares: 0,
+    citation: '',
+    createdAt: yearDate,
+    lastModified: flaggedDate || yearDate,
+    timestamp: flaggedDate,
+    sources: record.sourceRepo ? [record.sourceRepo] : [],
+    ...(record.doi ? { doi: record.doi } : {}),
+    ...(record.openAlexId ? { openAlexId: record.openAlexId } : {}),
+    ...(record.pmid ? { pmid: record.pmid } : {}),
+    ...(record.sourceRepo ? { sourceRepo: record.sourceRepo } : {}),
+    isExternal: true,
+  };
+}
+

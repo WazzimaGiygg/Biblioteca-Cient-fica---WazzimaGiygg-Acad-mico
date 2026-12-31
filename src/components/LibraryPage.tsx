@@ -1431,7 +1431,10 @@ import { ResearchAlertsModal } from './ResearchAlertsModal';
 import { DatabaseImporterModal } from './DatabaseImporterModal';
 import { GoogleScholarModal } from './GoogleScholarModal';
 import { UntrustedArticleModal, UntrustedWarningBanner } from './UntrustedArticleModal';
-import { findUntrustedArticle } from '../utils/untrustedArticles';
+import {
+  findUntrustedArticle,
+  untrustedRecordToPublicArticle,
+} from '../utils/untrustedArticles';
 import { reportClientRepoError } from '../services/repoErrorLogService';
 import { SearchSatisfactionSurvey } from './SearchSatisfactionSurvey';
 import { dispatchOpenErrorReport } from '../context/ErrorReportContext';
@@ -1481,6 +1484,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     isExtensionEnabled,
     enabledRepoModes,
     effectiveTheme,
+    untrustedArticles,
     untrustedIndex,
     upsertUntrustedArticle,
     removeUntrustedArticle,
@@ -1547,6 +1551,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
   const [showPublished, setShowPublished] = useState(true);
   const [showDraft, setShowDraft] = useState(false);
   const [savedOnly, setSavedOnly] = useState(false);
+  const [reportedOnly, setReportedOnly] = useState(false);
   const [selectedKeywords, setSelectedKeywords] = useState<string[]>([]);
 
   // Graph drill-down modes ("Citado por N" and "Artigos relacionados")
@@ -2931,6 +2936,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
 
   const shouldFetchGlobal =
     !savedOnly &&
+    !reportedOnly &&
     (isSingleRemoteRepo ||
       Boolean(citedByTarget?.openAlexId) ||
       Boolean(relatedTarget?.openAlexId) ||
@@ -12292,25 +12298,44 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       return [];
     }
 
-    // Include external saved snapshots when filtering Minha Biblioteca
-    const basePool: Article[] = savedOnly
-      ? [
-          ...mergedSiteArticles,
-          ...Object.values(libraryMap)
-            .map((rec) => rec.snapshot)
-            .filter((snap): snap is Article => Boolean(snap)),
-        ]
-      : mergedSiteArticles;
+    // Include external saved snapshots when filtering Minha Biblioteca, or public reported articles when reportedOnly is active
+    let basePool: Article[];
+    if (reportedOnly) {
+      const seenKeys = new Set<string>();
+      const reportedPool: Article[] = [];
+      for (const localArt of mergedSiteArticles) {
+        const matchedRec = findUntrustedArticle(localArt, untrustedIndex);
+        if (matchedRec && !seenKeys.has(matchedRec.id)) {
+          seenKeys.add(matchedRec.id);
+          reportedPool.push(localArt);
+        }
+      }
+      for (const rec of untrustedArticles) {
+        if (seenKeys.has(rec.id)) continue;
+        seenKeys.add(rec.id);
+        reportedPool.push(untrustedRecordToPublicArticle(rec));
+      }
+      basePool = reportedPool;
+    } else if (savedOnly) {
+      basePool = [
+        ...mergedSiteArticles,
+        ...Object.values(libraryMap)
+          .map((rec) => rec.snapshot)
+          .filter((snap): snap is Article => Boolean(snap)),
+      ];
+    } else {
+      basePool = mergedSiteArticles;
+    }
 
     const filtered: Article[] = [];
 
     for (const article of basePool) {
-      if (!article.isExternal) {
+      if (!article.isExternal && !reportedOnly) {
         if (!showPublished && article.status === 'published') continue;
         if (!showDraft && article.status === 'draft') continue;
       }
 
-      if (savedOnly) {
+      if (savedOnly && !reportedOnly) {
         const rec = libraryMap[article.id];
         if (!rec) continue;
         if (activeLabelFilter !== 'all' && !rec.labels.includes(activeLabelFilter)) continue;
@@ -12381,6 +12406,9 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     citedByTarget,
     relatedTarget,
     savedOnly,
+    reportedOnly,
+    untrustedArticles,
+    untrustedIndex,
     activeLabelFilter,
     showPublished,
     showDraft,
@@ -12402,6 +12430,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
   // Displayed list logic across Local / All 35 External Repositories / Unified
   const isRemotePagedMode =
     !savedOnly &&
+    !reportedOnly &&
     (dataSource === 'scholar' ||
       dataSource === 'scielo' ||
       dataSource === 'global' ||
@@ -13667,6 +13696,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         matchesAuthorName([...art.authors, ...art.students], activeAuthorQuery, authorMatchOptions),
       );
     };
+    if (reportedOnly) return applyExactAuthorFilter(filteredLocalArticles);
     if (savedOnly) return applyExactAuthorFilter(filteredLocalArticles);
     if (isRemotePagedMode) return applyExactAuthorFilter(globalArticles);
     if (dataSource === 'local') return applyExactAuthorFilter(filteredLocalArticles);
@@ -13678,6 +13708,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     );
     return [...applyExactAuthorFilter(filteredLocalArticles), ...extraGlobal];
   }, [
+    reportedOnly,
     savedOnly,
     isRemotePagedMode,
     dataSource,
@@ -13779,6 +13810,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     setShowPublished(true);
     setShowDraft(false);
     setSavedOnly(false);
+    setReportedOnly(false);
     setActiveLabelFilter('all');
     setSelectedKeywords([]);
     setRelatedTarget(null);
@@ -13857,7 +13889,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     ? exactAuthorMatch && activeAuthorQuery
       ? combinedResults.length
       : globalTotalCount
-    : dataSource === 'unified' && debouncedSearch && !savedOnly
+    : dataSource === 'unified' && debouncedSearch && !savedOnly && !reportedOnly
       ? exactAuthorMatch && activeAuthorQuery
         ? combinedResults.length
         : filteredLocalArticles.length + globalTotalCount
@@ -13866,7 +13898,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
   const isLoadingList =
     (dataSource === 'local' && loadingLocal) ||
     (isRemotePagedMode && loadingGlobal) ||
-    (dataSource === 'unified' && loadingLocal && combinedResults.length === 0);
+    (dataSource === 'unified' && !reportedOnly && loadingLocal && combinedResults.length === 0);
 
   const hasActiveFilters =
     Boolean(debouncedSearch) ||
@@ -13880,6 +13912,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     selectedKeywords.length > 0 ||
     showDraft ||
     savedOnly ||
+    reportedOnly ||
     Boolean(relatedTarget) ||
     Boolean(citedByTarget) ||
     !showPublished;
@@ -15382,7 +15415,11 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
               <button
                 type="button"
                 onClick={() => {
-                  setSavedOnly((prev) => !prev);
+                  setSavedOnly((prev) => {
+                    const next = !prev;
+                    if (next) setReportedOnly(false);
+                    return next;
+                  });
                   setCurrentPage(1);
                 }}
                 className={`inline-flex items-center gap-1.5 min-h-[36px] font-semibold hover:underline cursor-pointer tabular-nums whitespace-nowrap shrink-0 ${
@@ -15393,6 +15430,27 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
               >
                 <Star className={`w-3.5 h-3.5 ${savedOnly ? 'fill-current' : ''}`} />
                 <span>Minha Biblioteca ({savedIds.length})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setRelatedTarget(null);
+                  setCitedByTarget(null);
+                  setReportedOnly((prev) => {
+                    const next = !prev;
+                    if (next) setSavedOnly(false);
+                    return next;
+                  });
+                  setCurrentPage(1);
+                }}
+                className={`inline-flex items-center gap-1.5 min-h-[36px] font-semibold hover:underline cursor-pointer tabular-nums whitespace-nowrap shrink-0 ${
+                  reportedOnly
+                    ? 'text-rose-600 dark:text-rose-400'
+                    : 'text-[#1a5f7a] dark:text-[#61a5c2]'
+                }`}
+              >
+                <ShieldAlert className="w-3.5 h-3.5" />
+                <span>Listar todos os artigos reportados ({untrustedArticles.length})</span>
               </button>
                   </div>
                 </div>
@@ -16242,6 +16300,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                         setRelatedTarget(null);
                         setCitedByTarget(null);
                         setSavedOnly(e.target.checked);
+                        if (e.target.checked) setReportedOnly(false);
                         setCurrentPage(1);
                       }}
                       className="accent-[#1a5f7a] w-4 h-4 rounded"
@@ -16249,6 +16308,26 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                     <span className="font-medium">{t.filters.savedOnly}</span>
                   </span>
                   <span className="text-xs text-slate-400 tabular-nums">({savedIds.length})</span>
+                </label>
+                <label className="flex items-center justify-between gap-2 cursor-pointer">
+                  <span className="flex items-center gap-2.5">
+                    <input
+                      type="checkbox"
+                      checked={reportedOnly}
+                      onChange={(e) => {
+                        setRelatedTarget(null);
+                        setCitedByTarget(null);
+                        setReportedOnly(e.target.checked);
+                        if (e.target.checked) setSavedOnly(false);
+                        setCurrentPage(1);
+                      }}
+                      className="accent-rose-600 w-4 h-4 rounded"
+                    />
+                    <span className="font-medium">Listar todos os artigos reportados</span>
+                  </span>
+                  <span className="text-xs text-slate-400 tabular-nums">
+                    ({untrustedArticles.length})
+                  </span>
                 </label>
                 <label className="flex items-center gap-2.5 cursor-pointer">
                   <input
@@ -16540,13 +16619,41 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
             resultsCount={totalMatchesDisplay}
             searchCompleted={
               !savedOnly &&
+              !reportedOnly &&
               debouncedSearch.trim().length > 0 &&
               !isLoadingList &&
               (dataSource !== 'unified' || !streamingStatus || streamingStatus.done)
             }
           />
 
-          {(dataSource === 'scholar' || dataSource === 'scielo') && !savedOnly && (
+          {reportedOnly && (
+            <div className="my-3 px-4 py-3 rounded-xl bg-rose-50/90 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/70 flex flex-wrap items-center justify-between gap-3 text-xs text-rose-900 dark:text-rose-200">
+              <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                <ShieldAlert className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                <div>
+                  <strong className="font-bold">
+                    Listagem pública de artigos reportados ({untrustedArticles.length})
+                  </strong>
+                  <p className="text-rose-800/90 dark:text-rose-200/90 mt-0.5">
+                    Exibindo todos os artigos reportados ou sinalizados para consulta pública. Eles
+                    continuam aparecendo normalmente nos demais resultados de pesquisa.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setReportedOnly(false);
+                  setCurrentPage(1);
+                }}
+                className="px-3 min-h-[34px] rounded-lg border border-rose-300 dark:border-rose-800 bg-white dark:bg-slate-900 text-rose-800 dark:text-rose-200 font-semibold hover:bg-rose-100 dark:hover:bg-rose-950/60 cursor-pointer shrink-0"
+              >
+                Voltar à busca normal
+              </button>
+            </div>
+          )}
+
+          {(dataSource === 'scholar' || dataSource === 'scielo') && !savedOnly && !reportedOnly && (
             <div className="my-3 px-4 py-2.5 rounded-xl bg-sky-50/90 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 text-slate-700 dark:text-slate-200">
                 {dataSource === 'scholar' ? (
@@ -16666,9 +16773,21 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
             </div>
           ) : visibleArticles.length === 0 ? (
             <div className="py-16 text-center text-slate-500 dark:text-slate-400">
-              <SearchX className="w-12 h-12 mx-auto mb-3 opacity-40" />
-              <h3 className="text-lg font-bold text-slate-700 dark:text-slate-200 mb-1">{t.articles.noResults}</h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400">{t.articles.notFound}</p>
+              {reportedOnly ? (
+                <ShieldAlert className="w-12 h-12 mx-auto mb-3 opacity-40 text-rose-500" />
+              ) : (
+                <SearchX className="w-12 h-12 mx-auto mb-3 opacity-40" />
+              )}
+              <h3 className="text-lg font-bold text-slate-700 dark:text-slate-200 mb-1">
+                {reportedOnly ? 'Nenhum artigo reportado encontrado' : t.articles.noResults}
+              </h3>
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                {reportedOnly
+                  ? untrustedArticles.length === 0
+                    ? 'Não há artigos reportados registrados publicamente até o momento.'
+                    : 'Nenhum artigo reportado corresponde aos filtros aplicados.'
+                  : t.articles.notFound}
+              </p>
             </div>
           ) : (
             <div className="divide-y divide-slate-200 dark:divide-slate-800">
