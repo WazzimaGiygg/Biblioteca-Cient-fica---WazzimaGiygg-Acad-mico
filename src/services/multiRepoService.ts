@@ -4286,47 +4286,69 @@ async function searchGenericProxyRepo(
       : queryText.trim()
         ? buildEffectiveQuery(queryText, effectiveScope)
         : '';
+  const tryFallback = async (): Promise<RepoSearchResult | null> => {
+    if (!hasStaticDirectFallback(config.endpoint)) return null;
+    const fb = await runStaticDirectFallback(
+      config.endpoint,
+      q,
+      page,
+      perPage,
+      effectiveScope,
+      effectiveExactAuthor,
+    );
+    if (!fb) return null;
+    return {
+      items: mapFallbackItemsToArticles(fb, config),
+      totalCount: fb.totalCount,
+      externalPortalUrl: config.portalUrlBuilder(q),
+    };
+  };
   const backendAvailable = await hasBackendProxy();
   if (!backendAvailable) {
-    if (hasStaticDirectFallback(config.endpoint)) {
-      const fb = await runStaticDirectFallback(config.endpoint, q, page, perPage);
-      if (fb) {
-        return {
-          items: mapFallbackItemsToArticles(fb, config),
-          totalCount: fb.totalCount,
-          externalPortalUrl: config.portalUrlBuilder(q),
-        };
-      }
-    }
+    const fbResult = await tryFallback();
+    if (fbResult) return fbResult;
     return {
       items: [],
       totalCount: 0,
       externalPortalUrl: config.portalUrlBuilder(q),
     };
   }
-  const resp = await fetchWithTimeout(
-    apiUrl(config.endpoint),
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        queryText: q,
-        scope: effectiveScope,
-        exactAuthor: effectiveExactAuthor,
-        page,
-        perPage,
-      }),
-    },
-    25_000,
-  );
+  let resp: Response;
+  try {
+    resp = await fetchWithTimeout(
+      apiUrl(config.endpoint),
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          queryText: q,
+          scope: effectiveScope,
+          exactAuthor: effectiveExactAuthor,
+          page,
+          perPage,
+        }),
+      },
+      25_000,
+    );
+  } catch (err) {
+    const fbResult = await tryFallback();
+    if (fbResult) return fbResult;
+    throw err;
+  }
   if (isMissingBackendResponse(resp)) {
+    const fbResult = await tryFallback();
+    if (fbResult) return fbResult;
     return {
       items: [],
       totalCount: 0,
       externalPortalUrl: config.portalUrlBuilder(q),
     };
   }
-  if (!resp.ok) throw new Error(`${config.sourceRepo} proxy error (${resp.status})`);
+  if (!resp.ok) {
+    const fbResult = await tryFallback();
+    if (fbResult && fbResult.items.length > 0) return fbResult;
+    throw new Error(`${config.sourceRepo} proxy error (${resp.status})`);
+  }
   const data = (await resp.json()) as {
     totalCount?: number;
     items?: Array<{

@@ -2,6 +2,7 @@ import type { Article } from '../types/academico';
 import { stripHtml } from '../utils/formatters';
 import { fetchWithTimeout } from './backendAvailability';
 import { isWikimediaUrl } from '../utils/contentProtection';
+import { matchesAuthorName } from '../utils/scholarQuery';
 
 export interface StaticFallbackItem {
   id: string;
@@ -35,6 +36,24 @@ const STATIC_FALLBACK_ENDPOINT_SET = new Set<string>([
   '/api/repos/ols4_doid',
   '/api/repos/ols4_mondo',
   '/api/repos/ols4_ordo',
+  '/api/repos/unifunec_sfs_crossref',
+  '/api/repos/unifunec_rfc_oai',
+  '/api/repos/unifunec_rfce_oai',
+  '/api/repos/unifunec_forum_oai',
+  '/api/repos/unifunec_sempex_oai',
+  '/api/repos/unifunec_educ_oai',
+  '/api/repos/unifunec_rfco_oai',
+  '/api/repos/unifunec_rfcn_oai',
+  '/api/repos/unifunec_asae_oai',
+  '/api/repos/unifunec_ajof_oai',
+  '/api/repos/unifunec_asp_oai',
+  '/api/repos/unifunec_openalex',
+  '/api/repos/unifunec_saude_openalex',
+  '/api/repos/unifunec_sociais_openalex',
+  '/api/repos/unifunec_vida_openalex',
+  '/api/repos/unifunec_fisicas_openalex',
+  '/api/repos/unifunec_oasisbr',
+  '/api/repos/unifunec_epmc',
 ]);
 
 export const STATIC_FALLBACK_MODE_IDS = new Set<string>([
@@ -52,6 +71,24 @@ export const STATIC_FALLBACK_MODE_IDS = new Set<string>([
   'ols4_doid',
   'ols4_mondo',
   'ols4_ordo',
+  'unifunec_sfs_crossref',
+  'unifunec_rfc_oai',
+  'unifunec_rfce_oai',
+  'unifunec_forum_oai',
+  'unifunec_sempex_oai',
+  'unifunec_educ_oai',
+  'unifunec_rfco_oai',
+  'unifunec_rfcn_oai',
+  'unifunec_asae_oai',
+  'unifunec_ajof_oai',
+  'unifunec_asp_oai',
+  'unifunec_openalex',
+  'unifunec_saude_openalex',
+  'unifunec_sociais_openalex',
+  'unifunec_vida_openalex',
+  'unifunec_fisicas_openalex',
+  'unifunec_oasisbr',
+  'unifunec_epmc',
 ]);
 
 export function hasStaticDirectFallback(endpoint: string): boolean {
@@ -550,11 +587,355 @@ async function fetchOls4Ontology(
   return { totalCount: Number(data?.response?.numFound || items.length), items };
 }
 
+function reconstructOpenAlexAbstractDirect(inv: unknown): string {
+  if (!inv || typeof inv !== 'object') return '';
+  const words: string[] = [];
+  for (const [token, positions] of Object.entries(inv as Record<string, unknown>)) {
+    if (!Array.isArray(positions)) continue;
+    for (const pos of positions) {
+      if (typeof pos === 'number' && pos >= 0 && pos < 1200) {
+        words[pos] = token;
+      }
+    }
+  }
+  return words.filter(Boolean).join(' ').trim();
+}
+
+async function fetchOpenAlexDirectFallback(
+  oaFilter: string,
+  routeId: string,
+  label: string,
+  kw: string,
+  rawQ: string,
+  page: number,
+  perPage: number,
+  scope: 'all' | 'author' | 'title' | 'abstract',
+  exactAuthor: boolean,
+): Promise<StaticFallbackResponse> {
+  const cleanQ = rawQ.replace(/^author:\s*/i, '').replace(/"/g, '').trim();
+  const isAuthorMode = scope === 'author' && Boolean(cleanQ);
+  const useExact = exactAuthor && isAuthorMode;
+  const url = new URL('https://api.openalex.org/works');
+  let effectiveFilter = oaFilter;
+  if (scope === 'title' && cleanQ) {
+    effectiveFilter = `${oaFilter},title.search:${cleanQ}`;
+  } else if (scope === 'abstract' && cleanQ) {
+    effectiveFilter = `${oaFilter},abstract.search:${cleanQ}`;
+  }
+  url.searchParams.set('filter', effectiveFilter);
+  if (cleanQ && scope !== 'title' && scope !== 'abstract') {
+    url.searchParams.set('search', cleanQ);
+  }
+  url.searchParams.set('sort', 'publication_year:desc');
+  url.searchParams.set('per-page', String(useExact ? Math.max(perPage, 25) : perPage));
+  url.searchParams.set('page', String(page));
+
+  const res = await fetchWithTimeout(url.toString(), { headers: { Accept: 'application/json' } }, 12_000);
+  if (!res.ok) return { totalCount: 0, items: [] };
+  const data = (await res.json()) as {
+    meta?: { count?: number };
+    results?: Array<{
+      id?: string;
+      doi?: string;
+      title?: string;
+      publication_date?: string;
+      publication_year?: number;
+      abstract_inverted_index?: unknown;
+      authorships?: Array<{ author?: { display_name?: string } }>;
+      primary_location?: { landing_page_url?: string; source?: { display_name?: string } };
+      concepts?: Array<{ display_name?: string }>;
+    }>;
+  };
+  const docs = Array.isArray(data?.results) ? data.results : [];
+  const mapped: StaticFallbackItem[] = docs.map((d, idx) => {
+    const oaId = safeStr(d?.id || `${routeId}_${idx}`).replace('https://openalex.org/', '');
+    const authors = Array.isArray(d?.authorships)
+      ? d.authorships.map((a) => sanitizeText(safeStr(a?.author?.display_name))).filter(Boolean).slice(0, 10)
+      : [];
+    const rawLanding = safeStr(d?.primary_location?.landing_page_url || d?.doi || d?.id);
+    const landingUrl = isSafeHttpUrl(rawLanding)
+      ? rawLanding
+      : `https://openalex.org/${encodeURIComponent(oaId)}`;
+    const sourceName = sanitizeText(safeStr(d?.primary_location?.source?.display_name)) || label;
+    const abs = sanitizeText(reconstructOpenAlexAbstractDirect(d?.abstract_inverted_index)).slice(0, 800);
+    const topics = Array.isArray(d?.concepts)
+      ? d.concepts.slice(0, 3).map((c) => sanitizeText(safeStr(c?.display_name))).filter(Boolean)
+      : [];
+    return {
+      id: `${routeId}_${oaId.replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+      doi: typeof d?.doi === 'string' ? d.doi.replace(/^https?:\/\/doi\.org\//i, '') : undefined,
+      title: sanitizeText(safeStr(d?.title) || label).slice(0, 260),
+      summary: abs || [sourceName, d?.publication_year ? `(${d.publication_year})` : ''].filter(Boolean).join(' '),
+      authors: authors.length ? authors : ['UNIFUNEC'],
+      published: safeStr(d?.publication_date || (d?.publication_year ? String(d.publication_year) : '')).slice(0, 10),
+      landingUrl,
+      keywords: ['Santa Fé do Sul', 'UNIFUNEC', kw, ...topics].filter(Boolean).slice(0, 6),
+      journal: sourceName,
+    };
+  });
+  const items = useExact
+    ? mapped.filter((it) => matchesAuthorName(it.authors, cleanQ, { exact: true })).slice(0, perPage)
+    : isAuthorMode
+      ? mapped.filter((it) => matchesAuthorName(it.authors, cleanQ, { exact: false })).slice(0, perPage)
+      : mapped;
+  return {
+    totalCount: useExact ? items.length : Number(data?.meta?.count || items.length),
+    items,
+  };
+}
+
+async function fetchUnifunecCrossrefDirect(
+  rawQ: string,
+  page: number,
+  perPage: number,
+  scope: 'all' | 'author' | 'title' | 'abstract',
+  exactAuthor: boolean,
+): Promise<StaticFallbackResponse> {
+  const cleanQ = rawQ.replace(/^author:\s*/i, '').replace(/"/g, '').trim();
+  const isAuthorMode = scope === 'author' && Boolean(cleanQ);
+  const useExact = exactAuthor && isAuthorMode;
+  try {
+    const url = new URL('https://api.crossref.org/works');
+    url.searchParams.set('query.affiliation', 'Unifunec');
+    if (isAuthorMode) {
+      url.searchParams.set('query.author', cleanQ);
+    } else if (scope === 'title' && cleanQ) {
+      url.searchParams.set('query.title', cleanQ);
+    } else if (cleanQ) {
+      url.searchParams.set('query.bibliographic', cleanQ);
+    }
+    url.searchParams.set('rows', String(useExact ? Math.max(perPage, 25) : perPage));
+    url.searchParams.set('offset', String((page - 1) * perPage));
+    const res = await fetchWithTimeout(url.toString(), { headers: { Accept: 'application/json' } }, 10_000);
+    if (res.ok) {
+      const data = (await res.json()) as {
+        message?: {
+          'total-results'?: number;
+          items?: Array<{
+            DOI?: string;
+            URL?: string;
+            title?: string[];
+            abstract?: string;
+            author?: Array<{ given?: string; family?: string; name?: string }>;
+            'container-title'?: string[];
+            published?: { 'date-parts'?: number[][] };
+          }>;
+        };
+      };
+      const docs = Array.isArray(data?.message?.items) ? data.message.items : [];
+      const mapped: StaticFallbackItem[] = docs.map((d, idx) => {
+        const doi = safeStr(d?.DOI);
+        const authors = Array.isArray(d?.author)
+          ? d.author
+              .map((a) => sanitizeText([a?.given, a?.family].filter(Boolean).join(' ') || safeStr(a?.name)))
+              .filter(Boolean)
+              .slice(0, 10)
+          : [];
+        const rawUrl = doi ? `https://doi.org/${doi}` : safeStr(d?.URL);
+        const landingUrl = isSafeHttpUrl(rawUrl)
+          ? rawUrl
+          : `https://search.crossref.org/?q=${encodeURIComponent(cleanQ || 'Unifunec')}`;
+        const parts = d?.published?.['date-parts']?.[0] || [];
+        const published = parts.length
+          ? `${parts[0]}${parts[1] ? `-${String(parts[1]).padStart(2, '0')}` : ''}${parts[2] ? `-${String(parts[2]).padStart(2, '0')}` : ''}`
+          : '';
+        const journal = sanitizeText(d?.['container-title']?.[0] || 'UNIFUNEC — Santa Fé do Sul');
+        return {
+          id: `unifunec_sfs_crossref_${(doi || `${page}_${idx}`).replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          doi: doi || undefined,
+          title: sanitizeText(d?.title?.[0] || 'UNIFUNEC — Santa Fé do Sul').slice(0, 260),
+          summary: sanitizeText(d?.abstract || `${journal} · Afiliação UNIFUNEC / Santa Fé do Sul.`).slice(0, 800),
+          authors: authors.length ? authors : ['UNIFUNEC'],
+          published,
+          landingUrl,
+          keywords: ['Santa Fé do Sul', 'UNIFUNEC', 'Crossref'],
+          journal,
+        };
+      });
+      const items = useExact
+        ? mapped.filter((it) => matchesAuthorName(it.authors, cleanQ, { exact: true })).slice(0, perPage)
+        : mapped;
+      if (items.length > 0 || cleanQ) {
+        return {
+          totalCount: useExact ? items.length : Number(data?.message?.['total-results'] || items.length),
+          items,
+        };
+      }
+    }
+  } catch {
+    // Fall back to OpenAlex institutional index if Crossref rate-limits (429) in browser
+  }
+  return fetchOpenAlexDirectFallback(
+    'institutions.id:I4210156447',
+    'unifunec_sfs_crossref',
+    'UNIFUNEC — Santa Fé do Sul',
+    'UNIFUNEC',
+    rawQ,
+    page,
+    perPage,
+    scope,
+    exactAuthor,
+  );
+}
+
+async function fetchUnifunecOasisbrDirect(
+  rawQ: string,
+  page: number,
+  perPage: number,
+  scope: 'all' | 'author' | 'title' | 'abstract',
+  exactAuthor: boolean,
+): Promise<StaticFallbackResponse> {
+  const cleanQ = rawQ.replace(/^author:\s*/i, '').replace(/"/g, '').trim();
+  const isAuthorMode = scope === 'author' && Boolean(cleanQ);
+  const useExact = exactAuthor && isAuthorMode;
+  const q = cleanQ || 'UNIFUNEC';
+  const url = new URL('https://oasisbr.ibict.br/vufind/api/v1/search');
+  url.searchParams.set('lookfor', q);
+  if (isAuthorMode) {
+    url.searchParams.set('type', 'Author');
+  } else if (scope === 'title' && cleanQ) {
+    url.searchParams.set('type', 'Title');
+  }
+  url.searchParams.set('limit', String(useExact ? Math.max(perPage, 20) : perPage));
+  url.searchParams.set('page', String(page));
+
+  const res = await fetchWithTimeout(url.toString(), { headers: { Accept: 'application/json' } }, 12_000);
+  if (!res.ok) {
+    return fetchOpenAlexDirectFallback(
+      'institutions.id:I4210156447',
+      'unifunec_oasisbr',
+      'UNIFUNEC / FUNEC — OASISBR',
+      'OASISBR',
+      rawQ,
+      page,
+      perPage,
+      scope,
+      exactAuthor,
+    );
+  }
+  const data = (await res.json()) as {
+    resultCount?: number;
+    records?: Array<{
+      id?: string;
+      title?: string;
+      authors?: { primary?: Record<string, unknown>; secondary?: Record<string, unknown> };
+      urls?: Array<{ url?: string }>;
+      publicationDates?: string[];
+      formats?: string[];
+      subjects?: Array<string[] | string>;
+      summary?: string[];
+    }>;
+  };
+  const records = Array.isArray(data?.records) ? data.records : [];
+  const mapped: StaticFallbackItem[] = records.map((rec, idx) => {
+    const recId = safeStr(rec?.id) || `unifunec_oasisbr_${idx}`;
+    const primary = rec?.authors?.primary && typeof rec.authors.primary === 'object' ? Object.keys(rec.authors.primary) : [];
+    const secondary = rec?.authors?.secondary && typeof rec.authors.secondary === 'object' ? Object.keys(rec.authors.secondary) : [];
+    const authors = [...primary, ...secondary].map((a) => sanitizeText(a)).filter(Boolean).slice(0, 8);
+    const candidate = (rec?.urls || []).map((u) => safeStr(u?.url)).find((u) => isSafeHttpUrl(u));
+    const landingUrl = candidate || `https://oasisbr.ibict.br/vufind/Record/${encodeURIComponent(recId)}`;
+    const subjects = Array.isArray(rec?.subjects)
+      ? rec.subjects.flat().map((s) => sanitizeText(String(s))).filter(Boolean).slice(0, 4)
+      : [];
+    const rawSummary = Array.isArray(rec?.summary) && rec.summary[0] ? sanitizeText(String(rec.summary[0])).slice(0, 800) : '';
+    return {
+      id: `unifunec_oasisbr_${recId.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48)}`,
+      title: sanitizeText(safeStr(rec?.title) || 'UNIFUNEC / FUNEC — OASISBR').slice(0, 260),
+      summary: rawSummary || ['UNIFUNEC / FUNEC — OASISBR', subjects.slice(0, 3).join('; ')].filter(Boolean).join(' · '),
+      authors: authors.length ? authors : ['UNIFUNEC'],
+      published: safeStr(rec?.publicationDates?.[0]).slice(0, 10),
+      landingUrl,
+      keywords: ['Santa Fé do Sul', 'UNIFUNEC', 'OASISBR', ...subjects.slice(0, 3)].slice(0, 6),
+      journal: 'UNIFUNEC / FUNEC — OASISBR',
+    };
+  });
+  const items = useExact
+    ? mapped.filter((it) => matchesAuthorName(it.authors, cleanQ, { exact: true })).slice(0, perPage)
+    : mapped;
+  return {
+    totalCount: useExact ? items.length : Number(data?.resultCount || items.length),
+    items,
+  };
+}
+
+async function fetchUnifunecEpmcDirect(
+  rawQ: string,
+  page: number,
+  perPage: number,
+  scope: 'all' | 'author' | 'title' | 'abstract',
+  exactAuthor: boolean,
+): Promise<StaticFallbackResponse> {
+  const cleanQ = rawQ.replace(/^author:\s*/i, '').replace(/"/g, '').trim();
+  const isAuthorMode = scope === 'author' && Boolean(cleanQ);
+  const useExact = exactAuthor && isAuthorMode;
+  const baseFilter = '(AFF:"UNIFUNEC" OR (AFF:"FUNEC" AND AFF:"Santa Fe do Sul"))';
+  const query = !cleanQ
+    ? baseFilter
+    : isAuthorMode
+      ? `(${baseFilter}) AND AUTH:"${cleanQ}"`
+      : scope === 'title'
+        ? `(${baseFilter}) AND TITLE:"${cleanQ}"`
+        : scope === 'abstract'
+          ? `(${baseFilter}) AND ABSTRACT:"${cleanQ}"`
+          : `(${baseFilter}) AND (${cleanQ})`;
+  const url = new URL('https://www.ebi.ac.uk/europepmc/webservices/rest/search');
+  url.searchParams.set('query', query);
+  url.searchParams.set('format', 'json');
+  url.searchParams.set('pageSize', String(useExact ? Math.max(perPage, 25) : perPage));
+  url.searchParams.set('page', String(page));
+
+  const res = await fetchWithTimeout(url.toString(), { headers: { Accept: 'application/json' } }, 12_000);
+  if (!res.ok) return { totalCount: 0, items: [] };
+  const data = (await res.json()) as {
+    hitCount?: number;
+    resultList?: {
+      result?: Array<{
+        id?: string;
+        source?: string;
+        doi?: string;
+        title?: string;
+        authorString?: string;
+        journalTitle?: string;
+        pubYear?: string;
+        abstractText?: string;
+      }>;
+    };
+  };
+  const docs = Array.isArray(data?.resultList?.result) ? data.resultList.result : [];
+  const mapped: StaticFallbackItem[] = docs.map((r, idx) => {
+    const id = safeStr(r?.id) || `epmc_${idx}`;
+    const doi = safeStr(r?.doi);
+    const authors = safeStr(r?.authorString).split(',').map((s) => sanitizeText(s)).filter(Boolean).slice(0, 10);
+    return {
+      id: `unifunec_epmc_${id}`,
+      doi: doi || undefined,
+      title: sanitizeText(safeStr(r?.title) || 'UNIFUNEC — Europe PMC').slice(0, 260),
+      summary: sanitizeText(safeStr(r?.abstractText) || 'Publicação afiliada ao UNIFUNEC / FUNEC de Santa Fé do Sul via Europe PMC.').slice(0, 800),
+      authors: authors.length ? authors : ['UNIFUNEC'],
+      published: safeStr(r?.pubYear).slice(0, 4),
+      landingUrl: doi
+        ? `https://doi.org/${doi}`
+        : `https://europepmc.org/article/${encodeURIComponent(safeStr(r?.source) || 'MED')}/${encodeURIComponent(id)}`,
+      keywords: ['Santa Fé do Sul', 'UNIFUNEC', 'Europe PMC'],
+      journal: sanitizeText(safeStr(r?.journalTitle)) || 'UNIFUNEC / FUNEC — Europe PMC',
+    };
+  });
+  const items = useExact
+    ? mapped.filter((it) => matchesAuthorName(it.authors, cleanQ, { exact: true })).slice(0, perPage)
+    : mapped;
+  return {
+    totalCount: useExact ? items.length : Number(data?.hitCount || items.length),
+    items,
+  };
+}
+
 export async function runStaticDirectFallback(
   endpoint: string,
   queryText: string,
   page = 1,
   perPage = 10,
+  scope: 'all' | 'author' | 'title' | 'abstract' = 'all',
+  exactAuthor = false,
 ): Promise<StaticFallbackResponse | null> {
   try {
     switch (endpoint) {
@@ -586,6 +967,42 @@ export async function runStaticDirectFallback(
         return await fetchOls4Ontology('mondo', 'Mondo Disease Ontology (Monarch / EMBL-EBI)', queryText, page, perPage);
       case '/api/repos/ols4_ordo':
         return await fetchOls4Ontology('ordo', 'Orphanet Rare Disease Ontology (ORDO / EMBL-EBI)', queryText, page, perPage);
+      case '/api/repos/unifunec_sfs_crossref':
+        return await fetchUnifunecCrossrefDirect(queryText, page, perPage, scope, exactAuthor);
+      case '/api/repos/unifunec_rfc_oai':
+        return await fetchOpenAlexDirectFallback('primary_location.source.id:S4210207605', 'unifunec_rfc_oai', 'UNIFUNEC Científica Multidisciplinar', 'Multidisciplinar', queryText, page, perPage, scope, exactAuthor);
+      case '/api/repos/unifunec_rfce_oai':
+        return await fetchOpenAlexDirectFallback('primary_location.source.id:S4210184349', 'unifunec_rfce_oai', 'UNIFUNEC Ciências da Saúde e Biológicas', 'Saúde e Biológicas', queryText, page, perPage, scope, exactAuthor);
+      case '/api/repos/unifunec_forum_oai':
+        return await fetchOpenAlexDirectFallback('primary_location.source.id:S4387286222', 'unifunec_forum_oai', 'Anais do Fórum de Iniciação Científica — UNIFUNEC', 'Iniciação Científica', queryText, page, perPage, scope, exactAuthor);
+      case '/api/repos/unifunec_sempex_oai':
+        return await fetchOpenAlexDirectFallback('institutions.id:I4210156447,default.search:direito', 'unifunec_sempex_oai', 'Anais do SEMPEX — Direito (UNIFUNEC)', 'Direito', queryText, page, perPage, scope, exactAuthor);
+      case '/api/repos/unifunec_educ_oai':
+        return await fetchOpenAlexDirectFallback('primary_location.source.id:S4210188426', 'unifunec_educ_oai', 'Revista FUNEC Científica — Educação', 'Educação', queryText, page, perPage, scope, exactAuthor);
+      case '/api/repos/unifunec_rfco_oai':
+        return await fetchOpenAlexDirectFallback('primary_location.source.id:S4210204811', 'unifunec_rfco_oai', 'Revista FUNEC Científica — Odontologia', 'Odontologia', queryText, page, perPage, scope, exactAuthor);
+      case '/api/repos/unifunec_rfcn_oai':
+        return await fetchOpenAlexDirectFallback('institutions.id:I4210156447,default.search:nutrição', 'unifunec_rfcn_oai', 'Revista FUNEC Científica — Nutrição', 'Nutrição', queryText, page, perPage, scope, exactAuthor);
+      case '/api/repos/unifunec_asae_oai':
+        return await fetchOpenAlexDirectFallback('institutions.id:I4210156447,default.search:enfermagem', 'unifunec_asae_oai', 'Anais de Enfermagem — UNIFUNEC', 'Enfermagem', queryText, page, perPage, scope, exactAuthor);
+      case '/api/repos/unifunec_ajof_oai':
+        return await fetchOpenAlexDirectFallback('institutions.id:I4210156447,default.search:odontologia', 'unifunec_ajof_oai', 'Anais de Odontologia — UNIFUNEC', 'Odontologia', queryText, page, perPage, scope, exactAuthor);
+      case '/api/repos/unifunec_asp_oai':
+        return await fetchOpenAlexDirectFallback('institutions.id:I4210156447,default.search:psicologia', 'unifunec_asp_oai', 'Anais de Psicologia — UNIFUNEC', 'Psicologia', queryText, page, perPage, scope, exactAuthor);
+      case '/api/repos/unifunec_openalex':
+        return await fetchOpenAlexDirectFallback('institutions.id:I4210156447', 'unifunec_openalex', 'UNIFUNEC — Produção Institucional (OpenAlex)', 'Institucional', queryText, page, perPage, scope, exactAuthor);
+      case '/api/repos/unifunec_saude_openalex':
+        return await fetchOpenAlexDirectFallback('institutions.id:I4210156447,primary_topic.domain.id:4', 'unifunec_saude_openalex', 'UNIFUNEC — Ciências da Saúde (OpenAlex)', 'Ciências da Saúde', queryText, page, perPage, scope, exactAuthor);
+      case '/api/repos/unifunec_sociais_openalex':
+        return await fetchOpenAlexDirectFallback('institutions.id:I4210156447,primary_topic.domain.id:2', 'unifunec_sociais_openalex', 'UNIFUNEC — Ciências Sociais e Humanas (OpenAlex)', 'Sociais e Humanas', queryText, page, perPage, scope, exactAuthor);
+      case '/api/repos/unifunec_vida_openalex':
+        return await fetchOpenAlexDirectFallback('institutions.id:I4210156447,primary_topic.domain.id:1', 'unifunec_vida_openalex', 'UNIFUNEC — Ciências Biológicas e da Vida (OpenAlex)', 'Ciências da Vida', queryText, page, perPage, scope, exactAuthor);
+      case '/api/repos/unifunec_fisicas_openalex':
+        return await fetchOpenAlexDirectFallback('institutions.id:I4210156447,primary_topic.domain.id:3', 'unifunec_fisicas_openalex', 'UNIFUNEC — Exatas e Engenharias (OpenAlex)', 'Exatas e Engenharias', queryText, page, perPage, scope, exactAuthor);
+      case '/api/repos/unifunec_oasisbr':
+        return await fetchUnifunecOasisbrDirect(queryText, page, perPage, scope, exactAuthor);
+      case '/api/repos/unifunec_epmc':
+        return await fetchUnifunecEpmcDirect(queryText, page, perPage, scope, exactAuthor);
       default:
         return null;
     }
