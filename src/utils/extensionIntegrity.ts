@@ -1030,6 +1030,23 @@ import {
   searchFeisEcologiaEpmc,
   searchFeisBiotecnologiaEpmc,
   searchFeisEngAgricolaEpmc,
+  searchUnifunecRfcOai,
+  searchUnifunecRfceOai,
+  searchUnifunecForumOai,
+  searchUnifunecSempexOai,
+  searchUnifunecEducOai,
+  searchUnifunecRfcoOai,
+  searchUnifunecRfcnOai,
+  searchUnifunecAsaeOai,
+  searchUnifunecAjofOai,
+  searchUnifunecAspOai,
+  searchUnifunecOpenalex,
+  searchUnifunecSaudeOpenalex,
+  searchUnifunecSociaisOpenalex,
+  searchUnifunecVidaOpenalex,
+  searchUnifunecFisicasOpenalex,
+  searchUnifunecOasisbr,
+  searchUnifunecEpmc,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -7490,6 +7507,91 @@ function verifySingleExtensionRuntime(
       return typeof searchFeisEngAgricolaEpmc === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo UNESP Ilha Solteira Eng. Agrícola indisponível' };
+
+    case 'ext_search_unifunec_rfc_oai':
+      return typeof searchUnifunecRfcOai === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFUNEC Científica Multidisciplinar indisponível' };
+
+    case 'ext_search_unifunec_rfce_oai':
+      return typeof searchUnifunecRfceOai === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFUNEC Ciências da Saúde e Biológicas indisponível' };
+
+    case 'ext_search_unifunec_forum_oai':
+      return typeof searchUnifunecForumOai === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFUNEC Fórum de Iniciação Científica indisponível' };
+
+    case 'ext_search_unifunec_sempex_oai':
+      return typeof searchUnifunecSempexOai === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFUNEC SEMPEX Direito indisponível' };
+
+    case 'ext_search_unifunec_educ_oai':
+      return typeof searchUnifunecEducOai === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FUNEC Científica Educação indisponível' };
+
+    case 'ext_search_unifunec_rfco_oai':
+      return typeof searchUnifunecRfcoOai === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FUNEC Científica Odontologia indisponível' };
+
+    case 'ext_search_unifunec_rfcn_oai':
+      return typeof searchUnifunecRfcnOai === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo FUNEC Científica Nutrição indisponível' };
+
+    case 'ext_search_unifunec_asae_oai':
+      return typeof searchUnifunecAsaeOai === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFUNEC Anais de Enfermagem indisponível' };
+
+    case 'ext_search_unifunec_ajof_oai':
+      return typeof searchUnifunecAjofOai === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFUNEC Anais de Odontologia indisponível' };
+
+    case 'ext_search_unifunec_asp_oai':
+      return typeof searchUnifunecAspOai === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFUNEC Anais de Psicologia indisponível' };
+
+    case 'ext_search_unifunec_openalex':
+      return typeof searchUnifunecOpenalex === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFUNEC OpenAlex indisponível' };
+
+    case 'ext_search_unifunec_saude_openalex':
+      return typeof searchUnifunecSaudeOpenalex === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFUNEC Ciências da Saúde indisponível' };
+
+    case 'ext_search_unifunec_sociais_openalex':
+      return typeof searchUnifunecSociaisOpenalex === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFUNEC Sociais e Humanas indisponível' };
+
+    case 'ext_search_unifunec_vida_openalex':
+      return typeof searchUnifunecVidaOpenalex === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFUNEC Ciências da Vida indisponível' };
+
+    case 'ext_search_unifunec_fisicas_openalex':
+      return typeof searchUnifunecFisicasOpenalex === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFUNEC Exatas e Engenharias indisponível' };
+
+    case 'ext_search_unifunec_oasisbr':
+      return typeof searchUnifunecOasisbr === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFUNEC / FUNEC OASISBR indisponível' };
+
+    case 'ext_search_unifunec_epmc':
+      return typeof searchUnifunecEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNIFUNEC / FUNEC Europe PMC indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

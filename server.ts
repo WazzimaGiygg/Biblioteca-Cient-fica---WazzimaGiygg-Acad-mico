@@ -24953,7 +24953,9 @@ async function startServer() {
       } else if (scope === 'title' && cleanQ) {
         url.searchParams.set('type', 'Title');
       }
-      url.searchParams.append('filter[]', `institution:"${institutionCode}"`);
+      if (institutionCode) {
+        url.searchParams.append('filter[]', `institution:"${institutionCode}"`);
+      }
       url.searchParams.set('limit', String(exactAuthor ? Math.max(perPage, 20) : perPage));
       url.searchParams.set('page', String(page));
       const upstream = await fetch(url.toString(), {
@@ -25386,6 +25388,283 @@ async function startServer() {
   app.post('/api/repos/feis_ecologia_epmc', makeEpmcSubsetHandler('AFF:"Ilha Solteira" AND AFF:"UNESP" AND (AFF:"Ecology" OR AFF:"Ecologia" OR AFF:"Biodiversity")', 'feis_ecologia_epmc', 'UNESP Ilha Solteira — Ecologia e Biodiversidade', 'brazil', 'FEIS Ecologia'));
   app.post('/api/repos/feis_biotecnologia_epmc', makeEpmcSubsetHandler('AFF:"Ilha Solteira" AND AFF:"UNESP" AND (AFF:"Biotechnology" OR AFF:"Biotecnologia" OR AFF:"Microbiology")', 'feis_biotecnologia_epmc', 'UNESP Ilha Solteira — Biotecnologia e Microbiologia', 'brazil', 'FEIS Biotecnologia'));
   app.post('/api/repos/feis_eng_agricola_epmc', makeEpmcSubsetHandler('AFF:"Ilha Solteira" AND AFF:"UNESP" AND (AFF:"Agricultural Engineering" OR AFF:"Engenharia Agricola" OR AFF:"Mechanization")', 'feis_eng_agricola_epmc', 'UNESP Ilha Solteira — Engenharia Agrícola', 'brazil', 'FEIS Eng. Agrícola'));
+
+  // ── UNIFUNEC / FUNEC (Santa Fé do Sul) — OAI-PMH OJS & OpenAlex ───────────
+  const decodeXmlEntities = (raw: string): string =>
+    String(raw || '')
+      .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&apos;|&#039;/g, "'")
+      .replace(/&#(\d+);/g, (_, n) => {
+        const code = Number(n);
+        return Number.isFinite(code) ? String.fromCodePoint(code) : '';
+      })
+      .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => {
+        const code = parseInt(h, 16);
+        return Number.isFinite(code) ? String.fromCodePoint(code) : '';
+      })
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  const normalizeTextBasic = (s: string): string =>
+    String(s || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+
+  interface CachedOaiRecord {
+    id: string;
+    title: string;
+    summary: string;
+    authors: string[];
+    published: string;
+    landingUrl: string;
+    keywords: string[];
+    journal: string;
+  }
+
+  const oaiRepoCache = new Map<string, { ts: number; totalHint: number; items: CachedOaiRecord[] }>();
+  const OAI_CACHE_TTL_MS = 30 * 60 * 1000;
+
+  const makeOaiPmhOjsHandler = (
+    oaiEndpoint: string,
+    routeId: string,
+    label: string,
+    kw: string,
+    maxPages = 3,
+  ) => async (req: Request, res: Response) => {
+    try {
+      const rawQ = String(req.body?.queryText || '').trim().slice(0, 120);
+      const scope = req.body?.scope === 'author' || req.body?.scope === 'title' || req.body?.scope === 'abstract'
+        ? (req.body.scope as 'author' | 'title' | 'abstract')
+        : 'all';
+      const authorPrefixMatch = rawQ.match(/^author:\s*(.+)$/i);
+      const cleanQ = (authorPrefixMatch ? authorPrefixMatch[1] : rawQ).replace(/"/g, '').trim();
+      const isAuthorMode = (scope === 'author' || Boolean(authorPrefixMatch)) && Boolean(cleanQ);
+      const exactAuthor = Boolean(req.body?.exactAuthor || /^author:\s*"[^"]+"/i.test(rawQ)) && isAuthorMode;
+      const page = Math.max(1, Math.min(50, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+
+      let cached = oaiRepoCache.get(routeId);
+      if (!cached || Date.now() - cached.ts > OAI_CACHE_TTL_MS) {
+        const collected: CachedOaiRecord[] = [];
+        let totalHint = 0;
+        let resumptionToken = '';
+        for (let p = 0; p < maxPages; p++) {
+          const url = p === 0
+            ? `${oaiEndpoint}?verb=ListRecords&metadataPrefix=oai_dc`
+            : `${oaiEndpoint}?verb=ListRecords&resumptionToken=${encodeURIComponent(resumptionToken)}`;
+          const upstream = await fetch(url, {
+            signal: AbortSignal.timeout(15000),
+            headers: { Accept: 'application/xml, text/xml', 'User-Agent': 'WazzimaGiyggAcademico/2.0' },
+          });
+          if (!upstream.ok) {
+            if (p === 0) {
+              res.status(502).json({ totalCount: 0, items: [], error: `${label} retornou HTTP ${upstream.status}` });
+              return;
+            }
+            break;
+          }
+          const xml = await upstream.text();
+          const sizeMatch = xml.match(/completeListSize="(\d+)"/i);
+          if (sizeMatch && !totalHint) totalHint = Number(sizeMatch[1]) || 0;
+          const recordMatches = xml.match(/<record>[\s\S]*?<\/record>/gi) || [];
+          for (let i = 0; i < recordMatches.length; i++) {
+            const recXml = recordMatches[i];
+            if (/status="deleted"/i.test(recXml)) continue;
+            const titleRaw = (recXml.match(/<dc:title[^>]*>([\s\S]*?)<\/dc:title>/i) || [])[1] || '';
+            const title = stripEmailsW69(decodeXmlEntities(titleRaw)).slice(0, 260);
+            if (!title || /^(expediente|editorial|sum[aá]rio|ficha catalogr[aá]fica|capa|contra-?capa)$/i.test(title.trim())) {
+              continue;
+            }
+            const oaiId = decodeXmlEntities((recXml.match(/<header[^>]*>[\s\S]*?<identifier>([\s\S]*?)<\/identifier>/i) || [])[1] || `${p}_${i}`);
+            const creators = [...recXml.matchAll(/<dc:creator[^>]*>([\s\S]*?)<\/dc:creator>/gi)]
+              .map((m) => stripEmailsW69(decodeXmlEntities(m[1])).trim())
+              .filter(Boolean)
+              .slice(0, 10);
+            const descRaw = (recXml.match(/<dc:description[^>]*>([\s\S]*?)<\/dc:description>/i) || [])[1] || '';
+            const summary = stripEmailsW69(decodeXmlEntities(descRaw)).slice(0, 800);
+            const subjects = [...recXml.matchAll(/<dc:subject[^>]*>([\s\S]*?)<\/dc:subject>/gi)]
+              .map((m) => stripEmailsW69(decodeXmlEntities(m[1])).trim())
+              .filter(Boolean)
+              .slice(0, 4);
+            const dateRaw = (recXml.match(/<dc:date[^>]*>([\s\S]*?)<\/dc:date>/i) || [])[1] || '';
+            const published = decodeXmlEntities(dateRaw).slice(0, 10);
+            const identifiers = [...recXml.matchAll(/<dc:identifier[^>]*>([\s\S]*?)<\/dc:identifier>/gi)]
+              .map((m) => decodeXmlEntities(m[1]).trim())
+              .filter((u) => /^https?:\/\//i.test(u) && !isWikimediaUrl(u) && !/archive\.org/i.test(u));
+            const landingUrl = identifiers[0] || oaiEndpoint.replace(/\/oai$/i, '');
+            collected.push({
+              id: `${routeId}_${oaiId.replace(/[^a-zA-Z0-9_-]/g, '_').slice(-48)}`,
+              title,
+              summary: summary || [label, subjects.slice(0, 3).join('; ')].filter(Boolean).join(' · '),
+              authors: creators.length ? creators : ['UNIFUNEC'],
+              published,
+              landingUrl,
+              keywords: ['Santa Fé do Sul', 'UNIFUNEC', kw, ...subjects.slice(0, 3)].filter(Boolean).slice(0, 6),
+              journal: label,
+            });
+          }
+          const tokenMatch = xml.match(/<resumptionToken[^>]*>([^<]+)<\/resumptionToken>/i);
+          if (!tokenMatch || !tokenMatch[1].trim()) break;
+          resumptionToken = decodeXmlEntities(tokenMatch[1].trim());
+        }
+        collected.sort((a, b) => (b.published || '').localeCompare(a.published || ''));
+        cached = { ts: Date.now(), totalHint: Math.max(totalHint, collected.length), items: collected };
+        oaiRepoCache.set(routeId, cached);
+      }
+
+      let filtered = cached.items;
+      if (cleanQ) {
+        const qNorm = normalizeTextBasic(cleanQ);
+        if (exactAuthor) {
+          filtered = cached.items.filter((it) => matchesExactAuthorServer(it.authors, cleanQ));
+        } else if (isAuthorMode) {
+          filtered = cached.items.filter((it) => it.authors.some((a) => normalizeTextBasic(a).includes(qNorm)));
+        } else if (scope === 'title') {
+          filtered = cached.items.filter((it) => normalizeTextBasic(it.title).includes(qNorm));
+        } else if (scope === 'abstract') {
+          filtered = cached.items.filter((it) => normalizeTextBasic(it.summary).includes(qNorm));
+        } else {
+          filtered = cached.items.filter((it) =>
+            normalizeTextBasic(`${it.title} ${it.summary} ${it.authors.join(' ')} ${it.keywords.join(' ')}`).includes(qNorm),
+          );
+        }
+      }
+
+      const start = (page - 1) * perPage;
+      const items = filtered.slice(start, start + perPage);
+      const totalCount = cleanQ ? filtered.length : Math.max(cached.totalHint, filtered.length);
+      res.json({ totalCount, items });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: `Falha ao consultar ${label}.` });
+    }
+  };
+
+  const reconstructOpenAlexAbstract = (inv: any): string => {
+    if (!inv || typeof inv !== 'object') return '';
+    const words: string[] = [];
+    for (const [token, positions] of Object.entries(inv)) {
+      if (!Array.isArray(positions)) continue;
+      for (const pos of positions) {
+        if (typeof pos === 'number' && pos >= 0 && pos < 1200) {
+          words[pos] = token;
+        }
+      }
+    }
+    return words.filter(Boolean).join(' ').trim();
+  };
+
+  const makeOpenAlexFilterHandler = (
+    oaFilter: string,
+    routeId: string,
+    label: string,
+    kw: string,
+  ) => async (req: Request, res: Response) => {
+    try {
+      const rawQ = String(req.body?.queryText || '').trim().slice(0, 120);
+      const scope = req.body?.scope === 'author' || req.body?.scope === 'title' || req.body?.scope === 'abstract'
+        ? (req.body.scope as 'author' | 'title' | 'abstract')
+        : 'all';
+      const authorPrefixMatch = rawQ.match(/^author:\s*(.+)$/i);
+      const cleanQ = (authorPrefixMatch ? authorPrefixMatch[1] : rawQ).replace(/"/g, '').trim();
+      const isAuthorMode = (scope === 'author' || Boolean(authorPrefixMatch)) && Boolean(cleanQ);
+      const exactAuthor = Boolean(req.body?.exactAuthor || /^author:\s*"[^"]+"/i.test(rawQ)) && isAuthorMode;
+      const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
+      const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
+
+      const url = new URL('https://api.openalex.org/works');
+      let effectiveFilter = oaFilter;
+      if (scope === 'title' && cleanQ) {
+        effectiveFilter = `${oaFilter},title.search:${cleanQ}`;
+      } else if (scope === 'abstract' && cleanQ) {
+        effectiveFilter = `${oaFilter},abstract.search:${cleanQ}`;
+      }
+      url.searchParams.set('filter', effectiveFilter);
+      if (cleanQ && scope !== 'title' && scope !== 'abstract') {
+        url.searchParams.set('search', cleanQ);
+      }
+      url.searchParams.set('sort', 'publication_year:desc');
+      url.searchParams.set('per-page', String(exactAuthor ? Math.max(perPage, 25) : perPage));
+      url.searchParams.set('page', String(page));
+
+      const upstream = await fetch(url.toString(), {
+        signal: AbortSignal.timeout(15000),
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'WazzimaGiyggAcademico/2.0 (https://cientifico.wazzimagiygg.com)',
+        },
+      });
+      if (!upstream.ok) {
+        res.status(502).json({ totalCount: 0, items: [], error: `${label} retornou HTTP ${upstream.status}` });
+        return;
+      }
+      const data: any = await upstream.json();
+      const docs: any[] = Array.isArray(data?.results) ? data.results : [];
+      const mappedItems = docs.map((d, idx) => {
+        const oaId = String(d?.id || `${routeId}_${idx}`).replace('https://openalex.org/', '');
+        const authors = Array.isArray(d?.authorships)
+          ? d.authorships
+              .map((a: any) => stripEmailsW69(String(a?.author?.display_name || '')).trim())
+              .filter(Boolean)
+              .slice(0, 10)
+          : [];
+        const rawLanding = String(
+          d?.primary_location?.landing_page_url || d?.doi || d?.id || '',
+        ).trim();
+        const landingUrl = /^https?:\/\//i.test(rawLanding) && !isWikimediaUrl(rawLanding) && !/archive\.org/i.test(rawLanding)
+          ? rawLanding
+          : `https://openalex.org/${encodeURIComponent(oaId)}`;
+        const sourceName = stripEmailsW69(String(d?.primary_location?.source?.display_name || label)).trim();
+        const abs = stripEmailsW69(reconstructOpenAlexAbstract(d?.abstract_inverted_index)).slice(0, 800);
+        const topics = Array.isArray(d?.concepts)
+          ? d.concepts.slice(0, 3).map((c: any) => stripEmailsW69(String(c?.display_name || '')).trim()).filter(Boolean)
+          : [];
+        return {
+          id: `${routeId}_${oaId.replace(/[^a-zA-Z0-9_-]/g, '_')}`,
+          title: stripEmailsW69(String(d?.title || label)).slice(0, 260),
+          summary: abs || [sourceName, d?.publication_year ? `(${d.publication_year})` : ''].filter(Boolean).join(' '),
+          authors: authors.length ? authors : ['UNIFUNEC'],
+          published: String(d?.publication_date || d?.publication_year || '').slice(0, 10),
+          landingUrl,
+          doi: typeof d?.doi === 'string' ? d.doi.replace(/^https?:\/\/doi\.org\//i, '') : undefined,
+          keywords: ['Santa Fé do Sul', 'UNIFUNEC', kw, ...topics].filter(Boolean).slice(0, 6),
+          journal: sourceName || label,
+        };
+      });
+      const items = exactAuthor
+        ? mappedItems.filter((it) => matchesExactAuthorServer(it.authors, cleanQ)).slice(0, perPage)
+        : mappedItems;
+      res.json({
+        totalCount: exactAuthor ? items.length : Number(data?.meta?.count || items.length),
+        items,
+      });
+    } catch {
+      res.status(502).json({ totalCount: 0, items: [], error: `Falha ao consultar ${label}.` });
+    }
+  };
+
+  app.post('/api/repos/unifunec_rfc_oai', makeOaiPmhOjsHandler('https://seer.unifunec.edu.br/index.php/rfc/oai', 'unifunec_rfc_oai', 'UNIFUNEC Científica Multidisciplinar', 'Multidisciplinar', 4));
+  app.post('/api/repos/unifunec_rfce_oai', makeOaiPmhOjsHandler('https://seer.unifunec.edu.br/index.php/rfce/oai', 'unifunec_rfce_oai', 'UNIFUNEC Ciências da Saúde e Biológicas', 'Saúde e Biológicas', 2));
+  app.post('/api/repos/unifunec_forum_oai', makeOaiPmhOjsHandler('https://seer.unifunec.edu.br/index.php/forum/oai', 'unifunec_forum_oai', 'Anais do Fórum de Iniciação Científica — UNIFUNEC', 'Iniciação Científica', 3));
+  app.post('/api/repos/unifunec_sempex_oai', makeOaiPmhOjsHandler('https://seer.unifunec.edu.br/index.php/sempex/oai', 'unifunec_sempex_oai', 'Anais do SEMPEX — Direito (UNIFUNEC)', 'Direito', 2));
+  app.post('/api/repos/unifunec_educ_oai', makeOaiPmhOjsHandler('https://seer.unifunec.edu.br/index.php/EDUC/oai', 'unifunec_educ_oai', 'Revista FUNEC Científica — Educação', 'Educação', 1));
+  app.post('/api/repos/unifunec_rfco_oai', makeOaiPmhOjsHandler('https://seer.unifunec.edu.br/index.php/RFCO/oai', 'unifunec_rfco_oai', 'Revista FUNEC Científica — Odontologia', 'Odontologia', 1));
+  app.post('/api/repos/unifunec_rfcn_oai', makeOaiPmhOjsHandler('https://seer.unifunec.edu.br/index.php/rfcn/oai', 'unifunec_rfcn_oai', 'Revista FUNEC Científica — Nutrição', 'Nutrição', 1));
+  app.post('/api/repos/unifunec_asae_oai', makeOaiPmhOjsHandler('https://seer.unifunec.edu.br/index.php/ASAE/oai', 'unifunec_asae_oai', 'Anais de Enfermagem — UNIFUNEC', 'Enfermagem', 2));
+  app.post('/api/repos/unifunec_ajof_oai', makeOaiPmhOjsHandler('https://seer.unifunec.edu.br/index.php/AJOF/oai', 'unifunec_ajof_oai', 'Anais de Odontologia — UNIFUNEC', 'Odontologia', 4));
+  app.post('/api/repos/unifunec_asp_oai', makeOaiPmhOjsHandler('https://seer.unifunec.edu.br/index.php/ASP/oai', 'unifunec_asp_oai', 'Anais de Psicologia — UNIFUNEC', 'Psicologia', 2));
+  app.post('/api/repos/unifunec_openalex', makeOpenAlexFilterHandler('institutions.id:I4210156447', 'unifunec_openalex', 'UNIFUNEC — Produção Institucional (OpenAlex)', 'Institucional'));
+  app.post('/api/repos/unifunec_saude_openalex', makeOpenAlexFilterHandler('institutions.id:I4210156447,primary_topic.domain.id:4', 'unifunec_saude_openalex', 'UNIFUNEC — Ciências da Saúde (OpenAlex)', 'Ciências da Saúde'));
+  app.post('/api/repos/unifunec_sociais_openalex', makeOpenAlexFilterHandler('institutions.id:I4210156447,primary_topic.domain.id:2', 'unifunec_sociais_openalex', 'UNIFUNEC — Ciências Sociais e Humanas (OpenAlex)', 'Sociais e Humanas'));
+  app.post('/api/repos/unifunec_vida_openalex', makeOpenAlexFilterHandler('institutions.id:I4210156447,primary_topic.domain.id:1', 'unifunec_vida_openalex', 'UNIFUNEC — Ciências Biológicas e da Vida (OpenAlex)', 'Ciências da Vida'));
+  app.post('/api/repos/unifunec_fisicas_openalex', makeOpenAlexFilterHandler('institutions.id:I4210156447,primary_topic.domain.id:3', 'unifunec_fisicas_openalex', 'UNIFUNEC — Exatas e Engenharias (OpenAlex)', 'Exatas e Engenharias'));
+  app.post('/api/repos/unifunec_oasisbr', makeOasisbrInstitutionHandler('', 'unifunec_oasisbr', 'UNIFUNEC / FUNEC — Repositório (OASISBR)', 'UNIFUNEC', 'UNIFUNEC'));
+  app.post('/api/repos/unifunec_epmc', makeEpmcSubsetHandler('AFF:"UNIFUNEC" OR (AFF:"FUNEC" AND AFF:"Santa Fe do Sul")', 'unifunec_epmc', 'UNIFUNEC / FUNEC Santa Fé do Sul (Europe PMC)', 'brazil', 'UNIFUNEC'));
 
   interface RobotsGroup {
     userAgents: string[];

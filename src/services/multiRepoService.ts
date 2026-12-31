@@ -19929,6 +19929,227 @@ export async function searchFeisEngAgricolaEpmc(params: RepoSearchParams): Promi
   });
 }
 
+export async function searchUnifunecRfcOai(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifunec_rfc_oai',
+    idPrefix: 'unifunec_rfc_oai',
+    sourceRepo: 'UNIFUNEC Científica Multidisciplinar',
+    defaultJournal: 'UNIFUNEC Científica Multidisciplinar',
+    defaultDesc: 'Revista oficial UNIFUNEC Científica Multidisciplinar (Santa Fé do Sul, via OAI-PMH).',
+    defaultLanguage: 'pt',
+    defaultType: 'cientifico',
+    portalUrlBuilder: () => 'https://seer.unifunec.edu.br/index.php/rfc',
+  });
+}
+
+export async function searchUnifunecRfceOai(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifunec_rfce_oai',
+    idPrefix: 'unifunec_rfce_oai',
+    sourceRepo: 'UNIFUNEC Saúde e Biológicas',
+    defaultJournal: 'UNIFUNEC Ciências da Saúde e Biológicas',
+    defaultDesc: 'Revista oficial UNIFUNEC Ciências da Saúde e Biológicas (Santa Fé do Sul, via OAI-PMH).',
+    defaultLanguage: 'pt',
+    defaultType: 'cientifico',
+    portalUrlBuilder: () => 'https://seer.unifunec.edu.br/index.php/rfce',
+  });
+}
+
+export async function searchUnifunecForumOai(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifunec_forum_oai',
+    idPrefix: 'unifunec_forum_oai',
+    sourceRepo: 'UNIFUNEC Fórum IC',
+    defaultJournal: 'Anais do Fórum de Iniciação Científica — UNIFUNEC',
+    defaultDesc: 'Anais oficiais do Fórum de Iniciação Científica do UNIFUNEC (Santa Fé do Sul, via OAI-PMH).',
+    defaultLanguage: 'pt',
+    defaultType: 'cientifico',
+    portalUrlBuilder: () => 'https://seer.unifunec.edu.br/index.php/forum',
+  });
+}
+
+export async function searchUnifunecSempexOai(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifunec_sempex_oai',
+    idPrefix: 'unifunec_sempex_oai',
+    sourceRepo: 'UNIFUNEC SEMPEX Direito',
+    defaultJournal: 'Anais do SEMPEX — Direito (UNIFUNEC)',
+    defaultDesc: 'Anais do Seminário de Pesquisa e Extensão do curso de Direito do UNIFUNEC (via OAI-PMH).',
+    defaultLanguage: 'pt',
+    defaultType: 'cientifico',
+    portalUrlBuilder: () => 'https://seer.unifunec.edu.br/index.php/sempex',
+  });
+}
+
+export async function searchUnifunecEducOai(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifunec_educ_oai',
+    idPrefix: 'unifunec_educ_oai',
+    sourceRepo: 'FUNEC Científica — Educação',
+    defaultJournal: 'Revista FUNEC Científica — Educação',
+    defaultDesc: 'Acervo da Revista FUNEC Científica — Educação de Santa Fé do Sul (via OAI-PMH).',
+    defaultLanguage: 'pt',
+    defaultType: 'cientifico',
+    portalUrlBuilder: () => 'https://seer.unifunec.edu.br/index.php/EDUC',
+  });
+}
+
+export async function searchUnifunecRfcoOai(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifunec_rfco_oai',
+    idPrefix: 'unifunec_rfco_oai',
+    sourceRepo: 'FUNEC Científica — Odontologia',
+    defaultJournal: 'Revista FUNEC Científica — Odontologia',
+    defaultDesc: 'Acervo da Revista FUNEC Científica — Odontologia de Santa Fé do Sul (via OAI-PMH).',
+    defaultLanguage: 'pt',
+    defaultType: 'cientifico',
+    portalUrlBuilder: () => 'https://seer.unifunec.edu.br/index.php/RFCO',
+  });
+}
+
+export async function searchUnifunecRfcnOai(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifunec_rfcn_oai',
+    idPrefix: 'unifunec_rfcn_oai',
+    sourceRepo: 'FUNEC Científica — Nutrição',
+    defaultJournal: 'Revista FUNEC Científica — Nutrição',
+    defaultDesc: 'Acervo da Revista FUNEC Científica — Nutrição de Santa Fé do Sul (via OAI-PMH).',
+    defaultLanguage: 'pt',
+    defaultType: 'cientifico',
+    portalUrlBuilder: () => 'https://seer.unifunec.edu.br/index.php/rfcn',
+  });
+}
+
+export async function searchUnifunecAsaeOai(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifunec_asae_oai',
+    idPrefix: 'unifunec_asae_oai',
+    sourceRepo: 'UNIFUNEC Anais de Enfermagem',
+    defaultJournal: 'Anais de Enfermagem — UNIFUNEC',
+    defaultDesc: 'Acervo dos Anais de Enfermagem do UNIFUNEC (Santa Fé do Sul, via OAI-PMH).',
+    defaultLanguage: 'pt',
+    defaultType: 'cientifico',
+    portalUrlBuilder: () => 'https://seer.unifunec.edu.br/index.php/ASAE',
+  });
+}
+
+export async function searchUnifunecAjofOai(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifunec_ajof_oai',
+    idPrefix: 'unifunec_ajof_oai',
+    sourceRepo: 'UNIFUNEC Anais de Odontologia',
+    defaultJournal: 'Anais de Odontologia — UNIFUNEC',
+    defaultDesc: 'Acervo dos Anais de Odontologia do UNIFUNEC (Santa Fé do Sul, via OAI-PMH).',
+    defaultLanguage: 'pt',
+    defaultType: 'cientifico',
+    portalUrlBuilder: () => 'https://seer.unifunec.edu.br/index.php/AJOF',
+  });
+}
+
+export async function searchUnifunecAspOai(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifunec_asp_oai',
+    idPrefix: 'unifunec_asp_oai',
+    sourceRepo: 'UNIFUNEC Anais de Psicologia',
+    defaultJournal: 'Anais de Psicologia — UNIFUNEC',
+    defaultDesc: 'Acervo dos Anais de Psicologia do UNIFUNEC (Santa Fé do Sul, via OAI-PMH).',
+    defaultLanguage: 'pt',
+    defaultType: 'cientifico',
+    portalUrlBuilder: () => 'https://seer.unifunec.edu.br/index.php/ASP',
+  });
+}
+
+export async function searchUnifunecOpenalex(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifunec_openalex',
+    idPrefix: 'unifunec_openalex',
+    sourceRepo: 'UNIFUNEC OpenAlex',
+    defaultJournal: 'UNIFUNEC — Produção Institucional / OpenAlex',
+    defaultDesc: 'Produção científica institucional completa do UNIFUNEC (Santa Fé do Sul) indexada no OpenAlex.',
+    defaultLanguage: 'pt',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://openalex.org/works?filter=institutions.id%3AI4210156447${q ? `&search=${encodeURIComponent(q)}` : ''}`,
+  });
+}
+
+export async function searchUnifunecSaudeOpenalex(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifunec_saude_openalex',
+    idPrefix: 'unifunec_saude_openalex',
+    sourceRepo: 'UNIFUNEC Saúde',
+    defaultJournal: 'UNIFUNEC — Ciências da Saúde / OpenAlex',
+    defaultDesc: 'Produção em ciências da saúde do UNIFUNEC (Santa Fé do Sul) via OpenAlex.',
+    defaultLanguage: 'pt',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://openalex.org/works?filter=institutions.id%3AI4210156447,primary_topic.domain.id%3A4${q ? `&search=${encodeURIComponent(q)}` : ''}`,
+  });
+}
+
+export async function searchUnifunecSociaisOpenalex(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifunec_sociais_openalex',
+    idPrefix: 'unifunec_sociais_openalex',
+    sourceRepo: 'UNIFUNEC Sociais e Humanas',
+    defaultJournal: 'UNIFUNEC — Ciências Sociais e Humanas / OpenAlex',
+    defaultDesc: 'Produção em ciências sociais e humanas do UNIFUNEC (Santa Fé do Sul) via OpenAlex.',
+    defaultLanguage: 'pt',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://openalex.org/works?filter=institutions.id%3AI4210156447,primary_topic.domain.id%3A2${q ? `&search=${encodeURIComponent(q)}` : ''}`,
+  });
+}
+
+export async function searchUnifunecVidaOpenalex(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifunec_vida_openalex',
+    idPrefix: 'unifunec_vida_openalex',
+    sourceRepo: 'UNIFUNEC Ciências da Vida',
+    defaultJournal: 'UNIFUNEC — Ciências Biológicas e da Vida / OpenAlex',
+    defaultDesc: 'Produção em ciências biológicas e da vida do UNIFUNEC (Santa Fé do Sul) via OpenAlex.',
+    defaultLanguage: 'pt',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://openalex.org/works?filter=institutions.id%3AI4210156447,primary_topic.domain.id%3A1${q ? `&search=${encodeURIComponent(q)}` : ''}`,
+  });
+}
+
+export async function searchUnifunecFisicasOpenalex(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifunec_fisicas_openalex',
+    idPrefix: 'unifunec_fisicas_openalex',
+    sourceRepo: 'UNIFUNEC Exatas e Engenharias',
+    defaultJournal: 'UNIFUNEC — Exatas e Engenharias / OpenAlex',
+    defaultDesc: 'Produção em ciências físicas, exatas e engenharias do UNIFUNEC (Santa Fé do Sul) via OpenAlex.',
+    defaultLanguage: 'pt',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://openalex.org/works?filter=institutions.id%3AI4210156447,primary_topic.domain.id%3A3${q ? `&search=${encodeURIComponent(q)}` : ''}`,
+  });
+}
+
+export async function searchUnifunecOasisbr(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifunec_oasisbr',
+    idPrefix: 'unifunec_oasisbr',
+    sourceRepo: 'UNIFUNEC OASISBR',
+    defaultJournal: 'UNIFUNEC / FUNEC — OASISBR',
+    defaultDesc: 'Produção científica vinculada ao UNIFUNEC / FUNEC de Santa Fé do Sul no OASISBR/IBICT.',
+    defaultLanguage: 'pt',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://oasisbr.ibict.br/vufind/Search/Results?lookfor=${encodeURIComponent(q || 'UNIFUNEC')}`,
+  });
+}
+
+export async function searchUnifunecEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/unifunec_epmc',
+    idPrefix: 'unifunec_epmc',
+    sourceRepo: 'UNIFUNEC Europe PMC',
+    defaultJournal: 'UNIFUNEC / FUNEC Santa Fé do Sul — Europe PMC',
+    defaultDesc: 'Publicações biomédicas e de saúde afiliadas ao UNIFUNEC / FUNEC de Santa Fé do Sul via Europe PMC.',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q || 'brazil'}) AND (AFF:"UNIFUNEC" OR (AFF:"FUNEC" AND AFF:"Santa Fe do Sul"))`)}`,
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -24902,6 +25123,74 @@ export async function searchAllActiveReposStreaming(
     feis_eng_agricola_epmc: {
       label: 'UNESP Ilha Solteira — Engenharia Agrícola',
       fn: () => searchFeisEngAgricolaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifunec_rfc_oai: {
+      label: 'UNIFUNEC Científica Multidisciplinar',
+      fn: () => searchUnifunecRfcOai({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifunec_rfce_oai: {
+      label: 'UNIFUNEC Ciências da Saúde e Biológicas',
+      fn: () => searchUnifunecRfceOai({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifunec_forum_oai: {
+      label: 'UNIFUNEC Fórum de Iniciação Científica',
+      fn: () => searchUnifunecForumOai({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifunec_sempex_oai: {
+      label: 'UNIFUNEC SEMPEX — Direito',
+      fn: () => searchUnifunecSempexOai({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifunec_educ_oai: {
+      label: 'FUNEC Científica — Educação',
+      fn: () => searchUnifunecEducOai({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifunec_rfco_oai: {
+      label: 'FUNEC Científica — Odontologia',
+      fn: () => searchUnifunecRfcoOai({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifunec_rfcn_oai: {
+      label: 'FUNEC Científica — Nutrição',
+      fn: () => searchUnifunecRfcnOai({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifunec_asae_oai: {
+      label: 'UNIFUNEC Anais de Enfermagem',
+      fn: () => searchUnifunecAsaeOai({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifunec_ajof_oai: {
+      label: 'UNIFUNEC Anais de Odontologia',
+      fn: () => searchUnifunecAjofOai({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifunec_asp_oai: {
+      label: 'UNIFUNEC Anais de Psicologia',
+      fn: () => searchUnifunecAspOai({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifunec_openalex: {
+      label: 'UNIFUNEC — Produção Institucional (OpenAlex)',
+      fn: () => searchUnifunecOpenalex({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifunec_saude_openalex: {
+      label: 'UNIFUNEC — Ciências da Saúde (OpenAlex)',
+      fn: () => searchUnifunecSaudeOpenalex({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifunec_sociais_openalex: {
+      label: 'UNIFUNEC — Sociais e Humanas (OpenAlex)',
+      fn: () => searchUnifunecSociaisOpenalex({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifunec_vida_openalex: {
+      label: 'UNIFUNEC — Ciências da Vida (OpenAlex)',
+      fn: () => searchUnifunecVidaOpenalex({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifunec_fisicas_openalex: {
+      label: 'UNIFUNEC — Exatas e Engenharias (OpenAlex)',
+      fn: () => searchUnifunecFisicasOpenalex({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifunec_oasisbr: {
+      label: 'UNIFUNEC / FUNEC — OASISBR',
+      fn: () => searchUnifunecOasisbr({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    unifunec_epmc: {
+      label: 'UNIFUNEC / FUNEC — Europe PMC',
+      fn: () => searchUnifunecEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 

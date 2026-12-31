@@ -1260,7 +1260,24 @@ export type DataSourceMode =
   | 'feis_alimentos_epmc'
   | 'feis_ecologia_epmc'
   | 'feis_biotecnologia_epmc'
-  | 'feis_eng_agricola_epmc';
+  | 'feis_eng_agricola_epmc'
+  | 'unifunec_rfc_oai'
+  | 'unifunec_rfce_oai'
+  | 'unifunec_forum_oai'
+  | 'unifunec_sempex_oai'
+  | 'unifunec_educ_oai'
+  | 'unifunec_rfco_oai'
+  | 'unifunec_rfcn_oai'
+  | 'unifunec_asae_oai'
+  | 'unifunec_ajof_oai'
+  | 'unifunec_asp_oai'
+  | 'unifunec_openalex'
+  | 'unifunec_saude_openalex'
+  | 'unifunec_sociais_openalex'
+  | 'unifunec_vida_openalex'
+  | 'unifunec_fisicas_openalex'
+  | 'unifunec_oasisbr'
+  | 'unifunec_epmc';
 
 export type AppRoute =
   | { page: 'home'; initialQuery?: string }

@@ -2134,6 +2134,23 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="feis_ecologia_epmc">UNESP Ilha Solteira — Ecologia</option>
                 <option value="feis_biotecnologia_epmc">UNESP Ilha Solteira — Biotecnologia</option>
                 <option value="feis_eng_agricola_epmc">UNESP Ilha Solteira — Eng. Agrícola</option>
+                <option value="unifunec_rfc_oai">UNIFUNEC — Científica Multidisciplinar</option>
+                <option value="unifunec_rfce_oai">UNIFUNEC — Ciências da Saúde e Biológicas</option>
+                <option value="unifunec_forum_oai">UNIFUNEC — Fórum de Iniciação Científica</option>
+                <option value="unifunec_sempex_oai">UNIFUNEC — Anais SEMPEX (Direito)</option>
+                <option value="unifunec_educ_oai">FUNEC — Revista Científica Educação</option>
+                <option value="unifunec_rfco_oai">FUNEC — Revista Científica Odontologia</option>
+                <option value="unifunec_rfcn_oai">FUNEC — Revista Científica Nutrição</option>
+                <option value="unifunec_asae_oai">UNIFUNEC — Anais de Enfermagem</option>
+                <option value="unifunec_ajof_oai">UNIFUNEC — Anais de Odontologia</option>
+                <option value="unifunec_asp_oai">UNIFUNEC — Anais de Psicologia</option>
+                <option value="unifunec_openalex">UNIFUNEC — Produção Geral (OpenAlex)</option>
+                <option value="unifunec_saude_openalex">UNIFUNEC — Ciências da Saúde (OpenAlex)</option>
+                <option value="unifunec_sociais_openalex">UNIFUNEC — Sociais e Humanas (OpenAlex)</option>
+                <option value="unifunec_vida_openalex">UNIFUNEC — Ciências da Vida (OpenAlex)</option>
+                <option value="unifunec_fisicas_openalex">UNIFUNEC — Exatas e Engenharias (OpenAlex)</option>
+                <option value="unifunec_oasisbr">UNIFUNEC / FUNEC — OASISBR</option>
+                <option value="unifunec_epmc">UNIFUNEC / FUNEC — Europe PMC</option>
               </select>
             </div>
 

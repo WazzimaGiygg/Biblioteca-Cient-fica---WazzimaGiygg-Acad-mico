@@ -1251,6 +1251,23 @@ export type ExtensionId =
   | 'ext_search_feis_ecologia_epmc'
   | 'ext_search_feis_biotecnologia_epmc'
   | 'ext_search_feis_eng_agricola_epmc'
+  | 'ext_search_unifunec_rfc_oai'
+  | 'ext_search_unifunec_rfce_oai'
+  | 'ext_search_unifunec_forum_oai'
+  | 'ext_search_unifunec_sempex_oai'
+  | 'ext_search_unifunec_educ_oai'
+  | 'ext_search_unifunec_rfco_oai'
+  | 'ext_search_unifunec_rfcn_oai'
+  | 'ext_search_unifunec_asae_oai'
+  | 'ext_search_unifunec_ajof_oai'
+  | 'ext_search_unifunec_asp_oai'
+  | 'ext_search_unifunec_openalex'
+  | 'ext_search_unifunec_saude_openalex'
+  | 'ext_search_unifunec_sociais_openalex'
+  | 'ext_search_unifunec_vida_openalex'
+  | 'ext_search_unifunec_fisicas_openalex'
+  | 'ext_search_unifunec_oasisbr'
+  | 'ext_search_unifunec_epmc'
   | 'ext_realtime_unified'
   | 'ext_duplicate_bots'
   | 'ext_scholar_importer'
@@ -13853,6 +13870,176 @@ EXTENSION_REGISTRY.push(
     required: false,
     defaultEnabled: true,
     repoMode: 'feis_eng_agricola_epmc',
+  },
+  {
+    id: 'ext_search_unifunec_rfc_oai',
+    name: 'Buscador UNIFUNEC Científica Multidisciplinar',
+    description: 'Revista oficial UNIFUNEC Científica Multidisciplinar (portal SEER/OJS de Santa Fé do Sul via OAI-PMH).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unifunec_rfc_oai',
+  },
+  {
+    id: 'ext_search_unifunec_rfce_oai',
+    name: 'Buscador UNIFUNEC Ciências da Saúde e Biológicas',
+    description: 'Revista oficial UNIFUNEC Ciências da Saúde e Biológicas (portal SEER/OJS de Santa Fé do Sul via OAI-PMH).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unifunec_rfce_oai',
+  },
+  {
+    id: 'ext_search_unifunec_forum_oai',
+    name: 'Buscador Anais do Fórum de Iniciação Científica — UNIFUNEC',
+    description: 'Anais oficiais do Fórum de Iniciação Científica do UNIFUNEC (portal SEER/OJS via OAI-PMH).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unifunec_forum_oai',
+  },
+  {
+    id: 'ext_search_unifunec_sempex_oai',
+    name: 'Buscador Anais do SEMPEX — Direito (UNIFUNEC)',
+    description: 'Anais do Seminário de Pesquisa e Extensão do curso de Direito do UNIFUNEC (portal SEER/OJS via OAI-PMH).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unifunec_sempex_oai',
+  },
+  {
+    id: 'ext_search_unifunec_educ_oai',
+    name: 'Buscador Revista FUNEC Científica — Educação',
+    description: 'Revista FUNEC Científica — Educação (acervo histórico SEER/OJS de Santa Fé do Sul via OAI-PMH).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unifunec_educ_oai',
+  },
+  {
+    id: 'ext_search_unifunec_rfco_oai',
+    name: 'Buscador Revista FUNEC Científica — Odontologia',
+    description: 'Revista FUNEC Científica — Odontologia (acervo histórico SEER/OJS de Santa Fé do Sul via OAI-PMH).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unifunec_rfco_oai',
+  },
+  {
+    id: 'ext_search_unifunec_rfcn_oai',
+    name: 'Buscador Revista FUNEC Científica — Nutrição',
+    description: 'Revista FUNEC Científica — Nutrição (acervo histórico SEER/OJS de Santa Fé do Sul via OAI-PMH).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unifunec_rfcn_oai',
+  },
+  {
+    id: 'ext_search_unifunec_asae_oai',
+    name: 'Buscador Anais de Enfermagem — UNIFUNEC',
+    description: 'Anais de Enfermagem do UNIFUNEC (acervo SEER/OJS de Santa Fé do Sul via OAI-PMH).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unifunec_asae_oai',
+  },
+  {
+    id: 'ext_search_unifunec_ajof_oai',
+    name: 'Buscador Anais de Odontologia — UNIFUNEC',
+    description: 'Anais de Odontologia do UNIFUNEC (acervo SEER/OJS de Santa Fé do Sul via OAI-PMH).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unifunec_ajof_oai',
+  },
+  {
+    id: 'ext_search_unifunec_asp_oai',
+    name: 'Buscador Anais de Psicologia — UNIFUNEC',
+    description: 'Anais de Psicologia do UNIFUNEC (acervo SEER/OJS de Santa Fé do Sul via OAI-PMH).',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unifunec_asp_oai',
+  },
+  {
+    id: 'ext_search_unifunec_openalex',
+    name: 'Buscador UNIFUNEC — Produção Institucional (OpenAlex)',
+    description: 'Índice institucional completo do UNIFUNEC (Centro Universitário de Santa Fé do Sul) via OpenAlex.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unifunec_openalex',
+  },
+  {
+    id: 'ext_search_unifunec_saude_openalex',
+    name: 'Buscador UNIFUNEC — Ciências da Saúde (OpenAlex)',
+    description: 'Produção em ciências da saúde afiliada ao UNIFUNEC (Santa Fé do Sul) via OpenAlex.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unifunec_saude_openalex',
+  },
+  {
+    id: 'ext_search_unifunec_sociais_openalex',
+    name: 'Buscador UNIFUNEC — Ciências Sociais e Humanas (OpenAlex)',
+    description: 'Produção em ciências sociais e humanas afiliada ao UNIFUNEC (Santa Fé do Sul) via OpenAlex.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unifunec_sociais_openalex',
+  },
+  {
+    id: 'ext_search_unifunec_vida_openalex',
+    name: 'Buscador UNIFUNEC — Ciências Biológicas e da Vida (OpenAlex)',
+    description: 'Produção em ciências biológicas e da vida afiliada ao UNIFUNEC (Santa Fé do Sul) via OpenAlex.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unifunec_vida_openalex',
+  },
+  {
+    id: 'ext_search_unifunec_fisicas_openalex',
+    name: 'Buscador UNIFUNEC — Exatas e Engenharias (OpenAlex)',
+    description: 'Produção em ciências físicas, exatas e engenharias afiliada ao UNIFUNEC (Santa Fé do Sul) via OpenAlex.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unifunec_fisicas_openalex',
+  },
+  {
+    id: 'ext_search_unifunec_oasisbr',
+    name: 'Buscador UNIFUNEC / FUNEC — OASISBR',
+    description: 'Produção científica e acadêmica vinculada ao UNIFUNEC / FUNEC de Santa Fé do Sul no OASISBR/IBICT.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unifunec_oasisbr',
+  },
+  {
+    id: 'ext_search_unifunec_epmc',
+    name: 'Buscador UNIFUNEC / FUNEC — Europe PMC',
+    description: 'Publicações biomédicas e de saúde afiliadas ao UNIFUNEC / FUNEC de Santa Fé do Sul via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'unifunec_epmc',
   },
   {
     id: 'ext_realtime_unified',

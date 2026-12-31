@@ -1110,6 +1110,23 @@ import {
   searchFeisEcologiaEpmc,
   searchFeisBiotecnologiaEpmc,
   searchFeisEngAgricolaEpmc,
+  searchUnifunecRfcOai,
+  searchUnifunecRfceOai,
+  searchUnifunecForumOai,
+  searchUnifunecSempexOai,
+  searchUnifunecEducOai,
+  searchUnifunecRfcoOai,
+  searchUnifunecRfcnOai,
+  searchUnifunecAsaeOai,
+  searchUnifunecAjofOai,
+  searchUnifunecAspOai,
+  searchUnifunecOpenalex,
+  searchUnifunecSaudeOpenalex,
+  searchUnifunecSociaisOpenalex,
+  searchUnifunecVidaOpenalex,
+  searchUnifunecFisicasOpenalex,
+  searchUnifunecOasisbr,
+  searchUnifunecEpmc,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -2893,7 +2910,24 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'feis_alimentos_epmc' ||
     dataSource === 'feis_ecologia_epmc' ||
     dataSource === 'feis_biotecnologia_epmc' ||
-    dataSource === 'feis_eng_agricola_epmc';
+    dataSource === 'feis_eng_agricola_epmc' ||
+    dataSource === 'unifunec_rfc_oai' ||
+    dataSource === 'unifunec_rfce_oai' ||
+    dataSource === 'unifunec_forum_oai' ||
+    dataSource === 'unifunec_sempex_oai' ||
+    dataSource === 'unifunec_educ_oai' ||
+    dataSource === 'unifunec_rfco_oai' ||
+    dataSource === 'unifunec_rfcn_oai' ||
+    dataSource === 'unifunec_asae_oai' ||
+    dataSource === 'unifunec_ajof_oai' ||
+    dataSource === 'unifunec_asp_oai' ||
+    dataSource === 'unifunec_openalex' ||
+    dataSource === 'unifunec_saude_openalex' ||
+    dataSource === 'unifunec_sociais_openalex' ||
+    dataSource === 'unifunec_vida_openalex' ||
+    dataSource === 'unifunec_fisicas_openalex' ||
+    dataSource === 'unifunec_oasisbr' ||
+    dataSource === 'unifunec_epmc';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -12011,6 +12045,57 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       if (dataSource === 'feis_eng_agricola_epmc') {
         return searchFeisEngAgricolaEpmc({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
       }
+      if (dataSource === 'unifunec_rfc_oai') {
+        return searchUnifunecRfcOai({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifunec_rfce_oai') {
+        return searchUnifunecRfceOai({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifunec_forum_oai') {
+        return searchUnifunecForumOai({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifunec_sempex_oai') {
+        return searchUnifunecSempexOai({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifunec_educ_oai') {
+        return searchUnifunecEducOai({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifunec_rfco_oai') {
+        return searchUnifunecRfcoOai({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifunec_rfcn_oai') {
+        return searchUnifunecRfcnOai({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifunec_asae_oai') {
+        return searchUnifunecAsaeOai({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifunec_ajof_oai') {
+        return searchUnifunecAjofOai({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifunec_asp_oai') {
+        return searchUnifunecAspOai({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifunec_openalex') {
+        return searchUnifunecOpenalex({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifunec_saude_openalex') {
+        return searchUnifunecSaudeOpenalex({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifunec_sociais_openalex') {
+        return searchUnifunecSociaisOpenalex({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifunec_vida_openalex') {
+        return searchUnifunecVidaOpenalex({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifunec_fisicas_openalex') {
+        return searchUnifunecFisicasOpenalex({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifunec_oasisbr') {
+        return searchUnifunecOasisbr({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'unifunec_epmc') {
+        return searchUnifunecEpmc({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
 
       return { items: [], totalCount: 0 };
     };
@@ -13555,6 +13640,23 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'feis_ecologia_epmc' ||
       dataSource === 'feis_biotecnologia_epmc' ||
       dataSource === 'feis_eng_agricola_epmc' ||
+      dataSource === 'unifunec_rfc_oai' ||
+      dataSource === 'unifunec_rfce_oai' ||
+      dataSource === 'unifunec_forum_oai' ||
+      dataSource === 'unifunec_sempex_oai' ||
+      dataSource === 'unifunec_educ_oai' ||
+      dataSource === 'unifunec_rfco_oai' ||
+      dataSource === 'unifunec_rfcn_oai' ||
+      dataSource === 'unifunec_asae_oai' ||
+      dataSource === 'unifunec_ajof_oai' ||
+      dataSource === 'unifunec_asp_oai' ||
+      dataSource === 'unifunec_openalex' ||
+      dataSource === 'unifunec_saude_openalex' ||
+      dataSource === 'unifunec_sociais_openalex' ||
+      dataSource === 'unifunec_vida_openalex' ||
+      dataSource === 'unifunec_fisicas_openalex' ||
+      dataSource === 'unifunec_oasisbr' ||
+      dataSource === 'unifunec_epmc' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -15150,6 +15252,23 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'feis_ecologia_epmc', label: 'UNESP Ilha Solteira — Ecologia (Europe PMC)', icon: Globe },
                 { id: 'feis_biotecnologia_epmc', label: 'UNESP Ilha Solteira — Biotecnologia (Europe PMC)', icon: Globe },
                 { id: 'feis_eng_agricola_epmc', label: 'UNESP Ilha Solteira — Eng. Agrícola (Europe PMC)', icon: Globe },
+                { id: 'unifunec_rfc_oai', label: 'UNIFUNEC — Científica Multidisciplinar (OAI-PMH)', icon: Globe },
+                { id: 'unifunec_rfce_oai', label: 'UNIFUNEC — Ciências da Saúde e Biológicas (OAI-PMH)', icon: Globe },
+                { id: 'unifunec_forum_oai', label: 'UNIFUNEC — Fórum de Iniciação Científica (OAI-PMH)', icon: Globe },
+                { id: 'unifunec_sempex_oai', label: 'UNIFUNEC — Anais SEMPEX Direito (OAI-PMH)', icon: Globe },
+                { id: 'unifunec_educ_oai', label: 'FUNEC — Revista Científica Educação (OAI-PMH)', icon: Globe },
+                { id: 'unifunec_rfco_oai', label: 'FUNEC — Revista Científica Odontologia (OAI-PMH)', icon: Globe },
+                { id: 'unifunec_rfcn_oai', label: 'FUNEC — Revista Científica Nutrição (OAI-PMH)', icon: Globe },
+                { id: 'unifunec_asae_oai', label: 'UNIFUNEC — Anais de Enfermagem (OAI-PMH)', icon: Globe },
+                { id: 'unifunec_ajof_oai', label: 'UNIFUNEC — Anais de Odontologia (OAI-PMH)', icon: Globe },
+                { id: 'unifunec_asp_oai', label: 'UNIFUNEC — Anais de Psicologia (OAI-PMH)', icon: Globe },
+                { id: 'unifunec_openalex', label: 'UNIFUNEC — Produção Institucional (OpenAlex)', icon: Globe },
+                { id: 'unifunec_saude_openalex', label: 'UNIFUNEC — Ciências da Saúde (OpenAlex)', icon: Globe },
+                { id: 'unifunec_sociais_openalex', label: 'UNIFUNEC — Sociais e Humanas (OpenAlex)', icon: Globe },
+                { id: 'unifunec_vida_openalex', label: 'UNIFUNEC — Ciências da Vida (OpenAlex)', icon: Globe },
+                { id: 'unifunec_fisicas_openalex', label: 'UNIFUNEC — Exatas e Engenharias (OpenAlex)', icon: Globe },
+                { id: 'unifunec_oasisbr', label: 'UNIFUNEC / FUNEC — OASISBR', icon: Globe },
+                { id: 'unifunec_epmc', label: 'UNIFUNEC / FUNEC — Europe PMC', icon: Globe },
             );
             const availableSources = sourceList.filter(
               (src) =>
