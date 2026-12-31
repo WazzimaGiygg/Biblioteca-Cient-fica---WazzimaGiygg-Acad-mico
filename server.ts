@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
+import helmet from 'helmet';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -522,6 +523,34 @@ function buildMetaItemFromTags(
 
 async function startServer() {
   const app = express();
+  app.disable('x-powered-by');
+  app.use(
+    helmet({
+      // Keep preview iframe embedding enabled for AI Studio and partner portals.
+      frameguard: false,
+      // Allow Firebase Google Auth popups to communicate back via window.opener.
+      crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
+      crossOriginEmbedderPolicy: false,
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+      // Strict blocking CSP is disabled because the SPA uses Firebase Auth, Google Fonts,
+      // inline JSON-LD, Vite dev client, and direct client-side CORS fallbacks.
+      contentSecurityPolicy: false,
+      referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+      dnsPrefetchControl: { allow: false },
+      xPermittedCrossDomainPolicies: { permittedPolicies: 'none' },
+      hsts:
+        process.env.NODE_ENV === 'production'
+          ? { maxAge: 15552000, includeSubDomains: true }
+          : false,
+    }),
+  );
+  app.use((_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader(
+      'Permissions-Policy',
+      'camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=()',
+    );
+    next();
+  });
   app.use(express.json({ limit: '128kb' }));
 
   const SETTINGS_DIR = path.resolve(__dirname, '.data');
