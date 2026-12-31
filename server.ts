@@ -23192,6 +23192,44 @@ async function startServer() {
   app.post('/api/repos/hal_report', makeHalSubTypeHandler('REPORT', 'hal_report', 'HAL Science Ouverte — Relatórios', 'energy', 'Relatório Técnico'));
 
   // 7–9. Europe PMC — Preprints, Revisões e Ensaios Clínicos
+  const normalizeAuthorServer = (raw: string): string =>
+    String(raw || '')
+      .replace(/^author:\s*/i, '')
+      .replace(/["'“”‘’]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/[.,;:\s]+$/g, '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+
+  const matchesExactAuthorServer = (authors: string[], queryAuthor: string): boolean => {
+    const qNorm = normalizeAuthorServer(queryAuthor);
+    if (!qNorm) return true;
+    const buildVariants = (name: string): string[] => {
+      const out = new Set<string>([name, name.replace(/,\s*/g, ' ').replace(/\s+/g, ' ').trim()]);
+      if (name.includes(',')) {
+        const [last, ...rest] = name.split(',');
+        const first = rest.join(' ').replace(/\s+/g, ' ').trim();
+        if (first && last.trim()) out.add(`${first} ${last.trim()}`);
+      } else {
+        const parts = name.replace(/,\s*/g, ' ').split(' ').filter(Boolean);
+        if (parts.length >= 2) {
+          const last = parts[parts.length - 1];
+          const first = parts.slice(0, -1).join(' ');
+          out.add(`${last} ${first}`);
+          out.add(`${last}, ${first}`);
+        }
+      }
+      return Array.from(out);
+    };
+    const qVariants = new Set(buildVariants(qNorm));
+    return (Array.isArray(authors) ? authors : []).some((a) => {
+      const aNorm = normalizeAuthorServer(a);
+      return aNorm ? buildVariants(aNorm).some((v) => qVariants.has(v)) : false;
+    });
+  };
+
   const makeEpmcSubsetHandler = (filterExpr: string, routeId: string, label: string, defaultQuery: string, kw: string) =>
     async (req: express.Request, res: express.Response) => {
       try {
@@ -24904,6 +24942,7 @@ async function startServer() {
       const authorPrefixMatch = rawQ.match(/^author:\s*(.+)$/i);
       const cleanQ = (authorPrefixMatch ? authorPrefixMatch[1] : rawQ).replace(/"/g, '').trim();
       const isAuthorMode = (scope === 'author' || Boolean(authorPrefixMatch)) && Boolean(cleanQ);
+      const exactAuthor = Boolean(req.body?.exactAuthor || /^author:\s*"[^"]+"/i.test(rawQ)) && isAuthorMode;
       const q = cleanQ || defaultQuery;
       const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
       const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
@@ -24915,7 +24954,7 @@ async function startServer() {
         url.searchParams.set('type', 'Title');
       }
       url.searchParams.append('filter[]', `institution:"${institutionCode}"`);
-      url.searchParams.set('limit', String(perPage));
+      url.searchParams.set('limit', String(exactAuthor ? Math.max(perPage, 20) : perPage));
       url.searchParams.set('page', String(page));
       const upstream = await fetch(url.toString(), {
         signal: AbortSignal.timeout(16000),
@@ -24927,7 +24966,7 @@ async function startServer() {
       }
       const data: any = await upstream.json();
       const records: any[] = Array.isArray(data?.records) ? data.records : [];
-      const items = records.map((rec, idx) => {
+      const mappedItems = records.map((rec, idx) => {
         const recId = String(rec?.id || `${routeId}_${idx}`);
         const rawPrimary = rec?.authors?.primary && typeof rec.authors.primary === 'object'
           ? Object.keys(rec.authors.primary)
@@ -24965,7 +25004,10 @@ async function startServer() {
           journal: label,
         };
       });
-      res.json({ totalCount: Number(data?.resultCount || items.length), items });
+      const items = exactAuthor
+        ? mappedItems.filter((it) => matchesExactAuthorServer(it.authors, q)).slice(0, perPage)
+        : mappedItems;
+      res.json({ totalCount: exactAuthor ? items.length : Number(data?.resultCount || items.length), items });
     } catch {
       res.status(502).json({ totalCount: 0, items: [], error: `Falha ao consultar ${label}.` });
     }
@@ -24986,6 +25028,7 @@ async function startServer() {
       const authorPrefixMatch = rawQ.match(/^author:\s*(.+)$/i);
       const cleanQ = (authorPrefixMatch ? authorPrefixMatch[1] : rawQ).replace(/"/g, '').trim();
       const isAuthorMode = (scope === 'author' || Boolean(authorPrefixMatch)) && Boolean(cleanQ);
+      const exactAuthor = Boolean(req.body?.exactAuthor || /^author:\s*"[^"]+"/i.test(rawQ)) && isAuthorMode;
       const q = cleanQ || defaultQuery;
       const page = Math.max(1, Math.min(20, Number(req.body?.page) || 1));
       const perPage = Math.max(1, Math.min(20, Number(req.body?.perPage) || 10));
@@ -24999,7 +25042,7 @@ async function startServer() {
       } else if (q) {
         url.searchParams.set('query.bibliographic', q);
       }
-      url.searchParams.set('rows', String(perPage));
+      url.searchParams.set('rows', String(exactAuthor ? Math.max(perPage, 25) : perPage));
       url.searchParams.set('offset', String(offset));
       const upstream = await fetch(url.toString(), {
         signal: AbortSignal.timeout(15000),
@@ -25014,7 +25057,7 @@ async function startServer() {
       }
       const data: any = await upstream.json();
       const docs: any[] = Array.isArray(data?.message?.items) ? data.message.items : [];
-      const items = docs.map((d, idx) => {
+      const mappedItems = docs.map((d, idx) => {
         const doi = stripEmailsW69(String(d?.DOI || '')).trim();
         const title = Array.isArray(d?.title) && d.title[0]
           ? stripEmailsW69(String(d.title[0]).replace(/<[^>]+>/g, ' ').trim())
@@ -25051,7 +25094,10 @@ async function startServer() {
           journal: venue,
         };
       });
-      res.json({ totalCount: Number(data?.message?.['total-results'] || items.length), items });
+      const items = exactAuthor
+        ? mappedItems.filter((it) => matchesExactAuthorServer(it.authors, q)).slice(0, perPage)
+        : mappedItems;
+      res.json({ totalCount: exactAuthor ? items.length : Number(data?.message?.['total-results'] || items.length), items });
     } catch {
       res.status(502).json({ totalCount: 0, items: [], error: `Falha ao consultar ${label}.` });
     }

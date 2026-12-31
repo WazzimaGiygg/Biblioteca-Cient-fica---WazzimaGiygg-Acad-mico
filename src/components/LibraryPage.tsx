@@ -1365,6 +1365,7 @@ import {
 import {
   extractHighlightTerms,
   parseScholarQuery,
+  matchesAuthorName,
   scoreArticleWithScholarQuery,
 } from '../utils/scholarQuery';
 import {
@@ -1496,6 +1497,10 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
   const [debouncedSearch, setDebouncedSearch] = useState(initialQuery.trim());
   const [searchField, setSearchField] = useState<SearchField>('all');
   const [authorFilterInput, setAuthorFilterInput] = useState('');
+  const [exactAuthorMatch, setExactAuthorMatch] = useState(false);
+  const [authorAcceptReversed, setAuthorAcceptReversed] = useState(true);
+  const [authorKeepDiacritics, setAuthorKeepDiacritics] = useState(false);
+  const [authorCaseSensitive, setAuthorCaseSensitive] = useState(false);
   const [typeFilter, setTypeFilter] = useState('all');
   const [languageFilter, setLanguageFilter] = useState('all');
   const [sortBy, setSortBy] = useState<SortOrder>('relevance');
@@ -2902,6 +2907,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         {
           queryText: debouncedSearch,
           scope: searchField,
+          exactAuthor: exactAuthorMatch,
           languageFilter,
           yearStart,
           yearEnd,
@@ -11951,6 +11957,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource,
     debouncedSearch,
     searchField,
+    exactAuthorMatch,
     languageFilter,
     yearStart,
     yearEnd,
@@ -11967,6 +11974,29 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
 
   const parsedQuery = useMemo(() => parseScholarQuery(debouncedSearch), [debouncedSearch]);
   const highlightTerms = useMemo(() => extractHighlightTerms(parsedQuery), [parsedQuery]);
+
+  const activeAuthorQuery = useMemo(() => {
+    const raw = debouncedSearch.trim();
+    if (!raw) return '';
+    const authorMatch = raw.match(/author:\s*(?:"([^"]+)"|([^\s]+))/i);
+    if (authorMatch) {
+      return (authorMatch[1] || authorMatch[2] || '').trim();
+    }
+    if (searchField === 'author') {
+      return raw.replace(/^"|"$/g, '').trim();
+    }
+    return '';
+  }, [debouncedSearch, searchField]);
+
+  const authorMatchOptions = useMemo(
+    () => ({
+      exact: exactAuthorMatch,
+      keepDiacritics: authorKeepDiacritics,
+      caseSensitive: authorCaseSensitive,
+      acceptReversed: authorAcceptReversed,
+    }),
+    [exactAuthorMatch, authorKeepDiacritics, authorCaseSensitive, authorAcceptReversed],
+  );
 
   // Combined site showcase articles (Firestore + Google Scholar local imports, deduped)
   const mergedSiteArticles = useMemo(() => {
@@ -12121,8 +12151,20 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       }
 
       if (debouncedSearch) {
-        const score = scoreArticleWithScholarQuery(article, parsedQuery, searchField);
+        const score = scoreArticleWithScholarQuery(
+          article,
+          parsedQuery,
+          searchField,
+          exactAuthorMatch ? authorMatchOptions : undefined,
+        );
         if (score === null) continue;
+        if (
+          exactAuthorMatch &&
+          activeAuthorQuery &&
+          !matchesAuthorName([...article.authors, ...article.students], activeAuthorQuery, authorMatchOptions)
+        ) {
+          continue;
+        }
         filtered.push({ ...article, relevanceScore: score });
       } else {
         filtered.push(article);
@@ -12166,6 +12208,9 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     debouncedSearch,
     parsedQuery,
     searchField,
+    exactAuthorMatch,
+    activeAuthorQuery,
+    authorMatchOptions,
     sortBy,
   ]);
 
@@ -13394,15 +13439,32 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       Boolean(relatedTarget?.openAlexId));
 
   const combinedResults = useMemo(() => {
-    if (savedOnly) return filteredLocalArticles;
-    if (isRemotePagedMode) return globalArticles;
-    if (dataSource === 'local') return filteredLocalArticles;
+    const applyExactAuthorFilter = (list: Article[]) => {
+      if (!exactAuthorMatch || !activeAuthorQuery) return list;
+      return list.filter((art) =>
+        matchesAuthorName([...art.authors, ...art.students], activeAuthorQuery, authorMatchOptions),
+      );
+    };
+    if (savedOnly) return applyExactAuthorFilter(filteredLocalArticles);
+    if (isRemotePagedMode) return applyExactAuthorFilter(globalArticles);
+    if (dataSource === 'local') return applyExactAuthorFilter(filteredLocalArticles);
 
     // Unified: curated WazzimaGiygg results first, followed by deduplicated live global peer-reviewed works
     const localIdx = buildDuplicateIndex(filteredLocalArticles);
-    const extraGlobal = globalArticles.filter((g) => !findDuplicateArticle(g, localIdx).isDuplicate);
-    return [...filteredLocalArticles, ...extraGlobal];
-  }, [savedOnly, isRemotePagedMode, dataSource, filteredLocalArticles, globalArticles]);
+    const extraGlobal = applyExactAuthorFilter(
+      globalArticles.filter((g) => !findDuplicateArticle(g, localIdx).isDuplicate),
+    );
+    return [...applyExactAuthorFilter(filteredLocalArticles), ...extraGlobal];
+  }, [
+    savedOnly,
+    isRemotePagedMode,
+    dataSource,
+    filteredLocalArticles,
+    globalArticles,
+    exactAuthorMatch,
+    activeAuthorQuery,
+    authorMatchOptions,
+  ]);
 
   const totalPages = isRemotePagedMode
     ? Math.max(1, Math.min(100, Math.ceil(globalTotalCount / ITEMS_PER_PAGE)))
@@ -13482,6 +13544,10 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     setDebouncedSearch('');
     setSearchField('all');
     setAuthorFilterInput('');
+    setExactAuthorMatch(false);
+    setAuthorAcceptReversed(true);
+    setAuthorKeepDiacritics(false);
+    setAuthorCaseSensitive(false);
     setTypeFilter('all');
     setLanguageFilter('all');
     setSortBy('relevance');
@@ -13566,9 +13632,13 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
   }, [safeCurrentPage, totalPages]);
 
   const totalMatchesDisplay = isRemotePagedMode
-    ? globalTotalCount
+    ? exactAuthorMatch && activeAuthorQuery
+      ? combinedResults.length
+      : globalTotalCount
     : dataSource === 'unified' && debouncedSearch && !savedOnly
-      ? filteredLocalArticles.length + globalTotalCount
+      ? exactAuthorMatch && activeAuthorQuery
+        ? combinedResults.length
+        : filteredLocalArticles.length + globalTotalCount
       : combinedResults.length;
 
   const isLoadingList =
@@ -13579,6 +13649,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
   const hasActiveFilters =
     Boolean(debouncedSearch) ||
     searchField !== 'all' ||
+    exactAuthorMatch ||
     typeFilter !== 'all' ||
     languageFilter !== 'all' ||
     Boolean(yearStart) ||
@@ -15377,27 +15448,102 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
           </div>
 
           {/* Active Author Search Banner */}
-          {searchField === 'author' && (
-            <div className="mb-3 px-4 py-2 rounded-xl bg-teal-50 dark:bg-teal-950/35 border border-teal-200 dark:border-teal-800 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex items-center gap-2 text-teal-950 dark:text-teal-100">
-                <User className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2] shrink-0" />
-                <span>
-                  {debouncedSearch
-                    ? <>Procurando publicações pelo autor: <strong>{debouncedSearch.replace(/^author:\s*/i, '').replace(/^"|"$/g, '')}</strong></>
-                    : <>Modo <strong>Procurar por autor</strong> ativo — digite o nome ou sobrenome do pesquisador acima.</>}
-                </span>
+          {(searchField === 'author' || Boolean(activeAuthorQuery)) && (
+            <div className="mb-3 px-4 py-2.5 rounded-xl bg-teal-50 dark:bg-teal-950/35 border border-teal-200 dark:border-teal-800 space-y-2 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-teal-950 dark:text-teal-100">
+                  <User className="w-3.5 h-3.5 text-[#1a5f7a] dark:text-[#61a5c2] shrink-0" />
+                  <span>
+                    {activeAuthorQuery ? (
+                      <>
+                        Procurando publicações pelo autor:{' '}
+                        <strong>{activeAuthorQuery}</strong>
+                        {exactAuthorMatch && (
+                          <span className="ml-1.5 text-[11px] font-semibold text-[#1a5f7a] dark:text-[#61a5c2]">
+                            (nome exato)
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        Modo <strong>Procurar por autor</strong> ativo — digite o nome ou sobrenome do pesquisador acima.
+                      </>
+                    )}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchField('all');
+                    setAuthorFilterInput('');
+                    setExactAuthorMatch(false);
+                    setCurrentPage(1);
+                  }}
+                  className="text-[11px] font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline underline-offset-2 cursor-pointer"
+                >
+                  Voltar para todos os campos
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchField('all');
-                  setAuthorFilterInput('');
-                  setCurrentPage(1);
-                }}
-                className="text-[11px] font-semibold text-[#1a5f7a] dark:text-[#61a5c2] hover:underline underline-offset-2 cursor-pointer"
-              >
-                Voltar para todos os campos
-              </button>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 border-t border-teal-200/70 dark:border-teal-800/70 text-[11px] text-teal-900 dark:text-teal-100">
+                <label className="inline-flex items-center gap-1.5 cursor-pointer font-semibold">
+                  <input
+                    type="checkbox"
+                    checked={exactAuthorMatch}
+                    onChange={(e) => {
+                      setExactAuthorMatch(e.target.checked);
+                      setCurrentPage(1);
+                    }}
+                    className="accent-[#1a5f7a] w-3.5 h-3.5 rounded"
+                  />
+                  <span>Nome exato</span>
+                </label>
+                {exactAuthorMatch && (
+                  <>
+                    <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={authorAcceptReversed}
+                        onChange={(e) => setAuthorAcceptReversed(e.target.checked)}
+                        className="accent-[#1a5f7a] w-3.5 h-3.5 rounded"
+                      />
+                      <span>Aceitar &ldquo;Sobrenome, Nome&rdquo;</span>
+                    </label>
+                    <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={authorKeepDiacritics}
+                        onChange={(e) => setAuthorKeepDiacritics(e.target.checked)}
+                        className="accent-[#1a5f7a] w-3.5 h-3.5 rounded"
+                      />
+                      <span>Considerar acentos</span>
+                    </label>
+                    <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={authorCaseSensitive}
+                        onChange={(e) => setAuthorCaseSensitive(e.target.checked)}
+                        className="accent-[#1a5f7a] w-3.5 h-3.5 rounded"
+                      />
+                      <span>Maiús./Minús.</span>
+                    </label>
+                  </>
+                )}
+              </div>
+              {exactAuthorMatch && activeAuthorQuery && !isLoadingList && combinedResults.length === 0 && (
+                <p className="text-[11px] text-amber-800 dark:text-amber-300">
+                  Nenhum registro desta página corresponde ao nome completo exato (algumas bases abreviam nomes para iniciais).{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setExactAuthorMatch(false);
+                      setCurrentPage(1);
+                    }}
+                    className="underline underline-offset-2 font-semibold cursor-pointer"
+                  >
+                    Desativar filtro de nome exato
+                  </button>
+                </p>
+              )}
             </div>
           )}
 
@@ -15667,12 +15813,58 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                   <Search className="w-3.5 h-3.5" />
                 </button>
               </form>
-              {searchField === 'author' && debouncedSearch && (
+              <div className="mt-2.5 space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
+                <label className="flex items-center gap-2 cursor-pointer font-medium">
+                  <input
+                    type="checkbox"
+                    checked={exactAuthorMatch}
+                    onChange={(e) => {
+                      setExactAuthorMatch(e.target.checked);
+                      setCurrentPage(1);
+                    }}
+                    className="accent-[#1a5f7a] w-3.5 h-3.5 rounded"
+                  />
+                  <span>Nome exato do autor</span>
+                </label>
+                {exactAuthorMatch && (
+                  <div className="pl-5 space-y-1 text-[11px] text-slate-600 dark:text-slate-400">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={authorAcceptReversed}
+                        onChange={(e) => setAuthorAcceptReversed(e.target.checked)}
+                        className="accent-[#1a5f7a] w-3.5 h-3.5 rounded"
+                      />
+                      <span>Aceitar &ldquo;Sobrenome, Nome&rdquo;</span>
+                    </label>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={authorKeepDiacritics}
+                        onChange={(e) => setAuthorKeepDiacritics(e.target.checked)}
+                        className="accent-[#1a5f7a] w-3.5 h-3.5 rounded"
+                      />
+                      <span>Considerar acentos exatos</span>
+                    </label>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={authorCaseSensitive}
+                        onChange={(e) => setAuthorCaseSensitive(e.target.checked)}
+                        className="accent-[#1a5f7a] w-3.5 h-3.5 rounded"
+                      />
+                      <span>Diferenciar maiús./minús.</span>
+                    </label>
+                  </div>
+                )}
+              </div>
+              {(searchField === 'author' || exactAuthorMatch) && debouncedSearch && (
                 <button
                   type="button"
                   onClick={() => {
                     setAuthorFilterInput('');
                     setSearchField('all');
+                    setExactAuthorMatch(false);
                     setSearchInput('');
                     setDebouncedSearch('');
                     setCurrentPage(1);
@@ -16759,12 +16951,17 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
         initialYearStart={yearStart}
         initialYearEnd={yearEnd}
         onClose={() => setAdvancedOpen(false)}
-        onApply={({ query: q, scope, yearStart: ys, yearEnd: ye }) => {
+        onApply={({ query: q, scope, exactAuthor: isExact, yearStart: ys, yearEnd: ye }) => {
           setCitedByTarget(null);
           setRelatedTarget(null);
           setSearchInput(q);
           setDebouncedSearch(q);
           setSearchField(scope);
+          setExactAuthorMatch(Boolean(isExact));
+          if (isExact) {
+            const match = q.match(/author:\s*(?:"([^"]+)"|([^\s]+))/i);
+            if (match) setAuthorFilterInput((match[1] || match[2] || '').trim());
+          }
           setYearStart(ys);
           setYearEnd(ye);
           setCurrentPage(1);
@@ -16798,6 +16995,7 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
           setCitedByTarget(null);
           setRelatedTarget(null);
           setSearchField('author');
+          setExactAuthorMatch(true);
           setAuthorFilterInput(name);
           setSearchInput(name);
           setDebouncedSearch(name);

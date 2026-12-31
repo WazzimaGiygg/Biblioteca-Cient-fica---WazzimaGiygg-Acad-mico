@@ -11,6 +11,7 @@ interface AdvancedSearchModalProps {
   onApply: (payload: {
     query: string;
     scope: SearchField;
+    exactAuthor?: boolean;
     yearStart: string;
     yearEnd: string;
   }) => void;
@@ -29,6 +30,7 @@ export function AdvancedSearchModal({
   const [withoutWords, setWithoutWords] = useState('');
   const [occurrence, setOccurrence] = useState<'anywhere' | 'title'>('anywhere');
   const [author, setAuthor] = useState('');
+  const [exactAuthor, setExactAuthor] = useState(false);
   const [publication, setPublication] = useState('');
   const [yearStart, setYearStart] = useState(initialYearStart);
   const [yearEnd, setYearEnd] = useState(initialYearEnd);
@@ -37,18 +39,20 @@ export function AdvancedSearchModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const { queryString, searchField } = buildQueryFromAdvanced({
+    const { queryString, searchField, exactAuthor: resolvedExactAuthor } = buildQueryFromAdvanced({
       allWords,
       exactPhrase,
       anyWords,
       withoutWords,
       occurrence,
       author,
+      exactAuthor,
       publication,
     });
     onApply({
       query: queryString,
       scope: searchField,
+      exactAuthor: resolvedExactAuthor,
       yearStart,
       yearEnd,
     });
@@ -172,17 +176,28 @@ export function AdvancedSearchModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-[200px_1fr] gap-2 sm:items-center">
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+          <div className="grid grid-cols-1 sm:grid-cols-[200px_1fr] gap-2 sm:items-start">
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 sm:pt-3">
               Artigos escritos por
             </label>
-            <input
-              type="text"
-              value={author}
-              onChange={(e) => setAuthor(e.target.value)}
-              placeholder='ex: "Silva" ou Paulo Freire'
-              className="px-3 min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1a5f7a]"
-            />
+            <div className="space-y-1.5">
+              <input
+                type="text"
+                value={author}
+                onChange={(e) => setAuthor(e.target.value)}
+                placeholder='ex: "Silva" ou Paulo Freire'
+                className="w-full px-3 min-h-[42px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-base sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1a5f7a]"
+              />
+              <label className="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={exactAuthor}
+                  onChange={(e) => setExactAuthor(e.target.checked)}
+                  className="accent-[#1a5f7a] w-4 h-4 rounded"
+                />
+                <span>Nome exato do autor (ignora nomes parciais ou compostos adicionais)</span>
+              </label>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-[200px_1fr] gap-2 sm:items-center">

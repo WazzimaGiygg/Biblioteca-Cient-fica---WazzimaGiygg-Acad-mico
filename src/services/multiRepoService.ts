@@ -123,6 +123,7 @@ async function postProxyJson(
 export interface RepoSearchParams {
   queryText: string;
   scope?: SearchField;
+  exactAuthor?: boolean;
   languageFilter?: string;
   yearStart?: string;
   yearEnd?: string;
@@ -4269,7 +4270,7 @@ async function searchGenericProxyRepo(
     portalUrlBuilder: (q: string) => string;
   },
 ): Promise<RepoSearchResult> {
-  const { queryText, scope = 'all', page = 1, perPage = 10 } = params;
+  const { queryText, scope = 'all', exactAuthor = false, page = 1, perPage = 10 } = params;
   const parsed = parseScholarQuery(queryText);
   const effectiveScope: SearchField =
     scope !== 'all'
@@ -4277,6 +4278,8 @@ async function searchGenericProxyRepo(
       : parsed.authorTerms.length > 0 && !parsed.cleanFreeText && parsed.titleTerms.length === 0
         ? 'author'
         : scope;
+  const hasQuotedAuthor = /author:\s*"[^"]+"/i.test(queryText);
+  const effectiveExactAuthor = Boolean(exactAuthor || hasQuotedAuthor);
   const q =
     effectiveScope === 'author' && parsed.authorTerms.length > 0
       ? parsed.authorTerms.join(' ').trim()
@@ -4306,7 +4309,13 @@ async function searchGenericProxyRepo(
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ queryText: q, scope: effectiveScope, page, perPage }),
+      body: JSON.stringify({
+        queryText: q,
+        scope: effectiveScope,
+        exactAuthor: effectiveExactAuthor,
+        page,
+        perPage,
+      }),
     },
     25_000,
   );
