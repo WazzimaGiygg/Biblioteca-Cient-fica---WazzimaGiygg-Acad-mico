@@ -1090,6 +1090,26 @@ import {
   searchHcUnicampEpmc,
   searchHucPucCampinasEpmc,
   searchUnaspSpEpmc,
+  searchFeisOasisbr,
+  searchFeisCrossref,
+  searchFeisFitossanidadeEpmc,
+  searchFeisFitotecniaEpmc,
+  searchFeisZootecniaEpmc,
+  searchFeisBiologiaEpmc,
+  searchFeisEngCivilEpmc,
+  searchFeisEngEletricaEpmc,
+  searchFeisEngMecanicaEpmc,
+  searchFeisFisicaQuimicaEpmc,
+  searchFeisMatematicaEpmc,
+  searchFeisSolosEpmc,
+  searchFeisQuimicaEpmc,
+  searchFeisAgroEpmc,
+  searchFeisEnergiaEpmc,
+  searchFeisAmbienteEpmc,
+  searchFeisAlimentosEpmc,
+  searchFeisEcologiaEpmc,
+  searchFeisBiotecnologiaEpmc,
+  searchFeisEngAgricolaEpmc,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -2853,7 +2873,27 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
     dataSource === 'hemocentro_unicamp_epmc' ||
     dataSource === 'hc_unicamp_epmc' ||
     dataSource === 'huc_puc_campinas_epmc' ||
-    dataSource === 'unasp_sp_epmc';
+    dataSource === 'unasp_sp_epmc' ||
+    dataSource === 'feis_oasisbr' ||
+    dataSource === 'feis_crossref' ||
+    dataSource === 'feis_fitossanidade_epmc' ||
+    dataSource === 'feis_fitotecnia_epmc' ||
+    dataSource === 'feis_zootecnia_epmc' ||
+    dataSource === 'feis_biologia_epmc' ||
+    dataSource === 'feis_eng_civil_epmc' ||
+    dataSource === 'feis_eng_eletrica_epmc' ||
+    dataSource === 'feis_eng_mecanica_epmc' ||
+    dataSource === 'feis_fisica_quimica_epmc' ||
+    dataSource === 'feis_matematica_epmc' ||
+    dataSource === 'feis_solos_epmc' ||
+    dataSource === 'feis_quimica_epmc' ||
+    dataSource === 'feis_agro_epmc' ||
+    dataSource === 'feis_energia_epmc' ||
+    dataSource === 'feis_ambiente_epmc' ||
+    dataSource === 'feis_alimentos_epmc' ||
+    dataSource === 'feis_ecologia_epmc' ||
+    dataSource === 'feis_biotecnologia_epmc' ||
+    dataSource === 'feis_eng_agricola_epmc';
 
   const shouldFetchGlobal =
     !savedOnly &&
@@ -11911,6 +11951,66 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       if (dataSource === 'unasp_sp_epmc') {
         return searchUnaspSpEpmc({ queryText: debouncedSearch, scope: searchField, page: targetPage, perPage: ITEMS_PER_PAGE });
       }
+      if (dataSource === 'feis_oasisbr') {
+        return searchFeisOasisbr({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'feis_crossref') {
+        return searchFeisCrossref({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'feis_fitossanidade_epmc') {
+        return searchFeisFitossanidadeEpmc({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'feis_fitotecnia_epmc') {
+        return searchFeisFitotecniaEpmc({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'feis_zootecnia_epmc') {
+        return searchFeisZootecniaEpmc({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'feis_biologia_epmc') {
+        return searchFeisBiologiaEpmc({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'feis_eng_civil_epmc') {
+        return searchFeisEngCivilEpmc({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'feis_eng_eletrica_epmc') {
+        return searchFeisEngEletricaEpmc({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'feis_eng_mecanica_epmc') {
+        return searchFeisEngMecanicaEpmc({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'feis_fisica_quimica_epmc') {
+        return searchFeisFisicaQuimicaEpmc({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'feis_matematica_epmc') {
+        return searchFeisMatematicaEpmc({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'feis_solos_epmc') {
+        return searchFeisSolosEpmc({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'feis_quimica_epmc') {
+        return searchFeisQuimicaEpmc({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'feis_agro_epmc') {
+        return searchFeisAgroEpmc({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'feis_energia_epmc') {
+        return searchFeisEnergiaEpmc({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'feis_ambiente_epmc') {
+        return searchFeisAmbienteEpmc({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'feis_alimentos_epmc') {
+        return searchFeisAlimentosEpmc({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'feis_ecologia_epmc') {
+        return searchFeisEcologiaEpmc({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'feis_biotecnologia_epmc') {
+        return searchFeisBiotecnologiaEpmc({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
+      if (dataSource === 'feis_eng_agricola_epmc') {
+        return searchFeisEngAgricolaEpmc({ queryText: debouncedSearch, scope: searchField, exactAuthor: exactAuthorMatch, page: targetPage, perPage: ITEMS_PER_PAGE });
+      }
 
       return { items: [], totalCount: 0 };
     };
@@ -13435,6 +13535,26 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
       dataSource === 'hc_unicamp_epmc' ||
       dataSource === 'huc_puc_campinas_epmc' ||
       dataSource === 'unasp_sp_epmc' ||
+      dataSource === 'feis_oasisbr' ||
+      dataSource === 'feis_crossref' ||
+      dataSource === 'feis_fitossanidade_epmc' ||
+      dataSource === 'feis_fitotecnia_epmc' ||
+      dataSource === 'feis_zootecnia_epmc' ||
+      dataSource === 'feis_biologia_epmc' ||
+      dataSource === 'feis_eng_civil_epmc' ||
+      dataSource === 'feis_eng_eletrica_epmc' ||
+      dataSource === 'feis_eng_mecanica_epmc' ||
+      dataSource === 'feis_fisica_quimica_epmc' ||
+      dataSource === 'feis_matematica_epmc' ||
+      dataSource === 'feis_solos_epmc' ||
+      dataSource === 'feis_quimica_epmc' ||
+      dataSource === 'feis_agro_epmc' ||
+      dataSource === 'feis_energia_epmc' ||
+      dataSource === 'feis_ambiente_epmc' ||
+      dataSource === 'feis_alimentos_epmc' ||
+      dataSource === 'feis_ecologia_epmc' ||
+      dataSource === 'feis_biotecnologia_epmc' ||
+      dataSource === 'feis_eng_agricola_epmc' ||
       Boolean(citedByTarget) ||
       Boolean(relatedTarget?.openAlexId));
 
@@ -15010,6 +15130,26 @@ export function LibraryPage({ mode, initialQuery = '', onNavigate }: LibraryPage
                 { id: 'hc_unicamp_epmc', label: 'HC UNICAMP — Hospital de Clínicas (Europe PMC)', icon: Globe },
                 { id: 'huc_puc_campinas_epmc', label: 'Hospital Universitário PUC-Campinas (Europe PMC)', icon: Globe },
                 { id: 'unasp_sp_epmc', label: 'UNASP — São Paulo (Europe PMC)', icon: Globe },
+                { id: 'feis_oasisbr', label: 'UNESP Ilha Solteira — Repositório (OASISBR)', icon: Globe },
+                { id: 'feis_crossref', label: 'UNESP Ilha Solteira — FEIS (Crossref)', icon: Globe },
+                { id: 'feis_fitossanidade_epmc', label: 'UNESP Ilha Solteira — Fitossanidade (Europe PMC)', icon: Globe },
+                { id: 'feis_fitotecnia_epmc', label: 'UNESP Ilha Solteira — Fitotecnia (Europe PMC)', icon: Globe },
+                { id: 'feis_zootecnia_epmc', label: 'UNESP Ilha Solteira — Zootecnia (Europe PMC)', icon: Globe },
+                { id: 'feis_biologia_epmc', label: 'UNESP Ilha Solteira — Biologia (Europe PMC)', icon: Globe },
+                { id: 'feis_eng_civil_epmc', label: 'UNESP Ilha Solteira — Eng. Civil (Europe PMC)', icon: Globe },
+                { id: 'feis_eng_eletrica_epmc', label: 'UNESP Ilha Solteira — Eng. Elétrica (Europe PMC)', icon: Globe },
+                { id: 'feis_eng_mecanica_epmc', label: 'UNESP Ilha Solteira — Eng. Mecânica (Europe PMC)', icon: Globe },
+                { id: 'feis_fisica_quimica_epmc', label: 'UNESP Ilha Solteira — Física e Química (Europe PMC)', icon: Globe },
+                { id: 'feis_matematica_epmc', label: 'UNESP Ilha Solteira — Matemática (Europe PMC)', icon: Globe },
+                { id: 'feis_solos_epmc', label: 'UNESP Ilha Solteira — Solos (Europe PMC)', icon: Globe },
+                { id: 'feis_quimica_epmc', label: 'UNESP Ilha Solteira — Química (Europe PMC)', icon: Globe },
+                { id: 'feis_agro_epmc', label: 'UNESP Ilha Solteira — Agronomia (Europe PMC)', icon: Globe },
+                { id: 'feis_energia_epmc', label: 'UNESP Ilha Solteira — Energia e Bioenergia (Europe PMC)', icon: Globe },
+                { id: 'feis_ambiente_epmc', label: 'UNESP Ilha Solteira — Ciências Ambientais (Europe PMC)', icon: Globe },
+                { id: 'feis_alimentos_epmc', label: 'UNESP Ilha Solteira — Alimentos (Europe PMC)', icon: Globe },
+                { id: 'feis_ecologia_epmc', label: 'UNESP Ilha Solteira — Ecologia (Europe PMC)', icon: Globe },
+                { id: 'feis_biotecnologia_epmc', label: 'UNESP Ilha Solteira — Biotecnologia (Europe PMC)', icon: Globe },
+                { id: 'feis_eng_agricola_epmc', label: 'UNESP Ilha Solteira — Eng. Agrícola (Europe PMC)', icon: Globe },
             );
             const availableSources = sourceList.filter(
               (src) =>

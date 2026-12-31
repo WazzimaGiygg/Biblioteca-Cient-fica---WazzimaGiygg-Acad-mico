@@ -1231,6 +1231,26 @@ export type ExtensionId =
   | 'ext_search_hc_unicamp_epmc'
   | 'ext_search_huc_puc_campinas_epmc'
   | 'ext_search_unasp_sp_epmc'
+  | 'ext_search_feis_oasisbr'
+  | 'ext_search_feis_crossref'
+  | 'ext_search_feis_fitossanidade_epmc'
+  | 'ext_search_feis_fitotecnia_epmc'
+  | 'ext_search_feis_zootecnia_epmc'
+  | 'ext_search_feis_biologia_epmc'
+  | 'ext_search_feis_eng_civil_epmc'
+  | 'ext_search_feis_eng_eletrica_epmc'
+  | 'ext_search_feis_eng_mecanica_epmc'
+  | 'ext_search_feis_fisica_quimica_epmc'
+  | 'ext_search_feis_matematica_epmc'
+  | 'ext_search_feis_solos_epmc'
+  | 'ext_search_feis_quimica_epmc'
+  | 'ext_search_feis_agro_epmc'
+  | 'ext_search_feis_energia_epmc'
+  | 'ext_search_feis_ambiente_epmc'
+  | 'ext_search_feis_alimentos_epmc'
+  | 'ext_search_feis_ecologia_epmc'
+  | 'ext_search_feis_biotecnologia_epmc'
+  | 'ext_search_feis_eng_agricola_epmc'
   | 'ext_realtime_unified'
   | 'ext_duplicate_bots'
   | 'ext_scholar_importer'
@@ -13633,6 +13653,206 @@ EXTENSION_REGISTRY.push(
     required: false,
     defaultEnabled: true,
     repoMode: 'unasp_sp_epmc',
+  },
+  {
+    id: 'ext_search_feis_oasisbr',
+    name: 'Buscador UNESP Ilha Solteira — Repositório (OASISBR)',
+    description: 'Teses, dissertações e artigos da UNESP Câmpus de Ilha Solteira (FEIS) via OASISBR/IBICT.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'feis_oasisbr',
+  },
+  {
+    id: 'ext_search_feis_crossref',
+    name: 'Buscador UNESP Ilha Solteira — FEIS (Crossref)',
+    description: 'Artigos com DOI da Faculdade de Engenharia de Ilha Solteira (UNESP) via Crossref.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'feis_crossref',
+  },
+  {
+    id: 'ext_search_feis_fitossanidade_epmc',
+    name: 'Buscador UNESP Ilha Solteira — Fitossanidade',
+    description: 'Produção do Departamento de Fitossanidade, Engenharia Rural e Solos da FEIS/UNESP via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'feis_fitossanidade_epmc',
+  },
+  {
+    id: 'ext_search_feis_fitotecnia_epmc',
+    name: 'Buscador UNESP Ilha Solteira — Fitotecnia',
+    description: 'Produção do Departamento de Fitotecnia, Tecnologia de Alimentos e Sócio-Economia da FEIS/UNESP via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'feis_fitotecnia_epmc',
+  },
+  {
+    id: 'ext_search_feis_zootecnia_epmc',
+    name: 'Buscador UNESP Ilha Solteira — Zootecnia',
+    description: 'Produção em zootecnia e ciência animal da FEIS/UNESP (Ilha Solteira) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'feis_zootecnia_epmc',
+  },
+  {
+    id: 'ext_search_feis_biologia_epmc',
+    name: 'Buscador UNESP Ilha Solteira — Biologia',
+    description: 'Produção do Departamento de Biologia e Zootecnia da FEIS/UNESP (Ilha Solteira) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'feis_biologia_epmc',
+  },
+  {
+    id: 'ext_search_feis_eng_civil_epmc',
+    name: 'Buscador UNESP Ilha Solteira — Engenharia Civil',
+    description: 'Produção do Departamento de Engenharia Civil da FEIS/UNESP (Ilha Solteira) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'feis_eng_civil_epmc',
+  },
+  {
+    id: 'ext_search_feis_eng_eletrica_epmc',
+    name: 'Buscador UNESP Ilha Solteira — Engenharia Elétrica',
+    description: 'Produção do Departamento de Engenharia Elétrica da FEIS/UNESP (Ilha Solteira) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'feis_eng_eletrica_epmc',
+  },
+  {
+    id: 'ext_search_feis_eng_mecanica_epmc',
+    name: 'Buscador UNESP Ilha Solteira — Engenharia Mecânica',
+    description: 'Produção do Departamento de Engenharia Mecânica da FEIS/UNESP (Ilha Solteira) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'feis_eng_mecanica_epmc',
+  },
+  {
+    id: 'ext_search_feis_fisica_quimica_epmc',
+    name: 'Buscador UNESP Ilha Solteira — Física e Química',
+    description: 'Produção do Departamento de Física e Química da FEIS/UNESP (Ilha Solteira) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'feis_fisica_quimica_epmc',
+  },
+  {
+    id: 'ext_search_feis_matematica_epmc',
+    name: 'Buscador UNESP Ilha Solteira — Matemática',
+    description: 'Produção do Departamento de Matemática da FEIS/UNESP (Ilha Solteira) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'feis_matematica_epmc',
+  },
+  {
+    id: 'ext_search_feis_solos_epmc',
+    name: 'Buscador UNESP Ilha Solteira — Solos e Nutrição',
+    description: 'Produção em ciência do solo e nutrição de plantas da FEIS/UNESP (Ilha Solteira) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'feis_solos_epmc',
+  },
+  {
+    id: 'ext_search_feis_quimica_epmc',
+    name: 'Buscador UNESP Ilha Solteira — Química',
+    description: 'Produção em química e físico-química da FEIS/UNESP (Ilha Solteira) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'feis_quimica_epmc',
+  },
+  {
+    id: 'ext_search_feis_agro_epmc',
+    name: 'Buscador UNESP Ilha Solteira — Agronomia',
+    description: 'Produção em agronomia e agricultura da FEIS/UNESP (Ilha Solteira) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'feis_agro_epmc',
+  },
+  {
+    id: 'ext_search_feis_energia_epmc',
+    name: 'Buscador UNESP Ilha Solteira — Energia e Bioenergia',
+    description: 'Produção em energia, fontes renováveis e bioenergia da FEIS/UNESP (Ilha Solteira) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'feis_energia_epmc',
+  },
+  {
+    id: 'ext_search_feis_ambiente_epmc',
+    name: 'Buscador UNESP Ilha Solteira — Ciências Ambientais',
+    description: 'Produção em ciências ambientais e sustentabilidade da FEIS/UNESP (Ilha Solteira) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'feis_ambiente_epmc',
+  },
+  {
+    id: 'ext_search_feis_alimentos_epmc',
+    name: 'Buscador UNESP Ilha Solteira — Tecnologia de Alimentos',
+    description: 'Produção em ciência e tecnologia de alimentos da FEIS/UNESP (Ilha Solteira) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'feis_alimentos_epmc',
+  },
+  {
+    id: 'ext_search_feis_ecologia_epmc',
+    name: 'Buscador UNESP Ilha Solteira — Ecologia e Biodiversidade',
+    description: 'Produção em ecologia e conservação da FEIS/UNESP (Ilha Solteira) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'feis_ecologia_epmc',
+  },
+  {
+    id: 'ext_search_feis_biotecnologia_epmc',
+    name: 'Buscador UNESP Ilha Solteira — Biotecnologia',
+    description: 'Produção em biotecnologia e microbiologia da FEIS/UNESP (Ilha Solteira) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'feis_biotecnologia_epmc',
+  },
+  {
+    id: 'ext_search_feis_eng_agricola_epmc',
+    name: 'Buscador UNESP Ilha Solteira — Engenharia Agrícola',
+    description: 'Produção em engenharia agrícola e mecanização da FEIS/UNESP (Ilha Solteira) via Europe PMC.',
+    version: '1.0.0',
+    category: 'search-engine',
+    required: false,
+    defaultEnabled: true,
+    repoMode: 'feis_eng_agricola_epmc',
   },
   {
     id: 'ext_realtime_unified',

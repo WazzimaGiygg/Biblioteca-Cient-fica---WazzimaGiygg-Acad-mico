@@ -1010,6 +1010,26 @@ import {
   searchHcUnicampEpmc,
   searchHucPucCampinasEpmc,
   searchUnaspSpEpmc,
+  searchFeisOasisbr,
+  searchFeisCrossref,
+  searchFeisFitossanidadeEpmc,
+  searchFeisFitotecniaEpmc,
+  searchFeisZootecniaEpmc,
+  searchFeisBiologiaEpmc,
+  searchFeisEngCivilEpmc,
+  searchFeisEngEletricaEpmc,
+  searchFeisEngMecanicaEpmc,
+  searchFeisFisicaQuimicaEpmc,
+  searchFeisMatematicaEpmc,
+  searchFeisSolosEpmc,
+  searchFeisQuimicaEpmc,
+  searchFeisAgroEpmc,
+  searchFeisEnergiaEpmc,
+  searchFeisAmbienteEpmc,
+  searchFeisAlimentosEpmc,
+  searchFeisEcologiaEpmc,
+  searchFeisBiotecnologiaEpmc,
+  searchFeisEngAgricolaEpmc,
   searchCutRepository,
   searchDalhousieDalspace,
   searchDansArchaeology,
@@ -7370,6 +7390,106 @@ function verifySingleExtensionRuntime(
       return typeof searchUnaspSpEpmc === 'function'
         ? { ok: true }
         : { ok: false, errorDetail: 'Módulo UNASP SP (Europe PMC) indisponível' };
+
+    case 'ext_search_feis_oasisbr':
+      return typeof searchFeisOasisbr === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Ilha Solteira (OASISBR) indisponível' };
+
+    case 'ext_search_feis_crossref':
+      return typeof searchFeisCrossref === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Ilha Solteira FEIS (Crossref) indisponível' };
+
+    case 'ext_search_feis_fitossanidade_epmc':
+      return typeof searchFeisFitossanidadeEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Ilha Solteira Fitossanidade indisponível' };
+
+    case 'ext_search_feis_fitotecnia_epmc':
+      return typeof searchFeisFitotecniaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Ilha Solteira Fitotecnia indisponível' };
+
+    case 'ext_search_feis_zootecnia_epmc':
+      return typeof searchFeisZootecniaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Ilha Solteira Zootecnia indisponível' };
+
+    case 'ext_search_feis_biologia_epmc':
+      return typeof searchFeisBiologiaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Ilha Solteira Biologia indisponível' };
+
+    case 'ext_search_feis_eng_civil_epmc':
+      return typeof searchFeisEngCivilEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Ilha Solteira Eng. Civil indisponível' };
+
+    case 'ext_search_feis_eng_eletrica_epmc':
+      return typeof searchFeisEngEletricaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Ilha Solteira Eng. Elétrica indisponível' };
+
+    case 'ext_search_feis_eng_mecanica_epmc':
+      return typeof searchFeisEngMecanicaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Ilha Solteira Eng. Mecânica indisponível' };
+
+    case 'ext_search_feis_fisica_quimica_epmc':
+      return typeof searchFeisFisicaQuimicaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Ilha Solteira Física e Química indisponível' };
+
+    case 'ext_search_feis_matematica_epmc':
+      return typeof searchFeisMatematicaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Ilha Solteira Matemática indisponível' };
+
+    case 'ext_search_feis_solos_epmc':
+      return typeof searchFeisSolosEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Ilha Solteira Solos indisponível' };
+
+    case 'ext_search_feis_quimica_epmc':
+      return typeof searchFeisQuimicaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Ilha Solteira Química indisponível' };
+
+    case 'ext_search_feis_agro_epmc':
+      return typeof searchFeisAgroEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Ilha Solteira Agronomia indisponível' };
+
+    case 'ext_search_feis_energia_epmc':
+      return typeof searchFeisEnergiaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Ilha Solteira Energia indisponível' };
+
+    case 'ext_search_feis_ambiente_epmc':
+      return typeof searchFeisAmbienteEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Ilha Solteira Ciências Ambientais indisponível' };
+
+    case 'ext_search_feis_alimentos_epmc':
+      return typeof searchFeisAlimentosEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Ilha Solteira Alimentos indisponível' };
+
+    case 'ext_search_feis_ecologia_epmc':
+      return typeof searchFeisEcologiaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Ilha Solteira Ecologia indisponível' };
+
+    case 'ext_search_feis_biotecnologia_epmc':
+      return typeof searchFeisBiotecnologiaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Ilha Solteira Biotecnologia indisponível' };
+
+    case 'ext_search_feis_eng_agricola_epmc':
+      return typeof searchFeisEngAgricolaEpmc === 'function'
+        ? { ok: true }
+        : { ok: false, errorDetail: 'Módulo UNESP Ilha Solteira Eng. Agrícola indisponível' };
 
     case 'ext_realtime_unified':
       if (typeof searchAllActiveReposStreaming !== 'function') {

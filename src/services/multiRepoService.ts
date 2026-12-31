@@ -19669,6 +19669,266 @@ export async function searchUnaspSpEpmc(params: RepoSearchParams): Promise<RepoS
   });
 }
 
+export async function searchFeisOasisbr(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/feis_oasisbr',
+    idPrefix: 'feis_oasisbr',
+    sourceRepo: 'UNESP Ilha Solteira (OASISBR)',
+    defaultJournal: 'UNESP Ilha Solteira / OASISBR',
+    defaultDesc: 'Teses, dissertações e artigos da UNESP Câmpus de Ilha Solteira (FEIS).',
+    defaultLanguage: 'pt',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://oasisbr.ibict.br/vufind/Search/Results?lookfor=${encodeURIComponent(q || 'Ilha Solteira')}&filter%5B%5D=institution%3A%22UNESP%22`,
+  });
+}
+
+export async function searchFeisCrossref(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/feis_crossref',
+    idPrefix: 'feis_crossref',
+    sourceRepo: 'UNESP FEIS (Crossref)',
+    defaultJournal: 'UNESP Ilha Solteira / Crossref',
+    defaultDesc: 'Artigos com DOI da Faculdade de Engenharia de Ilha Solteira (UNESP).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://search.crossref.org/?q=${encodeURIComponent(`${q || 'Ilha Solteira'} UNESP`)}`,
+  });
+}
+
+export async function searchFeisFitossanidadeEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/feis_fitossanidade_epmc',
+    idPrefix: 'feis_fitossanidade_epmc',
+    sourceRepo: 'FEIS Fitossanidade',
+    defaultJournal: 'UNESP Ilha Solteira — Fitossanidade / Europe PMC',
+    defaultDesc: 'Produção do Departamento de Fitossanidade, Engenharia Rural e Solos da UNESP Ilha Solteira.',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Ilha Solteira" AND AFF:"UNESP" AND (AFF:"Fitossanidade" OR AFF:"Plant Protection" OR AFF:"Engenharia Rural"))`)}`,
+  });
+}
+
+export async function searchFeisFitotecniaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/feis_fitotecnia_epmc',
+    idPrefix: 'feis_fitotecnia_epmc',
+    sourceRepo: 'FEIS Fitotecnia',
+    defaultJournal: 'UNESP Ilha Solteira — Fitotecnia / Europe PMC',
+    defaultDesc: 'Produção do Departamento de Fitotecnia, Tecnologia de Alimentos e Sócio-Economia da UNESP Ilha Solteira.',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Ilha Solteira" AND AFF:"UNESP" AND (AFF:"Fitotecnia" OR AFF:"Tecnologia de Alimentos" OR AFF:"Agronomy"))`)}`,
+  });
+}
+
+export async function searchFeisZootecniaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/feis_zootecnia_epmc',
+    idPrefix: 'feis_zootecnia_epmc',
+    sourceRepo: 'FEIS Zootecnia',
+    defaultJournal: 'UNESP Ilha Solteira — Zootecnia / Europe PMC',
+    defaultDesc: 'Produção em zootecnia e ciência animal da UNESP Ilha Solteira (FEIS).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Ilha Solteira" AND AFF:"UNESP" AND (AFF:"Zootecnia" OR AFF:"Animal Science"))`)}`,
+  });
+}
+
+export async function searchFeisBiologiaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/feis_biologia_epmc',
+    idPrefix: 'feis_biologia_epmc',
+    sourceRepo: 'FEIS Biologia',
+    defaultJournal: 'UNESP Ilha Solteira — Biologia / Europe PMC',
+    defaultDesc: 'Produção do Departamento de Biologia e Zootecnia da UNESP Ilha Solteira (FEIS).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Ilha Solteira" AND AFF:"UNESP" AND (AFF:"Biologia" OR AFF:"Biology"))`)}`,
+  });
+}
+
+export async function searchFeisEngCivilEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/feis_eng_civil_epmc',
+    idPrefix: 'feis_eng_civil_epmc',
+    sourceRepo: 'FEIS Eng. Civil',
+    defaultJournal: 'UNESP Ilha Solteira — Eng. Civil / Europe PMC',
+    defaultDesc: 'Produção do Departamento de Engenharia Civil da UNESP Ilha Solteira (FEIS).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Ilha Solteira" AND AFF:"UNESP" AND (AFF:"Engenharia Civil" OR AFF:"Civil Engineering"))`)}`,
+  });
+}
+
+export async function searchFeisEngEletricaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/feis_eng_eletrica_epmc',
+    idPrefix: 'feis_eng_eletrica_epmc',
+    sourceRepo: 'FEIS Eng. Elétrica',
+    defaultJournal: 'UNESP Ilha Solteira — Eng. Elétrica / Europe PMC',
+    defaultDesc: 'Produção do Departamento de Engenharia Elétrica da UNESP Ilha Solteira (FEIS).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Ilha Solteira" AND AFF:"UNESP" AND (AFF:"Engenharia Eletrica" OR AFF:"Electrical Engineering"))`)}`,
+  });
+}
+
+export async function searchFeisEngMecanicaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/feis_eng_mecanica_epmc',
+    idPrefix: 'feis_eng_mecanica_epmc',
+    sourceRepo: 'FEIS Eng. Mecânica',
+    defaultJournal: 'UNESP Ilha Solteira — Eng. Mecânica / Europe PMC',
+    defaultDesc: 'Produção do Departamento de Engenharia Mecânica da UNESP Ilha Solteira (FEIS).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Ilha Solteira" AND AFF:"UNESP" AND (AFF:"Engenharia Mecanica" OR AFF:"Mechanical Engineering"))`)}`,
+  });
+}
+
+export async function searchFeisFisicaQuimicaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/feis_fisica_quimica_epmc',
+    idPrefix: 'feis_fisica_quimica_epmc',
+    sourceRepo: 'FEIS Física e Química',
+    defaultJournal: 'UNESP Ilha Solteira — Física e Química / Europe PMC',
+    defaultDesc: 'Produção do Departamento de Física e Química da UNESP Ilha Solteira (FEIS).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Ilha Solteira" AND AFF:"UNESP" AND (AFF:"Fisica e Quimica" OR AFF:"Physics and Chemistry" OR AFF:"Department of Physics"))`)}`,
+  });
+}
+
+export async function searchFeisMatematicaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/feis_matematica_epmc',
+    idPrefix: 'feis_matematica_epmc',
+    sourceRepo: 'FEIS Matemática',
+    defaultJournal: 'UNESP Ilha Solteira — Matemática / Europe PMC',
+    defaultDesc: 'Produção do Departamento de Matemática da UNESP Ilha Solteira (FEIS).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Ilha Solteira" AND AFF:"UNESP" AND (AFF:"Matematica" OR AFF:"Mathematics"))`)}`,
+  });
+}
+
+export async function searchFeisSolosEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/feis_solos_epmc',
+    idPrefix: 'feis_solos_epmc',
+    sourceRepo: 'FEIS Solos',
+    defaultJournal: 'UNESP Ilha Solteira — Solos / Europe PMC',
+    defaultDesc: 'Produção em ciência do solo e nutrição de plantas da UNESP Ilha Solteira (FEIS).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Ilha Solteira" AND AFF:"UNESP" AND (AFF:"Solos" OR AFF:"Soil"))`)}`,
+  });
+}
+
+export async function searchFeisQuimicaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/feis_quimica_epmc',
+    idPrefix: 'feis_quimica_epmc',
+    sourceRepo: 'FEIS Química',
+    defaultJournal: 'UNESP Ilha Solteira — Química / Europe PMC',
+    defaultDesc: 'Produção em química e físico-química da UNESP Ilha Solteira (FEIS).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Ilha Solteira" AND AFF:"UNESP" AND (AFF:"Chemistry" OR AFF:"Quimica"))`)}`,
+  });
+}
+
+export async function searchFeisAgroEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/feis_agro_epmc',
+    idPrefix: 'feis_agro_epmc',
+    sourceRepo: 'FEIS Agronomia',
+    defaultJournal: 'UNESP Ilha Solteira — Agronomia / Europe PMC',
+    defaultDesc: 'Produção em agronomia e agricultura da UNESP Ilha Solteira (FEIS).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Ilha Solteira" AND AFF:"UNESP" AND (AFF:"Agronomia" OR AFF:"Agricultural" OR AFF:"Agriculture"))`)}`,
+  });
+}
+
+export async function searchFeisEnergiaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/feis_energia_epmc',
+    idPrefix: 'feis_energia_epmc',
+    sourceRepo: 'FEIS Energia e Bioenergia',
+    defaultJournal: 'UNESP Ilha Solteira — Energia / Europe PMC',
+    defaultDesc: 'Produção em energia, fontes renováveis e bioenergia da UNESP Ilha Solteira (FEIS).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Ilha Solteira" AND AFF:"UNESP" AND (AFF:"Energy" OR AFF:"Energia" OR AFF:"Bioenergy"))`)}`,
+  });
+}
+
+export async function searchFeisAmbienteEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/feis_ambiente_epmc',
+    idPrefix: 'feis_ambiente_epmc',
+    sourceRepo: 'FEIS Ciências Ambientais',
+    defaultJournal: 'UNESP Ilha Solteira — Ciências Ambientais / Europe PMC',
+    defaultDesc: 'Produção em ciências ambientais e sustentabilidade da UNESP Ilha Solteira (FEIS).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Ilha Solteira" AND AFF:"UNESP" AND (AFF:"Environment" OR AFF:"Ambiental" OR AFF:"Ecology"))`)}`,
+  });
+}
+
+export async function searchFeisAlimentosEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/feis_alimentos_epmc',
+    idPrefix: 'feis_alimentos_epmc',
+    sourceRepo: 'FEIS Tecnologia de Alimentos',
+    defaultJournal: 'UNESP Ilha Solteira — Alimentos / Europe PMC',
+    defaultDesc: 'Produção em ciência e tecnologia de alimentos da UNESP Ilha Solteira (FEIS).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Ilha Solteira" AND AFF:"UNESP" AND (AFF:"Food" OR AFF:"Alimentos"))`)}`,
+  });
+}
+
+export async function searchFeisEcologiaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/feis_ecologia_epmc',
+    idPrefix: 'feis_ecologia_epmc',
+    sourceRepo: 'FEIS Ecologia',
+    defaultJournal: 'UNESP Ilha Solteira — Ecologia / Europe PMC',
+    defaultDesc: 'Produção em ecologia e biodiversidade da UNESP Ilha Solteira (FEIS).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Ilha Solteira" AND AFF:"UNESP" AND (AFF:"Ecology" OR AFF:"Ecologia" OR AFF:"Biodiversity"))`)}`,
+  });
+}
+
+export async function searchFeisBiotecnologiaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/feis_biotecnologia_epmc',
+    idPrefix: 'feis_biotecnologia_epmc',
+    sourceRepo: 'FEIS Biotecnologia',
+    defaultJournal: 'UNESP Ilha Solteira — Biotecnologia / Europe PMC',
+    defaultDesc: 'Produção em biotecnologia e microbiologia da UNESP Ilha Solteira (FEIS).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Ilha Solteira" AND AFF:"UNESP" AND (AFF:"Biotechnology" OR AFF:"Biotecnologia" OR AFF:"Microbiology"))`)}`,
+  });
+}
+
+export async function searchFeisEngAgricolaEpmc(params: RepoSearchParams): Promise<RepoSearchResult> {
+  return searchGenericProxyRepo(params, {
+    endpoint: '/api/repos/feis_eng_agricola_epmc',
+    idPrefix: 'feis_eng_agricola_epmc',
+    sourceRepo: 'FEIS Eng. Agrícola',
+    defaultJournal: 'UNESP Ilha Solteira — Eng. Agrícola / Europe PMC',
+    defaultDesc: 'Produção em engenharia agrícola e mecanização da UNESP Ilha Solteira (FEIS).',
+    defaultLanguage: 'en',
+    defaultType: 'cientifico',
+    portalUrlBuilder: (q) => `https://europepmc.org/search?query=${encodeURIComponent(`(${q}) AND (AFF:"Ilha Solteira" AND AFF:"UNESP" AND (AFF:"Agricultural Engineering" OR AFF:"Engenharia Agricola" OR AFF:"Mechanization"))`)}`,
+  });
+}
+
 export interface StreamingUnifiedChunk {
   items: Article[];
   totalCount: number;
@@ -24562,6 +24822,86 @@ export async function searchAllActiveReposStreaming(
     unasp_sp_epmc: {
       label: 'UNASP — Centro Universitário Adventista de SP',
       fn: () => searchUnaspSpEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    feis_oasisbr: {
+      label: 'UNESP Ilha Solteira — Repositório (OASISBR)',
+      fn: () => searchFeisOasisbr({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    feis_crossref: {
+      label: 'UNESP Ilha Solteira — FEIS (Crossref)',
+      fn: () => searchFeisCrossref({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    feis_fitossanidade_epmc: {
+      label: 'UNESP Ilha Solteira — Fitossanidade',
+      fn: () => searchFeisFitossanidadeEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    feis_fitotecnia_epmc: {
+      label: 'UNESP Ilha Solteira — Fitotecnia',
+      fn: () => searchFeisFitotecniaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    feis_zootecnia_epmc: {
+      label: 'UNESP Ilha Solteira — Zootecnia',
+      fn: () => searchFeisZootecniaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    feis_biologia_epmc: {
+      label: 'UNESP Ilha Solteira — Biologia',
+      fn: () => searchFeisBiologiaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    feis_eng_civil_epmc: {
+      label: 'UNESP Ilha Solteira — Engenharia Civil',
+      fn: () => searchFeisEngCivilEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    feis_eng_eletrica_epmc: {
+      label: 'UNESP Ilha Solteira — Engenharia Elétrica',
+      fn: () => searchFeisEngEletricaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    feis_eng_mecanica_epmc: {
+      label: 'UNESP Ilha Solteira — Engenharia Mecânica',
+      fn: () => searchFeisEngMecanicaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    feis_fisica_quimica_epmc: {
+      label: 'UNESP Ilha Solteira — Física e Química',
+      fn: () => searchFeisFisicaQuimicaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    feis_matematica_epmc: {
+      label: 'UNESP Ilha Solteira — Matemática',
+      fn: () => searchFeisMatematicaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    feis_solos_epmc: {
+      label: 'UNESP Ilha Solteira — Solos e Nutrição',
+      fn: () => searchFeisSolosEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    feis_quimica_epmc: {
+      label: 'UNESP Ilha Solteira — Química',
+      fn: () => searchFeisQuimicaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    feis_agro_epmc: {
+      label: 'UNESP Ilha Solteira — Agronomia',
+      fn: () => searchFeisAgroEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    feis_energia_epmc: {
+      label: 'UNESP Ilha Solteira — Energia e Bioenergia',
+      fn: () => searchFeisEnergiaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    feis_ambiente_epmc: {
+      label: 'UNESP Ilha Solteira — Ciências Ambientais',
+      fn: () => searchFeisAmbienteEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    feis_alimentos_epmc: {
+      label: 'UNESP Ilha Solteira — Tecnologia de Alimentos',
+      fn: () => searchFeisAlimentosEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    feis_ecologia_epmc: {
+      label: 'UNESP Ilha Solteira — Ecologia e Biodiversidade',
+      fn: () => searchFeisEcologiaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    feis_biotecnologia_epmc: {
+      label: 'UNESP Ilha Solteira — Biotecnologia',
+      fn: () => searchFeisBiotecnologiaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
+    },
+    feis_eng_agricola_epmc: {
+      label: 'UNESP Ilha Solteira — Engenharia Agrícola',
+      fn: () => searchFeisEngAgricolaEpmc({ ...params, page: 1, perPage: Math.min(maxPerRepo, 4) }),
     },
   };
 

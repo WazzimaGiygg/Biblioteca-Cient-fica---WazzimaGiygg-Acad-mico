@@ -2114,6 +2114,26 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                 <option value="hc_unicamp_epmc">HC UNICAMP</option>
                 <option value="huc_puc_campinas_epmc">Hospital PUC-Campinas</option>
                 <option value="unasp_sp_epmc">UNASP — São Paulo</option>
+                <option value="feis_oasisbr">UNESP Ilha Solteira — OASISBR</option>
+                <option value="feis_crossref">UNESP Ilha Solteira — FEIS (Crossref)</option>
+                <option value="feis_fitossanidade_epmc">UNESP Ilha Solteira — Fitossanidade</option>
+                <option value="feis_fitotecnia_epmc">UNESP Ilha Solteira — Fitotecnia</option>
+                <option value="feis_zootecnia_epmc">UNESP Ilha Solteira — Zootecnia</option>
+                <option value="feis_biologia_epmc">UNESP Ilha Solteira — Biologia</option>
+                <option value="feis_eng_civil_epmc">UNESP Ilha Solteira — Eng. Civil</option>
+                <option value="feis_eng_eletrica_epmc">UNESP Ilha Solteira — Eng. Elétrica</option>
+                <option value="feis_eng_mecanica_epmc">UNESP Ilha Solteira — Eng. Mecânica</option>
+                <option value="feis_fisica_quimica_epmc">UNESP Ilha Solteira — Física e Química</option>
+                <option value="feis_matematica_epmc">UNESP Ilha Solteira — Matemática</option>
+                <option value="feis_solos_epmc">UNESP Ilha Solteira — Solos</option>
+                <option value="feis_quimica_epmc">UNESP Ilha Solteira — Química</option>
+                <option value="feis_agro_epmc">UNESP Ilha Solteira — Agronomia</option>
+                <option value="feis_energia_epmc">UNESP Ilha Solteira — Energia e Bioenergia</option>
+                <option value="feis_ambiente_epmc">UNESP Ilha Solteira — Ciências Ambientais</option>
+                <option value="feis_alimentos_epmc">UNESP Ilha Solteira — Alimentos</option>
+                <option value="feis_ecologia_epmc">UNESP Ilha Solteira — Ecologia</option>
+                <option value="feis_biotecnologia_epmc">UNESP Ilha Solteira — Biotecnologia</option>
+                <option value="feis_eng_agricola_epmc">UNESP Ilha Solteira — Eng. Agrícola</option>
               </select>
             </div>
 

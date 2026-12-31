@@ -1240,7 +1240,27 @@ export type DataSourceMode =
   | 'hemocentro_unicamp_epmc'
   | 'hc_unicamp_epmc'
   | 'huc_puc_campinas_epmc'
-  | 'unasp_sp_epmc';
+  | 'unasp_sp_epmc'
+  | 'feis_oasisbr'
+  | 'feis_crossref'
+  | 'feis_fitossanidade_epmc'
+  | 'feis_fitotecnia_epmc'
+  | 'feis_zootecnia_epmc'
+  | 'feis_biologia_epmc'
+  | 'feis_eng_civil_epmc'
+  | 'feis_eng_eletrica_epmc'
+  | 'feis_eng_mecanica_epmc'
+  | 'feis_fisica_quimica_epmc'
+  | 'feis_matematica_epmc'
+  | 'feis_solos_epmc'
+  | 'feis_quimica_epmc'
+  | 'feis_agro_epmc'
+  | 'feis_energia_epmc'
+  | 'feis_ambiente_epmc'
+  | 'feis_alimentos_epmc'
+  | 'feis_ecologia_epmc'
+  | 'feis_biotecnologia_epmc'
+  | 'feis_eng_agricola_epmc';
 
 export type AppRoute =
   | { page: 'home'; initialQuery?: string }
